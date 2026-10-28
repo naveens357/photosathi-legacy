@@ -3,11 +3,24 @@
  * Package manager: add, hide/show and delete NPR packages (README §3,
  * MVP item 4).
  */
-import { useEffect, useState } from "react";
+import { Eye, EyeOff, PackagePlus, Tag, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
-import { Badge, Button, Card, ErrorText, Field, Input, Select, Textarea } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
-import { formatNPR, RATE_LABEL } from "@/lib/format";
+import { ConfirmDialog } from "@/components/Dialog";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorText,
+  Field,
+  Input,
+  Loading,
+  Price,
+  Select,
+  Textarea,
+} from "@/components/ui";
+import { api, fieldErrors } from "@/lib/api";
 import type { Category, Choices, Package, Paginated, RateType } from "@/lib/types";
 
 const EMPTY = {
@@ -25,21 +38,30 @@ export function PackagesEditor({
   categories: Category[];
   choices: Choices;
 }) {
-  const [packages, setPackages] = useState<Package[]>([]);
+  const [packages, setPackages] = useState<Package[] | null>(null);
   const [form, setForm] = useState(EMPTY);
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState<Package | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
 
-  const load = () =>
-    api<Paginated<Package>>("/api/v1/creators/me/packages/").then((page) =>
-      setPackages(page.results),
-    );
+  const load = useCallback(
+    () =>
+      api<Paginated<Package>>("/api/v1/creators/me/packages/")
+        .then((page) => setPackages(page.results))
+        .catch(() =>
+          setListError("We couldn't load your packages. Refresh the page to try again."),
+        ),
+    [],
+  );
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
   async function add(event: React.FormEvent) {
     event.preventDefault();
-    setError(null);
+    setBusy(true);
+    setErrors({});
     try {
       await api("/api/v1/creators/me/packages/", {
         method: "POST",
@@ -48,82 +70,110 @@ export function PackagesEditor({
       setForm(EMPTY);
       load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not add the package.");
+      setErrors(fieldErrors(err));
+    } finally {
+      setBusy(false);
     }
   }
 
   async function toggleActive(pkg: Package) {
-    await api(`/api/v1/creators/me/packages/${pkg.id}/`, {
-      method: "PATCH",
-      body: { is_active: !pkg.is_active },
-    });
-    load();
+    try {
+      await api(`/api/v1/creators/me/packages/${pkg.id}/`, {
+        method: "PATCH",
+        body: { is_active: !pkg.is_active },
+      });
+      load();
+    } catch {
+      setListError("That change wasn't saved. Please try again.");
+    }
   }
 
   async function remove(pkg: Package) {
-    if (!window.confirm(`Delete “${pkg.title}”? Old bookings keep their details.`)) return;
-    await api(`/api/v1/creators/me/packages/${pkg.id}/`, { method: "DELETE" });
-    load();
+    setDeleting(null);
+    try {
+      await api(`/api/v1/creators/me/packages/${pkg.id}/`, { method: "DELETE" });
+      load();
+    } catch {
+      setListError("We couldn't delete that package. Please try again.");
+    }
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-      <div className="space-y-3">
-        {packages.length === 0 && (
-          <p className="text-sm text-muted">No packages yet. Add your first one.</p>
+    <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <section aria-labelledby="your-packages" className="min-w-0 space-y-4">
+        <h2 id="your-packages" className="type-h3">
+          Your packages
+        </h2>
+        <ErrorText message={listError} />
+        {packages === null && !listError && <Loading />}
+        {packages?.length === 0 && (
+          <EmptyState
+            icon={Tag}
+            title="No packages yet"
+            text="Add at least one package so clients can see your prices and book you."
+          />
         )}
-        {packages.map((pkg) => (
-          <Card
-            key={pkg.id}
-            className={`flex flex-wrap items-start gap-4 ${pkg.is_active ? "" : "opacity-60"}`}
-          >
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-semibold">{pkg.title}</h3>
-                {pkg.category_name && <Badge tone="brand">{pkg.category_name}</Badge>}
-                {!pkg.is_active && <Badge>Hidden</Badge>}
-              </div>
-              <p className="mt-1 text-sm text-muted">{pkg.description}</p>
-            </div>
-            <p className="font-bold">
-              {formatNPR(pkg.price_npr)}{" "}
-              <span className="text-sm font-normal text-muted">{RATE_LABEL[pkg.rate_type]}</span>
-            </p>
-            <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => toggleActive(pkg)}>
-                {pkg.is_active ? "Hide" : "Show"}
-              </Button>
-              <Button variant="danger" onClick={() => remove(pkg)}>
-                Delete
-              </Button>
-            </div>
-          </Card>
-        ))}
-      </div>
-      <Card>
-        <form className="space-y-3" onSubmit={add}>
-          <h2 className="font-semibold">Add a package</h2>
-          <Field label="Title">
+        {packages && packages.length > 0 && (
+          <ul className="divide-y divide-line rounded-md border border-line bg-surface">
+            {packages.map((pkg) => (
+              <li key={pkg.id} className="flex flex-wrap items-start gap-4 p-5">
+                <div className="min-w-0 flex-1 basis-56">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="type-h4">{pkg.title}</h3>
+                    {!pkg.is_active && <Badge icon={EyeOff}>Hidden from clients</Badge>}
+                  </div>
+                  {pkg.category_name && (
+                    <p className="type-body-sm text-muted">{pkg.category_name}</p>
+                  )}
+                  {pkg.description && <p className="type-body mt-1">{pkg.description}</p>}
+                </div>
+                <Price amount={pkg.price_npr} rate={pkg.rate_type} />
+                <div className="flex w-full gap-2 sm:w-auto">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={pkg.is_active ? EyeOff : Eye}
+                    onClick={() => toggleActive(pkg)}
+                  >
+                    {pkg.is_active ? "Hide" : "Show"}
+                  </Button>
+                  <Button variant="danger" size="sm" icon={Trash2} onClick={() => setDeleting(pkg)}>
+                    Delete
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <Card className="lg:self-start">
+        <form className="space-y-4" onSubmit={add}>
+          <h2 className="type-h3">Add a package</h2>
+          <Field label="Title" required hint="For example: Full-day wedding" error={errors.title}>
             <Input
               required
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="e.g. Full-day wedding"
             />
           </Field>
-          <Field label="What's included">
+          <Field
+            label="What's included"
+            hint="Hours, number of photos, editing, delivery time."
+            error={errors.description}
+          >
             <Textarea
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
             />
           </Field>
-          <Field label="Shoot type">
+          <Field label="Shoot type" error={errors.category}>
             <Select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
             >
-              <option value="">Any</option>
+              <option value="">Any shoot type</option>
               {categories.map((category) => (
                 <option key={category.id} value={category.slug}>
                   {category.name}
@@ -132,16 +182,17 @@ export function PackagesEditor({
             </Select>
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Price (NPR)">
+            <Field label="Price in NPR" required error={errors.price_npr}>
               <Input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 required
                 value={form.price_npr}
                 onChange={(e) => setForm({ ...form, price_npr: e.target.value })}
               />
             </Field>
-            <Field label="Charged">
+            <Field label="Charged" error={errors.rate_type}>
               <Select
                 value={form.rate_type}
                 onChange={(e) => setForm({ ...form, rate_type: e.target.value as RateType })}
@@ -154,10 +205,21 @@ export function PackagesEditor({
               </Select>
             </Field>
           </div>
-          <ErrorText message={error} />
-          <Button className="w-full">Add package</Button>
+          <ErrorText message={errors.form} />
+          <Button type="submit" icon={PackagePlus} className="w-full" loading={busy}>
+            Add package
+          </Button>
         </form>
       </Card>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title={`Delete “${deleting?.title ?? ""}”?`}
+        body="Clients can no longer book it. Bookings already made with this package keep their details. To keep it for later, hide it instead."
+        confirmLabel="Delete package"
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => deleting && remove(deleting)}
+      />
     </div>
   );
 }

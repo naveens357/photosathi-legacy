@@ -3,42 +3,73 @@
  * Portfolio manager: albums by shoot type, photo uploads (compressed by the
  * server, D-006) and YouTube/Vimeo links (D-008).
  */
-import { useEffect, useState } from "react";
+import { FolderPlus, ImagePlus, Images, Link2, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
-import { Badge, Button, Card, ErrorText, Field, Input, Select } from "@/components/ui";
-import { api, ApiError, mediaUrl } from "@/lib/api";
+import { ConfirmDialog } from "@/components/Dialog";
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  ErrorText,
+  Field,
+  Input,
+  Loading,
+  Select,
+} from "@/components/ui";
+import { api, ApiError, fieldErrors, mediaUrl } from "@/lib/api";
 import type { Album, Category, Paginated } from "@/lib/types";
 
+type Pending = { path: string; title: string; body: string; label: string } | null;
+
 /** One album: upload photos, add a video, delete items. */
-function AlbumEditor({ album, onChange }: { album: Album; onChange: () => void }) {
-  const [uploading, setUploading] = useState<string | null>(null);
+function AlbumEditor({
+  album,
+  onChange,
+  confirm,
+}: {
+  album: Album;
+  onChange: () => void;
+  confirm: (pending: Pending) => void;
+}) {
+  const [progress, setProgress] = useState<string | null>(null);
+  const [failures, setFailures] = useState<string[]>([]);
   const [videoUrl, setVideoUrl] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [videoError, setVideoError] = useState<string | null>(null);
+  const [addingVideo, setAddingVideo] = useState(false);
 
   async function upload(files: FileList | null) {
     if (!files?.length) return;
-    setError(null);
+    setFailures([]);
     const list = Array.from(files);
+    const failed: string[] = [];
     // One at a time: each photo is compressed on the server (D-006), and
-    // sequential uploads keep mobile connections from timing out.
+    // sequential uploads keep slow mobile connections from timing out.
     for (const [index, file] of list.entries()) {
-      setUploading(`Uploading ${index + 1} of ${list.length}…`);
+      setProgress(`Uploading ${index + 1} of ${list.length}…`);
       const form = new FormData();
       form.append("album", String(album.id));
       form.append("file", file);
       try {
         await api("/api/v1/creators/me/photos/", { method: "POST", body: form });
       } catch (err) {
-        setError(`${file.name}: ${err instanceof ApiError ? err.message : "upload failed"}`);
+        const reason =
+          err instanceof ApiError
+            ? err.message.replace(/^file: /, "")
+            : "check your connection and try again";
+        failed.push(`${file.name}: ${reason}`);
       }
     }
-    setUploading(null);
+    setProgress(null);
+    setFailures(failed);
     onChange();
   }
 
   async function addVideo(event: React.FormEvent) {
     event.preventDefault();
-    setError(null);
+    setAddingVideo(true);
+    setVideoError(null);
     try {
       await api("/api/v1/creators/me/videos/", {
         method: "POST",
@@ -47,122 +78,182 @@ function AlbumEditor({ album, onChange }: { album: Album; onChange: () => void }
       setVideoUrl("");
       onChange();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not add the video.");
+      setVideoError(fieldErrors(err).url ?? fieldErrors(err).form ?? "We couldn't add that video.");
+    } finally {
+      setAddingVideo(false);
     }
   }
 
-  async function remove(path: string, label: string) {
-    if (!window.confirm(`Delete this ${label}?`)) return;
-    await api(path, { method: "DELETE" });
-    onChange();
-  }
-
   return (
-    <Card className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h3 className="font-semibold">{album.title}</h3>
-          {album.category_name && <Badge tone="brand">{album.category_name}</Badge>}
+    <Card className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="type-h3">{album.title}</h3>
+          <p className="type-body-sm text-muted">
+            {album.category_name ?? "Mixed work"} · {album.photos.length} photo
+            {album.photos.length === 1 ? "" : "s"} · {album.videos.length} video
+            {album.videos.length === 1 ? "" : "s"}
+          </p>
         </div>
         <Button
           variant="danger"
+          size="sm"
+          icon={Trash2}
           onClick={() =>
-            remove(`/api/v1/creators/me/albums/${album.id}/`, "album and everything in it")
+            confirm({
+              path: `/api/v1/creators/me/albums/${album.id}/`,
+              title: `Delete the album “${album.title}”?`,
+              body: `Its ${album.photos.length} photos and ${album.videos.length} video links are removed from your profile and from our server. Keep your own copies of the originals.`,
+              label: "Delete album",
+            })
           }
         >
           Delete album
         </Button>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
         {album.photos.map((photo) => (
-          <div
+          <li
             key={photo.id}
-            className="group relative aspect-square overflow-hidden rounded-lg bg-stone-100"
+            className="relative aspect-square overflow-hidden rounded-sm bg-sunken"
           >
             <img
               src={mediaUrl(photo.thumbnail) ?? ""}
               alt=""
               className="h-full w-full object-cover"
             />
+            {/* Always visible, not hover-only, so it works on touch screens. */}
             <button
-              onClick={() => remove(`/api/v1/creators/me/photos/${photo.id}/`, "photo")}
-              className="absolute right-1 top-1 hidden rounded bg-black/70 px-1.5 text-xs text-white group-hover:block"
+              onClick={() =>
+                confirm({
+                  path: `/api/v1/creators/me/photos/${photo.id}/`,
+                  title: "Delete this photo?",
+                  body: "It's removed from your portfolio and from our server.",
+                  label: "Delete photo",
+                })
+              }
+              className="absolute right-1 top-1 grid h-8 w-8 place-items-center rounded-full bg-surface/90 text-ink shadow-sm hover:bg-danger-bg hover:text-danger-text"
+              aria-label="Delete photo"
             >
-              Delete
+              <X className="h-4 w-4" aria-hidden />
             </button>
-          </div>
+          </li>
         ))}
-        <label className="grid aspect-square cursor-pointer place-items-center rounded-lg border-2 border-dashed border-line text-center text-xs text-muted hover:border-brand-500">
-          <span>{uploading ?? "+ Add photos"}</span>
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            className="sr-only"
-            disabled={!!uploading}
-            onChange={(e) => upload(e.target.files)}
-          />
-        </label>
-      </div>
-      <p className="text-xs text-muted">
-        JPEG, PNG or WebP up to 25 MB. We resize to 2048 px WebP and remove location data from
-        photos.
+        <li>
+          <label className="type-body-sm flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-sm border-2 border-dashed border-line-strong p-2 text-center text-muted hover:border-brand hover:text-brand-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--focus)]">
+            <ImagePlus className="h-5 w-5" aria-hidden />
+            <span aria-live="polite">{progress ?? "Add photos"}</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              className="sr-only"
+              disabled={!!progress}
+              onChange={(e) => {
+                upload(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </li>
+      </ul>
+      <p className="type-body-sm text-muted">
+        JPEG, PNG or WebP up to 25 MB each. We resize photos for fast loading and remove location
+        data. Keep your originals: we don&apos;t store them.
       </p>
-
-      {album.videos.length > 0 && (
-        <ul className="space-y-1 text-sm">
-          {album.videos.map((video) => (
-            <li key={video.id} className="flex items-center justify-between gap-2">
-              <a
-                href={video.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="truncate text-brand-600 hover:underline"
-              >
-                {video.url}
-              </a>
-              <button
-                onClick={() => remove(`/api/v1/creators/me/videos/${video.id}/`, "video")}
-                className="text-xs text-red-700 hover:underline"
-              >
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
+      {failures.length > 0 && (
+        <Alert tone="danger" title="Some photos weren't uploaded">
+          <ul className="list-disc pl-4">
+            {failures.map((failure) => (
+              <li key={failure}>{failure}</li>
+            ))}
+          </ul>
+          <p className="mt-1">The other photos are saved.</p>
+        </Alert>
       )}
-      <form onSubmit={addVideo} className="flex gap-2">
-        <Input
-          type="url"
-          required
-          value={videoUrl}
-          onChange={(e) => setVideoUrl(e.target.value)}
-          placeholder="YouTube or Vimeo link"
-          aria-label="Video link"
-        />
-        <Button variant="secondary">Add video</Button>
-      </form>
-      <ErrorText message={error} />
+
+      <div className="space-y-3 border-t border-line pt-4">
+        <h4 className="type-body-sm font-semibold">Videos</h4>
+        {album.videos.length > 0 && (
+          <ul className="space-y-1">
+            {album.videos.map((video) => (
+              <li key={video.id} className="type-body-sm flex items-center justify-between gap-2">
+                <a
+                  href={video.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-w-0 truncate text-brand-text hover:underline"
+                >
+                  {video.title || video.url}
+                </a>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    confirm({
+                      path: `/api/v1/creators/me/videos/${video.id}/`,
+                      title: "Remove this video?",
+                      body: "The link is removed from your portfolio. The video itself stays on YouTube or Vimeo.",
+                      label: "Remove video",
+                    })
+                  }
+                >
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form onSubmit={addVideo} className="flex flex-wrap items-start gap-2">
+          <div className="min-w-56 flex-1">
+            <Field label="YouTube or Vimeo link" error={videoError}>
+              <Input
+                type="url"
+                required
+                value={videoUrl}
+                onChange={(e) => setVideoUrl(e.target.value)}
+              />
+            </Field>
+          </div>
+          <Button
+            type="submit"
+            variant="secondary"
+            icon={Link2}
+            loading={addingVideo}
+            className="mt-7"
+          >
+            Add video
+          </Button>
+        </form>
+      </div>
     </Card>
   );
 }
 
 export function PortfolioEditor({ categories }: { categories: Category[] }) {
-  const [albums, setAlbums] = useState<Album[]>([]);
+  const [albums, setAlbums] = useState<Album[] | null>(null);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<Pending>(null);
 
-  const load = () =>
-    api<Paginated<Album>>("/api/v1/creators/me/albums/").then((page) => setAlbums(page.results));
+  const load = useCallback(
+    () =>
+      api<Paginated<Album>>("/api/v1/creators/me/albums/")
+        .then((page) => setAlbums(page.results))
+        .catch(() => setErrors({ form: "We couldn't load your albums. Refresh to try again." })),
+    [],
+  );
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
   async function create(event: React.FormEvent) {
     event.preventDefault();
-    setError(null);
+    setBusy(true);
+    setErrors({});
     try {
       await api("/api/v1/creators/me/albums/", {
         method: "POST",
@@ -172,26 +263,39 @@ export function PortfolioEditor({ categories }: { categories: Category[] }) {
       setCategory("");
       load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not create the album.");
+      setErrors(fieldErrors(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!pending) return;
+    const { path } = pending;
+    setPending(null);
+    try {
+      await api(path, { method: "DELETE" });
+    } finally {
+      load();
     }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Card>
-        <form className="flex flex-wrap items-end gap-3" onSubmit={create}>
-          <div className="min-w-48 flex-1">
-            <Field label="New album">
-              <Input
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Weddings 2026"
-              />
+        <form className="flex flex-wrap items-start gap-4" onSubmit={create}>
+          <div className="min-w-56 flex-1">
+            <Field
+              label="New album name"
+              required
+              hint="For example: Weddings 2026"
+              error={errors.title}
+            >
+              <Input required value={title} onChange={(e) => setTitle(e.target.value)} />
             </Field>
           </div>
           <div className="min-w-48">
-            <Field label="Shoot type">
+            <Field label="Shoot type" error={errors.category}>
               <Select value={category} onChange={(e) => setCategory(e.target.value)}>
                 <option value="">Mixed</option>
                 {categories.map((item) => (
@@ -202,14 +306,33 @@ export function PortfolioEditor({ categories }: { categories: Category[] }) {
               </Select>
             </Field>
           </div>
-          <Button>Create album</Button>
+          <Button type="submit" icon={FolderPlus} loading={busy} className="mt-7">
+            Create album
+          </Button>
         </form>
-        <ErrorText message={error} />
+        <div className="mt-3">
+          <ErrorText message={errors.form} />
+        </div>
       </Card>
-      {albums.length === 0 && <p className="text-sm text-muted">No albums yet.</p>}
-      {albums.map((album) => (
-        <AlbumEditor key={album.id} album={album} onChange={load} />
+      {albums === null && !errors.form && <Loading />}
+      {albums?.length === 0 && (
+        <EmptyState
+          icon={Images}
+          title="No albums yet"
+          text="Create an album for each type of shoot, then add your best photos and videos."
+        />
+      )}
+      {albums?.map((album) => (
+        <AlbumEditor key={album.id} album={album} onChange={load} confirm={setPending} />
       ))}
+      <ConfirmDialog
+        open={pending !== null}
+        title={pending?.title ?? ""}
+        body={pending?.body ?? ""}
+        confirmLabel={pending?.label ?? "Delete"}
+        onCancel={() => setPending(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

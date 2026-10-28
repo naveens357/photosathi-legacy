@@ -5,12 +5,13 @@
  * History loads over REST; new messages arrive over a WebSocket. If the
  * socket is down, sending falls back to REST so no message is lost.
  */
+import { ArrowLeft, Send, Wifi, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { RequireUser } from "@/components/RequireUser";
-import { Button, Container, Input } from "@/components/ui";
+import { Button, Container, ErrorText, Input, Loading } from "@/components/ui";
 import { api, API_URL, ensureFreshToken } from "@/lib/api";
 import { formatDate, formatTime, initials } from "@/lib/format";
 import type { Conversation, Message, User } from "@/lib/types";
@@ -73,6 +74,7 @@ function Inbox({ user }: { user: User }) {
   const [conversations, setConversations] = useState<Conversation[] | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
+  const [sendError, setSendError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const loadInbox = useCallback(() => {
@@ -109,14 +111,21 @@ function Inbox({ user }: { user: User }) {
     const body = draft.trim();
     if (!body || !selected) return;
     setDraft("");
+    setSendError(null);
     if (!send(body)) {
       // Socket down: save over REST instead.
-      const saved = await api<Message>(`/api/v1/conversations/${selected}/messages/`, {
-        method: "POST",
-        body: { body },
-      });
-      setMessages((current) => [...current, saved]);
-      loadInbox();
+      try {
+        const saved = await api<Message>(`/api/v1/conversations/${selected}/messages/`, {
+          method: "POST",
+          body: { body },
+        });
+        setMessages((current) => [...current, saved]);
+        loadInbox();
+      } catch {
+        // Give the text back so nothing typed is lost (playbook §9).
+        setDraft(body);
+        setSendError("Your message wasn't sent. Check your connection and press Send again.");
+      }
     }
   }
 
@@ -124,41 +133,53 @@ function Inbox({ user }: { user: User }) {
 
   return (
     <Container className="py-8">
-      <h1 className="mb-4 text-2xl font-bold">Messages</h1>
-      <div className="grid h-[70vh] overflow-hidden rounded-xl border border-line bg-white md:grid-cols-[300px_1fr]">
-        <ul className="overflow-y-auto border-r border-line">
+      <h1 className="type-h1 mb-6">Messages</h1>
+      <div className="grid h-[calc(100dvh-14rem)] min-h-[28rem] overflow-hidden rounded-md border border-line bg-surface md:grid-cols-[300px_1fr]">
+        {/* On phones the inbox and the open chat take turns (playbook §5). */}
+        <ul
+          aria-label="Conversations"
+          className={`overflow-y-auto border-line md:block md:border-r ${active ? "hidden" : "block"}`}
+        >
+          {conversations === null && (
+            <li>
+              <Loading />
+            </li>
+          )}
           {conversations?.length === 0 && (
-            <li className="p-6 text-sm text-muted">
-              No conversations yet.
-              {user.role === "client" && (
-                <>
-                  {" "}
-                  Open a creator&apos;s profile and press <strong>Message</strong>.
-                </>
-              )}
+            <li className="p-6">
+              <p className="type-body font-semibold">No conversations yet</p>
+              <p className="type-body-sm mt-1 text-muted">
+                {user.role === "client"
+                  ? "Open a creator's profile and press Message to ask a question."
+                  : "When a client messages you, the conversation appears here."}
+              </p>
             </li>
           )}
           {conversations?.map((conversation) => (
             <li key={conversation.id}>
               <button
                 onClick={() => router.replace(`/messages?c=${conversation.id}`)}
-                className={`flex w-full items-center gap-3 border-b border-line p-3 text-left ${
-                  conversation.id === selected ? "bg-brand-50" : "hover:bg-stone-50"
+                aria-current={conversation.id === selected ? "true" : undefined}
+                className={`flex w-full items-center gap-3 border-b border-line p-4 text-left ${
+                  conversation.id === selected ? "bg-brand-soft" : "hover:bg-sunken"
                 }`}
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-600">
+                <span className="type-body-sm grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sunken font-semibold">
                   {initials(conversation.other_party.name)}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex justify-between gap-2">
-                    <span className="truncate font-medium">{conversation.other_party.name}</span>
+                    <span className="type-body truncate font-semibold">
+                      {conversation.other_party.name}
+                    </span>
                     {conversation.unread_count > 0 && (
-                      <span className="rounded-full bg-brand-500 px-2 text-xs text-white">
+                      <span className="type-body-sm rounded-full bg-brand px-2 font-semibold text-on-brand">
                         {conversation.unread_count}
+                        <span className="sr-only"> unread</span>
                       </span>
                     )}
                   </span>
-                  <span className="block truncate text-sm text-muted">
+                  <span className="type-body-sm block truncate text-muted">
                     {conversation.last_message?.body ?? "No messages yet"}
                   </span>
                 </span>
@@ -167,37 +188,44 @@ function Inbox({ user }: { user: User }) {
           ))}
         </ul>
 
-        <section className="flex min-h-0 flex-col">
+        <section className={`min-h-0 flex-col ${active ? "flex" : "hidden md:flex"}`}>
           {!active ? (
-            <p className="m-auto p-6 text-sm text-muted">Choose a conversation.</p>
+            <p className="type-body m-auto p-6 text-muted">Choose a conversation to read it.</p>
           ) : (
             <>
-              <header className="flex items-center justify-between border-b border-line p-3">
-                <div>
-                  <p className="font-semibold">{active.other_party.name}</p>
+              <header className="flex items-center gap-3 border-b border-line px-3 py-2">
+                <button
+                  onClick={() => router.replace("/messages")}
+                  className="grid h-10 w-10 place-items-center rounded-sm hover:bg-sunken md:hidden"
+                  aria-label="Back to conversations"
+                >
+                  <ArrowLeft className="h-5 w-5" aria-hidden />
+                </button>
+                <div className="min-w-0 flex-1">
+                  <p className="type-body truncate font-semibold">{active.other_party.name}</p>
                   {active.other_party.creator_profile_id && (
                     <Link
                       href={`/creators/${active.other_party.creator_profile_id}`}
-                      className="text-xs text-brand-600 hover:underline"
+                      className="type-body-sm text-brand-text hover:underline"
                     >
                       View profile
                     </Link>
                   )}
                 </div>
-                <span className="flex items-center gap-1.5 text-xs text-muted">
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      state === "live"
-                        ? "bg-emerald-500"
-                        : state === "connecting"
-                          ? "bg-amber-400"
-                          : "bg-stone-300"
-                    }`}
-                  />
-                  {state === "live" ? "Live" : state === "connecting" ? "Connecting…" : "Offline"}
+                <span className="type-body-sm flex items-center gap-1.5 text-muted" role="status">
+                  {state === "live" ? (
+                    <Wifi className="h-4 w-4 text-success-text" aria-hidden />
+                  ) : (
+                    <WifiOff className="h-4 w-4" aria-hidden />
+                  )}
+                  {state === "live"
+                    ? "Live"
+                    : state === "connecting"
+                      ? "Connecting…"
+                      : "Reconnecting…"}
                 </span>
               </header>
-              <div className="flex-1 space-y-2 overflow-y-auto bg-paper p-4">
+              <div className="flex-1 space-y-2 overflow-y-auto bg-page p-4" aria-live="polite">
                 {messages.map((message, index) => {
                   const mine = message.sender === user.id;
                   const newDay =
@@ -206,19 +234,22 @@ function Inbox({ user }: { user: User }) {
                   return (
                     <div key={message.id}>
                       {newDay && (
-                        <p className="my-3 text-center text-xs text-muted">
+                        <p className="type-body-sm my-3 text-center text-muted">
                           {formatDate(message.created_at)}
                         </p>
                       )}
                       <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                         <div
-                          className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${
-                            mine ? "bg-brand-500 text-white" : "border border-line bg-white"
+                          className={`type-body max-w-[80%] rounded-lg px-3.5 py-2 ${
+                            mine ? "bg-brand text-on-brand" : "border border-line bg-surface"
                           }`}
                         >
-                          <p className="whitespace-pre-line">{message.body}</p>
+                          <span className="sr-only">
+                            {mine ? "You" : active.other_party.name}:{" "}
+                          </span>
+                          <p className="whitespace-pre-line break-words">{message.body}</p>
                           <p
-                            className={`mt-0.5 text-right text-[10px] ${mine ? "text-white/70" : "text-muted"}`}
+                            className={`type-caption mt-0.5 text-right ${mine ? "opacity-80" : "text-muted"}`}
                           >
                             {formatTime(message.created_at)}
                           </p>
@@ -229,15 +260,24 @@ function Inbox({ user }: { user: User }) {
                 })}
                 <div ref={bottomRef} />
               </div>
-              <form onSubmit={submit} className="flex gap-2 border-t border-line p-3">
-                <Input
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Write a message…"
-                  maxLength={2000}
-                  aria-label="Message"
-                />
-                <Button disabled={!draft.trim()}>Send</Button>
+              <form onSubmit={submit} className="space-y-2 border-t border-line p-3">
+                <ErrorText message={sendError} />
+                <div className="flex gap-2">
+                  <label htmlFor="chat-input" className="sr-only">
+                    Message {active.other_party.name}
+                  </label>
+                  <Input
+                    id="chat-input"
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder="Write a message"
+                    maxLength={2000}
+                    autoComplete="off"
+                  />
+                  <Button type="submit" icon={Send} disabled={!draft.trim()}>
+                    Send
+                  </Button>
+                </div>
               </form>
             </>
           )}
@@ -249,7 +289,7 @@ function Inbox({ user }: { user: User }) {
 
 export default function MessagesPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<Loading />}>
       <RequireUser>{(user) => <Inbox user={user} />}</RequireUser>
     </Suspense>
   );

@@ -3,11 +3,19 @@
  * "My studio": where a creator edits their profile, packages and
  * portfolio (README §3, MVP items 2-4).
  */
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { ExternalLink, WifiOff } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
 import { RequireUser } from "@/components/RequireUser";
-import { Container } from "@/components/ui";
+import {
+  Alert,
+  Button,
+  ButtonLink,
+  Container,
+  EmptyState,
+  Loading,
+  PageHeader,
+} from "@/components/ui";
 import { api } from "@/lib/api";
 import type { Category, Choices, CreatorProfile } from "@/lib/types";
 
@@ -22,45 +30,72 @@ function Studio() {
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [choices, setChoices] = useState<Choices | null>(null);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    api<CreatorProfile>("/api/v1/creators/me/").then(setProfile);
-    api<Category[]>("/api/v1/categories/").then(setCategories);
-    api<Choices>("/api/v1/choices/").then(setChoices);
+  const load = useCallback(() => {
+    setFailed(false);
+    Promise.all([
+      api<CreatorProfile>("/api/v1/creators/me/"),
+      api<Category[]>("/api/v1/categories/"),
+      api<Choices>("/api/v1/choices/"),
+    ])
+      .then(([me, cats, lists]) => {
+        setProfile(me);
+        setCategories(cats);
+        setChoices(lists);
+      })
+      .catch(() => setFailed(true));
   }, []);
+  useEffect(load, [load]);
 
-  if (!profile || !choices)
-    return <Container className="py-16 text-center text-muted">Loading…</Container>;
+  if (failed) {
+    return (
+      <Container className="py-16">
+        <EmptyState
+          icon={WifiOff}
+          title="We couldn't load your studio"
+          text="Check your connection and try again. Nothing you saved earlier is lost."
+          action={<Button onClick={load}>Try again</Button>}
+        />
+      </Container>
+    );
+  }
+  if (!profile || !choices) return <Loading />;
 
-  const incomplete = !profile.bio || !profile.district || profile.specialisations.length === 0;
+  const missing = [
+    !profile.bio && "a bio",
+    !profile.district && "your district",
+    profile.specialisations.length === 0 && "at least one specialisation",
+  ].filter(Boolean);
 
   return (
     <Container className="py-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">My studio</h1>
-          <p className="text-sm text-muted">What clients see on your public profile.</p>
+      <PageHeader
+        title="My studio"
+        description="Everything here appears on your public profile."
+        actions={
+          <ButtonLink href={`/creators/${profile.id}`} variant="secondary" icon={ExternalLink}>
+            View public profile
+          </ButtonLink>
+        }
+      />
+      {missing.length > 0 && (
+        <div className="mb-6">
+          <Alert tone="warning" title="Finish your profile so clients can find you">
+            Add {missing.join(", ")}. Search filters use these details.
+          </Alert>
         </div>
-        <Link
-          href={`/creators/${profile.id}`}
-          className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium hover:bg-stone-50"
-        >
-          View public profile →
-        </Link>
-      </div>
-      {incomplete && (
-        <p className="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Add a bio, district and at least one specialisation so clients can find you in search.
-        </p>
       )}
-      <div className="mb-6 flex gap-2 border-b border-line">
+      <div className="mb-8 flex gap-1 overflow-x-auto border-b border-line" role="tablist">
         {TABS.map((name) => (
           <button
             key={name}
+            role="tab"
+            aria-selected={tab === name}
             onClick={() => setTab(name)}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${
+            className={`type-body -mb-px h-11 shrink-0 border-b-2 px-4 font-semibold ${
               tab === name
-                ? "border-brand-500 text-brand-600"
+                ? "border-brand text-brand-text"
                 : "border-transparent text-muted hover:text-ink"
             }`}
           >
@@ -68,16 +103,18 @@ function Studio() {
           </button>
         ))}
       </div>
-      {tab === "Profile" && (
-        <ProfileEditor
-          profile={profile}
-          categories={categories}
-          choices={choices}
-          onSaved={setProfile}
-        />
-      )}
-      {tab === "Packages" && <PackagesEditor categories={categories} choices={choices} />}
-      {tab === "Portfolio" && <PortfolioEditor categories={categories} />}
+      <div role="tabpanel">
+        {tab === "Profile" && (
+          <ProfileEditor
+            profile={profile}
+            categories={categories}
+            choices={choices}
+            onSaved={setProfile}
+          />
+        )}
+        {tab === "Packages" && <PackagesEditor categories={categories} choices={choices} />}
+        {tab === "Portfolio" && <PortfolioEditor categories={categories} />}
+      </div>
     </Container>
   );
 }

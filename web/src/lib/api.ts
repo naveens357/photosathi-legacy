@@ -75,6 +75,27 @@ export function errorText(data: unknown): string {
   return String(data);
 }
 
+/**
+ * Split a DRF error into per-field messages, so each error can be shown
+ * next to its field (playbook §8). Anything not tied to a field goes
+ * under `form`.
+ */
+export function fieldErrors(error: unknown): Record<string, string> {
+  if (!(error instanceof ApiError)) {
+    return { form: "We couldn't reach PhotoSathi. Check your connection and try again." };
+  }
+  const data = error.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { form: errorText(data) || error.message };
+  }
+  const result: Record<string, string> = {};
+  for (const [field, value] of Object.entries(data as Record<string, unknown>)) {
+    const key = field === "detail" || field === "non_field_errors" ? "form" : field;
+    result[key] = errorText(value);
+  }
+  return result;
+}
+
 /** Turn a stored-file path like `/media/x.webp` into a full URL. */
 export function mediaUrl(path: string | null | undefined): string | null {
   if (!path) return null;

@@ -1,13 +1,15 @@
 "use client";
 /**
- * The interactive side of a profile: Message, Book (request form) and
+ * The interactive side of a profile: Request a booking, Message and
  * Report. What's shown depends on who is signed in.
  */
-import Link from "next/link";
+import { CalendarPlus, Flag, LogIn, MessageSquare } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Dialog } from "@/components/Dialog";
 import {
+  Alert,
   Button,
   ButtonLink,
   ErrorText,
@@ -17,7 +19,7 @@ import {
   SuccessText,
   Textarea,
 } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { api, fieldErrors } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatNPR, RATE_LABEL, tomorrowISO } from "@/lib/format";
 import type { Booking, Choices, Conversation, CreatorDetail } from "@/lib/types";
@@ -30,68 +32,93 @@ const REASONS = [
   ["other", "Something else"],
 ];
 
-/** Small "Report" link + form for a creator or a review (D-020). */
-function ReportForm({ target }: { target: { creator: number } | { review: number } }) {
+/** "Report" link that opens a short form in a dialog (D-020). */
+function ReportButton({
+  target,
+  label,
+}: {
+  target: { creator: number } | { review: number };
+  label: string;
+}) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("fake");
   const [details, setDetails] = useState("");
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   if (!user) return null;
-  if (done) return <span className="text-xs text-muted">Reported. Thank you.</span>;
-  if (!open) {
-    return (
+  return (
+    <>
       <button
         onClick={() => setOpen(true)}
-        className="text-xs text-muted hover:text-red-700 hover:underline"
+        className="type-body-sm inline-flex min-h-8 items-center gap-1 text-muted hover:text-danger-text hover:underline"
       >
-        Report
+        <Flag className="h-3.5 w-3.5" aria-hidden />
+        {done ? "Reported" : label}
       </button>
-    );
-  }
-  return (
-    <form
-      className="w-full space-y-2 rounded-lg border border-line p-3"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        try {
-          await api("/api/v1/reports/", { method: "POST", body: { ...target, reason, details } });
-          setDone(true);
-        } catch (err) {
-          setError(err instanceof Error ? err.message : "Could not send report.");
-        }
-      }}
-    >
-      <Select value={reason} onChange={(e) => setReason(e.target.value)} aria-label="Reason">
-        {REASONS.map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </Select>
-      <Textarea
-        rows={2}
-        value={details}
-        onChange={(e) => setDetails(e.target.value)}
-        placeholder="What happened? (optional)"
-      />
-      <ErrorText message={error} />
-      <div className="flex gap-2">
-        <Button type="submit" variant="danger">
-          Send report
-        </Button>
-        <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-          Cancel
-        </Button>
-      </div>
-    </form>
+      <Dialog open={open} onClose={() => setOpen(false)} title={label}>
+        {done ? (
+          <SuccessText message="Thanks. A PhotoSathi admin will look at this report. We don't share your name with the person you reported." />
+        ) : (
+          <form
+            className="space-y-4"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              setBusy(true);
+              setError(null);
+              try {
+                await api("/api/v1/reports/", {
+                  method: "POST",
+                  body: { ...target, reason, details },
+                });
+                setDone(true);
+              } catch (err) {
+                setError(fieldErrors(err).form ?? "We couldn't send the report. Please try again.");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <Field label="What's wrong?">
+              <Select value={reason} onChange={(e) => setReason(e.target.value)}>
+                {REASONS.map(([value, text]) => (
+                  <option key={value} value={value}>
+                    {text}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Details" hint="Optional. What happened, and where?">
+              <Textarea rows={3} value={details} onChange={(e) => setDetails(e.target.value)} />
+            </Field>
+            <ErrorText message={error} />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="danger" loading={busy}>
+                Send report
+              </Button>
+            </div>
+          </form>
+        )}
+      </Dialog>
+    </>
   );
 }
 
 /** Booking request form for clients (README §3, booking flow). */
-function BookingForm({ creator, choices }: { creator: CreatorDetail; choices: Choices | null }) {
+function BookingForm({
+  creator,
+  choices,
+  onCancel,
+}: {
+  creator: CreatorDetail;
+  choices: Choices | null;
+  onCancel: () => void;
+}) {
   const router = useRouter();
   const [packageId, setPackageId] = useState(String(creator.packages[0]?.id ?? ""));
   const [eventDate, setEventDate] = useState("");
@@ -99,18 +126,18 @@ function BookingForm({ creator, choices }: { creator: CreatorDetail; choices: Ch
   const [location, setLocation] = useState("");
   const [details, setDetails] = useState("");
   const [offer, setOffer] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
 
   const chosen = creator.packages.find((pkg) => String(pkg.id) === packageId);
 
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={async (event) => {
         event.preventDefault();
         setSending(true);
-        setError(null);
+        setErrors({});
         try {
           const booking = await api<Booking>("/api/v1/bookings/", {
             method: "POST",
@@ -126,22 +153,23 @@ function BookingForm({ creator, choices }: { creator: CreatorDetail; choices: Ch
           });
           router.push(`/bookings/${booking.id}`);
         } catch (err) {
-          setError(err instanceof ApiError ? err.message : "Could not send the request.");
+          // Keep everything typed so far; show each error by its field.
+          setErrors(fieldErrors(err));
           setSending(false);
         }
       }}
     >
-      <Field label="Package">
+      <Field label="Package" error={errors.package}>
         <Select value={packageId} onChange={(e) => setPackageId(e.target.value)}>
           {creator.packages.map((pkg) => (
             <option key={pkg.id} value={pkg.id}>
               {pkg.title}: {formatNPR(pkg.price_npr)} {RATE_LABEL[pkg.rate_type]}
             </option>
           ))}
-          <option value="">Custom request (offer your own price)</option>
+          <option value="">Custom request</option>
         </Select>
       </Field>
-      <Field label="Shoot date">
+      <Field label="Shoot date" required error={errors.event_date}>
         <Input
           type="date"
           required
@@ -150,11 +178,11 @@ function BookingForm({ creator, choices }: { creator: CreatorDetail; choices: Ch
           onChange={(e) => setEventDate(e.target.value)}
         />
       </Field>
-      <Field label="District">
+      <Field label="District" required error={errors.event_district}>
         <Select value={district} onChange={(e) => setDistrict(e.target.value)}>
           {choices &&
             Object.entries(choices.districts).map(([province, districts]) => (
-              <optgroup key={province} label={province}>
+              <optgroup key={province} label={`${province} Province`}>
                 {districts.map((name) => (
                   <option key={name}>{name}</option>
                 ))}
@@ -162,50 +190,55 @@ function BookingForm({ creator, choices }: { creator: CreatorDetail; choices: Ch
             ))}
         </Select>
       </Field>
-      <Field label="Venue / address">
-        <Input
-          required
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          placeholder="e.g. Hotel Barahi, Lakeside"
-        />
-      </Field>
-      <Field label="Details">
-        <Textarea
-          rows={3}
-          value={details}
-          onChange={(e) => setDetails(e.target.value)}
-          placeholder="Event type, hours, number of guests…"
-        />
+      <Field
+        label="Venue or address"
+        required
+        hint="For example: Hotel Barahi, Lakeside"
+        error={errors.event_location}
+      >
+        <Input required value={location} onChange={(e) => setLocation(e.target.value)} />
       </Field>
       <Field
-        label="Your offer (NPR)"
+        label="Details"
+        hint="Type of event, hours needed, number of guests."
+        error={errors.details}
+      >
+        <Textarea rows={3} value={details} onChange={(e) => setDetails(e.target.value)} />
+      </Field>
+      <Field
+        label="Your offer in NPR"
+        required={!chosen}
         hint={
           chosen
             ? `Leave empty to offer the package price, ${formatNPR(chosen.price_npr)}.`
-            : "Required for a custom request."
+            : "Enter the amount you'd like to offer."
         }
+        error={errors.offered_price_npr}
       >
         <Input
           type="number"
+          inputMode="numeric"
           min={1}
           value={offer}
           onChange={(e) => setOffer(e.target.value)}
           required={!chosen}
         />
       </Field>
-      <ErrorText message={error} />
-      <Button type="submit" className="w-full" disabled={sending}>
-        {sending ? "Sending…" : "Send booking request"}
+      <ErrorText message={errors.form ?? errors.creator} />
+      <Button type="submit" size="lg" className="w-full" loading={sending}>
+        Send booking request
       </Button>
-      <p className="text-xs text-muted">
-        No payment now. The creator accepts, declines or suggests another price.
+      <Button type="button" variant="ghost" className="w-full" onClick={onCancel}>
+        Cancel
+      </Button>
+      <p className="type-body-sm text-muted">
+        Free to send. Nothing is confirmed until the creator accepts.
       </p>
     </form>
   );
 }
 
-/** Message + Book buttons and the report link, shown in the profile sidebar. */
+/** Book + Message actions and the report link, shown in the profile sidebar. */
 export function CreatorActions({
   creator,
   choices,
@@ -216,31 +249,43 @@ export function CreatorActions({
   const { user, loading } = useAuth();
   const router = useRouter();
   const [booking, setBooking] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const firstName = creator.display_name.split(" ")[0];
 
   if (loading) return null;
   if (!user) {
     return (
-      <div className="space-y-2">
-        <ButtonLink href={`/login?next=/creators/${creator.id}`} className="w-full">
-          Log in to message or book
+      <div className="space-y-3">
+        <ButtonLink
+          href={`/login?next=/creators/${creator.id}`}
+          size="lg"
+          icon={LogIn}
+          className="w-full"
+        >
+          Log in to book or message
         </ButtonLink>
-        <p className="text-center text-xs text-muted">
-          New here?{" "}
-          <Link href="/register" className="text-brand-600 hover:underline">
+        <p className="type-body-sm text-center text-muted">
+          New to PhotoSathi?{" "}
+          <a href="/register" className="font-semibold text-brand-text hover:underline">
             Create a free account
-          </Link>
+          </a>
         </p>
       </div>
     );
   }
   if (user.role !== "client") {
     return (
-      <SuccessText message="You're viewing this profile as a creator/admin. Clients see Message and Book buttons here." />
+      <Alert tone="info">
+        You&apos;re signed in as a {user.role}. Client accounts see Request a booking and Message
+        here.
+      </Alert>
     );
   }
 
   async function openChat() {
+    setOpening(true);
+    setError(null);
     try {
       const conversation = await api<Conversation>("/api/v1/conversations/", {
         method: "POST",
@@ -248,32 +293,34 @@ export function CreatorActions({
       });
       router.push(`/messages?c=${conversation.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not open chat.");
+      setError(fieldErrors(err).form ?? "We couldn't open the chat. Please try again.");
+      setOpening(false);
     }
   }
 
   return (
     <div className="space-y-3">
-      {!booking ? (
-        <>
-          <Button className="w-full" onClick={() => setBooking(true)}>
-            Request a booking
-          </Button>
-          <Button variant="secondary" className="w-full" onClick={openChat}>
-            Message {creator.display_name.split(" ")[0]}
-          </Button>
-        </>
+      {booking ? (
+        <BookingForm creator={creator} choices={choices} onCancel={() => setBooking(false)} />
       ) : (
         <>
-          <BookingForm creator={creator} choices={choices} />
-          <Button variant="ghost" className="w-full" onClick={() => setBooking(false)}>
-            Cancel
+          <Button size="lg" icon={CalendarPlus} className="w-full" onClick={() => setBooking(true)}>
+            Request a booking
+          </Button>
+          <Button
+            variant="secondary"
+            icon={MessageSquare}
+            className="w-full"
+            loading={opening}
+            onClick={openChat}
+          >
+            Message {firstName}
           </Button>
         </>
       )}
       <ErrorText message={error} />
       <div className="border-t border-line pt-2 text-right">
-        <ReportForm target={{ creator: creator.id }} />
+        <ReportButton target={{ creator: creator.id }} label="Report this profile" />
       </div>
     </div>
   );
@@ -281,5 +328,5 @@ export function CreatorActions({
 
 /** Report link under each review. */
 export function ReportReview({ reviewId }: { reviewId: number }) {
-  return <ReportForm target={{ review: reviewId }} />;
+  return <ReportButton target={{ review: reviewId }} label="Report review" />;
 }

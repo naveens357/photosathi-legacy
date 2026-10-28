@@ -1,63 +1,65 @@
 /**
- * Search-result card for one creator: cover photo, name, place, skills,
- * rating and starting price.
+ * Search-result card for one creator (playbook §6 "card anatomy"):
+ * stable 4:3 photo, name, specialty and service area, rating with its
+ * count, and a price with its basis. The whole card links to the profile.
  */
+import { ImageOff, MapPin } from "lucide-react";
 import Link from "next/link";
 
 import { mediaUrl } from "@/lib/api";
-import { formatNPR, initials } from "@/lib/format";
 import type { CreatorProfile } from "@/lib/types";
 
-import { Badge, Stars, VerifiedBadge } from "./ui";
+import { Price, Rating, VerifiedBadge } from "./ui";
 
 export function CreatorCard({ creator }: { creator: CreatorProfile }) {
   const cover = mediaUrl(creator.cover_thumbnail);
   const place = [creator.city, creator.district].filter(Boolean).join(", ");
+  const specialties = creator.specialisation_details.map((category) => category.name);
+  const services = [creator.offers_photo && "Photo", creator.offers_video && "Video"]
+    .filter(Boolean)
+    .join(" & ");
+
   return (
     <Link
       href={`/creators/${creator.id}`}
-      className="group overflow-hidden rounded-xl border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-lg"
+      className="group flex flex-col overflow-hidden rounded-md border border-line bg-surface transition-shadow duration-150 hover:shadow-md"
     >
-      <div className="relative aspect-[4/3] bg-gradient-to-br from-brand-100 to-amber-100">
+      <div className="aspect-[4/3] bg-sunken">
         {cover ? (
-          <img src={cover} alt="" className="h-full w-full object-cover" loading="lazy" />
+          <img
+            src={cover}
+            alt=""
+            className="h-full w-full object-cover"
+            loading="lazy"
+            width={400}
+            height={300}
+          />
         ) : (
-          <div className="grid h-full place-items-center text-4xl font-bold text-brand-500/60">
-            {initials(creator.display_name)}
+          <div className="type-body-sm flex h-full flex-col items-center justify-center gap-2 text-muted">
+            <ImageOff className="h-6 w-6" aria-hidden />
+            No portfolio photos yet
           </div>
         )}
-        <div className="absolute left-3 top-3 flex gap-1">
-          {creator.offers_photo && <Badge>Photo</Badge>}
-          {creator.offers_video && <Badge>Video</Badge>}
-        </div>
       </div>
-      <div className="space-y-2 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="truncate font-semibold group-hover:text-brand-600">
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <div className="flex min-w-0 items-start justify-between gap-2">
+          <h3 className="type-h4 min-w-0 break-words group-hover:text-brand-text">
             {creator.display_name}
           </h3>
           {creator.is_verified && <VerifiedBadge />}
         </div>
-        <p className="text-sm text-muted">{place || "Location not set"}</p>
-        <div className="flex flex-wrap gap-1">
-          {creator.specialisation_details.slice(0, 3).map((category) => (
-            <Badge key={category.id} tone="brand">
-              {category.name}
-            </Badge>
-          ))}
-        </div>
-        <div className="flex items-center justify-between border-t border-line pt-2">
-          <Stars rating={creator.average_rating} count={creator.review_count} />
-          <span className="text-sm">
-            {creator.starting_price_npr !== null ? (
-              <>
-                <span className="text-muted">From </span>
-                <span className="font-semibold">{formatNPR(creator.starting_price_npr)}</span>
-              </>
-            ) : (
-              <span className="text-muted">Ask for price</span>
-            )}
-          </span>
+        <p className="type-body-sm text-muted">
+          {services}
+          {specialties.length > 0 && ` · ${specialties.slice(0, 2).join(", ")}`}
+          {specialties.length > 2 && ` +${specialties.length - 2}`}
+        </p>
+        <p className="type-body-sm flex items-center gap-1 text-muted">
+          <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+          {place || "Location not set"}
+        </p>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+          <Rating rating={creator.average_rating} count={creator.review_count} />
+          <Price amount={creator.starting_price_npr} prefix="From" />
         </div>
       </div>
     </Link>

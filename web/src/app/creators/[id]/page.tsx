@@ -1,15 +1,26 @@
 /**
- * Public creator profile: who they are, packages in NPR, portfolio,
- * reviews, and the Message / Book / Report actions.
+ * Public creator profile, ordered as the playbook suggests (§6): who they
+ * are and the main action, then the portfolio, services and prices,
+ * background, how booking works, and reviews.
  *
  * Rendered on the server so profiles are indexed by search engines (D-004);
  * the interactive parts are client components.
  */
+import {
+  CalendarCheck,
+  Camera,
+  Languages,
+  MapPin,
+  MessageSquareText,
+  PackageCheck,
+  Undo2,
+  Video,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { Badge, Card, Container, Stars, VerifiedBadge } from "@/components/ui";
-import { formatDate, formatNPR, initials, RATE_LABEL } from "@/lib/format";
+import { Badge, Card, Container, Price, Rating, Stars, VerifiedBadge } from "@/components/ui";
+import { formatDate } from "@/lib/format";
 import { serverGet } from "@/lib/server-api";
 import type { Choices, CreatorDetail, Paginated, Review } from "@/lib/types";
 
@@ -24,9 +35,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!creator) return { title: "Creator not found" };
   return {
     title: creator.display_name,
-    description: creator.bio.slice(0, 160) || `Photographer in ${creator.district}, Nepal`,
+    description: creator.bio.slice(0, 160) || `Creator in ${creator.district}, Nepal`,
   };
 }
+
+/** What happens after a client presses "Request a booking" (D-018). */
+const BOOKING_TERMS = [
+  {
+    icon: MessageSquareText,
+    text: "Sending a request is free. No payment is taken through PhotoSathi at this stage.",
+  },
+  {
+    icon: CalendarCheck,
+    text: "The creator accepts, declines or suggests another price. The booking is confirmed only when you both agree.",
+  },
+  {
+    icon: Undo2,
+    text: "Either of you can cancel before the work is delivered. Agree any advance or travel costs with the creator in chat.",
+  },
+  {
+    icon: PackageCheck,
+    text: "After the shoot the creator shares your files as a Google Drive, Dropbox or OneDrive link. You confirm when you've received them.",
+  },
+];
 
 export default async function CreatorPage({ params }: Props) {
   const { id } = await params;
@@ -40,130 +71,181 @@ export default async function CreatorPage({ params }: Props) {
   const languageLabel = Object.fromEntries(
     (choices?.languages ?? []).map((language) => [language.value, language.label]),
   );
+  const languages = creator.languages.map((code) => languageLabel[code] ?? code);
   const place = [creator.city, creator.district].filter(Boolean).join(", ");
+  const firstName = creator.display_name.split(" ")[0];
 
   return (
-    <Container className="grid gap-8 py-8 lg:grid-cols-[1fr_340px]">
-      <div className="space-y-8">
-        <header className="flex flex-wrap items-start gap-5">
-          <div className="grid h-20 w-20 place-items-center rounded-2xl bg-brand-100 text-2xl font-bold text-brand-600">
-            {initials(creator.display_name)}
-          </div>
-          <div className="flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-3xl font-bold">{creator.display_name}</h1>
-              {creator.is_verified && <VerifiedBadge />}
-            </div>
-            <p className="text-muted">{place || "Nepal"}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {creator.offers_photo && <Badge>Photography</Badge>}
-              {creator.offers_video && <Badge>Videography</Badge>}
-              {creator.specialisation_details.map((category) => (
-                <Badge key={category.id} tone="brand">
-                  {category.name}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        </header>
-
-        {creator.bio && (
-          <section>
-            <h2 className="mb-2 text-lg font-semibold">About</h2>
-            <p className="whitespace-pre-line text-stone-700">{creator.bio}</p>
-          </section>
-        )}
-
-        <section className="grid gap-4 sm:grid-cols-2">
-          <Card>
-            <h3 className="mb-1 text-sm font-semibold text-muted">Gear</h3>
-            <p className="whitespace-pre-line text-sm">{creator.gear || "Not listed"}</p>
-          </Card>
-          <Card>
-            <h3 className="mb-1 text-sm font-semibold text-muted">Languages</h3>
-            <p className="text-sm">
-              {creator.languages.map((code) => languageLabel[code] ?? code).join(", ") ||
-                "Not listed"}
-            </p>
-          </Card>
-        </section>
-
-        <section>
-          <h2 className="mb-3 text-lg font-semibold">Packages</h2>
-          {creator.packages.length === 0 ? (
-            <p className="text-sm text-muted">No packages yet. Message the creator for a quote.</p>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {creator.packages.map((pkg) => (
-                <Card key={pkg.id} className="flex flex-col">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-semibold">{pkg.title}</h3>
-                    {pkg.category_name && <Badge tone="brand">{pkg.category_name}</Badge>}
-                  </div>
-                  <p className="mt-1 flex-1 text-sm text-muted">{pkg.description}</p>
-                  <p className="mt-3 text-lg font-bold">
-                    {formatNPR(pkg.price_npr)}{" "}
-                    <span className="text-sm font-normal text-muted">
-                      {RATE_LABEL[pkg.rate_type]}
-                    </span>
-                  </p>
-                </Card>
-              ))}
-            </div>
+    <Container className="py-8">
+      <header className="flex flex-col gap-4 border-b border-line pb-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="type-h1 min-w-0 break-words">{creator.display_name}</h1>
+          {creator.is_verified && <VerifiedBadge />}
+        </div>
+        <div className="type-body flex flex-wrap items-center gap-x-5 gap-y-2 text-muted">
+          <span className="flex items-center gap-1.5">
+            <MapPin className="h-4 w-4" aria-hidden />
+            {place ? `Based in ${place}` : "Location not set"}
+          </span>
+          {creator.offers_photo && (
+            <span className="flex items-center gap-1.5">
+              <Camera className="h-4 w-4" aria-hidden />
+              Photography
+            </span>
           )}
-        </section>
-
-        <section>
-          <h2 className="mb-3 text-lg font-semibold">Portfolio</h2>
-          <Portfolio albums={creator.albums} />
-        </section>
-
-        <section>
-          <h2 className="mb-1 text-lg font-semibold">Reviews</h2>
-          <p className="mb-3 text-sm text-muted">
-            Only clients who completed a booking with {creator.display_name} can leave a review.
+          {creator.offers_video && (
+            <span className="flex items-center gap-1.5">
+              <Video className="h-4 w-4" aria-hidden />
+              Videography
+            </span>
+          )}
+          <Rating rating={creator.average_rating} count={creator.review_count} />
+        </div>
+        {creator.specialisation_details.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label="Specialties">
+            {creator.specialisation_details.map((category) => (
+              <li key={category.id}>
+                <Badge tone="brand">{category.name}</Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+        {creator.is_verified && (
+          <p className="type-body-sm text-muted">
+            Verified means a PhotoSathi admin checked this creator&apos;s identity and portfolio.
           </p>
-          {!reviews || reviews.results.length === 0 ? (
-            <p className="text-sm text-muted">No reviews yet.</p>
-          ) : (
+        )}
+      </header>
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_340px]">
+        <aside className="order-first lg:order-none lg:col-start-2 lg:row-start-1">
+          <Card className="space-y-4 lg:sticky lg:top-24">
+            <div>
+              <p className="type-body-sm text-muted">Packages start at</p>
+              <Price amount={creator.starting_price_npr} size="lg" />
+            </div>
+            <CreatorActions creator={creator} choices={choices} />
+          </Card>
+        </aside>
+
+        <div className="min-w-0 space-y-12 lg:col-start-1 lg:row-start-1">
+          <section aria-labelledby="portfolio-heading">
+            <h2 id="portfolio-heading" className="type-h2 mb-4">
+              Portfolio
+            </h2>
+            <Portfolio albums={creator.albums} creatorName={creator.display_name} />
+          </section>
+
+          <section aria-labelledby="packages-heading">
+            <h2 id="packages-heading" className="type-h2 mb-4">
+              Services and prices
+            </h2>
+            {creator.packages.length === 0 ? (
+              <p className="type-body text-muted">
+                {firstName} hasn&apos;t listed packages yet. Send a message to ask for a quote.
+              </p>
+            ) : (
+              <ul className="divide-y divide-line rounded-md border border-line bg-surface">
+                {creator.packages.map((pkg) => (
+                  <li key={pkg.id} className="flex flex-wrap items-start justify-between gap-4 p-5">
+                    <div className="min-w-0 max-w-prose">
+                      <h3 className="type-h4">{pkg.title}</h3>
+                      {pkg.category_name && (
+                        <p className="type-body-sm text-muted">{pkg.category_name}</p>
+                      )}
+                      {pkg.description && <p className="type-body mt-1">{pkg.description}</p>}
+                    </div>
+                    <Price amount={pkg.price_npr} rate={pkg.rate_type} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="type-body-sm mt-3 text-muted">
+              Prices are set by the creator. Travel and extra editing are agreed in chat before you
+              confirm.
+            </p>
+          </section>
+
+          <section aria-labelledby="about-heading" className="space-y-4">
+            <h2 id="about-heading" className="type-h2">
+              About {firstName}
+            </h2>
+            {creator.bio ? (
+              <p className="type-body prose-width whitespace-pre-line">{creator.bio}</p>
+            ) : (
+              <p className="type-body text-muted">No introduction yet.</p>
+            )}
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <dt className="type-body-sm flex items-center gap-1.5 font-semibold">
+                  <Camera className="h-4 w-4 text-muted" aria-hidden />
+                  Gear
+                </dt>
+                <dd className="type-body mt-1 whitespace-pre-line">
+                  {creator.gear || "Not listed"}
+                </dd>
+              </div>
+              <div>
+                <dt className="type-body-sm flex items-center gap-1.5 font-semibold">
+                  <Languages className="h-4 w-4 text-muted" aria-hidden />
+                  Works in
+                </dt>
+                <dd className="type-body mt-1">{languages.join(", ") || "Not listed"}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section aria-labelledby="terms-heading">
+            <h2 id="terms-heading" className="type-h2 mb-4">
+              How booking works
+            </h2>
             <ul className="space-y-3">
-              {reviews.results.map((review) => (
-                <li key={review.id}>
-                  <Card>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Stars rating={review.rating} />
-                      <span className="text-xs text-muted">
-                        {review.client_name} · {review.package_title ?? "Custom booking"} · shoot on{" "}
-                        {formatDate(review.event_date)}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm text-stone-700">{review.comment}</p>
-                    <div className="mt-2 flex justify-between">
-                      <Badge tone="green">Verified booking</Badge>
-                      <ReportReview reviewId={review.id} />
-                    </div>
-                  </Card>
+              {BOOKING_TERMS.map(({ icon: Icon, text }) => (
+                <li key={text} className="type-body flex gap-3">
+                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brand-text" aria-hidden />
+                  <span className="prose-width">{text}</span>
                 </li>
               ))}
             </ul>
-          )}
-        </section>
-      </div>
+          </section>
 
-      <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        <Card className="space-y-3">
-          <div>
-            <p className="text-sm text-muted">Starting from</p>
-            <p className="text-2xl font-bold">
-              {creator.starting_price_npr !== null
-                ? formatNPR(creator.starting_price_npr)
-                : "On request"}
+          <section aria-labelledby="reviews-heading">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+              <h2 id="reviews-heading" className="type-h2">
+                Reviews
+              </h2>
+              <Rating rating={creator.average_rating} count={creator.review_count} />
+            </div>
+            <p className="type-body-sm mb-4 text-muted">
+              Only clients who completed a booking with {firstName} can review, and every review
+              must explain its rating.
             </p>
-          </div>
-          <Stars rating={creator.average_rating} count={creator.review_count} />
-          <CreatorActions creator={creator} choices={choices} />
-        </Card>
-      </aside>
+            {!reviews || reviews.results.length === 0 ? (
+              <p className="type-body text-muted">No reviews yet.</p>
+            ) : (
+              <ul className="divide-y divide-line border-y border-line">
+                {reviews.results.map((review) => (
+                  <li key={review.id} className="space-y-2 py-5">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <Stars value={review.rating} />
+                      <span className="type-body-sm font-semibold">{review.client_name}</span>
+                      <Badge tone="success">Completed booking</Badge>
+                    </div>
+                    <p className="type-body prose-width">{review.comment}</p>
+                    <div className="type-body-sm flex flex-wrap items-center justify-between gap-2 text-muted">
+                      <span>
+                        {review.package_title ?? "Custom booking"} · shoot on{" "}
+                        {formatDate(review.event_date)}
+                      </span>
+                      <ReportReview reviewId={review.id} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
     </Container>
   );
 }
