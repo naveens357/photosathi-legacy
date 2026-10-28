@@ -155,6 +155,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-022 · 2026-10-28 · A `seed_demo` command creates demo data for demos and user testing.**
 *Why:* supervisor demos and friend testing need realistic creators, portfolios, bookings in every status, reviews and chats without typing them in. Demo photos are drawn by code (no copyrighted images) and go through the real compression. Demo videos are open films from the Blender Foundation. All demo accounts use the `@photosathi.test` domain, which can never be a real email. *Alternatives:* a JSON fixture (can't create compressed images); manual entry (slow and inconsistent).
 
+**D-023 · 2026-10-28 · The web UI follows the "PhotoSathi Design Best Practices Playbook" for design and typography only; its wider product ideas are not adopted.**
+*Why:* the playbook gives a clear, testable quality bar for a trustworthy, photography-first marketplace. Adopted: an evergreen palette (`#176B55`) on soft white, replacing the earlier crimson; Inter for text, Manrope for headings and Noto Sans Devanagari for Nepali; a fixed type scale (16/24 px body, headings 30–36 px) and 4 px spacing rhythm; semantic colour tokens with a designed dark theme (light, dark or device setting, no white flash); one icon set (Lucide); 40 px touch targets, visible focus everywhere, field-level form errors, empty/loading/error states, confirmation dialogs that explain the impact, a mobile menu and a filter sheet on phones. Every colour pair is checked against WCAG AA by `npm run check:contrast`. Trust rules adopted too: a site-wide notice that the prototype uses demo data; "Verified" has a defined meaning (a PhotoSathi admin checked the creator's identity and portfolio) shown on the badge and profile; ratings always show with their review count; booking terms are shown before a client books. *Not adopted:* the playbook's product direction (campaign briefs, creative teams, influencers, payments, availability, earnings), because README §3 and Guardrails 1–2 keep the approved MVP scope; those stay Phase 2/3 or future work. *Alternatives:* keeping the first prototype's ad-hoc styling (inconsistent, no dark theme, untested contrast); a full component library such as MUI (heavier, harder to make look photography-first).
+
 ---
 
 ## 6. Code conventions
@@ -235,6 +238,7 @@ docker compose exec backend python manage.py seed_demo            # demo data (o
 docker compose exec backend python manage.py seed_demo --reset    # start the demo over
 docker compose exec backend python manage.py test                 # backend tests
 docker compose exec web npm run lint                              # web lint
+docker compose exec web npm run check:contrast                    # WCAG AA colour check
 ```
 
 The first start takes a few minutes while npm installs packages.
@@ -282,6 +286,8 @@ The first start takes a few minutes while npm installs packages.
 - [x] Sprint 3: chat + booking flow + delivery links (D-018, D-019) (28 Oct 2026)
 - [x] Sprint 4: reviews + admin (D-020) (28 Oct 2026)
 - [x] Web prototype (Next.js) covering every MVP flow, demo seed data (D-021, D-022), 69 backend tests passing, full client and creator journey checked in a browser (28 Oct 2026)
+- [x] Design system per the design playbook (D-023): tokens, typography, dark theme, icons, mobile layouts, accessibility and trust fixes; all colour pairs pass WCAG AA (28 Oct 2026)
+- [ ] Keyboard-only and screen-reader walkthrough of the release path (search → profile → booking → status)
 - [ ] Google Sign-In (needs a Google OAuth client ID)
 - [ ] GitHub repository + GitHub Actions CI
 - [ ] Prototype feedback from supervisor; adjust before the interim report
