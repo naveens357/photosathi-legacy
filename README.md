@@ -131,6 +131,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-014 · 2026-10-28 · Development runs in Docker Compose (PostgreSQL 16 + Django), and tests run against PostgreSQL, not SQLite.**
 *Why:* every machine (Veen's laptop, CI, the server) gets the same versions with one command, and tests exercise the same database features (constraints, full-text search, D-003) as production. Secrets live in `.env`, which is never committed. Redis joins the stack in Sprint 3 with chat. *Alternatives:* local Python install (versions drift; Python isn't even installed on the dev PC); SQLite for tests (faster, but hides Postgres-only behaviour).
 
+**D-015 · 2026-10-28 · Creator location and languages use fixed lists; shoot categories are a table admins manage.**
+*Why:* search filters by district, and free text would split one place into many spellings ("Kathmandu", "KTM"), hiding creators from clients. So district is one of Nepal's 77 districts (grouped by the 7 provinces), city stays free text, and languages come from a fixed list stored in a Postgres array. Categories (Wedding, Bratabandha, Product…) are a database table seeded with a starting set, so admins can add or hide one without a code change (README §3, category management). The creator profile is a separate table from `User` (D-013) and is created empty the first time a creator opens it, so sign-up stays one step. *Alternatives:* free-text location (breaks filtering); a Language table (more joins for a list that rarely changes); hard-coded categories (every change needs a deploy).
+
 ---
 
 ## 6. Code conventions
@@ -211,7 +214,8 @@ docker compose run --rm backend python manage.py test
 docker compose run --rm backend python manage.py createsuperuser
 ```
 
-Auth API (`/api/v1/auth/`): `register/`, `token/`, `token/refresh/`, `me/`. Django admin: `/admin/`.
+Auth API (`/api/v1/auth/`): `register/`, `token/`, `token/refresh/`, `me/`.
+Creators API (`/api/v1/`): `categories/`, `creators/`, `creators/<id>/`, `creators/me/`. Django admin: `/admin/`.
 
 ---
 
@@ -236,7 +240,7 @@ Auth API (`/api/v1/auth/`): `register/`, `token/`, `token/refresh/`, `me/`. Djan
   - [x] Custom user with email login and Client/Creator/Admin roles (D-013) (28 Oct 2026)
   - [x] JWT sign-up, login, refresh and `/me/` API, role permission classes, 15 tests passing (28 Oct 2026)
   - [ ] Google Sign-In
-  - [ ] Creator profile (bio, location, specialisations, gear, languages)
+  - [x] Creator profile (bio, location, specialisations, gear, languages) and admin-managed categories (D-015), 28 tests passing (28 Oct 2026)
 - [ ] Sprint 2: portfolios, image compression, search
 - [ ] Sprint 3: chat + booking flow + delivery links
 - [ ] Sprint 4: reviews + admin
