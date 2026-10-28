@@ -99,8 +99,15 @@ class OwnAlbumMixin:
         """Narrow the album choices to albums owned by the request user."""
         fields = super().get_fields()
         request = self.context.get("request")
-        if request and "album" in fields and not fields["album"].read_only:
-            fields["album"].queryset = Album.objects.filter(creator__user=request.user)
+        if "album" in fields and not fields["album"].read_only:
+            user = getattr(request, "user", None)
+            # Anonymous viewers (e.g. a public profile that nests videos)
+            # get no album choices at all; they can't write anyway.
+            fields["album"].queryset = (
+                Album.objects.filter(creator__user=user)
+                if user is not None and user.is_authenticated
+                else Album.objects.none()
+            )
         return fields
 
 

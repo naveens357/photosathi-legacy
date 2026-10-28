@@ -153,6 +153,20 @@ class VideoLinkTests(APITestCase):
         self.assertEqual(response.status_code, 400)
 
 
+class PublicPortfolioTests(APITestCase):
+    """The public profile shows albums with photos and videos."""
+
+    def test_anonymous_visitor_sees_videos(self):
+        """Regression: nested videos must not need a signed-in user."""
+        profile = make_creator("show@example.com")
+        album = Album.objects.create(creator=profile, title="Films")
+        url = "https://youtu.be/dQw4w9WgXcQ"
+        album.videos.create(url=url, embed_url=video_embed_url(url))
+        response = self.client.get(reverse("creator-detail", args=[profile.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["albums"][0]["videos"]), 1)
+
+
 class PackageTests(APITestCase):
     """/api/v1/creators/me/packages/."""
 
