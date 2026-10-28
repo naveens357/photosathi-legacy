@@ -36,7 +36,9 @@ function useChatSocket(conversationId: number | null, onMessage: (message: Messa
       // refused. The browser sends the httpOnly cookie with the handshake.
       const signedIn = await ensureFreshSession();
       if (stopped || !signedIn) return;
-      const url = `${API_URL.replace(/^http/, "ws")}/ws/chat/${conversationId}/`;
+      // Same-origin in production (empty API_URL): use the page's own host.
+      const base = API_URL || window.location.origin;
+      const url = `${base.replace(/^http/, "ws")}/ws/chat/${conversationId}/`;
       const socket = new WebSocket(url);
       socketRef.current = socket;
       socket.onopen = () => setState("live");

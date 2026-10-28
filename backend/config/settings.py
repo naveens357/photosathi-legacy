@@ -157,6 +157,15 @@ AUTH_COOKIE_SECURE = CSRF_COOKIE_SECURE
 AUTH_COOKIE_DOMAIN = env("AUTH_COOKIE_DOMAIN", "")
 CSRF_COOKIE_DOMAIN = AUTH_COOKIE_DOMAIN or None
 
+# Production hardening (D-031). Nginx/the load balancer terminates HTTPS
+# and tells Django via X-Forwarded-Proto.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+if not DEBUG:
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SESSION_COOKIE_SECURE = AUTH_COOKIE_SECURE
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+    X_FRAME_OPTIONS = "SAMEORIGIN"
+
 # Google Sign-In (D-030): the OAuth client ID from Google Cloud Console.
 # Empty means the feature is switched off.
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", "")

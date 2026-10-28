@@ -1,0 +1,33 @@
+# PhotoSathi backend image for production (D-031).
+#
+# Differences from the development image:
+# - only runtime dependencies (no black/ruff);
+# - runs as a non-root user, so a bug can't change the system;
+# - served by Daphne (HTTP + WebSockets) instead of `runserver`;
+# - static files collected at build time for Nginx to serve.
+
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
+
+COPY . .
+
+# collectstatic only needs settings to import, not a real database or key.
+RUN DJANGO_SECRET_KEY=build-only POSTGRES_DB=x POSTGRES_USER=x POSTGRES_PASSWORD=x \
+    python manage.py collectstatic --noinput
+
+RUN useradd --create-home --uid 1000 photosathi \
+    && mkdir -p /app/media \
+    && chown -R photosathi /app/media /app/staticfiles
+USER photosathi
+
+EXPOSE 8000
+# Apply migrations, then serve HTTP and WebSockets on port 8000.
+CMD ["sh", "-c", "python manage.py migrate --noinput && daphne -b 0.0.0.0 -p 8000 config.asgi:application"]
