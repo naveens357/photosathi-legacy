@@ -1,12 +1,19 @@
 """
-API views for bookings.
+API views for bookings, payment records and deliverables.
 
-    GET  /api/v1/bookings/                 my bookings (as client or creator)
-    POST /api/v1/bookings/                 request a booking (clients only)
-    GET  /api/v1/bookings/<id>/            one of my bookings
-    POST /api/v1/bookings/<id>/<action>/   accept, decline, counter,
-                                           accept_counter, decline_counter,
-                                           cancel, deliver, complete
+    GET  /api/v1/bookings/                    my bookings (as hirer or creator)
+    POST /api/v1/bookings/                    request a booking (clients, studios)
+    GET  /api/v1/bookings/money/              totals owed to me and by me (D-026)
+    GET  /api/v1/bookings/<id>/               one of my bookings
+    POST /api/v1/bookings/<id>/<action>/      accept, decline, counter,
+                                              accept_counter, decline_counter,
+                                              cancel, deliver, complete
+    GET/POST /api/v1/bookings/<id>/payments/      payment records
+    GET/POST /api/v1/bookings/<id>/deliverables/  deliverables
+    POST   /api/v1/payments/<id>/confirm/     other side confirms a payment
+    DELETE /api/v1/payments/<id>/             remove own unconfirmed record
+    PATCH/DELETE /api/v1/deliverables/<id>/   creator edits or removes
+    POST   /api/v1/deliverables/<id>/move/    change status ({"status", "feedback"})
 """
 
 from django.db.models import Q
@@ -16,11 +23,36 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from accounts.permissions import IsClient
+from accounts.permissions import CanHire
 
-from .models import Booking
-from .serializers import BookingCreateSerializer, BookingSerializer
+from .models import Booking, Deliverable, Payment
+from .progress import (
+    MONEY_STATUSES,
+    confirm_payment,
+    delete_payment,
+    move_deliverable,
+    payment_totals,
+    record_payment,
+    require_provider,
+    validate_assignment,
+)
+from .serializers import (
+    BookingCreateSerializer,
+    BookingSerializer,
+    DeliverableSerializer,
+    PaymentSerializer,
+    person_name,
+)
 from .services import perform_action
+
+
+def my_bookings(user):
+    """
+    SECURITY: bookings where `user` is the hirer or the creator.
+
+    Anyone else gets a 404, so booking ids can't be probed.
+    """
+    return Booking.objects.filter(Q(client=user) | Q(creator__user=user))
 
 
 class BookingViewSet(
@@ -39,19 +71,29 @@ class BookingViewSet(
 
         Anyone else gets a 404, so booking ids can't be probed.
         """
-        user = self.request.user
-        queryset = Booking.objects.filter(
-            Q(client=user) | Q(creator__user=user)
-        ).select_related("client", "creator__user", "package", "review")
+        queryset = (
+            my_bookings(self.request.user)
+            .select_related(
+                "client__creator_profile",
+                "creator__user",
+                "package",
+                "review",
+                "for_booking__client",
+                "for_booking__creator",
+            )
+            .prefetch_related(
+                "payments", "deliverables", "crew_bookings__creator__user"
+            )
+        )
         status_filter = self.request.query_params.get("status")
         if status_filter:
             queryset = queryset.filter(status=status_filter)
         return queryset
 
     def get_permissions(self):
-        """SECURITY: only Clients may request a booking."""
+        """SECURITY: only clients and studios may request a booking (D-025)."""
         if self.action == "create":
-            return [IsClient()]
+            return [CanHire()]
         return super().get_permissions()
 
     def get_serializer_class(self):
@@ -120,3 +162,151 @@ class BookingViewSet(
     def complete(self, request, pk=None):
         """Client confirms they received the work."""
         return self._act(request, pk, "complete")
+
+    @action(detail=True, methods=["get", "post"])
+    def payments(self, request: Request, pk=None) -> Response:
+        """
+        GET: payment records and totals. POST: record a payment
+        (`amount_npr`, `method`, `paid_on`, `note`) (D-026).
+        """
+        booking = self.get_object()
+        if request.method == "POST":
+            payment = record_payment(booking, request.user, request.data)
+            data = PaymentSerializer(payment, context={"request": request}).data
+            return Response(data, status=status.HTTP_201_CREATED)
+        records = PaymentSerializer(
+            booking.payments.select_related("recorded_by__creator_profile"),
+            many=True,
+            context={"request": request},
+        ).data
+        return Response({"totals": payment_totals(booking), "payments": records})
+
+    @action(detail=True, methods=["get", "post"])
+    def deliverables(self, request: Request, pk=None) -> Response:
+        """
+        GET: the booking's deliverables. POST: the creator adds one
+        (`title`, optional `due_date`, `assigned_to`) (D-026).
+        """
+        booking = self.get_object()
+        if request.method == "POST":
+            require_provider(booking, request.user)
+            serializer = DeliverableSerializer(
+                data=request.data, context={"request": request}
+            )
+            serializer.is_valid(raise_exception=True)
+            validate_assignment(booking, serializer.validated_data.get("assigned_to"))
+            deliverable = serializer.save(booking=booking)
+            data = DeliverableSerializer(deliverable, context={"request": request}).data
+            return Response(data, status=status.HTTP_201_CREATED)
+        items = booking.deliverables.select_related("assigned_to__creator__user")
+        return Response(
+            DeliverableSerializer(items, many=True, context={"request": request}).data
+        )
+
+    @action(detail=False, methods=["get"])
+    def money(self, request: Request) -> Response:
+        """
+        Totals across all confirmed bookings (D-026).
+
+        `incoming`: bookings where the user is the creator (money owed to
+        them). `outgoing`: bookings where the user is the hirer, e.g. a
+        studio paying its freelancers. Only agreed bookings count.
+        """
+        user = request.user
+        bookings = (
+            my_bookings(user)
+            .filter(status__in=MONEY_STATUSES)
+            .select_related("client__creator_profile", "creator__user")
+            .prefetch_related("payments")
+        )
+        summary = {
+            side: {"agreed": 0, "paid": 0, "balance": 0, "bookings": []}
+            for side in ("incoming", "outgoing")
+        }
+        for booking in bookings:
+            side = "incoming" if booking.creator.user_id == user.pk else "outgoing"
+            totals = payment_totals(booking)
+            summary[side]["agreed"] += totals["agreed"] or 0
+            summary[side]["paid"] += totals["paid"]
+            summary[side]["balance"] += totals["balance"] or 0
+            summary[side]["bookings"].append(
+                {
+                    "id": booking.pk,
+                    "with": (
+                        person_name(booking.client)
+                        if side == "incoming"
+                        else booking.creator.display_name
+                    ),
+                    "event_date": booking.event_date,
+                    "status": booking.status,
+                    **totals,
+                }
+            )
+        return Response(summary)
+
+
+class PaymentViewSet(mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    """Confirm or remove a single payment record (D-026)."""
+
+    serializer_class = PaymentSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        """SECURITY: only payments on the user's own bookings."""
+        return Payment.objects.filter(
+            booking__in=my_bookings(self.request.user)
+        ).select_related("booking__creator")
+
+    def perform_destroy(self, payment: Payment) -> None:
+        """Only the recorder, and only before it is confirmed."""
+        delete_payment(payment, self.request.user)
+
+    @action(detail=True, methods=["post"])
+    def confirm(self, request: Request, pk=None) -> Response:
+        """The other side agrees the payment was made."""
+        payment = confirm_payment(self.get_object(), request.user)
+        return Response(PaymentSerializer(payment, context={"request": request}).data)
+
+
+class DeliverableViewSet(
+    mixins.UpdateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet
+):
+    """Edit, remove or move a single deliverable (D-026)."""
+
+    serializer_class = DeliverableSerializer
+    permission_classes = [IsAuthenticated]
+    http_method_names = ["patch", "delete", "post", "options"]
+
+    def get_queryset(self):
+        """SECURITY: only deliverables on the user's own bookings."""
+        return Deliverable.objects.filter(
+            booking__in=my_bookings(self.request.user)
+        ).select_related("booking__creator", "assigned_to__creator__user")
+
+    def perform_update(self, serializer) -> None:
+        """Only the creator edits title, due date or assignment."""
+        deliverable = serializer.instance
+        require_provider(deliverable.booking, self.request.user)
+        if "assigned_to" in serializer.validated_data:
+            validate_assignment(
+                deliverable.booking, serializer.validated_data["assigned_to"]
+            )
+        serializer.save()
+
+    def perform_destroy(self, deliverable: Deliverable) -> None:
+        """Only the creator removes deliverables."""
+        require_provider(deliverable.booking, self.request.user)
+        deliverable.delete()
+
+    @action(detail=True, methods=["post"])
+    def move(self, request: Request, pk=None) -> Response:
+        """Change status, e.g. creator -> in_review, hirer -> approved."""
+        deliverable = move_deliverable(
+            self.get_object(),
+            request.user,
+            str(request.data.get("status", "")),
+            str(request.data.get("feedback", "")),
+        )
+        return Response(
+            DeliverableSerializer(deliverable, context={"request": request}).data
+        )

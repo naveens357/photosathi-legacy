@@ -1,5 +1,6 @@
 """
-The Booking model: one client hiring one creator for one shoot date.
+Booking models: a hirer (client or studio) books a creator for one shoot,
+plus the payment records and deliverables attached to each booking.
 """
 
 from django.conf import settings
@@ -17,6 +18,10 @@ class Booking(models.Model):
         countered -> confirmed | declined
         confirmed -> delivered -> completed
         requested / countered / confirmed -> cancelled
+
+    The hirer (`client`) is a Client, or a studio hiring a freelancer
+    (D-025). A studio's freelance booking can point to the client job it
+    is for through `for_booking`, so the studio sees its crew per job.
 
     Prices are whole NPR. `offered_price_npr` is what the client proposed,
     `counter_price_npr` the creator's counter-offer, and
@@ -38,13 +43,22 @@ class Booking(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,  # Keep booking history if someone leaves.
         related_name="bookings_made",
-        limit_choices_to={"role": "client"},
+        # Clients, or studios (creator accounts) hiring freelancers (D-025).
+        limit_choices_to={"role__in": ["client", "creator"]},
     )
     creator = models.ForeignKey(
         CreatorProfile, on_delete=models.PROTECT, related_name="bookings"
     )
     package = models.ForeignKey(
         Package, on_delete=models.SET_NULL, null=True, blank=True
+    )
+    for_booking = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="crew_bookings",
+        help_text="The studio's client booking this freelancer is hired for.",
     )
     event_date = models.DateField()
     event_district = models.CharField(max_length=30, choices=DISTRICT_CHOICES)
@@ -77,3 +91,91 @@ class Booking(models.Model):
         return (
             f"Booking #{self.pk}: {self.client} -> {self.creator.user} ({self.status})"
         )
+
+
+class Payment(models.Model):
+    """
+    A payment one side says was made for a booking (D-026).
+
+    PhotoSathi moves no money (D-010): these are records, like a shared
+    receipt book. Either side records a payment; the other side confirms
+    it, so both agree on what has been paid. Used for client -> studio and
+    studio -> freelancer payments alike.
+    """
+
+    class Method(models.TextChoices):
+        """How the money was paid."""
+
+        CASH = "cash", "Cash"
+        ESEWA = "esewa", "eSewa"
+        KHALTI = "khalti", "Khalti"
+        BANK = "bank", "Bank transfer"
+        OTHER = "other", "Other"
+
+    booking = models.ForeignKey(
+        Booking, on_delete=models.CASCADE, related_name="payments"
+    )
+    amount_npr = models.PositiveIntegerField()
+    method = models.CharField(max_length=10, choices=Method.choices)
+    paid_on = models.DateField()
+    note = models.CharField(max_length=200, blank=True)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["paid_on", "created_at"]
+
+    def __str__(self) -> str:
+        """Amount and booking, for the admin."""
+        return f"NPR {self.amount_npr:,} for booking #{self.booking_id}"
+
+
+class Deliverable(models.Model):
+    """
+    One promised piece of work on a booking, e.g. "400 edited photos"
+    (D-026, playbook §8).
+
+    The creator (provider) adds deliverables and moves them forward; the
+    hirer approves them or asks for changes. A studio can assign a
+    deliverable to one of its freelance crew bookings to track who is
+    doing it.
+    """
+
+    class Status(models.TextChoices):
+        """Progress of one deliverable."""
+
+        TODO = "todo", "To do"
+        IN_PROGRESS = "in_progress", "In progress"
+        IN_REVIEW = "in_review", "Ready for review"
+        CHANGES = "changes", "Changes requested"
+        APPROVED = "approved", "Approved"
+
+    booking = models.ForeignKey(
+        Booking, on_delete=models.CASCADE, related_name="deliverables"
+    )
+    title = models.CharField(max_length=150)
+    due_date = models.DateField(null=True, blank=True)
+    status = models.CharField(
+        max_length=12, choices=Status.choices, default=Status.TODO
+    )
+    # Internal to the studio: which freelance booking is doing this work.
+    assigned_to = models.ForeignKey(
+        Booking,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_deliverables",
+    )
+    feedback = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["due_date", "created_at"]
+
+    def __str__(self) -> str:
+        """Title and status, for the admin."""
+        return f"{self.title} ({self.get_status_display()})"
