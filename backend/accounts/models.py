@@ -1,0 +1,72 @@
+"""
+The PhotoSathi user model.
+
+One custom `User` table holds every account. A `role` field says whether the
+person hires (Client), gets hired (Creator) or runs the platform (Admin).
+Creator profile details (bio, gear, location) live in the `creators` app
+in a later sprint, so this table stays small.
+"""
+
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+
+from .managers import UserManager
+
+
+class User(AbstractUser):
+    """
+    A PhotoSathi account that logs in with email and has one role (D-013).
+
+    Fields beyond Django's defaults:
+        email: unique login identifier (replaces `username`).
+        role: Client, Creator or Admin.
+    """
+
+    class Role(models.TextChoices):
+        """The three account types from README §3."""
+
+        CLIENT = "client", "Client"
+        CREATOR = "creator", "Creator"
+        ADMIN = "admin", "Admin"
+
+    # Email is the login, so Django's username column is removed.
+    username = None
+    email = models.EmailField("email address", unique=True)
+    role = models.CharField(
+        max_length=10,
+        choices=Role.choices,
+        default=Role.CLIENT,
+        db_index=True,  # Search lists creators, so filtering by role is common.
+    )
+
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS: list[str] = []  # createsuperuser asks only for email.
+
+    objects = UserManager()
+
+    class Meta:
+        ordering = ["-date_joined"]
+
+    def __str__(self) -> str:
+        """Show the email in the admin and in logs."""
+        return self.email
+
+    @property
+    def is_client(self) -> bool:
+        """True if this account hires creators."""
+        return self.role == self.Role.CLIENT
+
+    @property
+    def is_creator(self) -> bool:
+        """True if this account offers photo/video services."""
+        return self.role == self.Role.CREATOR
+
+    @property
+    def is_platform_admin(self) -> bool:
+        """
+        True if this account moderates the platform.
+
+        Named `is_platform_admin`, not `is_admin`, so it is never confused
+        with Django's `is_staff` / `is_superuser` flags.
+        """
+        return self.role == self.Role.ADMIN

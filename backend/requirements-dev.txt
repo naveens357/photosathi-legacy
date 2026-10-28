@@ -1,0 +1,4 @@
+# Development-only tools (README §6: black for formatting, ruff for linting).
+-r requirements.txt
+black~=25.1
+ruff~=0.12.0

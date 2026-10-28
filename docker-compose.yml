@@ -1,0 +1,48 @@
+# PhotoSathi local development stack.
+#
+# Services:
+#   db       PostgreSQL 16, the single source of truth (D-003).
+#   backend  Django + DRF API (D-001, D-002), served by runserver with
+#            live reload because ./backend is mounted into the container.
+#
+# Redis (for Django Channels chat) is added in Sprint 3, when chat is built.
+#
+# Usage:
+#   cp .env.example .env
+#   docker compose up --build
+
+services:
+  db:
+    image: postgres:16-alpine
+    env_file: .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    # The backend waits for this check, so migrations never run against a
+    # database that is still starting up.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      # Inside the Compose network the database is reached by service name.
+      POSTGRES_HOST: db
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
