@@ -23,10 +23,18 @@ from django.utils import timezone
 from PIL import Image, ImageDraw
 
 from accounts.models import User
-from bookings.models import Booking
+from bookings.models import Booking, Deliverable, Payment
 from chat.models import Conversation, Message
 from creators.media import compress_portfolio_image, video_embed_url
-from creators.models import Album, Category, CreatorProfile, Package, Photo, Video
+from creators.models import (
+    Album,
+    Category,
+    CreatorProfile,
+    Package,
+    Photo,
+    StudioMember,
+    Video,
+)
 from moderation.models import Report
 from reviews.models import Review
 
@@ -392,6 +400,187 @@ class Command(BaseCommand):
             self.stdout.write(f"  creator {user.email}")
 
         self._bookings(clients, profiles)
+        self._studio_demo(clients, profiles)
+
+    def _studio_demo(self, clients: list[User], profiles: dict) -> None:
+        """
+        A photo studio with a team, a client job, a hired freelancer,
+        payment records and deliverables (D-025, D-026).
+        """
+        sita, bikash, anjali = clients
+        today = timezone.localdate()
+        now = timezone.now()
+        owner = self._user("Frames", "Owner", User.Role.CREATOR)
+        studio = CreatorProfile.objects.create(
+            user=owner,
+            kind=CreatorProfile.Kind.STUDIO,
+            business_name="Himalayan Frames Studio",
+            bio=(
+                "Wedding and event studio in Lalitpur since 2015. Our team of "
+                "photographers, cinematographers and editors covers ceremonies "
+                "across the Kathmandu Valley, from mehendi to reception."
+            ),
+            district="Lalitpur",
+            city="Jhamsikhel",
+            gear="4 full-frame camera bodies, cinema rig, 2 drones, studio lights",
+            languages=["nepali", "english", "newari", "hindi"],
+            offers_photo=True,
+            offers_video=True,
+            is_verified=True,
+            website="https://example.com/himalayan-frames",
+        )
+        studio.specialisations.set(
+            Category.objects.filter(slug__in=["wedding", "event", "corporate"])
+        )
+        main = Package.objects.create(
+            creator=studio,
+            title="Wedding team (2 photo + 1 film)",
+            description="Two photographers and one cinematographer, 2 days, album and film",
+            category=Category.objects.get(slug="wedding"),
+            price_npr=180000,
+            rate_type="package",
+        )
+        Package.objects.create(
+            creator=studio,
+            title="Corporate event",
+            description="One photographer and one videographer, 8 hours",
+            category=Category.objects.get(slug="corporate"),
+            price_npr=55000,
+            rate_type="day",
+        )
+        album = Album.objects.create(
+            creator=studio,
+            title="Studio weddings",
+            category=Category.objects.get(slug="wedding"),
+        )
+        for number in range(6):
+            upload = draw_scene(
+                900 + number,
+                [(250, 214, 165), (214, 140, 69), (60, 47, 47)],
+                number % 3 == 2,
+            )
+            Photo.objects.create(album=album, **compress_portfolio_image(upload))
+
+        # Team: Pema confirmed, Rohan still invited, one person not on PhotoSathi.
+        StudioMember.objects.create(
+            studio=studio,
+            creator=profiles["Pema"],
+            role="cinematographer",
+            status="active",
+        )
+        StudioMember.objects.create(
+            studio=studio,
+            creator=profiles["Rohan"],
+            role="photographer",
+            status="invited",
+        )
+        StudioMember.objects.create(
+            studio=studio,
+            name="Sabin Lama",
+            role="editor",
+            link="https://example.com/sabin-lama",
+            status="listed",
+        )
+
+        # A client job (confirmed) with an advance paid and deliverables.
+        job = Booking.objects.create(
+            client=sita,
+            creator=studio,
+            package=main,
+            event_date=today + timedelta(days=25),
+            event_district="Lalitpur",
+            event_location="Hotel Himalaya, Kupondole",
+            details="Two-day wedding, about 300 guests.",
+            offered_price_npr=180000,
+            agreed_price_npr=180000,
+            status=Booking.Status.CONFIRMED,
+            confirmed_at=now,
+        )
+        Payment.objects.create(
+            booking=job,
+            amount_npr=50000,
+            method="esewa",
+            paid_on=today - timedelta(days=3),
+            note="Advance",
+            recorded_by=sita,
+            confirmed_at=now,
+        )
+        Payment.objects.create(
+            booking=job,
+            amount_npr=20000,
+            method="cash",
+            paid_on=today,
+            note="Second instalment",
+            recorded_by=sita,
+        )
+        # The studio hires Kabita as a freelance videographer for this job.
+        crew = Booking.objects.create(
+            client=owner,
+            creator=profiles["Kabita"],
+            for_booking=job,
+            event_date=job.event_date,
+            event_district="Lalitpur",
+            event_location=job.event_location,
+            details="Second videographer for the reception day.",
+            offered_price_npr=15000,
+            agreed_price_npr=15000,
+            status=Booking.Status.CONFIRMED,
+            confirmed_at=now,
+        )
+        Payment.objects.create(
+            booking=crew,
+            amount_npr=5000,
+            method="khalti",
+            paid_on=today,
+            note="Advance to freelancer",
+            recorded_by=owner,
+        )
+        for title, days, status, assigned in [
+            ("Pre-wedding teaser (60 s)", 10, "approved", None),
+            ("400 edited photos", 35, "todo", None),
+            ("Reception highlight film", 40, "todo", crew),
+            ("Printed album (40 pages)", 60, "todo", None),
+        ]:
+            Deliverable.objects.create(
+                booking=job,
+                title=title,
+                due_date=today + timedelta(days=days),
+                status=status,
+                assigned_to=assigned,
+            )
+
+        # A completed past job, so clients can see studio reviews.
+        past = Booking.objects.create(
+            client=anjali,
+            creator=studio,
+            package=main,
+            event_date=today - timedelta(days=90),
+            event_district="Kathmandu",
+            event_location="Soaltee Hotel",
+            offered_price_npr=180000,
+            agreed_price_npr=170000,
+            status=Booking.Status.COMPLETED,
+            confirmed_at=now,
+            delivered_at=now,
+            completed_at=now,
+            delivery_link="https://drive.google.com/drive/folders/demo-studio",
+        )
+        Payment.objects.create(
+            booking=past,
+            amount_npr=170000,
+            method="bank",
+            paid_on=today - timedelta(days=60),
+            recorded_by=anjali,
+            confirmed_at=now,
+        )
+        Review.objects.create(
+            booking=past,
+            creator=studio,
+            client=anjali,
+            rating=5,
+            comment="The studio sent three people and we never had to worry. Film and album both arrived on the promised dates.",
+        )
+        self.stdout.write(f"  studio {owner.email}")
 
     def _bookings(self, clients: list[User], profiles: dict) -> None:
         """Bookings in every status, reviews, chats and one open report."""
