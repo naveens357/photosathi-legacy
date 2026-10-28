@@ -1,0 +1,27 @@
+/*
+ * PhotoSathi global styles: Tailwind CSS v4 plus the site's colour tokens.
+ *
+ * Colours are named by role (brand, ink, muted...) so the palette can be
+ * changed here without touching components.
+ */
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #fdf3f2;
+  --color-brand-100: #fbe3e0;
+  --color-brand-500: #c2412d;
+  --color-brand-600: #a83524;
+  --color-brand-700: #8a2b1d;
+  --color-gold-400: #e7b34a;
+  --color-gold-500: #d69a1f;
+  --color-ink: #1c1917;
+  --color-muted: #6b6560;
+  --color-line: #e7e2dd;
+  --color-paper: #faf8f6;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
