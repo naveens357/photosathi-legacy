@@ -1,0 +1,7 @@
+# Store text files with LF endings so scripts run inside Linux containers
+# behave the same whether they were edited on Windows or not.
+* text=auto eol=lf
+*.pptx binary
+*.png binary
+*.jpg binary
+*.webp binary
