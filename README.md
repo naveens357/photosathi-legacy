@@ -39,15 +39,15 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 
 ### MVP: must ship (Phase 1)
 - [ ] Sign-up and login (email + password, Google Sign-In), with role chosen at sign-up: **Creator** or **Client**. Plus an **Admin** role.
-- [ ] Creator profile: bio, location (district/city), specialisations, gear, languages.
-- [ ] Portfolio albums by shoot type, with **photo uploads compressed on the server** and video as YouTube/Vimeo embeds.
-- [ ] Packages and rates in NPR (hour / day / package).
-- [ ] Search and filter: category, location, budget, rating, photo vs video.
-- [ ] Real-time 1-to-1 chat.
-- [ ] Booking flow: request → accept / decline / counter → confirmed → delivered → completed.
-- [ ] Delivery of finished work as a **Google Drive / Dropbox / OneDrive link on the booking**.
-- [ ] Reviews: 1–5 stars plus a **compulsory written reason**, only after a completed booking.
-- [ ] Admin: creator verification, reports, category management.
+- [x] Creator profile: bio, location (district/city), specialisations, gear, languages.
+- [x] Portfolio albums by shoot type, with **photo uploads compressed on the server** and video as YouTube/Vimeo embeds.
+- [x] Packages and rates in NPR (hour / day / package).
+- [x] Search and filter: category, location, budget, rating, photo vs video.
+- [x] Real-time 1-to-1 chat.
+- [x] Booking flow: request → accept / decline / counter → confirmed → delivered → completed.
+- [x] Delivery of finished work as a **Google Drive / Dropbox / OneDrive link on the booking**.
+- [x] Reviews: 1–5 stars plus a **compulsory written reason**, only after a completed booking.
+- [x] Admin: creator verification, reports, category management.
 
 ### Should (Phase 2, if time allows)
 Availability calendar · push/email notifications · editing-services listings · creator dashboard.
@@ -134,6 +134,27 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-015 · 2026-10-28 · Creator location and languages use fixed lists; shoot categories are a table admins manage.**
 *Why:* search filters by district, and free text would split one place into many spellings ("Kathmandu", "KTM"), hiding creators from clients. So district is one of Nepal's 77 districts (grouped by the 7 provinces), city stays free text, and languages come from a fixed list stored in a Postgres array. Categories (Wedding, Bratabandha, Product…) are a database table seeded with a starting set, so admins can add or hide one without a code change (README §3, category management). The creator profile is a separate table from `User` (D-013) and is created empty the first time a creator opens it, so sign-up stays one step. *Alternatives:* free-text location (breaks filtering); a Language table (more joins for a list that rarely changes); hard-coded categories (every change needs a deploy).
 
+**D-016 · 2026-10-28 · Portfolio = albums of photos and video links; photos are compressed during the upload request.**
+*Why:* an album per shoot type matches how clients browse ("show me their weddings"). Compression (D-006) runs inside the upload request with Pillow, which takes about a second per photo, so no background job queue (Celery) is needed at FYP scale. Files get random names, and deleting a photo also deletes its files so the SSD doesn't fill (D-005). *Alternatives:* a Celery worker for compression (another service to run and explain); keeping originals (D-006 rejects this).
+
+**D-017 · 2026-10-28 · Search figures come from subqueries; text search uses PostgreSQL full-text search without an index for now.**
+*Why:* each search card shows the starting price (cheapest active package), average rating and review count. Working these out with subqueries, not joins, stops a creator with many packages or reviews from being counted twice. Reviews store `creator` directly so ratings don't need a join through bookings. Full-text search covers name, bio, city, district, gear and specialisations; at FYP data sizes it needs no extra index (a GIN index can be added if it slows down). *Alternatives:* storing rating/price on the profile (fast, but must be kept in sync by hand); Elasticsearch (rejected in D-003).
+
+**D-018 · 2026-10-28 · The booking flow is one state machine in `bookings/services.py`.**
+*Why:* a single table of allowed moves (action, from-status, who may do it, to-status) is easy to test and to draw as a state diagram for the report. The API also returns the actions the viewer may take right now, so the web and mobile apps never copy the rules (Guardrail 3). Rules: the creator accepts, declines or counters a request; the client accepts or declines a counter; either side may cancel before delivery; delivery is only possible once the shoot date has passed; the client confirms receipt to complete. Status changes lock the booking row so two clicks at once can't both succeed. *Alternatives:* a status field each view changes freely (rules spread out, easy to break); a state-machine library (extra dependency for eight transitions).
+
+**D-019 · 2026-10-28 · Chat uses Django Channels + Redis over WebSockets, with a REST fallback; clients start conversations.**
+*Why:* live chat needs a server push. Channels keeps chat inside the same Django project and database (D-001). Browsers can't add headers to a WebSocket, so the JWT goes in the URL query (`?token=`) and is checked before the socket opens; anyone outside the conversation is refused. History and sending also work over REST, so a dropped socket loses nothing. Only clients can start a conversation, which stops creators cold-messaging clients. *Alternatives:* polling every few seconds (slow and wasteful on mobile data); Firebase (rejected in D-001).
+
+**D-020 · 2026-10-28 · MVP admin work happens in the Django admin.**
+*Why:* verifying creators, deactivating accounts, working through reports and managing categories are all covered by the built-in admin with a few custom actions, which saves weeks. Reports point at exactly one creator or review (checked by a database constraint). A custom admin dashboard can come in Phase 2 if testing shows it's needed. *Alternatives:* a custom admin UI in Next.js now (time better spent on client-facing features).
+
+**D-021 · 2026-10-28 · The Next.js site calls the API directly with CORS; JWTs are kept in localStorage for the prototype.**
+*Why:* calling the API directly keeps one clear boundary (browser → Django). CORS only allows the web app's own address. Public pages (home, creator profiles) are rendered on the server so search engines index them (D-004); signed-in pages are rendered in the browser. localStorage is the simplest token store but can be read by injected scripts, so **before deployment tokens move to httpOnly cookies** (logged as a security limitation for the report). UI components are hand-written in the shadcn/ui style with Tailwind; the shadcn/ui generator can replace them later. *Alternatives:* a Next.js proxy to the API (more moving parts); httpOnly cookies now (needs CSRF handling, planned before deployment).
+
+**D-022 · 2026-10-28 · A `seed_demo` command creates demo data for demos and user testing.**
+*Why:* supervisor demos and friend testing need realistic creators, portfolios, bookings in every status, reviews and chats without typing them in. Demo photos are drawn by code (no copyrighted images) and go through the real compression. Demo videos are open films from the Blender Foundation. All demo accounts use the `@photosathi.test` domain, which can never be a real email. *Alternatives:* a JSON fixture (can't create compressed images); manual entry (slow and inconsistent).
+
 ---
 
 ## 6. Code conventions
@@ -203,19 +224,35 @@ photo app/
 └── docker-compose.yml
 ```
 
-### Running the backend
+### Running the prototype
 
 Needs Docker Desktop running.
 
 ```bash
 cp .env.example .env                 # then change the secrets in .env
-docker compose up --build            # API on http://localhost:8000
-docker compose run --rm backend python manage.py test
-docker compose run --rm backend python manage.py createsuperuser
+docker compose up --build            # website http://localhost:3000, API http://localhost:8000
+docker compose exec backend python manage.py seed_demo            # demo data (once)
+docker compose exec backend python manage.py seed_demo --reset    # start the demo over
+docker compose exec backend python manage.py test                 # backend tests
+docker compose exec web npm run lint                              # web lint
 ```
 
-Auth API (`/api/v1/auth/`): `register/`, `token/`, `token/refresh/`, `me/`.
-Creators API (`/api/v1/`): `categories/`, `creators/`, `creators/<id>/`, `creators/me/`. Django admin: `/admin/`.
+The first start takes a few minutes while npm installs packages.
+
+**Demo accounts** (local only): every account below uses the password in `DEMO_PASSWORD` in [`backend/creators/management/commands/seed_demo.py`](backend/creators/management/commands/seed_demo.py).
+
+| Role | Accounts | Try this |
+|---|---|---|
+| Admin | `admin@photosathi.test` | Django admin at http://localhost:8000/admin/: verify creators, handle the open report |
+| Client | `sita@`, `bikash@`, `anjali@photosathi.test` | Bikash: accept Pema's counter-offer, confirm Suman's delivery, then review |
+| Creator | `aarav@`, `pema@`, `nisha@`, `rohan@`, `suman@`, `kabita@photosathi.test` | Nisha: accept or counter Sita's request; Aarav: deliver Anjali's booking |
+
+**API overview** (all under `/api/v1/`):
+- `auth/`: `register/`, `token/`, `token/refresh/`, `me/`
+- creators: `categories/`, `choices/`, `creators/` (search), `creators/<id>/`, `creators/<id>/reviews/`, `creators/me/` + `packages/`, `albums/`, `photos/`, `videos/`
+- `bookings/` and `bookings/<id>/<action>/` (accept, decline, counter, accept_counter, decline_counter, cancel, deliver, complete), `bookings/<id>/review/`
+- `conversations/`, `conversations/<id>/messages/`, WebSocket `ws://localhost:8000/ws/chat/<id>/?token=…`
+- `reports/`
 
 ---
 
@@ -241,9 +278,13 @@ Creators API (`/api/v1/`): `categories/`, `creators/`, `creators/<id>/`, `creato
   - [x] JWT sign-up, login, refresh and `/me/` API, role permission classes, 15 tests passing (28 Oct 2026)
   - [ ] Google Sign-In
   - [x] Creator profile (bio, location, specialisations, gear, languages) and admin-managed categories (D-015), 28 tests passing (28 Oct 2026)
-- [ ] Sprint 2: portfolios, image compression, search
-- [ ] Sprint 3: chat + booking flow + delivery links
-- [ ] Sprint 4: reviews + admin
+- [x] Sprint 2: portfolios, image compression, search (D-016, D-017) (28 Oct 2026)
+- [x] Sprint 3: chat + booking flow + delivery links (D-018, D-019) (28 Oct 2026)
+- [x] Sprint 4: reviews + admin (D-020) (28 Oct 2026)
+- [x] Web prototype (Next.js) covering every MVP flow, demo seed data (D-021, D-022), 69 backend tests passing, full client and creator journey checked in a browser (28 Oct 2026)
+- [ ] Google Sign-In (needs a Google OAuth client ID)
+- [ ] GitHub repository + GitHub Actions CI
+- [ ] Prototype feedback from supervisor; adjust before the interim report
 - [ ] Interim report (25%)
 - [ ] Mobile app + Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)
