@@ -116,6 +116,9 @@ def allowed_actions(booking: Booking, user) -> list[dict]:
             role,
             EITHER,
         ):
+            # Don't offer a button that perform_action would refuse.
+            if name == "deliver" and booking.event_date > timezone.localdate():
+                continue
             actions.append({"action": name, "label": transition.label})
     return actions
 

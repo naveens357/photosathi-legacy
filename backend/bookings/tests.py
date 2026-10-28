@@ -118,7 +118,8 @@ class BookingFlowTests(APITestCase):
     def test_cannot_deliver_before_shoot_date(self):
         """Delivery is only possible once the event date has passed."""
         booking_id = self.request_booking().data["id"]
-        self.act(self.creator_user, booking_id, "accept")
+        accepted = self.act(self.creator_user, booking_id, "accept")
+        self.assertNotIn("deliver", [a["action"] for a in accepted.data["actions"]])
         response = self.act(
             self.creator_user, booking_id, "deliver", delivery_link=DRIVE_LINK
         )
