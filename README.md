@@ -1,0 +1,272 @@
+# PhotoSathi
+
+> **North star:** Clients in Nepal can find, compare, message and hire photographers and cinematographers by shoot type, NPR rate and date, and trust them because every review comes from a real, completed booking.
+
+If a task, feature or idea doesn't serve that sentence, it waits for "Future work".
+
+| | |
+|---|---|
+| **Project type** | Final Year Project, CS6P05NI, Islington College (London Metropolitan University) |
+| **Author** | Veen (Naveen Subedi). The report, research and decisions are his. |
+| **Pair** | Claude helps with code, diagrams, reviews and explanations. |
+| **Full plan** | [PhotoSathi — FYP Project Plan](https://claude.ai/artifact/BFhT5bqNHZW5GSiqzmZV61) |
+| **Started** | 28 Oct 2026 |
+
+---
+
+## 1. How we use this file
+
+- **Read it at the start of every work session**, whoever starts it (Veen or Claude).
+- **Every decision that changes how something is built goes in the [Decision log](#5-decision-log)**, with its date and reason. The same entries become evidence for the interim report, the final report and the viva ("why did you do it this way?").
+- **Status lives in [Progress](#8-progress).** Tick items off; don't delete them.
+- This file is not the report. The report is written by Veen in his own words.
+
+---
+
+## 2. Guardrails (things we agreed not to do)
+
+1. **Build the MVP first, then everything else.** Only the "Must" features below get built before the interim report. Nothing new gets added in the final phase (college rule).
+2. **The approved topic and objectives don't change.** If one has to change, log the reason in the decision log the same day. The final report must explain it.
+3. **One backend, written once.** All business rules (who can book, review, see what) live in the Django API, never in the web or mobile front end.
+4. **No paid infrastructure for the MVP.** Free tiers and the server's own disk only.
+5. **Research and report keep pace with the code.** Every sprint produces evidence: commits, screenshots, test results and a signed supervisor log.
+6. **Veen writes all submitted text.** The college sets a 20% plagiarism/AI threshold and does not tolerate AI-written work. Claude gives feedback and explanations only.
+7. **Commit little and often.** GitHub and Trello are mandatory, and irregular development is flagged.
+
+---
+
+## 3. Scope
+
+### MVP: must ship (Phase 1)
+- [ ] Sign-up and login (email + password, Google Sign-In), with role chosen at sign-up: **Creator** or **Client**. Plus an **Admin** role.
+- [ ] Creator profile: bio, location (district/city), specialisations, gear, languages.
+- [ ] Portfolio albums by shoot type, with **photo uploads compressed on the server** and video as YouTube/Vimeo embeds.
+- [ ] Packages and rates in NPR (hour / day / package).
+- [ ] Search and filter: category, location, budget, rating, photo vs video.
+- [ ] Real-time 1-to-1 chat.
+- [ ] Booking flow: request → accept / decline / counter → confirmed → delivered → completed.
+- [ ] Delivery of finished work as a **Google Drive / Dropbox / OneDrive link on the booking**.
+- [ ] Reviews: 1–5 stars plus a **compulsory written reason**, only after a completed booking.
+- [ ] Admin: creator verification, reports, category management.
+
+### Should (Phase 2, if time allows)
+Availability calendar · push/email notifications · editing-services listings · creator dashboard.
+
+### Could (Phase 2, documented, maybe a demo)
+Favourites/compare · Khalti/eSewa **sandbox** deposits · off-season deals.
+
+### Future work (Phase 3, written up, not built)
+Brand briefs · crew hiring (photographer + videographer + editor) · influencer collaborations · recommendations.
+
+---
+
+## 4. Tech stack
+
+| Layer | Choice |
+|---|---|
+| Backend API | Django + Django REST Framework |
+| Real-time chat | Django Channels + Redis |
+| Database | PostgreSQL (with its built-in full-text search) |
+| Web | Next.js (React) + Tailwind CSS + shadcn/ui |
+| Mobile | React Native + Expo |
+| Auth | JWT (SimpleJWT) + Google Sign-In |
+| Images | Pillow → WebP, stored on the server SSD |
+| Dev and deploy | Docker Compose, GitHub Actions CI |
+| Project management | GitHub + Trello (mandatory) |
+
+The reasons for each choice are in the decision log.
+
+---
+
+## 5. Decision log
+
+Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we rejected. Newest at the bottom. Never edit an old entry: add a new one that supersedes it.
+
+**D-001 · 2026-10-28 · One Django REST API serves both the website and the mobile app.**
+*Why:* business rules are written and tested once, and the two front ends stay thin. *Alternatives:* separate backends (double the work); Firebase (vendor lock-in, weak relational queries for bookings).
+
+**D-002 · 2026-10-28 · Django + DRF for the backend.**
+*Why:* Veen already built a Django app (Alpha Lubricant stock tracker). The built-in admin, auth and ORM save weeks. *Alternatives:* Node/Express (new learning curve, no free admin panel).
+
+**D-003 · 2026-10-28 · PostgreSQL, with its full-text search for creator search.**
+*Why:* the data is relational (users → bookings → reviews), and built-in search avoids running Elasticsearch. *Alternatives:* MongoDB (poor fit for relational data); Elasticsearch (overkill at FYP scale).
+
+**D-004 · 2026-10-28 · Next.js for the web, React Native (Expo) for mobile.**
+*Why:* one language (TypeScript/React) across both front ends. Next.js server-renders public portfolio pages so they are indexed by search engines. *Alternatives:* Flutter (a second language, Dart).
+
+**D-005 · 2026-10-28 · No paid cloud media storage (no AWS S3/CloudFront) for now.**
+*Why:* keep costs at zero for the FYP. Storage is behind Django's storage API, so a cloud bucket can be swapped in later without changing any other code. *Supersedes:* the first draft of the plan, which used S3 + CloudFront.
+
+**D-006 · 2026-10-28 · Creators upload portfolio photos, and the server compresses them.**
+*Why:* a portfolio must load fast on mobile data in Nepal yet still look professional.
+*Rules:*
+- Accept JPEG, PNG and WebP, up to 25 MB.
+- Convert to **WebP, quality ~82, long edge max 2048 px** for the display copy, plus a **400 px thumbnail** for grids.
+- Fix the rotation from the EXIF data, then **strip GPS data** to protect location privacy.
+- Original files are not kept; creators keep their own originals.
+
+*Alternatives:* storing originals (fills the disk fast); client-side compression only (can't be trusted).
+
+**D-007 · 2026-10-28 · External cloud links are for *delivering finished work to clients*, not for portfolios.**
+*Why:* after a shoot, the creator shares the final photos/videos through Google Drive, Dropbox or OneDrive, so the client never has to collect files in person. The link is attached to the booking (`delivery_link`). It moves the booking from *confirmed* to *delivered*. The client confirms receipt to move it to *completed*.
+
+**D-008 · 2026-10-28 · Portfolio videos are YouTube/Vimeo embeds, not uploads.**
+*Why:* video files would fill the SSD quickly, and those platforms already handle streaming. *Alternatives:* self-hosted video (storage and transcoding cost).
+
+**D-009 · 2026-10-28 · Reviews only after a completed booking; written reason compulsory (minimum 30 characters).**
+*Why:* prevents fake reviews and gives future clients useful detail. This is the platform's main trust feature.
+
+**D-010 · 2026-10-28 · Payments are sandbox-only (Khalti/eSewa test APIs) and Phase 2.**
+*Why:* live gateway approval is outside FYP control. The MVP works without payments.
+
+**D-011 · 2026-10-28 · Agile Scrum, 2-week sprints, Trello board plus GitHub.**
+*Why:* requirements will shift after the survey and supervisor feedback, and each sprint gives a demo for the weekly log. *Alternatives:* Waterfall (locks requirements too early). Still to confirm with the supervisor.
+
+**D-012 · 2026-10-28 · PROPOSED: the mobile app is client-focused; creators manage portfolios on the web.**
+*Why:* cuts the mobile workload roughly in half. Uploading and arranging albums is easier on a laptop. *Status:* not yet confirmed by Veen. Decide before the proposal is submitted.
+
+**D-013 · 2026-10-28 · One custom `User` model: email login, single `role` field (client / creator / admin).**
+*Why:* Django cannot swap its user model after the first migration, so it is set up on day one. One table with a role keeps login, JWT and permissions identical for everyone; role-specific data (creator bio, gear, packages) goes in separate tables in the `creators` app. Emails are stored lower-case so `Ram@x.com` and `ram@x.com` can't become two accounts. *Security:* public sign-up only accepts Client or Creator; Admins come from `createsuperuser` or an existing admin, and `/me/` can never change a role. *Alternatives:* separate Client/Creator user tables (duplicated auth logic); Django Groups for roles (a user could hold several, which the booking rules don't want).
+
+**D-014 · 2026-10-28 · Development runs in Docker Compose (PostgreSQL 16 + Django), and tests run against PostgreSQL, not SQLite.**
+*Why:* every machine (Veen's laptop, CI, the server) gets the same versions with one command, and tests exercise the same database features (constraints, full-text search, D-003) as production. Secrets live in `.env`, which is never committed. Redis joins the stack in Sprint 3 with chat. *Alternatives:* local Python install (versions drift; Python isn't even installed on the dev PC); SQLite for tests (faster, but hides Postgres-only behaviour).
+
+---
+
+## 6. Code conventions
+
+### Comments: explain the code to a future reader
+All code is commented so that Veen can understand and defend every line in the viva.
+
+1. **Every file starts with a docstring/header.** It says what the module is for and how it fits into PhotoSathi.
+2. **Every class and function gets a docstring.** It covers purpose, arguments, return value, and errors raised.
+3. **Comment the *why*, not the *what*.** `# Strip GPS so a creator's home location never leaks (D-006)` is better than `# remove exif`.
+4. **Point to the decision log** (`D-00x`) when code exists because of a decision.
+5. **Mark security and permission checks clearly**, e.g. `# SECURITY: only the booking's client may leave a review`.
+6. **`TODO(veen):` or `TODO(claude):`** for unfinished work, with what is missing.
+7. **No commented-out dead code.** Git remembers it.
+
+Python example:
+
+```python
+def compress_portfolio_image(upload):
+    """
+    Turn a creator's uploaded photo into web-ready versions.
+
+    Why: portfolios must load fast on mobile data but still look
+    professional (see D-006).
+
+    Args:
+        upload: the uploaded file from the request.
+
+    Returns:
+        (display_file, thumbnail_file): WebP files, ready to save.
+
+    Raises:
+        ValidationError: the file is not JPEG/PNG/WebP or is over 25 MB.
+    """
+```
+
+### Style
+- **Python:** PEP 8, formatted with `black`, linted with `ruff`. Type hints on public functions.
+- **TypeScript:** strict mode, ESLint + Prettier.
+- **Names:** clear and full (`booking_status`, not `bs`). Models are singular (`Booking`).
+- **API:** REST, plural nouns (`/api/bookings/`), versioned under `/api/v1/`.
+
+### Git
+- Branches: `main` (always works) ← `dev` ← `feature/<short-name>`.
+- Commit messages: [Conventional Commits](https://www.conventionalcommits.org/), e.g. `feat(booking): add counter-offer status`.
+- Each feature lands with its tests. CI must pass before merging to `dev`.
+
+---
+
+## 7. Planned folder structure
+
+```
+photo app/
+├── README.md              ← this file
+├── college lecture slides/
+├── backend/               ← Django project
+│   ├── config/            ← settings, urls, asgi (Channels)
+│   ├── accounts/          ← users, roles, auth
+│   ├── creators/          ← profiles, portfolios, media, packages
+│   ├── bookings/          ← booking flow + delivery links
+│   ├── reviews/
+│   ├── chat/              ← Channels consumers
+│   └── moderation/        ← reports, verification
+├── web/                   ← Next.js
+├── mobile/                ← Expo app
+├── docs/                  ← diagrams, survey, evidence for the folder
+└── docker-compose.yml
+```
+
+### Running the backend
+
+Needs Docker Desktop running.
+
+```bash
+cp .env.example .env                 # then change the secrets in .env
+docker compose up --build            # API on http://localhost:8000
+docker compose run --rm backend python manage.py test
+docker compose run --rm backend python manage.py createsuperuser
+```
+
+Auth API (`/api/v1/auth/`): `register/`, `token/`, `token/refresh/`, `me/`. Django admin: `/admin/`.
+
+---
+
+## 8. Progress
+
+**Phase 0: planning**
+- [x] Project plan drafted (28 Oct 2026)
+- [x] College lecture slides reviewed; module requirements captured
+- [ ] Three-idea pitch to supervisor
+- [ ] Decide D-012 (mobile scope)
+- [ ] Proposal written by Veen and approved (5%)
+
+**Research**
+- [ ] Survey and interview questions designed
+- [ ] Survey run (target 50+ clients, 30+ creators)
+- [ ] 5–10 recent papers read and summarised
+- [ ] Competitor analysis confirmed
+
+**Build**
+- [ ] Sprint 1: auth + profiles
+  - [x] Django + DRF backend in Docker Compose with PostgreSQL (D-014) (28 Oct 2026)
+  - [x] Custom user with email login and Client/Creator/Admin roles (D-013) (28 Oct 2026)
+  - [x] JWT sign-up, login, refresh and `/me/` API, role permission classes, 15 tests passing (28 Oct 2026)
+  - [ ] Google Sign-In
+  - [ ] Creator profile (bio, location, specialisations, gear, languages)
+- [ ] Sprint 2: portfolios, image compression, search
+- [ ] Sprint 3: chat + booking flow + delivery links
+- [ ] Sprint 4: reviews + admin
+- [ ] Interim report (25%)
+- [ ] Mobile app + Phase 2 features
+- [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)
+- [ ] Final report (40%) + viva (10%)
+
+**Every week:** supervisor meeting, log signed on the spot (minimum 10 across the module).
+
+---
+
+## 9. College requirements, at a glance
+
+| Component | Weight | Note |
+|---|---|---|
+| Proposal | 5% | 12 sections, realistic Gantt chart, supervisor approval form |
+| Interim report | 25% | 3,500 words max; evidence of work done |
+| Project folder | 10% | Research evidence plus the software |
+| Logs | 10% | Weekly, signed; minimum 10 |
+| Final report | 40% | **Must pass.** University structure; 20% plagiarism/AI threshold |
+| Viva | 10% | **Must pass.** Working demo; formal attire |
+
+Referencing: **Harvard Anglia.** Deadlines: *still needed from the college.*
+
+---
+
+## 10. Open questions
+
+- Exact deadline dates for the proposal, interim report, final report and viva.
+- The university's final report template.
+- Ethics form for the survey and interviews.
+- Supervisor's view on Scrum (D-011) and on how much AI help with code is allowed (keep a written record of the answer).
