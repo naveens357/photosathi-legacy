@@ -46,8 +46,11 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Postgres-only fields and lookups (array fields, later full-text search).
+    "django.contrib.postgres",
     "rest_framework",
     "accounts",
+    "creators",
 ]
 
 MIDDLEWARE = [
@@ -126,6 +129,10 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # Lists come in pages of 20 so a growing creator list stays fast on
+    # mobile data.
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
 }
 
 # Short-lived access tokens limit the damage of a leaked token; the refresh
