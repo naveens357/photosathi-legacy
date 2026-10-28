@@ -7,7 +7,15 @@ dedicated admin dashboard is built (Sprint 4).
 
 from django.contrib import admin
 
-from .models import Album, Category, CreatorProfile, Package, Photo, Video
+from .models import (
+    Album,
+    Category,
+    CreatorProfile,
+    Package,
+    Photo,
+    StudioMember,
+    Video,
+)
 
 
 @admin.register(Category)
@@ -24,8 +32,8 @@ class CategoryAdmin(admin.ModelAdmin):
 class CreatorProfileAdmin(admin.ModelAdmin):
     """Review creator profiles, verify them, or hide a creator from the site."""
 
-    list_display = ["user", "district", "city", "is_verified", "updated_at"]
-    list_filter = ["is_verified", "district", "offers_video"]
+    list_display = ["user", "business_name", "kind", "district", "is_verified"]
+    list_filter = ["kind", "is_verified", "district", "offers_video"]
     search_fields = ["user__email", "user__first_name", "user__last_name", "city"]
     filter_horizontal = ["specialisations"]
     autocomplete_fields = ["user"]
@@ -90,3 +98,13 @@ class PackageAdmin(admin.ModelAdmin):
     list_display = ["title", "creator", "price_npr", "rate_type", "is_active"]
     list_filter = ["rate_type", "is_active"]
     search_fields = ["title", "creator__user__email"]
+
+
+@admin.register(StudioMember)
+class StudioMemberAdmin(admin.ModelAdmin):
+    """Studio teams, e.g. to check a report about a fake team listing."""
+
+    list_display = ["studio", "creator", "name", "role", "status", "created_at"]
+    list_filter = ["status", "role"]
+    search_fields = ["studio__business_name", "name", "creator__user__email"]
+    raw_id_fields = ["studio", "creator"]

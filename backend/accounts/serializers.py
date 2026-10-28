@@ -18,10 +18,30 @@ class UserSerializer(serializers.ModelSerializer):
     promote themselves, e.g. from Client to Admin.
     """
 
+    creator_kind = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ["id", "email", "first_name", "last_name", "role", "date_joined"]
+        fields = [
+            "id",
+            "email",
+            "first_name",
+            "last_name",
+            "role",
+            "creator_kind",
+            "date_joined",
+        ]
         read_only_fields = ["id", "email", "role", "date_joined"]
+
+    def get_creator_kind(self, user: User) -> str | None:
+        """
+        "individual" or "studio" for creators (D-025), None otherwise.
+
+        Lets the front ends show studio-only pages (team, hiring) without a
+        second request.
+        """
+        profile = getattr(user, "creator_profile", None) if user.is_creator else None
+        return profile.kind if profile else None
 
 
 class RegisterSerializer(serializers.ModelSerializer):

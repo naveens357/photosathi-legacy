@@ -58,16 +58,18 @@ class ConversationViewSet(
             PermissionDenied: the requester is not a Client.
             Http404: no such active creator.
         """
-        # SECURITY: clients start chats; creators reply. This stops
-        # creators cold-messaging clients (D-019).
-        if request.user.role != User.Role.CLIENT:
-            raise PermissionDenied("Only clients can start a conversation.")
+        # SECURITY: hirers (clients and studios, D-025) start chats; other
+        # creators reply. This stops creators cold-messaging clients (D-019).
+        if not request.user.can_hire:
+            raise PermissionDenied("Only clients and studios can start a conversation.")
         profile = get_object_or_404(
             CreatorProfile,
             pk=request.data.get("creator"),
             user__is_active=True,
             user__role=User.Role.CREATOR,
         )
+        if profile.user_id == request.user.pk:
+            raise PermissionDenied("You can't message yourself.")
         conversation, created = Conversation.objects.get_or_create(
             client=request.user, creator=profile.user
         )

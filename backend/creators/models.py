@@ -48,7 +48,17 @@ class CreatorProfile(models.Model):
         gear: cameras, lenses, drones etc., as free text.
         languages: languages the creator can work in (D-015).
         is_verified: set only by an admin after checking the creator.
+        kind: an individual freelancer or a photo studio (D-025).
+        business_name: a studio's trading name, shown instead of the
+            owner's personal name.
+        website: optional link to the creator's own site or social page.
     """
+
+    class Kind(models.TextChoices):
+        """Who is behind the profile (D-025)."""
+
+        INDIVIDUAL = "individual", "Individual creator"
+        STUDIO = "studio", "Photo studio"
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -76,6 +86,11 @@ class CreatorProfile(models.Model):
         blank=True,
     )
     is_verified = models.BooleanField(default=False)
+    kind = models.CharField(
+        max_length=10, choices=Kind.choices, default=Kind.INDIVIDUAL, db_index=True
+    )
+    business_name = models.CharField(max_length=120, blank=True)
+    website = models.URLField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -85,6 +100,85 @@ class CreatorProfile(models.Model):
     def __str__(self) -> str:
         """Show the owner's email in the admin."""
         return f"Profile of {self.user.email}"
+
+    @property
+    def display_name(self) -> str:
+        """
+        The name clients see: a studio's business name, otherwise the
+        person's full name, otherwise the first part of their email.
+        """
+        if self.kind == self.Kind.STUDIO and self.business_name:
+            return self.business_name
+        return self.user.get_full_name() or self.user.email.split("@")[0]
+
+
+class StudioMember(models.Model):
+    """
+    A photographer, cinematographer or other crew member listed on a
+    studio's profile (D-025).
+
+    Two kinds of member:
+    - On PhotoSathi: `creator` points to their own profile. They start as
+      "invited" and appear publicly only after they accept, so a studio
+      can't claim someone who doesn't work with it.
+    - Not on PhotoSathi: `name`, `role` and an optional `link` (Instagram,
+      website). Shown with a "not on PhotoSathi" note because nobody has
+      confirmed them.
+    """
+
+    class Role(models.TextChoices):
+        """What the member does for the studio."""
+
+        PHOTOGRAPHER = "photographer", "Photographer"
+        CINEMATOGRAPHER = "cinematographer", "Cinematographer"
+        EDITOR = "editor", "Editor"
+        ASSISTANT = "assistant", "Assistant"
+        OTHER = "other", "Other"
+
+    class Status(models.TextChoices):
+        """Whether the member is confirmed."""
+
+        INVITED = "invited", "Invited (waiting for reply)"
+        ACTIVE = "active", "Active (accepted)"
+        DECLINED = "declined", "Declined"
+        LISTED = "listed", "Listed (not on PhotoSathi)"
+
+    studio = models.ForeignKey(
+        CreatorProfile, on_delete=models.CASCADE, related_name="team"
+    )
+    creator = models.ForeignKey(
+        CreatorProfile,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="studio_memberships",
+    )
+    name = models.CharField(max_length=120, blank=True)
+    role = models.CharField(max_length=20, choices=Role.choices)
+    link = models.URLField(blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["role", "created_at"]
+        constraints = [
+            # A creator can be invited to the same studio only once.
+            models.UniqueConstraint(
+                fields=["studio", "creator"],
+                condition=models.Q(creator__isnull=False),
+                name="one_membership_per_creator_per_studio",
+            ),
+            # Either a PhotoSathi profile or a typed-in name, never neither.
+            models.CheckConstraint(
+                condition=models.Q(creator__isnull=False) | ~models.Q(name=""),
+                name="member_has_profile_or_name",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        """Member and studio, for the admin."""
+        who = self.creator.display_name if self.creator_id else self.name
+        return f"{who} ({self.role}) at {self.studio.display_name}"
 
 
 class Package(models.Model):

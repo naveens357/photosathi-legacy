@@ -31,6 +31,28 @@ class IsCreator(BasePermission):
         return bool(user and user.is_authenticated and user.is_creator)
 
 
+class IsStudio(BasePermission):
+    """SECURITY: allow only signed-in creators registered as a studio (D-025)."""
+
+    message = "Only studio accounts can do this."
+
+    def has_permission(self, request, view) -> bool:
+        """Return True if the request comes from a signed-in studio."""
+        user = request.user
+        return bool(user and user.is_authenticated and user.is_studio)
+
+
+class CanHire(BasePermission):
+    """SECURITY: allow clients and studios, the two account types that hire."""
+
+    message = "Only clients and studios can hire creators."
+
+    def has_permission(self, request, view) -> bool:
+        """Return True for a signed-in client or studio."""
+        user = request.user
+        return bool(user and user.is_authenticated and user.can_hire)
+
+
 class IsPlatformAdmin(BasePermission):
     """SECURITY: allow only signed-in users with the Admin role."""
 

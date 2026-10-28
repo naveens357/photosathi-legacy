@@ -10,6 +10,8 @@ Creator and category routes, mounted at `/api/v1/`.
     creators/me/albums/        CRUD        own portfolio albums
     creators/me/photos/        POST, DELETE  upload / remove photos
     creators/me/videos/        POST, DELETE  add / remove video links
+    creators/me/team/          GET, POST, DELETE  a studio's team (D-025)
+    creators/me/invitations/   GET; POST <id>/accept|decline/  studio invites
 """
 
 from django.urls import path
@@ -22,8 +24,10 @@ from .views import (
     CreatorProfileListView,
     MyAlbumViewSet,
     MyCreatorProfileView,
+    MyInvitationViewSet,
     MyPackageViewSet,
     MyPhotoViewSet,
+    MyTeamViewSet,
     MyVideoViewSet,
 )
 
@@ -32,6 +36,10 @@ router.register("creators/me/packages", MyPackageViewSet, basename="my-package")
 router.register("creators/me/albums", MyAlbumViewSet, basename="my-album")
 router.register("creators/me/photos", MyPhotoViewSet, basename="my-photo")
 router.register("creators/me/videos", MyVideoViewSet, basename="my-video")
+router.register("creators/me/team", MyTeamViewSet, basename="my-team")
+router.register(
+    "creators/me/invitations", MyInvitationViewSet, basename="my-invitation"
+)
 
 urlpatterns = [
     path("categories/", CategoryListView.as_view(), name="category-list"),

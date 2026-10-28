@@ -62,6 +62,22 @@ class User(AbstractUser):
         return self.role == self.Role.CREATOR
 
     @property
+    def is_studio(self) -> bool:
+        """
+        True if this is a Creator account registered as a photo studio.
+
+        Studios are creators with `kind="studio"` on their profile (D-025),
+        so they keep every creator feature and can also hire freelancers.
+        """
+        profile = getattr(self, "creator_profile", None) if self.is_creator else None
+        return profile is not None and profile.kind == "studio"
+
+    @property
+    def can_hire(self) -> bool:
+        """True if this account may request bookings: clients and studios (D-025)."""
+        return self.is_client or self.is_studio
+
+    @property
     def is_platform_admin(self) -> bool:
         """
         True if this account moderates the platform.

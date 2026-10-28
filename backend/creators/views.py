@@ -8,6 +8,7 @@ endpoints let a creator manage their own profile, packages and albums.
 from django.contrib.postgres.search import SearchQuery, SearchVector
 from django.db.models import Avg, Count, F, IntegerField, Min, OuterRef, Subquery
 from rest_framework import generics, mixins, viewsets
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
@@ -15,18 +16,28 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import User
-from accounts.permissions import IsCreator
+from accounts.permissions import IsCreator, IsStudio
 from reviews.models import Review
 
 from .choices import DISTRICTS_BY_PROVINCE, LANGUAGE_CHOICES
-from .models import Album, Category, CreatorProfile, Package, Photo, Video
+from .models import (
+    Album,
+    Category,
+    CreatorProfile,
+    Package,
+    Photo,
+    StudioMember,
+    Video,
+)
 from .serializers import (
     AlbumSerializer,
     CategorySerializer,
     CreatorProfileDetailSerializer,
     CreatorProfileSerializer,
+    InvitationSerializer,
     PackageSerializer,
     PhotoUploadSerializer,
+    StudioMemberSerializer,
     VideoSerializer,
 )
 
@@ -153,6 +164,7 @@ class CreatorProfileListView(generics.ListAPIView):
         min_price / max_price: budget in NPR, matched on starting price.
         min_rating: 1-5.
         verified: `true` for verified creators only.
+        kind: `individual` or `studio` (D-025).
         ordering: newest (default), rating, price_low, price_high.
     """
 
@@ -171,6 +183,7 @@ class CreatorProfileListView(generics.ListAPIView):
             matching = (
                 CreatorProfile.objects.annotate(
                     document=SearchVector(
+                        "business_name",
                         "user__first_name",
                         "user__last_name",
                         "bio",
@@ -217,6 +230,10 @@ class CreatorProfileListView(generics.ListAPIView):
         if params.get("verified") == "true":
             queryset = queryset.filter(is_verified=True)
 
+        kind = params.get("kind")
+        if kind in CreatorProfile.Kind.values:
+            queryset = queryset.filter(kind=kind)
+
         ordering = ORDERINGS.get(params.get("ordering", "newest"), ORDERINGS["newest"])
         return queryset.order_by(*ordering)
 
@@ -230,7 +247,12 @@ class CreatorProfileDetailView(generics.RetrieveAPIView):
     def get_queryset(self):
         """Only public profiles can be looked up; others return 404."""
         return public_profiles().prefetch_related(
-            "packages", "albums__photos", "albums__videos", "albums__category"
+            "packages",
+            "albums__photos",
+            "albums__videos",
+            "albums__category",
+            "team__creator__user",
+            "studio_memberships__studio__user",
         )
 
 
@@ -337,3 +359,84 @@ class MyVideoViewSet(
     def get_queryset(self):
         """SECURITY: only videos in this creator's albums."""
         return Video.objects.filter(album__creator__user=self.request.user)
+
+
+class MyTeamViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    """
+    /api/v1/creators/me/team/ : a studio's team list (D-025).
+
+    POST `{"creator": id, "role": ...}` invites a PhotoSathi creator;
+    POST `{"name": ..., "role": ..., "link": ...}` lists someone who isn't
+    on PhotoSathi. DELETE removes a member or withdraws an invite.
+    """
+
+    serializer_class = StudioMemberSerializer
+    permission_classes = [IsStudio]  # SECURITY: studios only.
+    pagination_class = None
+
+    def get_queryset(self):
+        """SECURITY: only this studio's own team; others get 404."""
+        return StudioMember.objects.filter(
+            studio__user=self.request.user
+        ).select_related("creator__user")
+
+    def get_serializer_context(self) -> dict:
+        """Give the serializer the studio, for the duplicate-invite check."""
+        context = super().get_serializer_context()
+        context["studio"] = my_profile(self.request)
+        return context
+
+    def perform_create(self, serializer) -> None:
+        """
+        Attach the member to the studio.
+
+        Raises:
+            ValidationError: the studio tried to invite itself.
+        """
+        studio = my_profile(self.request)
+        if serializer.validated_data.get("creator") == studio:
+            raise ValidationError({"creator": "A studio can't invite itself."})
+        serializer.save(studio=studio)
+
+
+class MyInvitationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """
+    /api/v1/creators/me/invitations/ : studios that invited this creator.
+
+    POST `.../<id>/accept/` or `.../<id>/decline/` answers an invitation.
+    Only accepted memberships appear on the studio's public team list.
+    """
+
+    serializer_class = InvitationSerializer
+    permission_classes = [IsCreator]
+    pagination_class = None
+
+    def get_queryset(self):
+        """SECURITY: only invitations addressed to the signed-in creator."""
+        return StudioMember.objects.filter(
+            creator__user=self.request.user
+        ).select_related("studio__user")
+
+    def _answer(self, status: str) -> Response:
+        """Set the invitation's status and return it."""
+        member = self.get_object()
+        if member.status == StudioMember.Status.LISTED:
+            raise ValidationError("This isn't an invitation.")
+        member.status = status
+        member.save(update_fields=["status"])
+        return Response(InvitationSerializer(member).data)
+
+    @action(detail=True, methods=["post"])
+    def accept(self, request, pk=None) -> Response:
+        """Confirm you work with this studio; you appear on its profile."""
+        return self._answer(StudioMember.Status.ACTIVE)
+
+    @action(detail=True, methods=["post"])
+    def decline(self, request, pk=None) -> Response:
+        """Decline, or later leave, the studio; you're removed from its profile."""
+        return self._answer(StudioMember.Status.DECLINED)

@@ -7,7 +7,15 @@ from rest_framework import serializers
 
 from .choices import LANGUAGE_CHOICES
 from .media import compress_portfolio_image, video_embed_url
-from .models import Album, Category, CreatorProfile, Package, Photo, Video
+from .models import (
+    Album,
+    Category,
+    CreatorProfile,
+    Package,
+    Photo,
+    StudioMember,
+    Video,
+)
 
 
 class MediaUrlField(serializers.ImageField):
@@ -236,6 +244,9 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
             "gear",
             "languages",
             "is_verified",
+            "kind",
+            "business_name",
+            "website",
             "starting_price_npr",
             "average_rating",
             "review_count",
@@ -246,9 +257,8 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "is_verified", "updated_at"]
 
     def get_display_name(self, profile: CreatorProfile) -> str:
-        """Return the creator's full name, or the email's first part if unset."""
-        full_name = profile.user.get_full_name()
-        return full_name or profile.user.email.split("@")[0]
+        """Studio business name, else full name, else email prefix (D-025)."""
+        return profile.display_name
 
     def get_starting_price_npr(self, profile: CreatorProfile) -> int | None:
         """Cheapest active package price, if the query added it."""
@@ -298,16 +308,145 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class StudioMemberSerializer(serializers.ModelSerializer):
+    """
+    A team member as the studio manages it (D-025).
+
+    Send `creator` (a PhotoSathi profile id) to invite someone on the
+    platform, or `name` (+ optional `link`) for someone who isn't.
+    """
+
+    creator = serializers.PrimaryKeyRelatedField(
+        # SECURITY: only active individual creators can be invited.
+        queryset=CreatorProfile.objects.filter(
+            kind=CreatorProfile.Kind.INDIVIDUAL,
+            user__is_active=True,
+            user__role="creator",
+        ),
+        required=False,
+        allow_null=True,
+    )
+    display_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = StudioMember
+        fields = ["id", "creator", "display_name", "name", "role", "link", "status"]
+        # SECURITY: status is decided by the invited creator, not the studio.
+        read_only_fields = ["status"]
+
+    def get_display_name(self, member: StudioMember) -> str:
+        """The member's profile name, or the typed-in name."""
+        return member.creator.display_name if member.creator_id else member.name
+
+    def validate(self, attrs: dict) -> dict:
+        """
+        Require exactly one way of identifying the member.
+
+        Raises:
+            ValidationError: both or neither of `creator` and `name` given,
+                or the creator is already on this studio's team.
+        """
+        creator, name = attrs.get("creator"), attrs.get("name", "").strip()
+        if bool(creator) == bool(name):
+            raise serializers.ValidationError(
+                "Choose a PhotoSathi creator or type a name, not both."
+            )
+        studio = self.context["studio"]
+        if (
+            creator
+            and StudioMember.objects.filter(studio=studio, creator=creator).exists()
+        ):
+            raise serializers.ValidationError(
+                {"creator": "This creator is already on your team or invited."}
+            )
+        attrs["name"] = name
+        attrs["status"] = (
+            StudioMember.Status.INVITED if creator else StudioMember.Status.LISTED
+        )
+        return attrs
+
+
+class PublicTeamMemberSerializer(serializers.ModelSerializer):
+    """A team member as clients see them on the studio's profile."""
+
+    display_name = serializers.SerializerMethodField()
+    on_photosathi = serializers.SerializerMethodField()
+
+    class Meta:
+        model = StudioMember
+        fields = ["id", "creator", "display_name", "role", "link", "on_photosathi"]
+
+    def get_display_name(self, member: StudioMember) -> str:
+        """The member's profile name, or the typed-in name."""
+        return member.creator.display_name if member.creator_id else member.name
+
+    def get_on_photosathi(self, member: StudioMember) -> bool:
+        """True if the member has their own (confirmed) PhotoSathi profile."""
+        return member.creator_id is not None
+
+
+class InvitationSerializer(serializers.ModelSerializer):
+    """A studio's invitation as the invited creator sees it."""
+
+    studio_id = serializers.IntegerField(source="studio.id", read_only=True)
+    studio_name = serializers.CharField(source="studio.display_name", read_only=True)
+
+    class Meta:
+        model = StudioMember
+        fields = ["id", "studio_id", "studio_name", "role", "status", "created_at"]
+        read_only_fields = fields
+
+
 class CreatorProfileDetailSerializer(CreatorProfileSerializer):
-    """The full public profile page: profile plus packages and albums."""
+    """
+    The full public profile page: profile plus packages and albums, and
+    for studios their team; for individuals the studios they work with.
+    """
 
     packages = serializers.SerializerMethodField()
     albums = AlbumSerializer(many=True, read_only=True)
+    team = serializers.SerializerMethodField()
+    studios = serializers.SerializerMethodField()
 
     class Meta(CreatorProfileSerializer.Meta):
-        fields = CreatorProfileSerializer.Meta.fields + ["packages", "albums"]
+        fields = CreatorProfileSerializer.Meta.fields + [
+            "packages",
+            "albums",
+            "team",
+            "studios",
+        ]
 
     def get_packages(self, profile: CreatorProfile) -> list[dict]:
         """Only active packages are shown to clients."""
         active = [package for package in profile.packages.all() if package.is_active]
         return PackageSerializer(active, many=True).data
+
+    def get_team(self, profile: CreatorProfile) -> list[dict]:
+        """
+        Confirmed members and typed-in members of a studio.
+
+        SECURITY/trust: invited-but-unconfirmed and declined members are
+        never shown, so a studio can't advertise people who didn't agree.
+        """
+        if profile.kind != CreatorProfile.Kind.STUDIO:
+            return []
+        members = [
+            member
+            for member in profile.team.all()
+            if member.status in (StudioMember.Status.ACTIVE, StudioMember.Status.LISTED)
+            and (member.creator is None or member.creator.user.is_active)
+        ]
+        return PublicTeamMemberSerializer(members, many=True).data
+
+    def get_studios(self, profile: CreatorProfile) -> list[dict]:
+        """Studios this creator has confirmed they work with."""
+        return [
+            {
+                "id": member.studio_id,
+                "name": member.studio.display_name,
+                "role": member.role,
+            }
+            for member in profile.studio_memberships.all()
+            if member.status == StudioMember.Status.ACTIVE
+            and member.studio.user.is_active
+        ]
