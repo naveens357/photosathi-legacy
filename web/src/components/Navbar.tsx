@@ -167,8 +167,8 @@ export function Navbar() {
     items.push({ href: `${API_URL}/admin/`, label: "Admin", icon: Shield, external: true });
   }
 
-  function signOut() {
-    logout();
+  async function signOut() {
+    await logout();
     router.push("/");
   }
 

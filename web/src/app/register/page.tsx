@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
+import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { Button, Card, ErrorText, Field, Input, Loading } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -174,10 +175,8 @@ function RegisterForm() {
           <Button type="submit" size="lg" className="w-full" loading={busy}>
             Create account
           </Button>
-          <p className="type-body-sm text-center text-muted">
-            Sign-in with Google isn&apos;t available yet.
-          </p>
         </form>
+        <GoogleSignIn />
         <p className="type-body-sm text-center text-muted">
           Already have an account?{" "}
           <Link href="/login" className="font-semibold text-brand-text hover:underline">

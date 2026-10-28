@@ -143,6 +143,24 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 
+# The website sends its auth cookies to the API (D-029). Only the origins
+# above may do so, and they must pass the CSRF check on unsafe requests.
+CORS_ALLOW_CREDENTIALS = True
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
+# The page reads this cookie to send the X-CSRFToken header, so it can't
+# be httpOnly; it is useless to other sites, which can't read it.
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SECURE = env("AUTH_COOKIE_SECURE", "False").lower() == "true"
+# Auth cookies: Secure (HTTPS-only) in production; Domain lets the web app
+# and API share them when they run on sub-domains (e.g. ".photosathi.np").
+AUTH_COOKIE_SECURE = CSRF_COOKIE_SECURE
+AUTH_COOKIE_DOMAIN = env("AUTH_COOKIE_DOMAIN", "")
+CSRF_COOKIE_DOMAIN = AUTH_COOKIE_DOMAIN or None
+
+# Google Sign-In (D-030): the OAuth client ID from Google Cloud Console.
+# Empty means the feature is switched off.
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", "")
+
 # Channels: Redis passes chat messages between server processes (D-019).
 # Without REDIS_URL (e.g. a quick local test) an in-memory layer is used,
 # which only works inside a single process.
@@ -163,8 +181,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Every endpoint is private unless a view opts out, so a forgotten
 # permission check fails closed rather than leaking data.
 REST_FRAMEWORK = {
+    # httpOnly cookie for the website, Bearer header for apps (D-029).
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "accounts.authentication.CookieJWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",

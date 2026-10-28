@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
+import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { Button, Card, ErrorText, Field, Input, Loading } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -76,6 +77,7 @@ function LoginForm() {
             Log in
           </Button>
         </form>
+        <GoogleSignIn next={next} />
         <p className="type-body-sm text-center text-muted">
           New to PhotoSathi?{" "}
           <Link href="/register" className="font-semibold text-brand-text hover:underline">

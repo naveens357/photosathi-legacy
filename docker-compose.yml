@@ -70,6 +70,8 @@ services:
       NEXT_TELEMETRY_DISABLED: "1"
       # Shows the "demo data" notice on every page (D-022, D-023).
       NEXT_PUBLIC_DEMO_MODE: "true"
+      # Google Sign-In (D-030): set GOOGLE_CLIENT_ID in .env to switch it on.
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     command: sh -c "npm install && npm run dev"
     volumes:
       - ./web:/app

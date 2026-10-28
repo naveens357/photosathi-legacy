@@ -9,3 +9,5 @@ channels>=4.2,<5                   # WebSocket chat (D-019)
 channels-redis>=4.2,<5             # Redis channel layer for chat (D-019)
 daphne>=4.1,<5                     # ASGI server for HTTP + WebSockets (D-019)
 django-cors-headers>=4.4,<5        # Lets the Next.js site call the API (D-021)
+google-auth>=2.30,<3              # Verifies Google Sign-In ID tokens (D-030)
+requests>=2.32,<3                  # HTTP transport google-auth uses to fetch Google's keys

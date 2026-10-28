@@ -3,12 +3,12 @@
  * Sign-in state for the whole website.
  *
  * `useAuth()` gives any component the signed-in user (or null) and the
- * login/register/logout actions. The user is loaded once on page load
- * from the saved token.
+ * login/register/Google/logout actions. Tokens are httpOnly cookies the
+ * page never sees (D-029); this context only keeps the user's details.
  */
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-import { api, tokenStore } from "./api";
+import { api, ApiError, ensureCsrf } from "./api";
 import type { Role, User } from "./types";
 
 interface RegisterInput {
@@ -19,13 +19,24 @@ interface RegisterInput {
   role: Exclude<Role, "admin">;
 }
 
+/** Choices a first-time Google user makes (D-030). */
+export interface GoogleSignUp {
+  role: "client" | "creator" | "studio";
+  business_name?: string;
+}
+
 interface AuthState {
   user: User | null;
-  /** True until the saved token has been checked on first load. */
+  /** True until the session cookie has been checked on first load. */
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
   register: (input: RegisterInput) => Promise<User>;
-  logout: () => void;
+  /**
+   * Sign in with a Google credential. Returns the user, or "role_required"
+   * when a new person must first choose client, creator or studio.
+   */
+  googleSignIn: (credential: string, signUp?: GoogleSignUp) => Promise<User | "role_required">;
+  logout: () => Promise<void>;
   /** Reload the signed-in user, e.g. after a creator becomes a studio. */
   refresh: () => Promise<void>;
 }
@@ -37,49 +48,63 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // On load: get the CSRF cookie, then ask who is signed in (if anyone).
   useEffect(() => {
-    if (!tokenStore.access) {
-      setLoading(false);
-      return;
-    }
-    api<User>("/api/v1/auth/me/")
+    ensureCsrf()
+      .then(() => api<User>("/api/v1/auth/me/"))
       .then(setUser)
-      .catch(() => tokenStore.clear())
+      .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const tokens = await api<{ access: string; refresh: string }>("/api/v1/auth/token/", {
+    const result = await api<{ user: User }>("/api/v1/auth/login/", {
       method: "POST",
       body: { email, password },
     });
-    tokenStore.save(tokens.access, tokens.refresh);
-    const me = await api<User>("/api/v1/auth/me/");
-    setUser(me);
-    return me;
+    setUser(result.user);
+    return result.user;
   }, []);
 
   const register = useCallback(async (input: RegisterInput) => {
-    const result = await api<{ user: User; access: string; refresh: string }>(
-      "/api/v1/auth/register/",
-      { method: "POST", body: input },
-    );
-    tokenStore.save(result.access, result.refresh);
+    const result = await api<{ user: User }>("/api/v1/auth/register/", {
+      method: "POST",
+      body: input,
+    });
     setUser(result.user);
     return result.user;
+  }, []);
+
+  const googleSignIn = useCallback(async (credential: string, signUp?: GoogleSignUp) => {
+    try {
+      const result = await api<{ user: User }>("/api/v1/auth/google/", {
+        method: "POST",
+        body: { credential, ...signUp },
+      });
+      setUser(result.user);
+      return result.user;
+    } catch (error) {
+      if (
+        error instanceof ApiError &&
+        (error.data as { code?: string } | null)?.code === "role_required"
+      ) {
+        return "role_required" as const;
+      }
+      throw error;
+    }
   }, []);
 
   const refresh = useCallback(async () => {
     setUser(await api<User>("/api/v1/auth/me/"));
   }, []);
 
-  const logout = useCallback(() => {
-    tokenStore.clear();
+  const logout = useCallback(async () => {
+    await api("/api/v1/auth/logout/", { method: "POST" }).catch(() => {});
     setUser(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refresh }}>
+    <AuthContext.Provider value={{ user, loading, login, register, googleSignIn, logout, refresh }}>
       {children}
     </AuthContext.Provider>
   );

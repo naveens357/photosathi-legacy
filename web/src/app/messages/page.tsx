@@ -12,7 +12,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { RequireUser } from "@/components/RequireUser";
 import { Button, Container, ErrorText, Input, Loading } from "@/components/ui";
-import { api, API_URL, ensureFreshToken } from "@/lib/api";
+import { api, API_URL, ensureFreshSession } from "@/lib/api";
 import { formatDate, formatTime, initials } from "@/lib/format";
 import type { Conversation, Message, User } from "@/lib/types";
 
@@ -32,10 +32,11 @@ function useChatSocket(conversationId: number | null, onMessage: (message: Messa
 
     async function connect() {
       setState("connecting");
-      // Access tokens last 30 minutes; refresh first so the socket isn't refused.
-      const token = await ensureFreshToken();
-      if (stopped || !token) return;
-      const url = `${API_URL.replace(/^http/, "ws")}/ws/chat/${conversationId}/?token=${token}`;
+      // Access cookies last 30 minutes; refresh first so the socket isn't
+      // refused. The browser sends the httpOnly cookie with the handshake.
+      const signedIn = await ensureFreshSession();
+      if (stopped || !signedIn) return;
+      const url = `${API_URL.replace(/^http/, "ws")}/ws/chat/${conversationId}/`;
       const socket = new WebSocket(url);
       socketRef.current = socket;
       socket.onopen = () => setState("live");

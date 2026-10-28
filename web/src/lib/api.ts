@@ -1,49 +1,38 @@
 /**
  * Browser-side client for the PhotoSathi API.
  *
- * Adds the JWT access token to each request and, when it has expired,
- * swaps the refresh token for a new one and retries once. Tokens are kept
- * in localStorage for the prototype (D-021).
+ * Sign-in tokens live in httpOnly cookies set by the API, so no script on
+ * the page can read them (D-029). Every request sends those cookies
+ * (`credentials: "include"`), and every POST/PATCH/DELETE also sends the
+ * `X-CSRFToken` header copied from the readable `csrftoken` cookie, which
+ * proves the request came from our own pages. When the 30-minute access
+ * cookie expires, the client refreshes it once and retries.
  */
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-const ACCESS_KEY = "photosathi.access";
-const REFRESH_KEY = "photosathi.refresh";
+const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
 
-/** Read/write the saved tokens. Storage can be blocked, so every call is guarded. */
-export const tokenStore = {
-  get access(): string | null {
-    try {
-      return localStorage.getItem(ACCESS_KEY);
-    } catch {
-      return null;
-    }
-  },
-  get refresh(): string | null {
-    try {
-      return localStorage.getItem(REFRESH_KEY);
-    } catch {
-      return null;
-    }
-  },
-  save(access: string, refresh?: string): void {
-    try {
-      localStorage.setItem(ACCESS_KEY, access);
-      if (refresh) localStorage.setItem(REFRESH_KEY, refresh);
-    } catch {
-      /* Storage blocked: the user stays signed in only for this page view. */
-    }
-  },
-  clear(): void {
-    try {
-      localStorage.removeItem(ACCESS_KEY);
-      localStorage.removeItem(REFRESH_KEY);
-    } catch {
-      /* Nothing to clear. */
-    }
-  },
-};
+/** The value of a readable cookie, e.g. `csrftoken`. */
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+let csrfReady: Promise<void> | null = null;
+
+/** Make sure the CSRF cookie exists (asks the API once per page load). */
+export function ensureCsrf(): Promise<void> {
+  if (readCookie("csrftoken")) return Promise.resolve();
+  csrfReady ??= fetch(`${API_URL}/api/v1/auth/csrf/`, { credentials: "include" }).then(
+    () => undefined,
+    () => {
+      csrfReady = null;
+    },
+  );
+  return csrfReady;
+}
 
 /** An error response from the API, with the parsed JSON body. */
 export class ApiError extends Error {
@@ -102,22 +91,15 @@ export function mediaUrl(path: string | null | undefined): string | null {
   return path.startsWith("http") ? path : `${API_URL}${path}`;
 }
 
-/** Ask for a new access token. Returns false if the refresh token is dead. */
-async function refreshAccessToken(): Promise<boolean> {
-  const refresh = tokenStore.refresh;
-  if (!refresh) return false;
-  const response = await fetch(`${API_URL}/api/v1/auth/token/refresh/`, {
+/** Swap the refresh cookie for a new access cookie. False if signed out. */
+async function refreshSession(): Promise<boolean> {
+  await ensureCsrf();
+  const response = await fetch(`${API_URL}/api/v1/auth/refresh/`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh }),
+    credentials: "include",
+    headers: { "X-CSRFToken": readCookie("csrftoken") ?? "" },
   });
-  if (!response.ok) {
-    tokenStore.clear();
-    return false;
-  }
-  const data = (await response.json()) as { access: string };
-  tokenStore.save(data.access);
-  return true;
+  return response.ok;
 }
 
 interface RequestOptions {
@@ -133,10 +115,14 @@ interface RequestOptions {
  * @throws ApiError on any non-2xx response.
  */
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const method = options.method ?? "GET";
+  const unsafe = !SAFE_METHODS.includes(method);
+  if (unsafe) await ensureCsrf();
+
   const send = async (): Promise<Response> => {
     const headers: Record<string, string> = {};
-    const access = tokenStore.access;
-    if (access) headers.Authorization = `Bearer ${access}`;
+    // SECURITY: CSRF header on every state-changing request (D-029).
+    if (unsafe) headers["X-CSRFToken"] = readCookie("csrftoken") ?? "";
     let body: BodyInit | undefined;
     if (options.body instanceof FormData) {
       body = options.body; // The browser sets the multipart boundary itself.
@@ -144,11 +130,11 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
       headers["Content-Type"] = "application/json";
       body = JSON.stringify(options.body);
     }
-    return fetch(`${API_URL}${path}`, { method: options.method ?? "GET", headers, body });
+    return fetch(`${API_URL}${path}`, { method, headers, body, credentials: "include" });
   };
 
   let response = await send();
-  if (response.status === 401 && tokenStore.refresh && (await refreshAccessToken())) {
+  if (response.status === 401 && !path.startsWith("/api/v1/auth/") && (await refreshSession())) {
     response = await send();
   }
   if (response.status === 204) return undefined as T;
@@ -157,24 +143,28 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   return data as T;
 }
 
-/** Make sure the access token is fresh (used before opening a WebSocket). */
-export async function ensureFreshToken(): Promise<string | null> {
+/**
+ * Make sure the access cookie is fresh before opening a WebSocket (the
+ * browser sends the cookie with the socket handshake).
+ *
+ * @returns true if the user is still signed in.
+ */
+export async function ensureFreshSession(): Promise<boolean> {
   try {
     await api("/api/v1/auth/me/");
-  } catch {
-    return null;
+    return true;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return refreshSession();
+    return false;
   }
-  return tokenStore.access;
 }
 
 /**
- * Download a file from the API with the user's token (a plain link can't
- * send the Authorization header), e.g. the payment ledger CSV.
+ * Download a file from the API with the user's cookies and save it with a
+ * friendly name, e.g. the payment ledger CSV.
  */
 export async function downloadFile(path: string, filename: string): Promise<void> {
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: tokenStore.access ? { Authorization: `Bearer ${tokenStore.access}` } : {},
-  });
+  const response = await fetch(`${API_URL}${path}`, { credentials: "include" });
   if (!response.ok) throw new ApiError(response.status, null);
   const url = URL.createObjectURL(await response.blob());
   const link = document.createElement("a");
