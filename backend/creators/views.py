@@ -11,11 +11,14 @@ from rest_framework import generics, mixins, viewsets
 from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from accounts.models import User
 from accounts.permissions import IsCreator
 from reviews.models import Review
 
+from .choices import DISTRICTS_BY_PROVINCE, LANGUAGE_CHOICES
 from .models import Album, Category, CreatorProfile, Package, Photo, Video
 from .serializers import (
     AlbumSerializer,
@@ -39,6 +42,34 @@ class CategoryListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     pagination_class = None  # A short list; the apps want all of it at once.
     queryset = Category.objects.filter(is_active=True)
+
+
+class ChoicesView(APIView):
+    """
+    GET /api/v1/choices/ : the fixed lists used in forms (D-015).
+
+    The web and mobile apps read districts, languages and rate types from
+    here instead of keeping their own copies, so the lists exist only in
+    the backend (Guardrail 3).
+    """
+
+    permission_classes = [AllowAny]
+
+    def get(self, request) -> Response:
+        """Return districts by province, languages and package rate types."""
+        return Response(
+            {
+                "districts": DISTRICTS_BY_PROVINCE,
+                "languages": [
+                    {"value": value, "label": label}
+                    for value, label in LANGUAGE_CHOICES
+                ],
+                "rate_types": [
+                    {"value": value, "label": label}
+                    for value, label in Package.RateType.choices
+                ],
+            }
+        )
 
 
 def public_profiles():

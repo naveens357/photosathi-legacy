@@ -2,6 +2,7 @@
 Creator and category routes, mounted at `/api/v1/`.
 
     categories/                GET         active shoot categories (public)
+    choices/                   GET         districts, languages, rate types
     creators/                  GET         search creator profiles (public)
     creators/<id>/             GET         full profile with packages, albums
     creators/me/               GET, PATCH  the signed-in creator's profile
@@ -16,6 +17,7 @@ from rest_framework.routers import SimpleRouter
 
 from .views import (
     CategoryListView,
+    ChoicesView,
     CreatorProfileDetailView,
     CreatorProfileListView,
     MyAlbumViewSet,
@@ -33,6 +35,7 @@ router.register("creators/me/videos", MyVideoViewSet, basename="my-video")
 
 urlpatterns = [
     path("categories/", CategoryListView.as_view(), name="category-list"),
+    path("choices/", ChoicesView.as_view(), name="choices"),
     path("creators/", CreatorProfileListView.as_view(), name="creator-list"),
     path("creators/me/", MyCreatorProfileView.as_view(), name="creator-me"),
     path(

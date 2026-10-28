@@ -42,6 +42,21 @@ class CategoryTests(APITestCase):
         self.assertNotIn("wedding", [c["slug"] for c in response.data])
 
 
+class ChoicesTests(APITestCase):
+    """GET /api/v1/choices/."""
+
+    def test_lists_are_public_and_complete(self):
+        """Front ends get every district, language and rate type."""
+        response = self.client.get(reverse("choices"))
+        self.assertEqual(response.status_code, 200)
+        districts = [d for ds in response.data["districts"].values() for d in ds]
+        self.assertEqual(len(districts), 77)
+        self.assertIn(
+            {"value": "nepali", "label": "Nepali"}, response.data["languages"]
+        )
+        self.assertEqual(len(response.data["rate_types"]), 3)
+
+
 class MyCreatorProfileTests(APITestCase):
     """GET / PATCH /api/v1/creators/me/."""
 
