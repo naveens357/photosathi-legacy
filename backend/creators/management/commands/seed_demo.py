@@ -1,0 +1,562 @@
+"""
+`python manage.py seed_demo`: fill the database with demo data (D-022).
+
+Creates an admin, clients, creators with profiles, packages and
+portfolios, and bookings in every status, so the prototype can be shown
+to the supervisor and tested by friends without typing everything in.
+
+All demo accounts use the `@photosathi.test` domain and the password in
+DEMO_PASSWORD. Portfolio photos are drawn with Pillow (simple landscape
+scenes), then passed through the real upload compression (D-006).
+
+Run again with `--reset` to delete the demo accounts and start fresh.
+"""
+
+import random
+from datetime import timedelta
+from io import BytesIO
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management.base import BaseCommand
+from django.db import transaction
+from django.utils import timezone
+from PIL import Image, ImageDraw
+
+from accounts.models import User
+from bookings.models import Booking
+from chat.models import Conversation, Message
+from creators.media import compress_portfolio_image, video_embed_url
+from creators.models import Album, Category, CreatorProfile, Package, Photo, Video
+from moderation.models import Report
+from reviews.models import Review
+
+DEMO_DOMAIN = "photosathi.test"
+# Local demo only. Never reuse for a real account.
+DEMO_PASSWORD = "Demo-Sathi-2026"
+
+# Sample films published by the Blender Foundation, used as placeholder
+# "showreels" so the video embeds can be seen working (D-008).
+SAMPLE_VIDEOS = [
+    "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "https://www.youtube.com/watch?v=eRsGyueVLvQ",
+]
+
+CREATORS = [
+    {
+        "first": "Aarav",
+        "last": "Shrestha",
+        "district": "Kathmandu",
+        "city": "Thamel",
+        "bio": (
+            "Wedding photographer and filmmaker with 8 years of Hindu and Newar "
+            "ceremonies behind me. I work quietly, catch the small moments, and "
+            "deliver a full gallery within three weeks."
+        ),
+        "gear": "Sony A7 IV x2, 24-70mm f/2.8, 85mm f/1.4, DJI Mini 4 Pro",
+        "categories": ["wedding", "pre-wedding", "engagement"],
+        "languages": ["nepali", "english", "newari"],
+        "video": True,
+        "verified": True,
+        "palette": [(244, 162, 97), (231, 111, 81), (38, 70, 83)],
+        "packages": [
+            (
+                "Full-day wedding",
+                "wedding",
+                85000,
+                "day",
+                "10 hours, 2 shooters, 500+ edited photos",
+            ),
+            (
+                "Pre-wedding shoot",
+                "pre-wedding",
+                30000,
+                "package",
+                "Half day, 2 locations, 80 photos",
+            ),
+            (
+                "Engagement coverage",
+                "engagement",
+                4500,
+                "hour",
+                "Per hour, minimum 3 hours",
+            ),
+        ],
+        "albums": [
+            ("Weddings 2026", "wedding", 6),
+            ("Pre-wedding at Bhaktapur", "pre-wedding", 4),
+        ],
+    },
+    {
+        "first": "Pema",
+        "last": "Sherpa",
+        "district": "Kaski",
+        "city": "Lakeside, Pokhara",
+        "bio": (
+            "Mountain and travel photographer based in Pokhara. Pre-wedding shoots "
+            "at sunrise on Sarangkot are my favourite. Licensed drone pilot."
+        ),
+        "gear": "Canon R6 II, 16-35mm, 70-200mm, DJI Air 3",
+        "categories": ["travel-and-landscape", "pre-wedding"],
+        "languages": ["nepali", "english", "sherpa"],
+        "video": True,
+        "verified": True,
+        "palette": [(142, 202, 230), (33, 158, 188), (2, 48, 71)],
+        "packages": [
+            (
+                "Sunrise pre-wedding",
+                "pre-wedding",
+                40000,
+                "package",
+                "Sarangkot sunrise + lake, drone included",
+            ),
+            (
+                "Travel day",
+                "travel-and-landscape",
+                18000,
+                "day",
+                "Guided photo day around Pokhara",
+            ),
+        ],
+        "albums": [
+            ("Annapurna light", "travel-and-landscape", 6),
+            ("Couples at Phewa", "pre-wedding", 3),
+        ],
+    },
+    {
+        "first": "Nisha",
+        "last": "Gurung",
+        "district": "Lalitpur",
+        "city": "Patan",
+        "bio": (
+            "Portrait and family photographer. Pasni and Bratabandha ceremonies, "
+            "studio portraits and small fashion lookbooks."
+        ),
+        "gear": "Fujifilm X-T5, 33mm f/1.4, 56mm f/1.2, Godox lights",
+        "categories": ["portrait", "pasni", "bratabandha", "fashion"],
+        "languages": ["nepali", "english", "gurung"],
+        "video": False,
+        "verified": False,
+        "palette": [(255, 205, 178), (229, 152, 155), (109, 104, 117)],
+        "packages": [
+            ("Pasni ceremony", "pasni", 15000, "package", "3 hours, 120 edited photos"),
+            (
+                "Studio portraits",
+                "portrait",
+                3000,
+                "hour",
+                "Studio in Patan, 10 retouched photos per hour",
+            ),
+        ],
+        "albums": [("Family ceremonies", "pasni", 5)],
+    },
+    {
+        "first": "Rohan",
+        "last": "Yadav",
+        "district": "Dhanusha",
+        "city": "Janakpur",
+        "bio": (
+            "Cinematic wedding films across Madhesh. Maithili and Hindi ceremonies, "
+            "same-day highlight reels."
+        ),
+        "gear": "Sony FX3, 24-70mm GM II, gimbal, wireless audio",
+        "categories": ["wedding", "event", "music-video"],
+        "languages": ["maithili", "hindi", "nepali"],
+        "video": True,
+        "verified": False,
+        "palette": [(255, 183, 3), (251, 133, 0), (126, 47, 15)],
+        "packages": [
+            (
+                "Wedding film",
+                "wedding",
+                60000,
+                "package",
+                "Two days, 5-minute highlight + full film",
+            ),
+            ("Event coverage", "event", 25000, "day", "Photo + video, 8 hours"),
+        ],
+        "albums": [("Janakpur weddings", "wedding", 4)],
+    },
+    {
+        "first": "Suman",
+        "last": "Tamang",
+        "district": "Kathmandu",
+        "city": "Baneshwor",
+        "bio": (
+            "Commercial photographer for brands, restaurants and real estate. "
+            "Clean product shots on white or styled sets."
+        ),
+        "gear": "Nikon Z8, 105mm macro, 14-24mm, studio strobes",
+        "categories": ["product", "corporate", "real-estate"],
+        "languages": ["nepali", "english", "tamang"],
+        "video": False,
+        "verified": True,
+        "palette": [(233, 237, 201), (204, 213, 174), (96, 108, 56)],
+        "packages": [
+            (
+                "Product shoot (20 items)",
+                "product",
+                20000,
+                "package",
+                "White background, retouched",
+            ),
+            (
+                "Property photos",
+                "real-estate",
+                12000,
+                "package",
+                "Up to 4 bedrooms, HDR",
+            ),
+        ],
+        "albums": [("Products", "product", 5)],
+    },
+    {
+        "first": "Kabita",
+        "last": "Chaudhary",
+        "district": "Chitwan",
+        "city": "Bharatpur",
+        "bio": "Event and music-video shooter in Chitwan. Birthdays, concerts, Tharu cultural events.",
+        "gear": "Panasonic S5 II, 20-60mm, DJI RS3",
+        "categories": ["event", "birthday", "music-video"],
+        "languages": ["tharu", "nepali", "hindi"],
+        "video": True,
+        "verified": False,
+        "palette": [(205, 180, 219), (162, 210, 255), (72, 52, 117)],
+        "packages": [
+            (
+                "Birthday party",
+                "birthday",
+                10000,
+                "package",
+                "4 hours, photos + short reel",
+            ),
+            (
+                "Music video",
+                "music-video",
+                45000,
+                "package",
+                "1-day shoot, edit included",
+            ),
+        ],
+        "albums": [("Events in Chitwan", "event", 4)],
+    },
+]
+
+CLIENTS = [("Sita", "Karki"), ("Bikash", "Thapa"), ("Anjali", "Rai")]
+
+
+def draw_scene(seed: int, palette: list[tuple], portrait: bool) -> SimpleUploadedFile:
+    """
+    Draw a simple landscape (sky, sun, mountain ridges) as a JPEG upload.
+
+    Args:
+        seed: makes each picture different but repeatable.
+        palette: three RGB colours: light sky, mid tone, dark ridge.
+        portrait: tall instead of wide.
+
+    Returns:
+        A JPEG file, as if a creator had uploaded it.
+    """
+    rng = random.Random(seed)
+    width, height = (1067, 1600) if portrait else (1600, 1067)
+    image = Image.new("RGB", (width, height))
+    draw = ImageDraw.Draw(image)
+    top, mid, dark = palette
+    for y in range(height):
+        t = y / height
+        colour = tuple(int(top[i] * (1 - t) + mid[i] * t) for i in range(3))
+        draw.line([(0, y), (width, y)], fill=colour)
+    sun_x, sun_y = rng.randint(200, width - 200), rng.randint(150, height // 3)
+    radius = rng.randint(60, 120)
+    draw.ellipse(
+        [sun_x - radius, sun_y - radius, sun_x + radius, sun_y + radius],
+        fill=(255, 241, 214),
+    )
+    for layer in range(3):
+        base = int(height * (0.55 + layer * 0.13))
+        shade = tuple(
+            int(dark[i] + (mid[i] - dark[i]) * (2 - layer) / 3) for i in range(3)
+        )
+        points = [(0, height)]
+        x = 0
+        while x <= width:
+            points.append((x, base - rng.randint(0, int(height * 0.18))))
+            x += rng.randint(80, 220)
+        points += [(width, base), (width, height)]
+        draw.polygon(points, fill=shade)
+    buffer = BytesIO()
+    image.save(buffer, format="JPEG", quality=90)
+    return SimpleUploadedFile(f"demo-{seed}.jpg", buffer.getvalue(), "image/jpeg")
+
+
+class Command(BaseCommand):
+    """Seeds demo accounts and content; see the module docstring."""
+
+    help = "Create demo users, creators, portfolios, bookings and reviews."
+
+    def add_arguments(self, parser):
+        """`--reset` removes existing demo data first."""
+        parser.add_argument(
+            "--reset", action="store_true", help="Delete existing demo data first."
+        )
+
+    def handle(self, *args, **options):
+        """Create everything in one transaction, so a failure leaves no half data."""
+        demo_users = User.objects.filter(email__endswith=f"@{DEMO_DOMAIN}")
+        if options["reset"]:
+            self._reset(demo_users)
+        elif demo_users.exists():
+            self.stdout.write("Demo data already exists. Use --reset to recreate it.")
+            return
+        with transaction.atomic():
+            self._seed()
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Demo data created. Log in with any @{DEMO_DOMAIN} account "
+                "(see README, 'Demo accounts')."
+            )
+        )
+
+    def _reset(self, demo_users) -> None:
+        """Delete demo data in dependency order (bookings protect users)."""
+        Review.objects.filter(client__in=demo_users).delete()
+        Booking.objects.filter(client__in=demo_users).delete()
+        for photo in Photo.objects.filter(album__creator__user__in=demo_users):
+            photo.delete()  # Also removes the files from disk.
+        demo_users.delete()
+        self.stdout.write("Old demo data removed.")
+
+    def _user(self, first: str, last: str, role: str) -> User:
+        """Create one demo account."""
+        return User.objects.create_user(
+            f"{first.lower()}@{DEMO_DOMAIN}",
+            DEMO_PASSWORD,
+            first_name=first,
+            last_name=last,
+            role=role,
+        )
+
+    def _seed(self) -> None:
+        """Build the whole demo world."""
+        User.objects.create_superuser(
+            f"admin@{DEMO_DOMAIN}", DEMO_PASSWORD, first_name="Admin"
+        )
+        clients = [self._user(first, last, User.Role.CLIENT) for first, last in CLIENTS]
+        profiles = {}
+        seed = 1
+        for index, data in enumerate(CREATORS):
+            user = self._user(data["first"], data["last"], User.Role.CREATOR)
+            profile = CreatorProfile.objects.create(
+                user=user,
+                bio=data["bio"],
+                district=data["district"],
+                city=data["city"],
+                gear=data["gear"],
+                languages=data["languages"],
+                offers_photo=True,
+                offers_video=data["video"],
+                is_verified=data["verified"],
+            )
+            profile.specialisations.set(
+                Category.objects.filter(slug__in=data["categories"])
+            )
+            for title, category, price, rate, description in data["packages"]:
+                Package.objects.create(
+                    creator=profile,
+                    title=title,
+                    description=description,
+                    category=Category.objects.get(slug=category),
+                    price_npr=price,
+                    rate_type=rate,
+                )
+            for album_title, category, photo_count in data["albums"]:
+                album = Album.objects.create(
+                    creator=profile,
+                    title=album_title,
+                    category=Category.objects.get(slug=category),
+                )
+                for number in range(photo_count):
+                    upload = draw_scene(seed, data["palette"], portrait=number % 3 == 2)
+                    Photo.objects.create(
+                        album=album, **compress_portfolio_image(upload)
+                    )
+                    seed += 1
+                if data["video"] and index < len(SAMPLE_VIDEOS):
+                    url = SAMPLE_VIDEOS[index]
+                    Video.objects.create(
+                        album=album,
+                        url=url,
+                        embed_url=video_embed_url(url),
+                        title="Sample showreel",
+                    )
+            profiles[data["first"]] = profile
+            self.stdout.write(f"  creator {user.email}")
+
+        self._bookings(clients, profiles)
+
+    def _bookings(self, clients: list[User], profiles: dict) -> None:
+        """Bookings in every status, reviews, chats and one open report."""
+        sita, bikash, anjali = clients
+        today = timezone.localdate()
+        now = timezone.now()
+
+        def book(client, creator_name, days, status, review=None, **extra):
+            profile = profiles[creator_name]
+            # The first package listed in CREATORS is each creator's main one.
+            package = profile.packages.order_by("id").first()
+            booking = Booking.objects.create(
+                client=client,
+                creator=profile,
+                package=package,
+                event_date=today + timedelta(days=days),
+                event_district=profile.district,
+                event_location=extra.pop("location", f"{profile.city} venue"),
+                details=extra.pop("details", ""),
+                offered_price_npr=package.price_npr,
+                status=status,
+                **extra,
+            )
+            if status in (
+                Booking.Status.CONFIRMED,
+                Booking.Status.DELIVERED,
+                Booking.Status.COMPLETED,
+            ):
+                booking.agreed_price_npr = booking.agreed_price_npr or package.price_npr
+                booking.confirmed_at = now
+            if status in (Booking.Status.DELIVERED, Booking.Status.COMPLETED):
+                booking.delivery_link = (
+                    "https://drive.google.com/drive/folders/demo-gallery"
+                )
+                booking.delivery_note = "All edited photos in full resolution."
+                booking.delivered_at = now
+            if status == Booking.Status.COMPLETED:
+                booking.completed_at = now
+            booking.save()
+            if review:
+                rating, comment = review
+                Review.objects.create(
+                    booking=booking,
+                    creator=profile,
+                    client=client,
+                    rating=rating,
+                    comment=comment,
+                )
+            return booking
+
+        done = Booking.Status.COMPLETED
+        book(
+            sita,
+            "Aarav",
+            -60,
+            done,
+            (
+                5,
+                "Aarav captured every ritual of our wedding without getting in the way. Gallery arrived in two weeks.",
+            ),
+        )
+        book(
+            bikash,
+            "Aarav",
+            -120,
+            done,
+            (
+                4,
+                "Lovely photos and very professional. Delivery took a bit longer than promised, but worth it.",
+            ),
+        )
+        book(
+            sita,
+            "Pema",
+            -30,
+            done,
+            (
+                5,
+                "The Sarangkot sunrise shoot was magical. Pema planned the light perfectly and the drone shots are stunning.",
+            ),
+        )
+        book(
+            anjali,
+            "Rohan",
+            -45,
+            done,
+            (
+                4,
+                "Great wedding film with Maithili songs we chose. Audio in one part was a little low.",
+            ),
+        )
+        book(
+            anjali,
+            "Suman",
+            -20,
+            done,
+            (
+                5,
+                "Our cafe menu photos look amazing. Suman was quick, organised and the retouching is clean.",
+            ),
+        )
+        book(
+            sita,
+            "Nisha",
+            21,
+            Booking.Status.REQUESTED,
+            details="Pasni for our son, about 40 guests.",
+            location="Home in Jawalakhel",
+        )
+        book(
+            bikash,
+            "Pema",
+            35,
+            Booking.Status.COUNTERED,
+            counter_price_npr=45000,
+            counter_note="Sunrise needs a 4am start and a second shooter, so the price is a little higher.",
+        )
+        book(
+            anjali, "Aarav", -2, Booking.Status.CONFIRMED, details="Engagement at home."
+        )
+        book(
+            bikash,
+            "Suman",
+            -5,
+            Booking.Status.DELIVERED,
+            location="Office in Durbarmarg",
+        )
+        book(
+            bikash,
+            "Kabita",
+            50,
+            Booking.Status.REQUESTED,
+            details="Daughter's 10th birthday.",
+        )
+
+        conversation = Conversation.objects.create(
+            client=sita, creator=profiles["Aarav"].user
+        )
+        for sender, body in [
+            (sita, "Namaste! Are you free on 12 Mangsir for a wedding in Kathmandu?"),
+            (
+                profiles["Aarav"].user,
+                "Namaste Sita! Yes, that date is open. Is it a full-day ceremony?",
+            ),
+            (sita, "Yes, from the morning puja to the evening reception."),
+            (
+                profiles["Aarav"].user,
+                "Then the full-day package fits. Send a booking request when you're ready.",
+            ),
+        ]:
+            Message.objects.create(
+                conversation=conversation, sender=sender, body=body, is_read=True
+            )
+        conversation = Conversation.objects.create(
+            client=bikash, creator=profiles["Pema"].user
+        )
+        Message.objects.create(
+            conversation=conversation,
+            sender=bikash,
+            body="Hi Pema, I sent a booking request for a pre-wedding shoot. Can we discuss the time?",
+        )
+
+        Report.objects.create(
+            reporter=anjali,
+            creator=profiles["Kabita"],
+            reason=Report.Reason.OTHER,
+            details="Demo report: profile photo looks like a stock image.",
+        )
