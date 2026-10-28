@@ -14,17 +14,22 @@ API views for bookings, payment records and deliverables.
     DELETE /api/v1/payments/<id>/             remove own unconfirmed record
     PATCH/DELETE /api/v1/deliverables/<id>/   creator edits or removes
     POST   /api/v1/deliverables/<id>/move/    change status ({"status", "feedback"})
+    GET    /api/v1/insights/                  business insights (D-027)
+    GET    /api/v1/insights/?export=csv       payment ledger as CSV
 """
 
 from django.db.models import Q
+from django.http import HttpResponse
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from accounts.permissions import CanHire
 
+from .insights import build_insights, ledger_csv
 from .models import Booking, Deliverable, Payment
 from .progress import (
     MONEY_STATUSES,
@@ -310,3 +315,24 @@ class DeliverableViewSet(
         return Response(
             DeliverableSerializer(deliverable, context={"request": request}).data
         )
+
+
+class InsightsView(APIView):
+    """
+    GET /api/v1/insights/ : business figures for the signed-in user (D-027).
+
+    GET /api/v1/insights/?export=csv returns the payment ledger as a CSV
+    download instead.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> HttpResponse | Response:
+        """Return insights JSON, or the ledger CSV when asked for."""
+        if request.query_params.get("export") == "csv":
+            response = HttpResponse(ledger_csv(request.user), content_type="text/csv")
+            response["Content-Disposition"] = (
+                'attachment; filename="photosathi-payments.csv"'
+            )
+            return response
+        return Response(build_insights(request.user))
