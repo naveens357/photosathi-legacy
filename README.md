@@ -38,7 +38,7 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 ## 3. Scope
 
 ### MVP: must ship (Phase 1)
-- [ ] Sign-up and login (email + password, Google Sign-In), with role chosen at sign-up: **Creator** or **Client**. Plus an **Admin** role.
+- [x] Sign-up and login (email + password, Google Sign-In), with role chosen at sign-up: **Creator** or **Client**. Plus an **Admin** role. *(Google Sign-In switches on once a Google client ID is added to `.env`, D-030.)*
 - [x] Creator profile: bio, location (district/city), specialisations, gear, languages.
 - [x] Portfolio albums by shoot type, with **photo uploads compressed on the server** and video as YouTube/Vimeo embeds.
 - [x] Packages and rates in NPR (hour / day / package).
@@ -49,6 +49,13 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 - [x] Reviews: 1–5 stars plus a **compulsory written reason**, only after a completed booking.
 - [x] Admin: creator verification, reports, category management.
 
+*Added to the MVP on 28 Oct 2026 (D-024), still to be agreed with the supervisor:*
+- [x] **Photo studios**: a studio profile type with a business name, its team (invited creators who accept, or people listed with a link), and studio ratings through normal reviews (D-025).
+- [x] **Studios hire freelancers** through the normal booking flow, linked to the client job they're for (D-025).
+- [x] **Payment records** on every booking, recorded by one side and confirmed by the other; no money moves through PhotoSathi (D-026).
+- [x] **Deliverables checklist** with progress, review and change requests (D-026).
+- [x] **Business insights**: booked vs received, money owed in and out, job margins after crew, price check, CSV export (D-027).
+
 ### Should (Phase 2, if time allows)
 Availability calendar · push/email notifications · editing-services listings · creator dashboard.
 
@@ -56,7 +63,7 @@ Availability calendar · push/email notifications · editing-services listings �
 Favourites/compare · Khalti/eSewa **sandbox** deposits · off-season deals.
 
 ### Future work (Phase 3, written up, not built)
-Brand briefs · crew hiring (photographer + videographer + editor) · influencer collaborations · recommendations.
+Brand briefs · ~~crew hiring~~ (moved to the MVP for studios, D-024) · influencer collaborations · recommendations.
 
 ---
 
@@ -69,9 +76,9 @@ Brand briefs · crew hiring (photographer + videographer + editor) · influencer
 | Database | PostgreSQL (with its built-in full-text search) |
 | Web | Next.js (React) + Tailwind CSS + shadcn/ui |
 | Mobile | React Native + Expo |
-| Auth | JWT (SimpleJWT) + Google Sign-In |
+| Auth | JWT (SimpleJWT) in httpOnly cookies + Google Sign-In (google-auth) |
 | Images | Pillow → WebP, stored on the server SSD |
-| Dev and deploy | Docker Compose, GitHub Actions CI |
+| Dev and deploy | Docker Compose (dev and production), Nginx, Daphne, GitHub Actions CI |
 | Project management | GitHub + Trello (mandatory) |
 
 The reasons for each choice are in the decision log.
@@ -158,6 +165,30 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-023 · 2026-10-28 · The web UI follows the "PhotoSathi Design Best Practices Playbook" for design and typography only; its wider product ideas are not adopted.**
 *Why:* the playbook gives a clear, testable quality bar for a trustworthy, photography-first marketplace. Adopted: an evergreen palette (`#176B55`) on soft white, replacing the earlier crimson; Inter for text, Manrope for headings and Noto Sans Devanagari for Nepali; a fixed type scale (16/24 px body, headings 30–36 px) and 4 px spacing rhythm; semantic colour tokens with a designed dark theme (light, dark or device setting, no white flash); one icon set (Lucide); 40 px touch targets, visible focus everywhere, field-level form errors, empty/loading/error states, confirmation dialogs that explain the impact, a mobile menu and a filter sheet on phones. Every colour pair is checked against WCAG AA by `npm run check:contrast`. Trust rules adopted too: a site-wide notice that the prototype uses demo data; "Verified" has a defined meaning (a PhotoSathi admin checked the creator's identity and portfolio) shown on the badge and profile; ratings always show with their review count; booking terms are shown before a client books. *Not adopted:* the playbook's product direction (campaign briefs, creative teams, influencers, payments, availability, earnings), because README §3 and Guardrails 1–2 keep the approved MVP scope; those stay Phase 2/3 or future work. *Alternatives:* keeping the first prototype's ad-hoc styling (inconsistent, no dark theme, untested contrast); a full component library such as MUI (heavier, harder to make look photography-first).
 
+**D-024 · 2026-10-28 · Scope change: studios, freelancer hiring, payment records, deliverables and insights join the MVP.**
+*Why:* Veen wants PhotoSathi to serve established photo studios as well as freelancers: studios show their team, hire freelancers for big jobs, and track what clients and freelancers have paid and how the work is going; everyone gets business insights. The proposal hasn't been submitted yet, so this is the point to change scope. "Crew hiring" moves from Future work into the MVP in its simplest form (a studio books a freelancer). Payments stay records only: D-010 (no live payment gateway) still holds. *Risk:* more to build and test before the interim report; the backend and web versions are built and tested. **Needs the supervisor's agreement; record the answer here.** *Alternatives:* keep these for Phase 2/3 (smaller MVP, but doesn't match the intended product).
+
+**D-025 · 2026-10-28 · A studio is a creator profile with `kind="studio"`; teams use invitations; studios hire through normal bookings.**
+*Why:* a studio needs everything a creator has (portfolio, packages, search, bookings, chat, reviews), so making it a creator type reuses all of it and studio ratings come for free. A studio's business name is shown instead of the owner's name. Team members on PhotoSathi must accept an invitation before they appear publicly, so a studio can't claim people who don't work with it; people not on PhotoSathi are listed by name with a link and labelled "not on PhotoSathi". A studio hires a freelancer with the same booking request a client uses, optionally linked to its client job (`for_booking`). Privacy: the client never sees the crew or crew costs; the freelancer never sees the studio's client. *Alternatives:* a separate Studio role (duplicates profile, search and review logic); free-text team lists (unverifiable); a job board where freelancers apply (more screens and states).
+
+**D-026 · 2026-10-28 · Payments are shared records confirmed by the other side; deliverables are a checklist with review states.**
+*Why:* PhotoSathi doesn't move money (D-010), but both sides need to agree on what has been paid. Either side records a payment (amount, cash/eSewa/Khalti/bank, date, note); it counts as agreed once the other side confirms it. Over-payment, future dates and payments before a price is agreed are refused, and confirmed records can't be deleted. Deliverables follow the playbook's states: the creator moves to do → in progress → ready for review; the hirer approves or asks for changes with a reason. The rules live in `bookings/progress.py`. *Alternatives:* Khalti/eSewa sandbox now (Phase 2 per D-010); free-text notes (no totals, nothing to confirm).
+
+**D-027 · 2026-10-28 · Insights are computed from the user's own records, and each figure says what it counts.**
+*Why:* creators and studios want to see how their business is doing, but invented or unexplained numbers would break the playbook's trust rules. Every figure is explained (booked by shoot month, received by payment date, balances, acceptance rate, job margin after crew, price against the median of at least 3 similar packages). The payment ledger exports as CSV for a spreadsheet or accountant. Chart colours were checked with a colour-blind validator; the chart has a legend, tooltips and a table view. *Alternatives:* a charting library (heavier, harder to theme); no insights (less useful for businesses).
+
+**D-028 · 2026-10-28 · Marketplace-style header, home page and footer, studied from Fiverr's landing page but not copied.**
+*Why:* Veen asked for the familiar marketplace pattern: search in the header, a row of categories, a media-led hero with quick links, image tiles for popular categories, video, and a footer of link columns. Only the patterns were taken; the look, wording and all media are PhotoSathi's own (real portfolio work, counts from the database, no "trusted by" logos). The hero plays a video if `NEXT_PUBLIC_HERO_VIDEO_URL` is set, otherwise fades real photos, always with a Pause button and no motion for reduced-motion users. *Alternatives:* copying the design closely (copyright and plagiarism risk, and it wouldn't be PhotoSathi's identity).
+
+**D-029 · 2026-10-29 · The website keeps sign-in tokens in httpOnly cookies with CSRF protection. Supersedes the token-storage part of D-021.**
+*Why:* tokens in localStorage could be read by any injected script; httpOnly cookies can't be read by scripts at all. Because browsers send cookies automatically, every cookie-authenticated POST/PATCH/DELETE (and sign-in itself) must pass Django's CSRF check: the page copies the readable `csrftoken` cookie into an `X-CSRFToken` header, which another site can't do. The refresh cookie is only sent to `/api/v1/auth/`. WebSockets authenticate with the same cookie. Apps and scripts still use Bearer tokens. *Alternatives:* keep localStorage (XSS risk); server sessions only (would need a second auth system for the mobile app).
+
+**D-030 · 2026-10-29 · Google Sign-In uses Google's own button and server-side token verification.**
+*Why:* the MVP lists Google Sign-In. The person types their Google password only on Google's page; Google returns a signed ID token, which the API verifies (signature, our client ID, expiry, verified email) with Google's `google-auth` library. First-time users choose client, creator or studio (never admin). An existing account with the same email signs in, since Google has confirmed the person owns that address. Switched off until `GOOGLE_CLIENT_ID` is set. *Alternatives:* django-allauth (heavier, built around server-rendered pages); a full OAuth redirect flow (more moving parts for the same result).
+
+**D-031 · 2026-10-29 · Production runs as Docker Compose behind Nginx; GitHub Actions checks every push.**
+*Why:* one command builds and starts the whole stack on any Linux server, with no paid cloud services (Guardrail 4). Nginx gives one public address, so cookies stay first-party and no CORS is needed: `/api`, `/admin` and `/ws` go to Django (Daphne, HTTP + WebSockets), `/static` and `/media` are served from disk, and everything else goes to Next.js (standalone build). Images are slimmer and run as non-root users. HTTPS is terminated in front of Nginx. CI runs ruff, black, the migration check and the tests on PostgreSQL, plus ESLint, TypeScript, Prettier, the contrast check and a production build for the website. *Alternatives:* a PaaS such as Render (paid tiers, less control); no CI (the college marks irregular, untested development).
+
 ---
 
 ## 6. Code conventions
@@ -221,8 +252,11 @@ photo app/
 │   ├── reviews/
 │   ├── chat/              ← Channels consumers
 │   └── moderation/        ← reports, verification
-├── web/                   ← Next.js
-├── mobile/                ← Expo app
+├── web/                   ← Next.js (Dockerfile = production image)
+├── deploy/nginx.conf      ← production reverse proxy (D-031)
+├── .github/workflows/     ← CI (D-031)
+├── docs/DEVELOPER_GUIDE.md← how everything works, how to run and debug it
+├── mobile/                ← Expo app (not started; waits for D-012)
 ├── docs/                  ← diagrams, survey, evidence for the folder
 └── docker-compose.yml
 ```
@@ -241,7 +275,7 @@ docker compose exec web npm run lint                              # web lint
 docker compose exec web npm run check:contrast                    # WCAG AA colour check
 ```
 
-The first start takes a few minutes while npm installs packages.
+The first start takes a few minutes while npm installs packages. Production setup, Google Sign-In, and fixes for common problems are in [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md).
 
 **Demo accounts** (local only): every account below uses the password in `DEMO_PASSWORD` in [`backend/creators/management/commands/seed_demo.py`](backend/creators/management/commands/seed_demo.py).
 
@@ -249,7 +283,8 @@ The first start takes a few minutes while npm installs packages.
 |---|---|---|
 | Admin | `admin@photosathi.test` | Django admin at http://localhost:8000/admin/: verify creators, handle the open report |
 | Client | `sita@`, `bikash@`, `anjali@photosathi.test` | Bikash: accept Pema's counter-offer, confirm Suman's delivery, then review |
-| Creator | `aarav@`, `pema@`, `nisha@`, `rohan@`, `suman@`, `kabita@photosathi.test` | Nisha: accept or counter Sita's request; Aarav: deliver Anjali's booking |
+| Creator | `aarav@`, `pema@`, `nisha@`, `rohan@`, `suman@`, `kabita@photosathi.test` | Nisha: accept or counter Sita's request; Aarav: deliver Anjali's booking; Rohan: answer the studio's team invitation |
+| Studio | `frames@photosathi.test` (Himalayan Frames Studio) | Open Insights; open Sita's booking to see deliverables, payments and crew |
 
 **API overview** (all under `/api/v1/`):
 - `auth/`: `register/`, `token/`, `token/refresh/`, `me/`
@@ -288,8 +323,14 @@ The first start takes a few minutes while npm installs packages.
 - [x] Web prototype (Next.js) covering every MVP flow, demo seed data (D-021, D-022), 69 backend tests passing, full client and creator journey checked in a browser (28 Oct 2026)
 - [x] Design system per the design playbook (D-023): tokens, typography, dark theme, icons, mobile layouts, accessibility and trust fixes; all colour pairs pass WCAG AA (28 Oct 2026)
 - [ ] Keyboard-only and screen-reader walkthrough of the release path (search → profile → booking → status)
-- [ ] Google Sign-In (needs a Google OAuth client ID)
-- [ ] GitHub repository + GitHub Actions CI
+- [x] Studios, team invitations, freelancer hiring, payment records, deliverables (D-024 to D-026) (28 Oct 2026)
+- [x] Business insights dashboard and CSV ledger (D-027) (28 Oct 2026)
+- [x] Marketplace-style header, home page and footer (D-028) (29 Oct 2026)
+- [x] httpOnly cookie sign-in with CSRF protection (D-029) and Google Sign-In (D-030), 110 backend tests (29 Oct 2026)
+- [ ] Google Sign-In switched on: create a Google OAuth client ID and set `GOOGLE_CLIENT_ID` in `.env`
+- [x] Production Docker setup (Nginx, Daphne, standalone Next.js) and GitHub Actions CI (D-031) (29 Oct 2026)
+- [ ] GitHub repository created and pushed, so CI starts running
+- [ ] Supervisor agrees the scope change (D-024)
 - [ ] Prototype feedback from supervisor; adjust before the interim report
 - [ ] Interim report (25%)
 - [ ] Mobile app + Phase 2 features
