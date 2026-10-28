@@ -1,0 +1,489 @@
+# PhotoSathi developer guide
+
+How the whole system works, why it is built this way, how to run it, and how to fix the usual problems.
+
+> **Use this to learn the code, not as report text.** The college has a 20% AI/plagiarism threshold. Read this, then explain things in your own words in the report and viva. Decisions and their reasons are logged in the [README decision log](../README.md#5-decision-log) (D-001 …); this guide points to them.
+
+---
+
+## Contents
+
+1. [The big picture](#1-the-big-picture)
+2. [Tech stack: what, why, and why not something else](#2-tech-stack-what-why-and-why-not-something-else)
+3. [Repository tour](#3-repository-tour)
+4. [How a request travels through the system](#4-how-a-request-travels-through-the-system)
+5. [Backend in depth (Django)](#5-backend-in-depth-django)
+6. [Website in depth (Next.js)](#6-website-in-depth-nextjs)
+7. [Security, in one place](#7-security-in-one-place)
+8. [Docker explained](#8-docker-explained)
+9. [Running everything](#9-running-everything)
+10. [Common problems and fixes](#10-common-problems-and-fixes)
+11. [How to change things (cookbook)](#11-how-to-change-things-cookbook)
+12. [Glossary](#12-glossary)
+
+---
+
+## 1. The big picture
+
+PhotoSathi has **one backend and one website** (D-001). The mobile app (D-012, not started) will use the same backend.
+
+```
+                         ┌───────────────────────── Docker ─────────────────────────┐
+  Browser                │                                                           │
+  (website,     HTTP     │  ┌──────────────┐   API calls    ┌──────────────────────┐ │
+   chat)   ─────────────►│  │  Next.js     │ ─────────────► │  Django + DRF        │ │
+           ◄─────────────│  │  (web)       │  (server-side  │  (backend, Daphne)   │ │
+                         │  │  pages, UI   │   rendering)   │  rules, data, auth   │ │
+           API + WebSocket  └──────────────┘                └───┬───────────┬──────┘ │
+           ─────────────────────────────────────────────────►  │           │        │
+                         │                       ┌──────────────▼──┐   ┌────▼──────┐ │
+                         │                       │  PostgreSQL     │   │  Redis    │ │
+                         │                       │  (all data)     │   │  (chat    │ │
+                         │                       └─────────────────┘   │  messages │ │
+                         │  media/ folder: compressed photos (D-005)   │  between  │ │
+                         │                                             │  servers) │ │
+                         └─────────────────────────────────────────────┴───────────┘─┘
+```
+
+- **The browser** loads pages from Next.js and calls the Django API directly for data (in development on `localhost:8000`; in production through Nginx on the same address).
+- **Next.js** draws the pages. Public pages (home, creator profiles) are rendered on the server so search engines can read them (D-004).
+- **Django** holds every business rule: who can book, review, see what (Guardrail 3). The website never decides anything important on its own.
+- **PostgreSQL** stores everything (users, profiles, bookings, payments...).
+- **Redis** passes live chat messages between server processes (D-019).
+- **Photos** are compressed and stored on the server's disk (`backend/media/`), not in a paid cloud bucket (D-005, D-006).
+
+In **production** (D-031) one extra piece sits in front: **Nginx**, which sends `/api`, `/admin`, `/ws` to Django, `/static` and `/media` straight from disk, and everything else to Next.js.
+
+---
+
+## 2. Tech stack: what, why, and why not something else
+
+| Part | We use | Why | Why not the alternatives |
+|---|---|---|---|
+| Backend language/framework | **Python + Django 5.2 LTS** | Veen already knows Django (D-002). It ships an ORM, migrations, an admin site, password hashing and security middleware, which saves weeks. LTS = supported past the FYP. | **Node/Express**: no admin, no ORM by default, more to assemble and learn. **Laravel/PHP, Spring/Java**: new language, no benefit for this project. |
+| API layer | **Django REST Framework (DRF)** | The standard REST toolkit for Django: serializers validate input, permissions classes, pagination, browsable API for testing. One API for web and mobile (D-001). | **GraphQL**: more flexible queries, but more complex security and caching; overkill. **Plain Django views**: we'd rewrite what DRF already gives. |
+| Database | **PostgreSQL 16** | Data is relational (user → booking → payment → review). Built-in full-text search (D-003), array fields (languages), strong constraints (one review per booking, rating 1–5). | **MySQL**: fine, but weaker full-text search and no array type. **MongoDB**: poor fit for linked records; constraints are harder. **SQLite**: not for multi-user production; tests should match production (D-014). |
+| Real-time chat | **Django Channels + Redis** over WebSockets | Keeps chat in the same Django project, database and permission checks (D-019). Redis lets several server processes share messages. | **Socket.io/Node**: a second backend in another language. **Firebase**: vendor lock-in, rules duplicated outside Django. **Polling every few seconds**: slow, wastes mobile data. |
+| ASGI server | **Daphne** | Serves normal HTTP *and* WebSockets from one process; made by the Channels team. | **Gunicorn** alone can't do WebSockets. **Uvicorn** also works; Daphne integrates with `runserver` in development. |
+| Images | **Pillow → WebP** | Compress on the server (2048 px display + 400 px thumbnail, quality 82), fix rotation, strip GPS (D-006). WebP is much smaller than JPEG at the same quality. | **Cloudinary/S3**: paid, and D-005 keeps costs at zero. **Compress in the browser only**: can't be trusted, a user could upload anything. |
+| Videos | **YouTube/Vimeo embeds** | Streaming video is hard and expensive; those platforms already do it (D-008). | **Self-hosted video**: storage and transcoding cost. |
+| Website framework | **Next.js 15 (React 19), App Router** | Server-side rendering for public pages (SEO), file-based routing, good tooling. React skills transfer to React Native for the mobile app (D-004). | **Plain React (Vite)**: no server rendering, so profiles are invisible to search engines. **Vue/Angular**: no path to React Native. **Django templates**: harder to build a rich, app-like UI and no code sharing with mobile. |
+| Language for the website | **TypeScript (strict)** | Types mirror the API (`src/lib/types.ts`), so a wrong field name is caught before the page breaks. | **JavaScript**: same code, but mistakes show up only at runtime. |
+| Styling | **Tailwind CSS 4** with our own design tokens (D-023) | Consistent spacing/colour from one set of tokens, light and dark themes, tiny CSS output. | **Bootstrap/MUI**: heavy, look generic, harder to make photography-first. **Hand-written CSS files**: easy to become inconsistent. |
+| Icons and fonts | **Lucide**; **Inter, Manrope, Noto Sans Devanagari** via `next/font` | One consistent icon set; fonts self-hosted by Next.js (no layout jump); Devanagari for Nepali text (D-023). | Mixed icon sets/emoji look unprofessional; Google Fonts `<link>` tags are slower and leak visitor IPs to Google. |
+| Authentication | **JWT (SimpleJWT) in httpOnly cookies** + CSRF; Bearer tokens for apps; **Google Sign-In** (google-auth) | Cookies JavaScript can't read stop token theft by injected scripts (D-029). The same JWTs work for the mobile app as a Bearer header. Google login verified on the server (D-030). | **localStorage tokens**: readable by any injected script (the first prototype did this, D-021). **Django sessions only**: awkward for a mobile app. **django-allauth**: heavy, built for server-rendered pages. |
+| Containers | **Docker + Docker Compose** | Same versions on every machine with one command; PostgreSQL and Redis need no installing (D-014). | **Installing everything on Windows**: version drift, "works on my machine". |
+| Production | **Nginx + Docker Compose** on a Linux server | Free, one public address (cookies first-party, no CORS), serves photos fast from disk (D-031). | **Heroku/Render**: paid tiers. **Kubernetes**: far too complex for an FYP. |
+| Quality checks | **black, ruff, Django tests; ESLint, Prettier, tsc, contrast check; GitHub Actions** | Consistent style, bugs caught early, every push checked; evidence of regular development for the college. | No CI = mistakes found late, and the module marks irregular development. |
+
+---
+
+## 3. Repository tour
+
+```
+photo app/
+├── README.md                  goal, rules, decision log (D-xxx), progress
+├── CLAUDE.md                  working rules for the AI pair
+├── docker-compose.yml         DEVELOPMENT stack (db, redis, backend, web)
+├── docker-compose.prod.yml    PRODUCTION stack (+ nginx)
+├── .env.example               every setting, copy to .env
+├── deploy/nginx.conf          production reverse proxy
+├── .github/workflows/ci.yml   automatic checks on every push
+├── docs/DEVELOPER_GUIDE.md    this file
+├── backend/                   Django project
+│   ├── Dockerfile             dev image (with black/ruff)
+│   ├── Dockerfile.prod        production image (Daphne, non-root)
+│   ├── requirements*.txt      Python packages
+│   ├── pyproject.toml         black/ruff settings
+│   ├── manage.py              Django's command-line entry point
+│   ├── config/                settings.py, urls.py, asgi.py (HTTP + WebSockets)
+│   ├── accounts/              users, roles, login cookies, Google sign-in
+│   ├── creators/              profiles, studios + teams, packages, portfolio,
+│   │                          photo compression, search, demo seed command
+│   ├── bookings/              booking state machine, payments, deliverables,
+│   │                          insights
+│   ├── reviews/               reviews after completed bookings
+│   ├── chat/                  conversations, messages, WebSocket consumer
+│   └── moderation/            reports for admins
+└── web/                       Next.js website
+    ├── Dockerfile             production image
+    ├── package.json           npm packages and scripts
+    ├── scripts/check-contrast.mjs  WCAG colour check
+    └── src/
+        ├── app/               one folder per page (App Router)
+        │   ├── layout.tsx     fonts, theme, header, footer around every page
+        │   ├── page.tsx       home page
+        │   ├── creators/      search, profile ([id])
+        │   ├── bookings/      list, detail ([id]) with payments/deliverables/crew
+        │   ├── messages/      chat
+        │   ├── dashboard/     "My studio": profile, packages, portfolio, team
+        │   ├── insights/      business dashboard
+        │   └── login/, register/
+        ├── components/        shared UI (ui.tsx, Dialog, Navbar, footer...)
+        └── lib/               api.ts (talks to Django), auth.tsx, types.ts,
+                               format.ts, theme.ts, server-api.ts
+```
+
+Every Django app has the same files, which makes the backend predictable:
+
+| File | Job |
+|---|---|
+| `models.py` | Database tables as Python classes. |
+| `migrations/` | Step-by-step database changes generated from `models.py`. Never edit old ones. |
+| `serializers.py` | Turn models into JSON and validate incoming JSON. |
+| `views.py` | The API endpoints: who may call them and what they return. |
+| `urls.py` | Which URL goes to which view. |
+| `admin.py` | How the model appears in the Django admin. |
+| `services.py` / `progress.py` / `insights.py` | Business rules kept out of views so they can be tested and explained on their own. |
+| `tests.py`, `test_*.py` | Automated tests. |
+
+---
+
+## 4. How a request travels through the system
+
+### 4.1 Searching for creators
+
+1. You open `/creators?category=wedding`. Next.js serves `web/src/app/creators/page.tsx` (a client component).
+2. The page calls `api("/api/v1/creators/?category=wedding")` in `src/lib/api.ts`, which sends `fetch(..., { credentials: "include" })`.
+3. Django: `config/urls.py` → `creators/urls.py` → `CreatorProfileListView` in `creators/views.py`.
+4. `public_profiles()` builds one SQL query with **subqueries** for starting price, average rating, review count and cover photo (D-017), hiding deactivated accounts.
+5. `get_queryset()` adds each filter (full-text search uses PostgreSQL `SearchVector`; category filter uses a subquery so rows aren't duplicated).
+6. `CreatorProfileSerializer` turns each profile into JSON; DRF paginates (20 per page).
+7. The page renders `CreatorCard` components.
+
+### 4.2 Accepting a booking (the state machine)
+
+1. The creator presses **Accept** on `/bookings/42`. The button exists only because the API listed `accept` in `booking.actions`.
+2. The page sends `POST /api/v1/bookings/42/accept/` with the `X-CSRFToken` header.
+3. `CookieJWTAuthentication` reads the `ps_access` cookie, finds the user, and runs the CSRF check (D-029).
+4. `BookingViewSet.accept` → `_act()` → `get_object()` (404 if you're not part of the booking) → `perform_action()` in `bookings/services.py`.
+5. `perform_action` **locks the row** (`select_for_update`), checks `TRANSITIONS["accept"]` (from status *requested*, actor *creator*, to *confirmed*), sets `agreed_price_npr`, saves.
+6. The updated booking returns with the new `actions` list, and the page redraws.
+
+### 4.3 Uploading a portfolio photo
+
+1. **My studio → Portfolio**: the file input sends `FormData` (album id + file) to `POST /api/v1/creators/me/photos/`.
+2. `PhotoUploadSerializer.validate_file` calls `compress_portfolio_image()` in `creators/media.py`:
+   checks size ≤ 25 MB and format (JPEG/PNG/WebP) → applies EXIF rotation → converts colour mode → saves a 2048 px WebP and a 400 px thumbnail **without EXIF**, so GPS is removed → gives them random names.
+3. The `Photo` row stores only the two compressed files; the original is thrown away (D-006).
+4. In development Django serves `/media/...`; in production Nginx does.
+
+### 4.4 A chat message
+
+1. `/messages?c=9` loads history over REST (`GET /api/v1/conversations/9/messages/`).
+2. The page opens `ws://localhost:8000/ws/chat/9/`. The browser sends the `ps_access` cookie with the handshake.
+3. `config/asgi.py` routes WebSockets through `AllowedHostsOriginValidator` → `JWTAuthMiddleware` (reads the cookie) → `ChatConsumer`.
+4. `ChatConsumer.connect` refuses anyone not in the conversation.
+5. Sending: `receive_json` → `save_message()` (same rules as REST) → `group_send` to Redis → every open tab in that conversation gets `chat_message` → the browser appends it.
+6. If the socket is down, the page falls back to `POST .../messages/` and keeps the text if that fails too.
+
+### 4.5 Signing in
+
+1. On load, `AuthProvider` (`src/lib/auth.tsx`) calls `GET /api/v1/auth/csrf/`, which sets the readable `csrftoken` cookie, then `GET /auth/me/` to see if you're signed in.
+2. Login: `POST /api/v1/auth/login/` with email, password and `X-CSRFToken`. `LoginView` checks CSRF and password, then `set_auth_cookies()` sets **httpOnly** `ps_access` (30 min) and `ps_refresh` (7 days, only sent to `/api/v1/auth/`).
+3. When an API call gets 401 after 30 minutes, `api()` calls `POST /auth/refresh/` once and retries.
+4. Google: Google's button returns an ID token → `POST /auth/google/` → `verify_google_token()` checks it with Google's keys → `user_from_google()` finds or creates the account (asks first-timers for their role).
+
+---
+
+## 5. Backend in depth (Django)
+
+### 5.1 Settings (`config/settings.py`)
+Everything secret or machine-specific comes from environment variables (`.env`), read by the small `env()` helper, which fails loudly if a required one is missing. Key sections: installed apps (Daphne first so `runserver` speaks WebSockets), PostgreSQL connection, custom user model, DRF defaults (**every endpoint requires login unless it says otherwise**, pagination 20), JWT lifetimes, CORS + cookie + CSRF settings, Google client ID, and Channels (Redis, or in-memory if `REDIS_URL` is unset).
+
+### 5.2 accounts
+- **`User`** (`models.py`): email instead of username; `role` = client / creator / admin (D-013). Helpers: `is_client`, `is_creator`, `is_studio`, `can_hire` (clients and studios).
+- **`UserManager`**: lower-cases emails so `Ram@x.com` and `ram@x.com` are one account; superusers always get the Admin role.
+- **`permissions.py`**: `IsClient`, `IsCreator`, `IsStudio`, `CanHire`, `IsPlatformAdmin`, reused across apps.
+- **`authentication.py`**: `CookieJWTAuthentication` (cookie or Bearer header, CSRF on cookie requests), `set_auth_cookies` / `clear_auth_cookies` (D-029).
+- **`google.py`**: verify Google token; find/create user; studios get a studio profile (D-030).
+- **`views.py`**: csrf, register, login, refresh, logout, google, me. `token/` and `token/refresh/` (SimpleJWT) stay for apps.
+- **Security rule to remember:** sign-up can never choose Admin, and `/me/` can never change a role.
+
+### 5.3 creators
+- **Models:** `Category` (shoot types, admin-managed), `CreatorProfile` (bio, district from the 77-district list, specialisations, languages array, verified flag, `kind` individual/studio, `business_name`, `website`), `StudioMember` (team: invited/active/declined/listed), `Package` (NPR price + per hour/day/package), `Album`, `Photo` (deletes its files when deleted), `Video`.
+- **`choices.py`**: districts by province, languages (D-015). The website reads them from `GET /choices/`, never its own copy.
+- **`media.py`**: photo compression and YouTube/Vimeo link parsing (D-006, D-008).
+- **`views.py`**: categories, showcase tiles, featured videos, search with filters (D-017), profile detail, and the creator's own `me/` endpoints (profile, packages, albums, photos, videos, team, invitations). Every `me/` queryset filters by `request.user`, so other people's data returns 404.
+- **`management/commands/seed_demo.py`**: demo world (D-022).
+
+### 5.4 bookings
+- **`models.py`**: `Booking` (client = hirer, creator profile, prices, delivery link, status, optional `for_booking` = the studio's client job), `Payment` (records, `confirmed_at`), `Deliverable` (status, due date, optional crew assignment).
+- **`services.py`** (D-018): the `TRANSITIONS` table, `allowed_actions()` (drives the buttons), `perform_action()` (row lock + rules), delivery-link check (only Drive/Dropbox/OneDrive https).
+- **`progress.py`** (D-026): payment totals, record/confirm/delete payments, deliverable moves (`DELIVERABLE_MOVES`), assignment check.
+- **`insights.py`** (D-027): all dashboard figures and the CSV ledger.
+- **`serializers.py`**: `BookingSerializer` adds `my_role`, `actions`, `money`, `progress`, and `crew` (studio-only). `person_name()` shows studios by business name.
+- **Privacy rules worth knowing for the viva:** clients never see crew or crew costs; freelancers never see the studio's client; deliverable assignment is hidden from the hirer.
+
+### 5.5 reviews, chat, moderation
+- **reviews**: one review per booking (database `OneToOne`), rating 1–5 (validator + database `CheckConstraint`), reason ≥ 30 characters, only the booking's client, only after *completed* (D-009).
+- **chat**: `Conversation` (one per client–creator pair), `Message`, `services.save_message()` shared by REST and WebSocket, `ChatConsumer`, cookie/`?token=` middleware.
+- **moderation**: `Report` about exactly one creator or review (database constraint); admins work the queue in the Django admin (D-020).
+
+### 5.6 Tests
+Every app has tests. Run them all with `docker compose exec backend python manage.py test` (110 tests). They create a temporary PostgreSQL database (`test_photosathi`) and delete it afterwards. Useful patterns:
+- `self.client.force_authenticate(user)`: act as a user without logging in.
+- `APIClient(enforce_csrf_checks=True)`: behave like a real browser (CSRF tests).
+- `mock.patch("accounts.google.verify_google_token")`: test Google sign-in without calling Google.
+
+---
+
+## 6. Website in depth (Next.js)
+
+### 6.1 App Router basics
+- Each folder in `src/app/` is a URL. `page.tsx` is the page; `[id]` is a URL parameter.
+- **Server components** (no `"use client"` at the top) run on the server: `app/page.tsx`, `creators/[id]/page.tsx`, `SiteFooter`. They fetch with `serverGet()` from `lib/server-api.ts`, which uses `API_INTERNAL_URL` (`http://backend:8000` inside Docker).
+- **Client components** (`"use client"`) run in the browser: anything with state, clicks or forms. They use `api()` from `lib/api.ts`.
+- You can't pass functions (like a Lucide icon component) from a server component into a client component. That's why `ui.tsx` (server-safe) and `Dialog.tsx` (client) are separate files.
+
+### 6.2 `lib/api.ts`: talking to Django
+- `api(path, {method, body})`: sends cookies, adds `X-CSRFToken` on POST/PATCH/DELETE, refreshes once on 401, throws `ApiError` with the DRF error body.
+- `fieldErrors(err)`: turns DRF's `{"field": ["message"]}` into `{field: "message"}`, so forms can show each error under its field.
+- `mediaUrl(path)`: turns `/media/x.webp` into a full URL (or keeps it relative in production).
+- `ensureCsrf()`, `ensureFreshSession()`, `downloadFile()`.
+
+### 6.3 Sign-in state: `lib/auth.tsx`
+`AuthProvider` wraps every page (in `layout.tsx`). `useAuth()` gives `user`, `loading`, `login`, `register`, `googleSignIn`, `logout`, `refresh`. Pages that need a signed-in user wrap themselves in `<RequireUser>` (`components/RequireUser.tsx`), which redirects to `/login?next=...`. This is only for a nicer experience: the API enforces the real permissions.
+
+### 6.4 Design system (D-023)
+- **`app/globals.css`**: colour tokens for light (`:root`) and dark (`[data-theme="dark"]`), mapped to Tailwind classes (`bg-surface`, `text-muted`, `border-line`, `bg-brand`...), the type scale (`.type-h1`, `.type-body`...), radius/shadow tokens, focus ring, reduced-motion rule.
+- **`lib/theme.ts` + `ThemeToggle`**: light / dark / device. A tiny script in `<head>` applies the saved theme before the first paint (no white flash).
+- **`components/ui.tsx`**: `Button`, `ButtonLink`, `Input`, `Select`, `Textarea`, `Field` (label + hint + error), `Checkbox`, `Card`, `Badge`, `Alert`, `EmptyState`, `Loading`, `VerifiedBadge`, `Rating`, `Stars`, `Price`, `Container`, `PageHeader`.
+- **`components/Dialog.tsx`**: native `<dialog>` (focus trap, Escape) and `ConfirmDialog`.
+- **`npm run check:contrast`**: checks every colour pair against WCAG AA.
+- Rule of thumb: never write a hex colour in a component; use a token.
+
+### 6.5 Main pages
+
+| Route | File | Notes |
+|---|---|---|
+| `/` | `app/page.tsx`, `HeroMedia.tsx`, `ShootTypeCarousel.tsx` | Media hero (photos or `NEXT_PUBLIC_HERO_VIDEO_URL`), tiles, videos (D-028). |
+| `/creators` | `app/creators/page.tsx` | Filters in the URL; mobile filter sheet. |
+| `/creators/[id]` | `page.tsx`, `CreatorActions.tsx`, `Portfolio.tsx` | Server-rendered profile; booking form; studio team. |
+| `/bookings`, `/bookings/[id]` | `PaymentsPanel`, `DeliverablesPanel`, `CrewPanel` | Status explained in words; actions from the API. |
+| `/messages` | `app/messages/page.tsx` | WebSocket with automatic reconnect. |
+| `/dashboard` | `ProfileEditor`, `PackagesEditor`, `PortfolioEditor`, `TeamEditor`, `InvitationsPanel` | "My studio". |
+| `/insights` | `app/insights/page.tsx`, `components/MonthlyChart.tsx` | Business figures, CSV export. |
+
+---
+
+## 7. Security, in one place
+
+| Threat | Protection | Where |
+|---|---|---|
+| Someone reads another person's booking, chat or payments | Every queryset filters by the signed-in user; others get 404 | `views.py` `get_queryset()` methods |
+| Someone makes themselves Admin | Sign-up only accepts client/creator/studio; `role` is read-only | `accounts/serializers.py`, `google.py` |
+| Token stolen by an injected script | Tokens in httpOnly cookies | `accounts/authentication.py` (D-029) |
+| Another website submits forms as you (CSRF) | `X-CSRFToken` header required on cookie requests and sign-in | `enforce_csrf()` |
+| Two clicks at once corrupt a booking | Row lock in `perform_action` | `bookings/services.py` |
+| Fake reviews | Only the booking's client, only after completed, one per booking | `reviews/views.py`, DB constraints |
+| Photo reveals a home location | EXIF/GPS removed | `creators/media.py` |
+| Huge "decompression bomb" image | Pixel limit, 25 MB limit | `creators/media.py` |
+| Phishing delivery links | Only https Drive/Dropbox/OneDrive | `bookings/services.py` |
+| Fake team claims | Invited creators must accept | `creators/views.py` (D-025) |
+| Listening to someone else's chat | Socket refused for non-participants; origin check | `chat/consumers.py`, `config/asgi.py` |
+| Secrets in Git | `.env` ignored; settings read from the environment | `.gitignore`, `settings.py` |
+| Banned creator still visible | Deactivated accounts hidden from all public queries | `public_profiles()` |
+
+---
+
+## 8. Docker explained
+
+**Docker** packs a program and everything it needs (Python, Node, PostgreSQL...) into an **image**. A running image is a **container**. A **volume** is a folder Docker keeps between restarts (the database files, `node_modules`). **Docker Compose** starts several containers together from one YAML file and puts them on a private network where they reach each other by service name (`db`, `redis`, `backend`).
+
+### 8.1 Development: `docker-compose.yml`
+
+| Service | Image | What it does | Key settings |
+|---|---|---|---|
+| `db` | `postgres:16-alpine` | The database | Data kept in volume `postgres_data`; health check so the backend waits for it. |
+| `redis` | `redis:7-alpine` | Chat message broker | Health check. |
+| `backend` | built from `backend/Dockerfile` | Django on port 8000 | `./backend` is **mounted** into the container, so code edits reload instantly; runs `migrate` then `runserver`. |
+| `web` | `node:22-alpine` | Next.js on port 3000 | `./web` mounted; `node_modules` and `.next` live in Docker volumes (faster, and avoids Windows/Linux clashes); `WATCHPACK_POLLING` makes file watching work on Windows. |
+
+### 8.2 Production: `docker-compose.prod.yml`
+No code is mounted: images contain the built code. Only Nginx publishes a port. `backend/Dockerfile.prod` collects static files and runs Daphne as a non-root user; `web/Dockerfile` builds Next.js in one stage and copies only the result into a small second stage. Volumes: `postgres_data`, `media` (photos), `static` (admin CSS/JS).
+
+### 8.3 Useful Docker commands
+
+```bash
+docker compose up -d                       # start everything in the background
+docker compose ps                          # what's running
+docker compose logs -f backend             # follow backend logs (Ctrl+C to stop)
+docker compose exec backend sh             # a shell inside the backend container
+docker compose restart backend             # restart one service
+docker compose down                        # stop (data kept)
+docker compose build backend               # rebuild after changing requirements.txt
+```
+
+---
+
+## 9. Running everything
+
+### 9.1 First time
+1. Install **Docker Desktop** and start it (wait for "Engine running").
+2. In the project folder:
+   ```bash
+   cp .env.example .env
+   ```
+   Edit `.env`: set `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD` to long random values.
+3. Start:
+   ```bash
+   docker compose up --build
+   ```
+   The first start takes several minutes (images download, npm installs).
+4. In a second terminal, load the demo data:
+   ```bash
+   docker compose exec backend python manage.py seed_demo
+   ```
+5. Open http://localhost:3000. Demo accounts are in the README ("Demo accounts").
+
+### 9.2 Every day
+
+```bash
+docker compose up -d                                          # start
+docker compose exec backend python manage.py test             # backend tests
+docker compose exec backend sh -c "black . && ruff check ."   # format + lint Python
+docker compose exec web npm run lint                          # lint website
+docker compose exec web npm run typecheck                     # TypeScript check
+docker compose exec web npm run check:contrast                # colour contrast
+docker compose exec backend python manage.py seed_demo --reset   # fresh demo data
+docker compose exec backend python manage.py createsuperuser  # your own admin
+```
+
+After changing a model:
+```bash
+docker compose exec backend python manage.py makemigrations
+docker compose exec backend python manage.py migrate
+```
+
+### 9.3 Environment variables
+
+| Variable | Used by | Meaning |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | backend | Signs tokens and cookies. Long and random; never share. |
+| `DJANGO_DEBUG` | backend | `True` in development only. |
+| `DJANGO_ALLOWED_HOSTS` | backend | Hostnames Django answers to (include `backend` for Docker). |
+| `CORS_ALLOWED_ORIGINS` | backend | Website address(es) allowed to call the API with cookies; also CSRF-trusted. |
+| `POSTGRES_*` | db, backend | Database name, user, password, host, port. |
+| `REDIS_URL` | backend | Set by Compose; empty = in-memory chat (single process only). |
+| `GOOGLE_CLIENT_ID` | backend, web | Google Sign-In; empty = off. |
+| `AUTH_COOKIE_SECURE` | backend | `True` in production (HTTPS-only cookies). |
+| `AUTH_COOKIE_DOMAIN` | backend | Only if the website and API are on different sub-domains. |
+| `NEXT_PUBLIC_API_URL` | web | Where the browser finds the API (`http://localhost:8000` in dev, empty in production). |
+| `API_INTERNAL_URL` | web | Where the Next.js server finds the API inside Docker. |
+| `NEXT_PUBLIC_DEMO_MODE` | web | Shows the "demo data" notice. |
+| `NEXT_PUBLIC_HERO_VIDEO_URL` | web | Optional looping video for the home hero. |
+
+### 9.4 Switching on Google Sign-In
+1. Go to Google Cloud Console → APIs & Services → Credentials → **Create credentials → OAuth client ID** → type **Web application**.
+2. Under **Authorised JavaScript origins** add `http://localhost:3000` (and your production address later).
+3. Copy the client ID into `.env` as `GOOGLE_CLIENT_ID=...`.
+4. Recreate the containers so both pick it up: `docker compose up -d --force-recreate backend web`.
+5. The Google button now appears on the login and sign-up pages.
+
+### 9.5 Production on a Linux server
+1. Install Docker on the server; copy the project (or `git clone`).
+2. Create `.env.prod` from `.env.example` with real secrets, `DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS=yourdomain,backend`, `CORS_ALLOWED_ORIGINS=https://yourdomain`, `AUTH_COOKIE_SECURE=True`.
+3. Start:
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+   ```
+4. Put HTTPS in front (the host's load balancer, or Caddy/Certbot on port 443 forwarding to port 80).
+5. Create an admin: `docker compose -f docker-compose.prod.yml exec backend python manage.py createsuperuser`.
+6. Backups: dump the database regularly (`pg_dump`, see §10) and copy the `media` volume.
+
+### 9.6 Continuous integration
+`.github/workflows/ci.yml` runs on every push once the project is on GitHub. A red ❌ on a commit means a check failed: open it on GitHub to see which step, fix it locally with the same command (§9.2), commit and push again.
+
+---
+
+## 10. Common problems and fixes
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `failed to connect to the docker API ... dockerDesktopLinuxEngine` | Docker Desktop isn't running | Start Docker Desktop, wait for "Engine running", try again. |
+| `request returned 500 Internal Server Error for API route ... /version` | Docker is still starting | Wait 30–60 seconds. |
+| `Bind for 0.0.0.0:5432 failed: port is already allocated` (or 8000/3000) | Another program (a local PostgreSQL, another project) uses the port | Stop that program, or change the left number in `ports:` (e.g. `"5433:5432"`). |
+| http://localhost:8000/ shows "Not Found" | Normal: the API has no home page | Use http://localhost:3000 for the site, `/api/v1/...` or `/admin/` on 8000. |
+| Website shows old code / changes don't appear | File watching across the Windows mount | Already handled by `WATCHPACK_POLLING`; otherwise `docker compose restart web`. Hard-refresh the browser (Ctrl+Shift+R). |
+| `Module not found` after adding an npm package | `node_modules` volume is out of date | `docker compose exec web npm install`, or `docker compose down` then `docker volume rm photoapp_web_node_modules` and `up` again. |
+| `ModuleNotFoundError` in Django after editing `requirements.txt` | Image built before the change | `docker compose build backend && docker compose up -d backend`. |
+| `relation "..." does not exist` | Migrations not applied | `docker compose exec backend python manage.py migrate`. |
+| `You have unapplied migrations` / model change not saved | Migration not created | `makemigrations` then `migrate` (§9.2). Commit the new migration file. |
+| `ImproperlyConfigured: Set the DJANGO_SECRET_KEY environment variable` | No `.env` | `cp .env.example .env` and fill it in. |
+| 403 **"CSRF failed"** on login or saving | The `csrftoken` cookie is missing, or the site's address isn't in `CORS_ALLOWED_ORIGINS` | Reload the page (it fetches `/auth/csrf/`); check `.env` `CORS_ALLOWED_ORIGINS` matches the address in the browser exactly (including port); recreate the backend container. |
+| Logged out after 30 minutes / every 7 days | Access/refresh cookie expired | Normal. The site refreshes automatically for up to 7 days. |
+| Browser console: **CORS error** | Website address not allowed | Add it to `CORS_ALLOWED_ORIGINS` in `.env`, then `docker compose up -d --force-recreate backend`. |
+| Chat says **"Reconnecting…"** | Backend or Redis down, or signed out | `docker compose ps` (redis/backend running?); `docker compose logs backend`; sign in again. |
+| Photos don't show (broken images) | Media files missing (database restored without the media folder), or `DEBUG=False` in development | Run `seed_demo --reset`, or keep `DJANGO_DEBUG=True` in development (in production Nginx serves `/media`). |
+| Photo upload says "not a readable image" | File isn't JPEG/PNG/WebP (e.g. HEIC from an iPhone) or is corrupt | Export as JPEG first. |
+| Google button doesn't appear | `GOOGLE_CLIENT_ID` empty, or containers not recreated | §9.4. |
+| Google popup says "origin not allowed" | Website address missing in Google Cloud Console | Add it under Authorised JavaScript origins. |
+| `tsc` errors about `.next/types/... not found` | Old build cache after a restart | Wait for the dev server to finish compiling, then run `npm run typecheck` again (or delete `tsconfig.tsbuildinfo`). |
+| A shell script fails with `\r: command not found` | Windows line endings | `.gitattributes` forces LF; re-checkout the file or convert it to LF in your editor. |
+| Want to start completely fresh | Old data in the database volume | **This deletes all data:** `docker compose down -v`, then `up --build`, then `seed_demo`. |
+| Production: `Permission denied` writing media | Volume owned by root | `docker compose -f docker-compose.prod.yml exec -u root backend chown -R photosathi /app/media`. |
+
+Debugging tools:
+
+```bash
+docker compose logs -f backend                                   # errors with tracebacks
+docker compose exec backend python manage.py shell               # Python with your models loaded
+docker compose exec db psql -U photosathi photosathi             # SQL prompt (\dt lists tables, \q quits)
+docker compose exec db pg_dump -U photosathi photosathi > backup.sql   # database backup
+```
+
+In the Django shell, for example:
+```python
+from bookings.models import Booking
+Booking.objects.filter(status="confirmed").count()
+```
+
+The browser's **DevTools** (F12): *Network* tab shows each API call, its status and response; *Console* shows JavaScript errors; *Application → Cookies* shows `csrftoken` (readable) and `ps_access` / `ps_refresh` (marked HttpOnly).
+
+---
+
+## 11. How to change things (cookbook)
+
+**Add a field to creator profiles** (e.g. `years_experience`):
+1. `backend/creators/models.py`: add `years_experience = models.PositiveSmallIntegerField(null=True, blank=True)` with a comment saying why.
+2. `makemigrations` + `migrate`.
+3. `creators/serializers.py`: add it to `CreatorProfileSerializer.Meta.fields`.
+4. `web/src/lib/types.ts`: add `years_experience: number | null;` to `CreatorProfile`.
+5. Show it in `creators/[id]/page.tsx`; edit it in `dashboard/ProfileEditor.tsx`.
+6. Add a test; run tests, lint, typecheck; commit (`feat(creators): ...`).
+
+**Add an API endpoint:** write the view in the right app's `views.py` (set `permission_classes`, filter the queryset by `request.user` if it's private), add a URL in that app's `urls.py`, write tests, add the TypeScript type, call it with `api()` from a page.
+
+**Add a page:** create `web/src/app/<name>/page.tsx`. Use `"use client"` if it needs state or clicks; wrap it in `<RequireUser>` if it needs sign-in; build it from `components/ui.tsx`; add a link in `Navbar.tsx` or `SiteFooter.tsx`.
+
+**Add a booking status move:** add an entry to `TRANSITIONS` in `bookings/services.py`, an `@action` in `BookingViewSet`, handle any extra input in `perform_action`, and test it. The website shows the new button automatically from `actions`.
+
+**Change a colour:** edit the token in `web/src/app/globals.css` for both themes, then run `npm run check:contrast`.
+
+Then log the decision in the README if it changes how something is built.
+
+---
+
+## 12. Glossary
+
+| Term | Meaning |
+|---|---|
+| API | The set of URLs the website/app calls to read and change data (`/api/v1/...`). |
+| REST | API style: nouns as URLs (`/bookings/`), HTTP methods as verbs (GET read, POST create, PATCH edit, DELETE remove). |
+| Serializer | DRF class that turns database objects into JSON and checks incoming JSON. |
+| ORM | Django's way to use the database with Python classes instead of SQL. |
+| Migration | A file describing a database change; applied with `migrate`. |
+| JWT | A signed token proving who you are; expires (access 30 min, refresh 7 days). |
+| httpOnly cookie | A cookie the browser sends automatically but page scripts can't read. |
+| CSRF | An attack where another site makes your browser send a request; blocked by the `X-CSRFToken` check. |
+| CORS | Browser rule about which sites may call an API; set by `CORS_ALLOWED_ORIGINS`. |
+| WebSocket | A connection that stays open so the server can push messages (chat). |
+| ASGI / Daphne | The Python server interface/server that handles HTTP and WebSockets. |
+| Channel layer | Redis-backed message bus Channels uses to reach every open chat tab. |
+| SSR | Server-side rendering: the page's HTML is built on the server (good for SEO and first load). |
+| Server/Client component | Next.js parts that run on the server vs in the browser. |
+| Design token | A named value (colour, spacing) used everywhere instead of raw numbers. |
+| WCAG AA | Accessibility standard; e.g. text contrast at least 4.5:1. |
+| Container / image / volume | Running program / its packaged template / Docker-managed saved folder. |
+| CI | Continuous integration: automatic checks on every push. |
