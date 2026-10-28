@@ -29,7 +29,15 @@ import type { Category, Choices, CreatorProfile, Paginated } from "@/lib/types";
 
 /** Query parameters the search API understands. */
 type FilterKey =
-  "q" | "category" | "district" | "service" | "max_price" | "min_rating" | "verified" | "ordering";
+  | "q"
+  | "category"
+  | "district"
+  | "service"
+  | "max_price"
+  | "min_rating"
+  | "verified"
+  | "kind"
+  | "ordering";
 
 const BUDGETS = [10000, 25000, 50000, 100000, 200000];
 
@@ -88,6 +96,16 @@ function Filters({
                 ))}
               </optgroup>
             ))}
+        </Select>
+      </Field>
+      <Field label="Who">
+        <Select
+          value={params.get("kind") ?? ""}
+          onChange={(e) => setFilter("kind", e.target.value)}
+        >
+          <option value="">Individuals and studios</option>
+          <option value="individual">Individual creators</option>
+          <option value="studio">Photo studios</option>
         </Select>
       </Field>
       <Field label="Service">

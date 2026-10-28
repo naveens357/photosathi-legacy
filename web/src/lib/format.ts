@@ -1,7 +1,7 @@
 /**
  * Display helpers for prices, dates and labels.
  */
-import type { BookingStatus, RateType } from "./types";
+import type { BookingStatus, PaymentMethod, RateType, TeamRole } from "./types";
 
 /** "NPR 1,25,000": Nepal groups digits in lakhs, like the en-IN locale. */
 export function formatNPR(amount: number | null | undefined): string {
@@ -54,5 +54,28 @@ export function initials(name: string): string {
 export function tomorrowISO(): string {
   const date = new Date();
   date.setDate(date.getDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
+export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
+  cash: "Cash",
+  esewa: "eSewa",
+  khalti: "Khalti",
+  bank: "Bank transfer",
+  other: "Other",
+};
+
+export const TEAM_ROLE_LABEL: Record<TeamRole, string> = {
+  photographer: "Photographer",
+  cinematographer: "Cinematographer",
+  editor: "Editor",
+  assistant: "Assistant",
+  other: "Team member",
+};
+
+/** Today's date as YYYY-MM-DD (local time), the default payment date. */
+export function todayISO(): string {
+  const date = new Date();
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
   return date.toISOString().slice(0, 10);
 }

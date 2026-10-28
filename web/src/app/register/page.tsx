@@ -2,13 +2,13 @@
 /**
  * Sign-up page. The person chooses Client or Creator here (README §3, D-013).
  */
-import { Camera, Search } from "lucide-react";
+import { Building2, Camera, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
 import { Button, Card, ErrorText, Field, Input, Loading } from "@/components/ui";
-import { fieldErrors } from "@/lib/api";
+import { api, fieldErrors } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 const ROLES = [
@@ -22,15 +22,23 @@ const ROLES = [
     value: "creator" as const,
     icon: Camera,
     title: "I'm a creator",
-    text: "Show my portfolio, set NPR prices and get booking requests.",
+    text: "Freelance photographer or cinematographer. Show my work and get bookings.",
+  },
+  {
+    value: "studio" as const,
+    icon: Building2,
+    title: "We're a studio",
+    text: "A photo studio with a team. Show our work, list our people, hire freelancers.",
   },
 ];
 
 function RegisterForm() {
-  const { register } = useAuth();
+  const { register, refresh } = useAuth();
   const router = useRouter();
-  const initialRole = useSearchParams().get("role") === "creator" ? "creator" : "client";
-  const [role, setRole] = useState<"client" | "creator">(initialRole);
+  const requested = useSearchParams().get("role");
+  const initialRole = requested === "creator" || requested === "studio" ? requested : "client";
+  const [role, setRole] = useState<"client" | "creator" | "studio">(initialRole);
+  const [businessName, setBusinessName] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -52,8 +60,22 @@ function RegisterForm() {
             setBusy(true);
             setErrors({});
             try {
-              await register({ email, password, first_name: firstName, last_name: lastName, role });
-              router.push(role === "creator" ? "/dashboard" : "/creators");
+              await register({
+                email,
+                password,
+                first_name: firstName,
+                last_name: lastName,
+                // A studio is a creator account with kind "studio" (D-025).
+                role: role === "studio" ? "creator" : role,
+              });
+              if (role === "studio") {
+                await api("/api/v1/creators/me/", {
+                  method: "PATCH",
+                  body: { kind: "studio", business_name: businessName },
+                });
+                await refresh();
+              }
+              router.push(role === "client" ? "/creators" : "/dashboard");
             } catch (err) {
               setErrors(fieldErrors(err));
               setBusy(false);
@@ -62,7 +84,7 @@ function RegisterForm() {
         >
           <fieldset>
             <legend className="type-body-sm mb-2 font-medium">I&apos;m joining as</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3">
               {ROLES.map(({ value, icon: Icon, title, text }) => (
                 <label
                   key={value}
@@ -89,8 +111,26 @@ function RegisterForm() {
               ))}
             </div>
           </fieldset>
+          {role === "studio" && (
+            <Field
+              label="Studio name"
+              required
+              hint="Shown to clients on your profile."
+              error={errors.business_name}
+            >
+              <Input
+                required
+                value={businessName}
+                onChange={(e) => setBusinessName(e.target.value)}
+              />
+            </Field>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="First name" required error={errors.first_name}>
+            <Field
+              label={role === "studio" ? "Owner's first name" : "First name"}
+              required
+              error={errors.first_name}
+            >
               <Input
                 required
                 autoComplete="given-name"

@@ -4,8 +4,9 @@
  * Report. What's shown depends on who is signed in.
  */
 import { CalendarPlus, Flag, LogIn, MessageSquare } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Dialog } from "@/components/Dialog";
 import {
@@ -21,8 +22,8 @@ import {
 } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatNPR, RATE_LABEL, tomorrowISO } from "@/lib/format";
-import type { Booking, Choices, Conversation, CreatorDetail } from "@/lib/types";
+import { formatDate, formatNPR, RATE_LABEL, tomorrowISO } from "@/lib/format";
+import type { Booking, Choices, Conversation, CreatorDetail, Paginated } from "@/lib/types";
 
 const REASONS = [
   ["fake", "Fake or stolen work"],
@@ -114,12 +115,34 @@ function BookingForm({
   creator,
   choices,
   onCancel,
+  asStudio,
 }: {
   creator: CreatorDetail;
   choices: Choices | null;
   onCancel: () => void;
+  /** True when a studio is hiring this creator as a freelancer (D-025). */
+  asStudio: boolean;
 }) {
   const router = useRouter();
+  const [jobs, setJobs] = useState<Booking[]>([]);
+  const [jobId, setJobId] = useState("");
+
+  // A studio can attach the freelancer to one of its open client jobs.
+  useEffect(() => {
+    if (!asStudio) return;
+    api<Paginated<Booking>>("/api/v1/bookings/")
+      .then((page) =>
+        setJobs(
+          page.results.filter(
+            (b) =>
+              b.my_role === "creator" &&
+              !b.hired_by_studio &&
+              ["requested", "countered", "confirmed"].includes(b.status),
+          ),
+        ),
+      )
+      .catch(() => setJobs([]));
+  }, [asStudio]);
   const [packageId, setPackageId] = useState(String(creator.packages[0]?.id ?? ""));
   const [eventDate, setEventDate] = useState("");
   const [district, setDistrict] = useState(creator.district || "Kathmandu");
@@ -144,6 +167,7 @@ function BookingForm({
             body: {
               creator: creator.id,
               package: packageId ? Number(packageId) : null,
+              for_booking: jobId ? Number(jobId) : null,
               event_date: eventDate,
               event_district: district,
               event_location: location,
@@ -159,6 +183,33 @@ function BookingForm({
         }
       }}
     >
+      {asStudio && (
+        <Field
+          label="For which client job?"
+          hint="Optional. Links this freelancer to the job so you can track crew, payments and deliverables together."
+          error={errors.for_booking}
+        >
+          <Select
+            value={jobId}
+            onChange={(e) => {
+              setJobId(e.target.value);
+              const job = jobs.find((b) => String(b.id) === e.target.value);
+              if (job) {
+                setEventDate(job.event_date);
+                setDistrict(job.event_district);
+                setLocation(job.event_location);
+              }
+            }}
+          >
+            <option value="">Not linked to a client job</option>
+            {jobs.map((job) => (
+              <option key={job.id} value={job.id}>
+                {job.client_name}, {formatDate(job.event_date)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
       <Field label="Package" error={errors.package}>
         <Select value={packageId} onChange={(e) => setPackageId(e.target.value)}>
           {creator.packages.map((pkg) => (
@@ -226,7 +277,7 @@ function BookingForm({
       </Field>
       <ErrorText message={errors.form ?? errors.creator} />
       <Button type="submit" size="lg" className="w-full" loading={sending}>
-        Send booking request
+        {asStudio ? "Send freelance request" : "Send booking request"}
       </Button>
       <Button type="button" variant="ghost" className="w-full" onClick={onCancel}>
         Cancel
@@ -267,18 +318,19 @@ export function CreatorActions({
         </ButtonLink>
         <p className="type-body-sm text-center text-muted">
           New to PhotoSathi?{" "}
-          <a href="/register" className="font-semibold text-brand-text hover:underline">
+          <Link href="/register" className="font-semibold text-brand-text hover:underline">
             Create a free account
-          </a>
+          </Link>
         </p>
       </div>
     );
   }
-  if (user.role !== "client") {
+  const isStudio = user.role === "creator" && user.creator_kind === "studio";
+  if (user.role !== "client" && !isStudio) {
     return (
       <Alert tone="info">
-        You&apos;re signed in as a {user.role}. Client accounts see Request a booking and Message
-        here.
+        You&apos;re signed in as a {user.role}. Client and studio accounts can book and message
+        creators here.
       </Alert>
     );
   }
@@ -301,11 +353,16 @@ export function CreatorActions({
   return (
     <div className="space-y-3">
       {booking ? (
-        <BookingForm creator={creator} choices={choices} onCancel={() => setBooking(false)} />
+        <BookingForm
+          creator={creator}
+          choices={choices}
+          asStudio={isStudio}
+          onCancel={() => setBooking(false)}
+        />
       ) : (
         <>
           <Button size="lg" icon={CalendarPlus} className="w-full" onClick={() => setBooking(true)}>
-            Request a booking
+            {isStudio ? "Hire as freelancer" : "Request a booking"}
           </Button>
           <Button
             variant="secondary"

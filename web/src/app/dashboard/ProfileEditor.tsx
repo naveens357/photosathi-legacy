@@ -36,6 +36,8 @@ export function ProfileEditor({
   onSaved: (profile: CreatorProfile) => void;
 }) {
   const [form, setForm] = useState({
+    business_name: profile.business_name,
+    website: profile.website,
     bio: profile.bio,
     district: profile.district,
     city: profile.city,
@@ -77,7 +79,22 @@ export function ProfileEditor({
       }}
     >
       <Card className="space-y-5">
-        <h2 className="type-h3">About you</h2>
+        <h2 className="type-h3">{profile.kind === "studio" ? "About the studio" : "About you"}</h2>
+        {profile.kind === "studio" && (
+          <Field
+            label="Studio name"
+            required
+            hint="Shown to clients instead of your personal name."
+            error={errors.business_name}
+          >
+            <Input
+              required
+              maxLength={120}
+              value={form.business_name}
+              onChange={(e) => set("business_name", e.target.value)}
+            />
+          </Field>
+        )}
         <Field
           label="Bio"
           hint={`Your style, experience and what makes your work different. ${form.bio.length}/1000`}
@@ -107,6 +124,13 @@ export function ProfileEditor({
             <Input value={form.city} onChange={(e) => set("city", e.target.value)} />
           </Field>
         </div>
+        <Field
+          label="Website or social page"
+          hint="Optional. For example your Instagram or Facebook page (https://)."
+          error={errors.website}
+        >
+          <Input type="url" value={form.website} onChange={(e) => set("website", e.target.value)} />
+        </Field>
         <Field
           label="Gear"
           hint="Cameras, lenses, drones and lights clients may ask about."

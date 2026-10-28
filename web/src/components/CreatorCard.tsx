@@ -49,6 +49,9 @@ export function CreatorCard({ creator }: { creator: CreatorProfile }) {
           {creator.is_verified && <VerifiedBadge />}
         </div>
         <p className="type-body-sm text-muted">
+          {creator.kind === "studio" && (
+            <span className="font-semibold text-brand-text">Studio · </span>
+          )}
           {services}
           {specialties.length > 0 && ` · ${specialties.slice(0, 2).join(", ")}`}
           {specialties.length > 2 && ` +${specialties.length - 2}`}

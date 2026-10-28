@@ -7,7 +7,10 @@
  * the interactive parts are client components.
  */
 import {
+  Building2,
   CalendarCheck,
+  ExternalLink,
+  Globe,
   Camera,
   Languages,
   MapPin,
@@ -17,10 +20,11 @@ import {
   Video,
 } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Badge, Card, Container, Price, Rating, Stars, VerifiedBadge } from "@/components/ui";
-import { formatDate } from "@/lib/format";
+import { formatDate, initials, TEAM_ROLE_LABEL } from "@/lib/format";
 import { serverGet } from "@/lib/server-api";
 import type { Choices, CreatorDetail, Paginated, Review } from "@/lib/types";
 
@@ -80,6 +84,11 @@ export default async function CreatorPage({ params }: Props) {
       <header className="flex flex-col gap-4 border-b border-line pb-8">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="type-h1 min-w-0 break-words">{creator.display_name}</h1>
+          {creator.kind === "studio" && (
+            <Badge tone="brand" icon={Building2}>
+              Studio
+            </Badge>
+          )}
           {creator.is_verified && <VerifiedBadge />}
         </div>
         <div className="type-body flex flex-wrap items-center gap-x-5 gap-y-2 text-muted">
@@ -100,7 +109,35 @@ export default async function CreatorPage({ params }: Props) {
             </span>
           )}
           <Rating rating={creator.average_rating} count={creator.review_count} />
+          {creator.website && (
+            <a
+              href={creator.website}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="flex items-center gap-1.5 font-medium text-brand-text hover:underline"
+            >
+              <Globe className="h-4 w-4" aria-hidden />
+              Website
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
         </div>
+        {creator.studios.length > 0 && (
+          <p className="type-body text-muted">
+            Works with{" "}
+            {creator.studios.map((studio, index) => (
+              <span key={studio.id}>
+                {index > 0 && ", "}
+                <Link
+                  href={`/creators/${studio.id}`}
+                  className="font-semibold text-brand-text hover:underline"
+                >
+                  {studio.name}
+                </Link>
+              </span>
+            ))}
+          </p>
+        )}
         {creator.specialisation_details.length > 0 && (
           <ul className="flex flex-wrap gap-2" aria-label="Specialties">
             {creator.specialisation_details.map((category) => (
@@ -135,6 +172,62 @@ export default async function CreatorPage({ params }: Props) {
             </h2>
             <Portfolio albums={creator.albums} creatorName={creator.display_name} />
           </section>
+
+          {creator.kind === "studio" && (
+            <section aria-labelledby="team-heading">
+              <h2 id="team-heading" className="type-h2 mb-1">
+                The team
+              </h2>
+              <p className="type-body-sm mb-4 text-muted">
+                People on PhotoSathi confirmed they work with {creator.display_name}. Others are
+                listed by the studio and aren&apos;t on PhotoSathi.
+              </p>
+              {creator.team.length === 0 ? (
+                <p className="type-body text-muted">The studio hasn&apos;t listed its team yet.</p>
+              ) : (
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {creator.team.map((member) => (
+                    <li
+                      key={member.id}
+                      className="flex items-center gap-3 rounded-md border border-line bg-surface p-4"
+                    >
+                      <span className="type-body-sm grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sunken font-semibold">
+                        {initials(member.display_name)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        {member.creator ? (
+                          <Link
+                            href={`/creators/${member.creator}`}
+                            className="type-body font-semibold text-brand-text hover:underline"
+                          >
+                            {member.display_name}
+                          </Link>
+                        ) : (
+                          <p className="type-body font-semibold">{member.display_name}</p>
+                        )}
+                        <p className="type-body-sm text-muted">
+                          {TEAM_ROLE_LABEL[member.role]}
+                          {!member.on_photosathi && " · not on PhotoSathi"}
+                        </p>
+                      </div>
+                      {!member.on_photosathi && member.link && (
+                        <a
+                          href={member.link}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          className="type-body-sm flex items-center gap-1 font-medium text-brand-text hover:underline"
+                        >
+                          Their page
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                          <span className="sr-only">(opens in a new tab)</span>
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
 
           <section aria-labelledby="packages-heading">
             <h2 id="packages-heading" className="type-h2 mb-4">

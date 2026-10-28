@@ -5,6 +5,7 @@
  */
 import {
   Calendar,
+  ChartColumn,
   Camera,
   LogOut,
   Menu,
@@ -73,6 +74,7 @@ export function Navbar() {
   if (user) {
     items.push({ href: "/bookings", label: "Bookings", icon: Calendar });
     items.push({ href: "/messages", label: "Messages", icon: MessageSquare });
+    items.push({ href: "/insights", label: "Insights", icon: ChartColumn });
   }
   if (user?.role === "creator")
     items.push({ href: "/dashboard", label: "My studio", icon: Camera });

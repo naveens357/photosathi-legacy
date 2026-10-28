@@ -19,14 +19,16 @@ import {
 import { api } from "@/lib/api";
 import type { Category, Choices, CreatorProfile } from "@/lib/types";
 
+import { InvitationsPanel } from "./InvitationsPanel";
 import { PackagesEditor } from "./PackagesEditor";
 import { PortfolioEditor } from "./PortfolioEditor";
 import { ProfileEditor } from "./ProfileEditor";
+import { TeamEditor } from "./TeamEditor";
 
-const TABS = ["Profile", "Packages", "Portfolio"] as const;
+type Tab = "Profile" | "Packages" | "Portfolio" | "Team" | "Studios";
 
 function Studio() {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Profile");
+  const [tab, setTab] = useState<Tab>("Profile");
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [choices, setChoices] = useState<Choices | null>(null);
@@ -62,6 +64,13 @@ function Studio() {
   }
   if (!profile || !choices) return <Loading />;
 
+  // Studios manage a team; individuals see the studios that invited them.
+  const tabs: Tab[] = [
+    "Profile",
+    "Packages",
+    "Portfolio",
+    profile.kind === "studio" ? "Team" : "Studios",
+  ];
   const missing = [
     !profile.bio && "a bio",
     !profile.district && "your district",
@@ -87,7 +96,7 @@ function Studio() {
         </div>
       )}
       <div className="mb-8 flex gap-1 overflow-x-auto border-b border-line" role="tablist">
-        {TABS.map((name) => (
+        {tabs.map((name) => (
           <button
             key={name}
             role="tab"
@@ -114,6 +123,8 @@ function Studio() {
         )}
         {tab === "Packages" && <PackagesEditor categories={categories} choices={choices} />}
         {tab === "Portfolio" && <PortfolioEditor categories={categories} />}
+        {tab === "Team" && <TeamEditor />}
+        {tab === "Studios" && <InvitationsPanel />}
       </div>
     </Container>
   );

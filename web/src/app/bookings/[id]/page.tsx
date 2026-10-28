@@ -34,6 +34,10 @@ import { api, fieldErrors } from "@/lib/api";
 import { formatDate, formatNPR } from "@/lib/format";
 import type { Booking, BookingAction, Conversation } from "@/lib/types";
 
+import { CrewPanel } from "./CrewPanel";
+import { DeliverablesPanel } from "./DeliverablesPanel";
+import { PaymentsPanel } from "./PaymentsPanel";
+
 const STEPS = ["requested", "confirmed", "delivered", "completed"] as const;
 
 /** Plain-language meaning of the current status for this viewer. */
@@ -417,6 +421,13 @@ function BookingDetail() {
         <h1 className="type-h1">Booking with {otherName}</h1>
         <StatusBadge status={booking.status} />
       </div>
+      {booking.hired_by_studio && (
+        <p className="type-body mt-2 text-muted">
+          {booking.my_role === "creator"
+            ? `Freelance job: ${booking.client_name} hired you as crew.`
+            : `Freelance booking${booking.for_booking_label ? ` for your client job (${booking.for_booking_label})` : ""}.`}
+        </p>
+      )}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-8">
@@ -457,6 +468,17 @@ function BookingDetail() {
               </a>
               <p className="type-body-sm break-all text-muted">{booking.delivery_link}</p>
             </Card>
+          )}
+
+          <DeliverablesPanel booking={booking} />
+          <PaymentsPanel
+            bookingId={booking.id}
+            bookingStatus={booking.status}
+            otherName={otherName.split(" ")[0]}
+            onChange={load}
+          />
+          {booking.my_role === "creator" && !booking.hired_by_studio && booking.crew && (
+            <CrewPanel booking={booking} />
           )}
 
           {booking.my_role === "client" &&

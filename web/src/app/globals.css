@@ -53,6 +53,11 @@
   --info-bg: #e8f2fa;
   --info-border: #b9d6ec;
 
+  /* Chart series (D-027): validated for colour-blind separation and
+     3:1 contrast with the dataviz palette validator. */
+  --chart-1: #0a8560;
+  --chart-2: #b07418;
+
   --overlay: rgb(10 15 13 / 0.6);
   --shadow-color: 160 20% 10%;
   color-scheme: light;
@@ -90,6 +95,9 @@
   --info-bg: #11222f;
   --info-border: #284a63;
 
+  --chart-1: #2f9c77;
+  --chart-2: #b9862f;
+
   --overlay: rgb(0 0 0 / 0.75);
   --shadow-color: 0 0% 0%;
   color-scheme: dark;
@@ -122,6 +130,8 @@
   --color-info-bg: var(--info-bg);
   --color-info-border: var(--info-border);
   --color-overlay: var(--overlay);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
 
   /* Fonts are loaded by next/font in layout.tsx. Devanagari is in every
      stack so mixed Nepali/English text renders well (playbook §3). */

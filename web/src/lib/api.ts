@@ -166,3 +166,20 @@ export async function ensureFreshToken(): Promise<string | null> {
   }
   return tokenStore.access;
 }
+
+/**
+ * Download a file from the API with the user's token (a plain link can't
+ * send the Authorization header), e.g. the payment ledger CSV.
+ */
+export async function downloadFile(path: string, filename: string): Promise<void> {
+  const response = await fetch(`${API_URL}${path}`, {
+    headers: tokenStore.access ? { Authorization: `Bearer ${tokenStore.access}` } : {},
+  });
+  if (!response.ok) throw new ApiError(response.status, null);
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
