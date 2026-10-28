@@ -1,18 +1,36 @@
 /**
- * Home page: what PhotoSathi does, a search box, shoot types and real
- * creator work (D-023, playbook §14: not a generic template landing page).
+ * Home page (D-028): a media-led hero with search and quick shoot-type
+ * links, popular shoot types as image tiles, how booking works, videos
+ * from creators' portfolios, top-rated creators, and a call to creators
+ * and studios.
+ *
+ * The section order and media-first hero follow common marketplace
+ * landing pages; all images and videos are real work from PhotoSathi
+ * creators, and every number shown is counted from the database (no
+ * invented "trusted by" claims, playbook §13).
  *
  * Rendered on the server so it loads fast and is indexed by search
  * engines (D-004).
  */
-import { ArrowRight, BadgeCheck, Images, MessageSquare, PackageCheck, Search } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Building2,
+  Images,
+  MessageSquare,
+  PackageCheck,
+  Search,
+} from "lucide-react";
 import Link from "next/link";
 
 import { CreatorCard } from "@/components/CreatorCard";
 import { ButtonLink, Container } from "@/components/ui";
 import { mediaUrl } from "@/lib/api";
 import { serverGet } from "@/lib/server-api";
-import type { Category, CreatorProfile, Paginated } from "@/lib/types";
+import type { CreatorProfile, Paginated } from "@/lib/types";
+
+import { HeroMedia } from "./HeroMedia";
+import { type ShowcaseCategory, ShootTypeCarousel } from "./ShootTypeCarousel";
 
 const STEPS = [
   {
@@ -27,104 +45,164 @@ const STEPS = [
   },
   {
     icon: PackageCheck,
-    title: "Receive your work",
-    text: "Your creator shares the finished photos or film as a Google Drive, Dropbox or OneDrive link on the booking.",
+    title: "Track and receive",
+    text: "Follow deliverables and payments on the booking. Finished files arrive as a Drive, Dropbox or OneDrive link.",
   },
   {
     icon: BadgeCheck,
     title: "Review honestly",
-    text: "Only clients with a completed booking can leave a review, and every review explains its rating.",
+    text: "Only clients with a completed booking can review, and every review explains its rating.",
   },
 ];
 
+/** "1 studio" / "3 studios". */
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+interface FeaturedVideo {
+  id: number;
+  title: string;
+  embed_url: string;
+  creator_id: number;
+  creator_name: string;
+}
+
 export default async function HomePage() {
-  const [categories, topRated] = await Promise.all([
-    serverGet<Category[]>("/api/v1/categories/"),
+  const [showcase, topRated, studios, videos] = await Promise.all([
+    serverGet<ShowcaseCategory[]>("/api/v1/categories/showcase/"),
     serverGet<Paginated<CreatorProfile>>("/api/v1/creators/?ordering=rating"),
+    serverGet<Paginated<CreatorProfile>>("/api/v1/creators/?kind=studio"),
+    serverGet<FeaturedVideo[]>("/api/v1/videos/featured/"),
   ]);
+  const categories = showcase ?? [];
   const creators = topRated?.results ?? [];
-  const covers = creators.filter((creator) => creator.cover_thumbnail).slice(0, 3);
+
+  // Hero background: full-size work from the shoot-type covers, credited.
+  const heroImages = categories
+    .filter((category) => category.cover_image)
+    .slice(0, 5)
+    .map((category) => ({
+      src: mediaUrl(category.cover_image) ?? "",
+      credit: `a PhotoSathi creator (${category.name})`,
+    }));
+  const quickLinks = categories.filter((c) => c.creator_count > 0).slice(0, 4);
 
   return (
     <>
-      <section className="border-b border-line bg-surface">
-        <Container className="grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.1fr_1fr]">
-          <div>
-            <p className="type-body-sm font-semibold text-brand-text">
-              Photographers and cinematographers in Nepal
-            </p>
-            <h1 className="type-display mt-3 max-w-xl">
-              Hire the right creator for your wedding, event or brand.
-            </h1>
-            <p className="type-body-lg prose-width mt-4 text-muted">
-              Compare portfolios and NPR prices, message creators directly, and read reviews that
-              only come from real, completed bookings.
-            </p>
-            <form
-              action="/creators"
-              role="search"
-              className="mt-8 flex max-w-xl flex-col gap-2 sm:flex-row"
-            >
-              <label htmlFor="home-search" className="sr-only">
-                Search creators
-              </label>
-              <input
-                id="home-search"
-                name="q"
-                placeholder="Try “wedding Pokhara” or “product photos”"
-                className="type-body h-12 flex-1 rounded-sm border border-line-strong bg-surface px-4 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
-              />
-              <button className="type-body flex h-12 items-center justify-center gap-2 rounded-sm bg-brand px-6 font-semibold text-on-brand hover:bg-brand-hover">
-                <Search className="h-5 w-5" aria-hidden />
-                Search
-              </button>
-            </form>
-          </div>
-
-          {covers.length > 0 && (
-            <div className="grid grid-cols-2 gap-3" aria-label="Recent portfolio work">
-              {covers.map((creator, index) => (
-                <Link
-                  key={creator.id}
-                  href={`/creators/${creator.id}`}
-                  className={`group relative overflow-hidden rounded-md bg-sunken ${
-                    index === 0 ? "row-span-2" : ""
-                  }`}
-                >
-                  <img
-                    src={mediaUrl(creator.cover_thumbnail) ?? ""}
-                    alt={`Portfolio work by ${creator.display_name}`}
-                    className="h-full min-h-32 w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-                  />
-                  <span className="type-body-sm absolute bottom-2 left-2 rounded-sm bg-surface/90 px-2 py-0.5 font-medium">
-                    {creator.display_name}
-                  </span>
-                </Link>
+      <section className="relative isolate overflow-hidden" aria-labelledby="hero-heading">
+        <HeroMedia images={heroImages} />
+        <Container className="relative py-20 md:py-28">
+          <h1 id="hero-heading" className="type-display max-w-2xl text-white">
+            Find the photographer your day deserves.
+          </h1>
+          <p className="type-body-lg mt-4 max-w-xl text-white/90">
+            Compare portfolios and NPR prices from creators and studios across Nepal, message them
+            directly, and read reviews that only come from completed bookings.
+          </p>
+          <form
+            action="/creators"
+            role="search"
+            className="mt-8 flex max-w-xl rounded-sm bg-surface p-1 shadow-md"
+          >
+            <label htmlFor="home-search" className="sr-only">
+              Search creators
+            </label>
+            <input
+              id="home-search"
+              name="q"
+              placeholder="Try “wedding Pokhara” or “product photos”"
+              className="type-body h-12 min-w-0 flex-1 rounded-sm bg-transparent px-3 text-ink placeholder:text-muted focus:outline-none"
+            />
+            <button className="type-body flex h-12 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-semibold text-on-brand hover:bg-brand-hover">
+              <Search className="h-5 w-5" aria-hidden />
+              <span className="hidden sm:inline">Search</span>
+            </button>
+          </form>
+          {quickLinks.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Popular shoot types">
+              {quickLinks.map((category) => (
+                <li key={category.id}>
+                  <Link
+                    href={`/creators?category=${category.slug}`}
+                    className="type-body-sm inline-flex h-10 items-center gap-1.5 rounded-sm border border-white/60 px-3 font-medium text-white hover:bg-white/15"
+                  >
+                    {category.name}
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
+          <p className="type-body-sm mt-10 text-white/85">
+            {plural(topRated?.count ?? 0, "creator")} · {plural(studios?.count ?? 0, "studio")} ·{" "}
+            {plural(categories.length, "shoot type")} · prices in NPR
+          </p>
         </Container>
       </section>
 
-      {categories && categories.length > 0 && (
-        <Container className="pt-10">
-          <h2 className="type-h3">Browse by shoot type</h2>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <li key={category.id}>
-                <Link
-                  href={`/creators?category=${category.slug}`}
-                  className="type-body-sm inline-flex h-10 items-center rounded-full border border-line bg-surface px-4 font-medium hover:border-brand hover:text-brand-text"
-                >
-                  {category.name}
-                </Link>
+      {categories.length > 0 && (
+        <Container className="pt-14">
+          <h2 className="type-h2">Popular shoot types</h2>
+          <p className="type-body mt-1 text-muted">Real work from PhotoSathi creators.</p>
+          <div className="mt-6">
+            <ShootTypeCarousel categories={categories} />
+          </div>
+        </Container>
+      )}
+
+      <section id="how-it-works" className="mt-14 border-y border-line bg-surface">
+        <Container className="py-14">
+          <h2 className="type-h2">How booking works</h2>
+          <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map(({ icon: Icon, title, text }, index) => (
+              <li key={title}>
+                <span className="flex items-center gap-3">
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-soft text-brand-text">
+                    <Icon className="h-6 w-6" aria-hidden />
+                  </span>
+                  <span className="type-body-sm font-semibold text-muted">Step {index + 1}</span>
+                </span>
+                <h3 className="type-h4 mt-3">{title}</h3>
+                <p className="type-body mt-1 text-muted">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      {videos && videos.length > 0 && (
+        <Container className="pt-14">
+          <h2 className="type-h2">Watch the work</h2>
+          <p className="type-body mt-1 text-muted">Recent films from creators&apos; portfolios.</p>
+          <ul className="mt-6 grid gap-5 md:grid-cols-2">
+            {videos.slice(0, 2).map((video) => (
+              <li key={video.id} className="space-y-2">
+                <div className="overflow-hidden rounded-md bg-black">
+                  <iframe
+                    src={video.embed_url}
+                    title={`${video.title} by ${video.creator_name}`}
+                    className="aspect-video w-full"
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    loading="lazy"
+                  />
+                </div>
+                <p className="type-body-sm text-muted">
+                  {video.title} ·{" "}
+                  <Link
+                    href={`/creators/${video.creator_id}`}
+                    className="font-semibold text-brand-text hover:underline"
+                  >
+                    {video.creator_name}
+                  </Link>
+                </p>
               </li>
             ))}
           </ul>
         </Container>
       )}
 
-      <Container className="py-12">
+      <Container className="py-14">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <h2 className="type-h2">Top-rated creators</h2>
           <Link
@@ -149,30 +227,27 @@ export default async function HomePage() {
         )}
       </Container>
 
-      <section className="border-y border-line bg-surface">
-        <Container className="py-12">
-          <h2 className="type-h2">How booking works</h2>
-          <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map(({ icon: Icon, title, text }, index) => (
-              <li key={title}>
-                <span className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-soft text-brand-text">
-                    <Icon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <span className="type-body-sm font-semibold text-muted">Step {index + 1}</span>
-                </span>
-                <h3 className="type-h4 mt-3">{title}</h3>
-                <p className="type-body mt-1 text-muted">{text}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <ButtonLink href="/creators" size="lg" icon={Search}>
-              Find a creator
+      <section className="bg-ink text-page">
+        <Container className="grid items-center gap-8 py-14 md:grid-cols-[1.2fr_1fr]">
+          <div>
+            <h2 className="type-h2">Grow your photography business</h2>
+            <p className="type-body-lg mt-3 text-page/80">
+              Freelancers and studios get a portfolio page, booking requests, payment records,
+              deliverable tracking and insights into their earnings. Studios can list their team and
+              hire freelancers for big jobs.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 md:justify-end">
+            <ButtonLink href="/register?role=creator" size="lg" icon={Images}>
+              List your work
             </ButtonLink>
-            <ButtonLink href="/register?role=creator" size="lg" variant="secondary" icon={Images}>
-              List your work as a creator
-            </ButtonLink>
+            <Link
+              href="/register?role=studio"
+              className="type-body inline-flex h-12 items-center gap-2 rounded-sm border border-page/40 px-6 font-semibold hover:bg-page/10"
+            >
+              <Building2 className="h-4 w-4" aria-hidden />
+              Register a studio
+            </Link>
           </div>
         </Container>
       </section>

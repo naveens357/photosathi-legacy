@@ -2,6 +2,8 @@
 Creator and category routes, mounted at `/api/v1/`.
 
     categories/                GET         active shoot categories (public)
+    categories/showcase/       GET         shoot types with cover + count
+    videos/featured/           GET         newest portfolio videos
     choices/                   GET         districts, languages, rate types
     creators/                  GET         search creator profiles (public)
     creators/<id>/             GET         full profile with packages, albums
@@ -19,9 +21,11 @@ from rest_framework.routers import SimpleRouter
 
 from .views import (
     CategoryListView,
+    CategoryShowcaseView,
     ChoicesView,
     CreatorProfileDetailView,
     CreatorProfileListView,
+    FeaturedVideosView,
     MyAlbumViewSet,
     MyCreatorProfileView,
     MyInvitationViewSet,
@@ -43,6 +47,12 @@ router.register(
 
 urlpatterns = [
     path("categories/", CategoryListView.as_view(), name="category-list"),
+    path(
+        "categories/showcase/",
+        CategoryShowcaseView.as_view(),
+        name="category-showcase",
+    ),
+    path("videos/featured/", FeaturedVideosView.as_view(), name="featured-videos"),
     path("choices/", ChoicesView.as_view(), name="choices"),
     path("creators/", CreatorProfileListView.as_view(), name="creator-list"),
     path("creators/me/", MyCreatorProfileView.as_view(), name="creator-me"),

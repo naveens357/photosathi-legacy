@@ -6,7 +6,7 @@ import { Inter, Manrope, Noto_Sans_Devanagari } from "next/font/google";
 
 import { DemoNotice } from "@/components/DemoNotice";
 import { Navbar } from "@/components/Navbar";
-import { Container } from "@/components/ui";
+import { SiteFooter } from "@/components/SiteFooter";
 import { AuthProvider } from "@/lib/auth";
 import { THEME_SCRIPT } from "@/lib/theme";
 
@@ -68,12 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main" className="flex-1">
             {children}
           </main>
-          <footer className="mt-16 border-t border-line py-8">
-            <Container className="type-body-sm flex flex-wrap justify-between gap-2 text-muted">
-              <span>PhotoSathi prototype · Final Year Project, Islington College</span>
-              <span>Reviews only come from completed PhotoSathi bookings.</span>
-            </Container>
-          </footer>
+          <SiteFooter />
         </AuthProvider>
       </body>
     </html>

@@ -247,3 +247,32 @@ class SearchTests(APITestCase):
         """A non-numeric budget is a clear error, not a crash."""
         response = self.client.get(reverse("creator-list"), {"max_price": "cheap"})
         self.assertEqual(response.status_code, 400)
+
+
+class HomeShowcaseTests(APITestCase):
+    """Category tiles and featured videos for the home page (D-028)."""
+
+    def test_showcase_counts_creators_and_hides_inactive(self):
+        """Counts only active creators; categories without work have no cover."""
+        wedding = Category.objects.get(slug="wedding")
+        active = make_creator("a@example.com")
+        active.specialisations.add(wedding)
+        banned = make_creator("b@example.com")
+        banned.specialisations.add(wedding)
+        banned.user.is_active = False
+        banned.user.save()
+        rows = {
+            r["slug"]: r for r in self.client.get(reverse("category-showcase")).data
+        }
+        self.assertEqual(rows["wedding"]["creator_count"], 1)
+        self.assertIsNone(rows["wedding"]["cover"])
+
+    def test_featured_videos_are_public(self):
+        """Newest videos from visible creators, with creator name."""
+        profile = make_creator("v@example.com")
+        album = Album.objects.create(creator=profile, title="Films")
+        url = "https://youtu.be/dQw4w9WgXcQ"
+        album.videos.create(url=url, embed_url=video_embed_url(url))
+        data = self.client.get(reverse("featured-videos")).data
+        self.assertEqual(len(data), 1)
+        self.assertEqual(data[0]["creator_id"], profile.pk)

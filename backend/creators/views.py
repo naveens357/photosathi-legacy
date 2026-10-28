@@ -6,7 +6,7 @@ endpoints let a creator manage their own profile, packages and albums.
 """
 
 from django.contrib.postgres.search import SearchQuery, SearchVector
-from django.db.models import Avg, Count, F, IntegerField, Min, OuterRef, Subquery
+from django.db.models import Avg, Count, F, IntegerField, Min, OuterRef, Q, Subquery
 from rest_framework import generics, mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -440,3 +440,90 @@ class MyInvitationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     def decline(self, request, pk=None) -> Response:
         """Decline, or later leave, the studio; you're removed from its profile."""
         return self._answer(StudioMember.Status.DECLINED)
+
+
+class CategoryShowcaseView(APIView):
+    """
+    GET /api/v1/categories/showcase/ : shoot types with a cover photo and
+    how many creators offer them, for the home page tiles (D-028).
+
+    The cover is the newest portfolio photo from an album of that shoot
+    type by a visible creator, so every tile shows real work.
+    """
+
+    permission_classes = [AllowAny]
+
+    def get(self, request) -> Response:
+        """Active categories, most-offered first, with cover and count."""
+        visible = {"creator__user__is_active": True, "creator__user__role": "creator"}
+        # Prefer an album of that shoot type; otherwise any work by a creator
+        # who lists it as a specialisation.
+        cover = Photo.objects.filter(
+            Q(album__category=OuterRef("pk"))
+            | Q(album__creator__specialisations=OuterRef("pk")),
+            **{f"album__{key}": value for key, value in visible.items()},
+        ).order_by("-created_at")
+        categories = (
+            Category.objects.filter(is_active=True)
+            .annotate(
+                creator_count=Count(
+                    "creators",
+                    filter=Q(creators__user__is_active=True),
+                    distinct=True,
+                ),
+                cover=Subquery(cover.values("thumbnail")[:1]),
+                cover_image=Subquery(cover.values("image")[:1]),
+            )
+            .order_by("-creator_count", "name")
+        )
+        storage = Photo._meta.get_field("thumbnail").storage
+        return Response(
+            [
+                {
+                    "id": category.id,
+                    "name": category.name,
+                    "slug": category.slug,
+                    "creator_count": category.creator_count,
+                    "cover": storage.url(category.cover) if category.cover else None,
+                    "cover_image": (
+                        storage.url(category.cover_image)
+                        if category.cover_image
+                        else None
+                    ),
+                }
+                for category in categories
+            ]
+        )
+
+
+class FeaturedVideosView(generics.ListAPIView):
+    """
+    GET /api/v1/videos/featured/ : recent portfolio videos for the home
+    page "Watch the work" section (D-028). Public, newest first, at most 4.
+    """
+
+    permission_classes = [AllowAny]
+    pagination_class = None
+
+    def list(self, request, *args, **kwargs) -> Response:
+        """Return the newest videos from visible creators."""
+        videos = (
+            Video.objects.filter(
+                album__creator__user__is_active=True,
+                album__creator__user__role="creator",
+            )
+            .select_related("album__creator__user")
+            .order_by("-created_at")[:4]
+        )
+        return Response(
+            [
+                {
+                    "id": video.id,
+                    "title": video.title or video.album.title,
+                    "embed_url": video.embed_url,
+                    "creator_id": video.album.creator_id,
+                    "creator_name": video.album.creator.display_name,
+                }
+                for video in videos
+            ]
+        )
