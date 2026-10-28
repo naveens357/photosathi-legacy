@@ -85,3 +85,138 @@ class CreatorProfile(models.Model):
     def __str__(self) -> str:
         """Show the owner's email in the admin."""
         return f"Profile of {self.user.email}"
+
+
+class Package(models.Model):
+    """
+    A priced service a creator offers, in Nepali rupees (README §3, MVP item 4).
+
+    Fields:
+        rate_type: whether `price_npr` is per hour, per day or a fixed package.
+        is_active: hidden packages can't be booked but old bookings keep them.
+    """
+
+    class RateType(models.TextChoices):
+        """How the price is charged."""
+
+        HOUR = "hour", "Per hour"
+        DAY = "day", "Per day"
+        PACKAGE = "package", "Fixed package"
+
+    creator = models.ForeignKey(
+        CreatorProfile, on_delete=models.CASCADE, related_name="packages"
+    )
+    title = models.CharField(max_length=100)
+    description = models.TextField(max_length=1000, blank=True)
+    category = models.ForeignKey(
+        Category, on_delete=models.SET_NULL, null=True, blank=True
+    )
+    # Whole rupees: NPR prices are never quoted in paisa for this service.
+    price_npr = models.PositiveIntegerField()
+    rate_type = models.CharField(
+        max_length=10, choices=RateType.choices, default=RateType.PACKAGE
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["price_npr"]
+
+    def __str__(self) -> str:
+        """Show title and price in the admin."""
+        return f"{self.title} (NPR {self.price_npr:,})"
+
+
+class Album(models.Model):
+    """
+    A portfolio album of one shoot type, e.g. "Weddings 2026" (README §3).
+
+    Holds compressed photos and YouTube/Vimeo videos (D-006, D-008).
+    """
+
+    creator = models.ForeignKey(
+        CreatorProfile, on_delete=models.CASCADE, related_name="albums"
+    )
+    title = models.CharField(max_length=100)
+    description = models.TextField(max_length=1000, blank=True)
+    category = models.ForeignKey(
+        Category, on_delete=models.SET_NULL, null=True, blank=True
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        """Show the album title in the admin."""
+        return self.title
+
+
+def photo_upload_path(photo: "Photo", filename: str) -> str:
+    """
+    Build the storage path for a photo: `portfolio/<creator id>/<filename>`.
+
+    Grouping by creator makes it easy to remove all of one creator's files.
+    """
+    return f"portfolio/{photo.album.creator_id}/{filename}"
+
+
+class Photo(models.Model):
+    """
+    One compressed portfolio photo (D-006).
+
+    Only the web-ready copies are stored: a display WebP (long edge max
+    2048 px) and a 400 px thumbnail. The original upload is not kept.
+    """
+
+    album = models.ForeignKey(Album, on_delete=models.CASCADE, related_name="photos")
+    image = models.ImageField(upload_to=photo_upload_path)
+    thumbnail = models.ImageField(upload_to=photo_upload_path)
+    width = models.PositiveIntegerField()
+    height = models.PositiveIntegerField()
+    caption = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self) -> str:
+        """Show the file name in the admin."""
+        return self.image.name
+
+    def delete(self, *args, **kwargs):
+        """
+        Delete the row and its two files.
+
+        Why: Django leaves files on disk when a row is deleted, which would
+        slowly fill the server SSD (D-005).
+        """
+        storage_names = [self.image.name, self.thumbnail.name]
+        storage = self.image.storage
+        result = super().delete(*args, **kwargs)
+        for name in storage_names:
+            if name:
+                storage.delete(name)
+        return result
+
+
+class Video(models.Model):
+    """
+    A portfolio video hosted on YouTube or Vimeo (D-008).
+
+    Only the link is stored. `embed_url` is worked out once on save so the
+    front ends can drop it straight into an <iframe>.
+    """
+
+    album = models.ForeignKey(Album, on_delete=models.CASCADE, related_name="videos")
+    url = models.URLField()
+    embed_url = models.URLField(editable=False)
+    title = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self) -> str:
+        """Show the original link in the admin."""
+        return self.url

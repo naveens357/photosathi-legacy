@@ -1,0 +1,23 @@
+"""
+API view for reports.
+
+    POST /api/v1/reports/   any signed-in user reports a creator or review
+"""
+
+from rest_framework import generics
+from rest_framework.permissions import IsAuthenticated
+
+from .serializers import ReportSerializer
+
+
+class CreateReportView(generics.CreateAPIView):
+    """Submit a report; it lands in the admin's queue as Open."""
+
+    serializer_class = ReportSerializer
+    # Signed-in only, so reports can be traced and abuse of the report
+    # button itself can be dealt with.
+    permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer) -> None:
+        """Record who sent the report."""
+        serializer.save(reporter=self.request.user)

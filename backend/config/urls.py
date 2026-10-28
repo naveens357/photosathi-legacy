@@ -5,11 +5,25 @@ Every API route sits under `/api/v1/` so a future breaking change can ship
 as `/api/v2/` without breaking older mobile app installs (README §6).
 """
 
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+
+admin.site.site_header = "PhotoSathi admin"
+admin.site.site_title = "PhotoSathi admin"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/auth/", include("accounts.urls")),
     path("api/v1/", include("creators.urls")),
+    path("api/v1/", include("bookings.urls")),
+    path("api/v1/", include("reviews.urls")),
+    path("api/v1/", include("chat.urls")),
+    path("api/v1/", include("moderation.urls")),
 ]
+
+# In development Django serves uploaded photos itself. In production the
+# web server (e.g. Nginx) serves /media/ straight from disk instead.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

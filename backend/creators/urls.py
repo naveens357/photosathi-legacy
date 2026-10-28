@@ -1,20 +1,35 @@
 """
 Creator and category routes, mounted at `/api/v1/`.
 
-    categories/        GET         active shoot categories (public)
-    creators/          GET         list of creator profiles (public)
-    creators/me/       GET, PATCH  the signed-in creator's own profile
-    creators/<id>/     GET         one creator profile (public)
+    categories/                GET         active shoot categories (public)
+    creators/                  GET         search creator profiles (public)
+    creators/<id>/             GET         full profile with packages, albums
+    creators/me/               GET, PATCH  the signed-in creator's profile
+    creators/me/packages/      CRUD        own packages
+    creators/me/albums/        CRUD        own portfolio albums
+    creators/me/photos/        POST, DELETE  upload / remove photos
+    creators/me/videos/        POST, DELETE  add / remove video links
 """
 
 from django.urls import path
+from rest_framework.routers import SimpleRouter
 
 from .views import (
     CategoryListView,
     CreatorProfileDetailView,
     CreatorProfileListView,
+    MyAlbumViewSet,
     MyCreatorProfileView,
+    MyPackageViewSet,
+    MyPhotoViewSet,
+    MyVideoViewSet,
 )
+
+router = SimpleRouter()
+router.register("creators/me/packages", MyPackageViewSet, basename="my-package")
+router.register("creators/me/albums", MyAlbumViewSet, basename="my-album")
+router.register("creators/me/photos", MyPhotoViewSet, basename="my-photo")
+router.register("creators/me/videos", MyVideoViewSet, basename="my-video")
 
 urlpatterns = [
     path("categories/", CategoryListView.as_view(), name="category-list"),
@@ -25,4 +40,4 @@ urlpatterns = [
         CreatorProfileDetailView.as_view(),
         name="creator-detail",
     ),
-]
+] + router.urls

@@ -1,0 +1,10 @@
+"""Django app registration for the reviews app."""
+
+from django.apps import AppConfig
+
+
+class ReviewsConfig(AppConfig):
+    """Registers the reviews app with Django."""
+
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "reviews"

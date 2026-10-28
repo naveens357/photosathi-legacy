@@ -2,14 +2,16 @@
 #
 # Services:
 #   db       PostgreSQL 16, the single source of truth (D-003).
-#   backend  Django + DRF API (D-001, D-002), served by runserver with
-#            live reload because ./backend is mounted into the container.
-#
-# Redis (for Django Channels chat) is added in Sprint 3, when chat is built.
+#   redis    Message broker for live chat (D-019).
+#   backend  Django + DRF API and WebSockets (D-001, D-002), served by
+#            runserver with Daphne, with live reload because ./backend is
+#            mounted into the container.
+#   web      Next.js website (D-004, D-021), with live reload.
 #
 # Usage:
 #   cp .env.example .env
 #   docker compose up --build
+#   Website: http://localhost:3000   API: http://localhost:8000/api/v1/
 
 services:
   db:
@@ -27,12 +29,21 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   backend:
     build: ./backend
     env_file: .env
     environment:
-      # Inside the Compose network the database is reached by service name.
+      # Inside the Compose network services are reached by name.
       POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/0
     command: >
       sh -c "python manage.py migrate --noinput &&
              python manage.py runserver 0.0.0.0:8000"
@@ -43,6 +54,33 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    environment:
+      # Browser-side calls go to the API through the host's port 8000;
+      # server-side page rendering reaches it by service name instead.
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      API_INTERNAL_URL: http://backend:8000
+      # File-change events don't cross the Windows bind mount, so poll.
+      WATCHPACK_POLLING: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - ./web:/app
+      # Keep Linux node_modules and build cache inside Docker, not on the
+      # Windows disk, so they don't clash with a local npm install.
+      - web_node_modules:/app/node_modules
+      - web_next:/app/.next
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:
+  web_node_modules:
+  web_next:

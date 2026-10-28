@@ -1,18 +1,31 @@
 """
-API views for shoot categories and creator profiles.
+API views for categories, creator profiles, search, packages and portfolios.
 
-Public endpoints (browse without logging in) and the creator's own
-profile editor live here. Search filters arrive in Sprint 2.
+Public endpoints let clients browse without logging in. The `creators/me/`
+endpoints let a creator manage their own profile, packages and albums.
 """
 
-from rest_framework import generics
+from django.contrib.postgres.search import SearchQuery, SearchVector
+from django.db.models import Avg, Count, F, IntegerField, Min, OuterRef, Subquery
+from rest_framework import generics, mixins, viewsets
+from rest_framework.exceptions import ValidationError
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
 
 from accounts.models import User
 from accounts.permissions import IsCreator
+from reviews.models import Review
 
-from .models import Category, CreatorProfile
-from .serializers import CategorySerializer, CreatorProfileSerializer
+from .models import Album, Category, CreatorProfile, Package, Photo, Video
+from .serializers import (
+    AlbumSerializer,
+    CategorySerializer,
+    CreatorProfileDetailSerializer,
+    CreatorProfileSerializer,
+    PackageSerializer,
+    PhotoUploadSerializer,
+    VideoSerializer,
+)
 
 
 class CategoryListView(generics.ListAPIView):
@@ -30,46 +43,175 @@ class CategoryListView(generics.ListAPIView):
 
 def public_profiles():
     """
-    Return the profiles that anyone may see.
+    Return the profiles anyone may see, with search-card figures added.
+
+    Added per profile (D-017): `starting_price_npr` (cheapest active
+    package), `average_rating`, `review_count` and `cover_thumbnail`.
+    Each is a subquery, not a join, so one creator with many packages and
+    reviews can't multiply rows and skew the numbers.
 
     SECURITY: hides profiles of deactivated accounts and of users whose
     role was changed away from Creator, so a banned creator disappears
     from the site straight away.
     """
+    cheapest = (
+        Package.objects.filter(creator=OuterRef("pk"), is_active=True)
+        .values("creator")
+        .annotate(value=Min("price_npr"))
+        .values("value")
+    )
+    reviews = Review.objects.filter(creator=OuterRef("pk")).values("creator")
+    cover = Photo.objects.filter(album__creator=OuterRef("pk")).order_by("-created_at")
     return (
         CreatorProfile.objects.filter(
             user__is_active=True, user__role=User.Role.CREATOR
+        )
+        .annotate(
+            starting_price_npr=Subquery(cheapest, output_field=IntegerField()),
+            average_rating=Subquery(
+                reviews.annotate(value=Avg("rating")).values("value")
+            ),
+            review_count=Subquery(
+                reviews.annotate(value=Count("pk")).values("value"),
+                output_field=IntegerField(),
+            ),
+            cover_thumbnail=Subquery(cover.values("thumbnail")[:1]),
         )
         .select_related("user")
         .prefetch_related("specialisations")
     )
 
 
+def _int_param(params, name: str) -> int | None:
+    """
+    Read a whole-number query parameter.
+
+    Raises:
+        ValidationError: the value is present but not a number.
+    """
+    value = params.get(name)
+    if value in (None, ""):
+        return None
+    try:
+        return int(value)
+    except ValueError as error:
+        raise ValidationError({name: "Must be a whole number."}) from error
+
+
+# Allowed `ordering` values and the database ordering they map to.
+# nulls_last keeps creators with no reviews or no packages at the bottom
+# instead of the top (Postgres sorts NULL first when descending).
+ORDERINGS = {
+    "newest": ["-created_at"],
+    "rating": [F("average_rating").desc(nulls_last=True), "-review_count"],
+    "price_low": [F("starting_price_npr").asc(nulls_last=True)],
+    "price_high": [F("starting_price_npr").desc(nulls_last=True)],
+}
+
+
 class CreatorProfileListView(generics.ListAPIView):
-    """GET /api/v1/creators/ : paginated list of public creator profiles."""
+    """
+    GET /api/v1/creators/ : search and filter creators (README §3, MVP item 5).
+
+    Query parameters (all optional):
+        q: words to search in name, bio, city, gear and specialisations,
+           using PostgreSQL full-text search (D-003).
+        category: category slug, e.g. `wedding`.
+        district: district name, e.g. `Kaski`.
+        service: `photo` or `video`.
+        min_price / max_price: budget in NPR, matched on starting price.
+        min_rating: 1-5.
+        verified: `true` for verified creators only.
+        ordering: newest (default), rating, price_low, price_high.
+    """
 
     serializer_class = CreatorProfileSerializer
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-        """
-        All public profiles, newest first.
+        """Apply each filter that was given; see the class docstring."""
+        params = self.request.query_params
+        queryset = public_profiles()
 
-        TODO(veen): add category, district, budget, rating and photo/video
-        filters in Sprint 2 (README §3, search).
-        """
-        return public_profiles()
+        query = params.get("q", "").strip()
+        if query:
+            # The text match runs in a subquery so the many-to-many join on
+            # specialisations can't produce duplicate rows (D-017).
+            matching = (
+                CreatorProfile.objects.annotate(
+                    document=SearchVector(
+                        "user__first_name",
+                        "user__last_name",
+                        "bio",
+                        "city",
+                        "district",
+                        "gear",
+                        "specialisations__name",
+                    )
+                )
+                .filter(document=SearchQuery(query, search_type="websearch"))
+                .values("pk")
+            )
+            queryset = queryset.filter(pk__in=matching)
+
+        category = params.get("category")
+        if category:
+            queryset = queryset.filter(
+                pk__in=CreatorProfile.objects.filter(
+                    specialisations__slug=category
+                ).values("pk")
+            )
+
+        district = params.get("district")
+        if district:
+            queryset = queryset.filter(district=district)
+
+        service = params.get("service")
+        if service == "photo":
+            queryset = queryset.filter(offers_photo=True)
+        elif service == "video":
+            queryset = queryset.filter(offers_video=True)
+
+        min_price = _int_param(params, "min_price")
+        if min_price is not None:
+            queryset = queryset.filter(starting_price_npr__gte=min_price)
+        max_price = _int_param(params, "max_price")
+        if max_price is not None:
+            queryset = queryset.filter(starting_price_npr__lte=max_price)
+
+        min_rating = _int_param(params, "min_rating")
+        if min_rating is not None:
+            queryset = queryset.filter(average_rating__gte=min_rating)
+
+        if params.get("verified") == "true":
+            queryset = queryset.filter(is_verified=True)
+
+        ordering = ORDERINGS.get(params.get("ordering", "newest"), ORDERINGS["newest"])
+        return queryset.order_by(*ordering)
 
 
 class CreatorProfileDetailView(generics.RetrieveAPIView):
-    """GET /api/v1/creators/<id>/ : one public creator profile."""
+    """GET /api/v1/creators/<id>/ : full public profile with packages and albums."""
 
-    serializer_class = CreatorProfileSerializer
+    serializer_class = CreatorProfileDetailSerializer
     permission_classes = [AllowAny]
 
     def get_queryset(self):
         """Only public profiles can be looked up; others return 404."""
-        return public_profiles()
+        return public_profiles().prefetch_related(
+            "packages", "albums__photos", "albums__videos", "albums__category"
+        )
+
+
+def my_profile(request) -> CreatorProfile:
+    """
+    Return the signed-in creator's profile, creating it if missing.
+
+    SECURITY: always the request user's own profile, so one creator can
+    never edit another's.
+    """
+    profile, _created = CreatorProfile.objects.get_or_create(user=request.user)
+    return profile
 
 
 class MyCreatorProfileView(generics.RetrieveUpdateAPIView):
@@ -86,11 +228,81 @@ class MyCreatorProfileView(generics.RetrieveUpdateAPIView):
     http_method_names = ["get", "patch", "head", "options"]
 
     def get_object(self) -> CreatorProfile:
-        """
-        Return the requesting creator's profile, creating it if missing.
+        """Return the requesting creator's own profile."""
+        return my_profile(self.request)
 
-        SECURITY: always the request user's own profile, so one creator can
-        never edit another's.
-        """
-        profile, _created = CreatorProfile.objects.get_or_create(user=self.request.user)
-        return profile
+
+class MyPackageViewSet(viewsets.ModelViewSet):
+    """
+    /api/v1/creators/me/packages/ : the creator's own packages (CRUD).
+    """
+
+    serializer_class = PackageSerializer
+    permission_classes = [IsCreator]  # SECURITY: creators only.
+
+    def get_queryset(self):
+        """SECURITY: only this creator's packages; others get 404."""
+        return Package.objects.filter(creator__user=self.request.user).select_related(
+            "category"
+        )
+
+    def perform_create(self, serializer) -> None:
+        """Attach the new package to the creator's own profile."""
+        serializer.save(creator=my_profile(self.request))
+
+
+class MyAlbumViewSet(viewsets.ModelViewSet):
+    """
+    /api/v1/creators/me/albums/ : the creator's own portfolio albums (CRUD).
+    """
+
+    serializer_class = AlbumSerializer
+    permission_classes = [IsCreator]  # SECURITY: creators only.
+
+    def get_queryset(self):
+        """SECURITY: only this creator's albums; others get 404."""
+        return Album.objects.filter(creator__user=self.request.user).prefetch_related(
+            "photos", "videos"
+        )
+
+    def perform_create(self, serializer) -> None:
+        """Attach the new album to the creator's own profile."""
+        serializer.save(creator=my_profile(self.request))
+
+    def perform_destroy(self, album: Album) -> None:
+        """Delete each photo first so its files are removed from disk too."""
+        for photo in album.photos.all():
+            photo.delete()
+        album.delete()
+
+
+class MyPhotoViewSet(
+    mixins.CreateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet
+):
+    """
+    /api/v1/creators/me/photos/ : upload (multipart `album`, `file`,
+    `caption`) or delete the creator's own photos (D-006).
+    """
+
+    serializer_class = PhotoUploadSerializer
+    permission_classes = [IsCreator]  # SECURITY: creators only.
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_queryset(self):
+        """SECURITY: only photos in this creator's albums."""
+        return Photo.objects.filter(album__creator__user=self.request.user)
+
+
+class MyVideoViewSet(
+    mixins.CreateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet
+):
+    """
+    /api/v1/creators/me/videos/ : add or remove YouTube/Vimeo links (D-008).
+    """
+
+    serializer_class = VideoSerializer
+    permission_classes = [IsCreator]  # SECURITY: creators only.
+
+    def get_queryset(self):
+        """SECURITY: only videos in this creator's albums."""
+        return Video.objects.filter(album__creator__user=self.request.user)

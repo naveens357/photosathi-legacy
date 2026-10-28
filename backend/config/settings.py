@@ -40,21 +40,32 @@ DEBUG = env("DJANGO_DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
 
 INSTALLED_APPS = [
+    # Daphne first: it makes `runserver` serve ASGI, so WebSockets work in
+    # development too (D-019).
+    "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # Postgres-only fields and lookups (array fields, later full-text search).
+    # Postgres-only fields and lookups (array fields, full-text search).
     "django.contrib.postgres",
     "rest_framework",
+    "corsheaders",
+    "channels",
     "accounts",
     "creators",
+    "bookings",
+    "reviews",
+    "chat",
+    "moderation",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Must sit above CommonMiddleware so CORS headers are on every reply.
+    "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -117,6 +128,35 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Compressed portfolio photos live on the server's own disk (D-005, D-006).
+# Swapping in a cloud bucket later only changes the storage setting.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+# SECURITY: only the PhotoSathi web app may call the API from a browser.
+# Tokens travel in the Authorization header, not cookies, so no
+# credentials are shared cross-site (D-021).
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in env("CORS_ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+    if origin.strip()
+]
+
+# Channels: Redis passes chat messages between server processes (D-019).
+# Without REDIS_URL (e.g. a quick local test) an in-memory layer is used,
+# which only works inside a single process.
+REDIS_URL = os.environ.get("REDIS_URL")
+CHANNEL_LAYERS = {
+    "default": (
+        {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {"hosts": [REDIS_URL]},
+        }
+        if REDIS_URL
+        else {"BACKEND": "channels.layers.InMemoryChannelLayer"}
+    )
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
