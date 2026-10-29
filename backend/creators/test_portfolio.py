@@ -23,6 +23,7 @@ from .models import Album, Category, CreatorProfile, Package, Photo
 from .testing import make_listed
 
 TEMP_MEDIA = tempfile.mkdtemp()
+DRIVE_ID = "1Z8AUFkGhaq9CI2r5pyGGfIgR6KLty1Jn"  # A real shared Drive file id shape.
 
 
 def make_jpeg(width: int, height: int, gps: bool = False, rotate_tag: int = 1):
@@ -132,6 +133,9 @@ class VideoLinkTests(APITestCase):
             ),
             "https://youtu.be/dQw4w9WgXcQ": (
                 "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+            ),
+            f"https://drive.google.com/file/d/{DRIVE_ID}/view?usp=drive_link": (
+                f"https://drive.google.com/file/d/{DRIVE_ID}/preview"
             ),
             "https://youtube.com/shorts/dQw4w9WgXcQ": (
                 "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"

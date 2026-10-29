@@ -78,19 +78,23 @@ export default async function HomePage() {
   const categories = showcase ?? [];
   const creators = topRated?.results ?? [];
 
-  // Hero background: full-size work from the shoot-type covers, credited.
+  // Hero background: a signature shot first (D-048), then full-size work
+  // from the shoot-type covers, credited.
   // Several shoot types can share a cover photo, so keep each photo once.
-  const heroImages = categories
-    .filter(
-      (category, index) =>
-        category.cover_image &&
-        categories.findIndex((other) => other.cover_image === category.cover_image) === index,
-    )
-    .slice(0, 5)
-    .map((category) => ({
-      src: mediaUrl(category.cover_image) ?? "",
-      credit: `a PhotoSathi creator (${category.name})`,
-    }));
+  const heroImages = [
+    { src: "/hero.webp", credit: "a PhotoSathi photographer (Himalaya trek)" },
+    ...categories
+      .filter(
+        (category, index) =>
+          category.cover_image &&
+          categories.findIndex((other) => other.cover_image === category.cover_image) === index,
+      )
+      .slice(0, 5)
+      .map((category) => ({
+        src: mediaUrl(category.cover_image) ?? "",
+        credit: `a PhotoSathi creator (${category.name})`,
+      })),
+  ];
   const quickLinks = categories.filter((c) => c.creator_count > 0).slice(0, 4);
 
   return (

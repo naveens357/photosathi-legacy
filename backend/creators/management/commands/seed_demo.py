@@ -12,15 +12,17 @@ scenes), then passed through the real upload compression (D-006).
 Run again with `--reset` to delete the demo accounts and start fresh.
 """
 
+import json
 import random
 from datetime import timedelta
 from io import BytesIO
+from pathlib import Path
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from accounts.models import User
 from bookings.models import Booking, Deliverable, Payment
@@ -344,6 +346,214 @@ def add_demo_avatars() -> int:
     return added
 
 
+# Where docker-compose.yml mounts the repository's photos/ folder (D-048).
+REAL_PHOTOS_DIR = Path("/demo-photos")
+# Most photos taken from one gallery, so seeding stays quick.
+MAX_PER_GALLERY = 12
+# Which real gallery folders become which demo creator's albums, and the
+# shoot type each album is filed under.
+REAL_GALLERIES = {
+    f"aarav@{DEMO_DOMAIN}": [
+        ("2021-11-03-pre-wedding", "pre-wedding"),
+        ("2024-10-11-pre-wedding", "pre-wedding"),
+    ],
+    f"frames@{DEMO_DOMAIN}": [("2026-02-04-bridal-portraits", "wedding")],
+    f"pema@{DEMO_DOMAIN}": [
+        ("2026-09-28-lake-trek", "travel-and-landscape"),
+        ("2026-02-14-himalaya-trek", "travel-and-landscape"),
+        ("2025-06-09-mountain-lakes", "travel-and-landscape"),
+    ],
+    f"nisha@{DEMO_DOMAIN}": [("2025-12-19-maternity-studio", "portrait")],
+    f"kabita@{DEMO_DOMAIN}": [("2025-08-30-bike-race", "event")],
+    f"rohan@{DEMO_DOMAIN}": [("2026-04-19-bike-race", "event")],
+}
+
+
+def _shrunk_upload(path: Path) -> SimpleUploadedFile:
+    """
+    A camera original resized to 3000 px on its long edge (JPEG, quality 95).
+
+    Some originals are over the 25 MB upload limit (D-006) or above the
+    60 MP safety limit. Shrinking first keeps far more detail than the
+    2048 px WebP the pipeline then makes, so quality is unchanged.
+    """
+    previous = Image.MAX_IMAGE_PIXELS
+    Image.MAX_IMAGE_PIXELS = None  # Our own files, not an upload.
+    try:
+        with Image.open(path) as image:
+            image = ImageOps.exif_transpose(image).convert("RGB")
+            image.thumbnail((3000, 3000), Image.Resampling.LANCZOS)
+            buffer = BytesIO()
+            image.save(buffer, format="JPEG", quality=95)
+    finally:
+        Image.MAX_IMAGE_PIXELS = previous
+    return SimpleUploadedFile(path.stem + ".jpg", buffer.getvalue(), "image/jpeg")
+
+
+def _gallery(folder: Path) -> tuple[str, dict, list[Path]]:
+    """
+    Read one gallery folder: its title, per-photo notes and photo files.
+
+    Follows the folder's own README: gallery.json is optional, photos are
+    used in filename order, and names starting with "_" or "." are
+    skipped. "*word*" emphasis in titles is dropped.
+    """
+    info = {}
+    meta = folder / "gallery.json"
+    if meta.exists():
+        info = json.loads(meta.read_text(encoding="utf-8"))
+    title = info.get("title", folder.name).replace("*", "").strip()
+    title = title[:1].upper() + title[1:]
+    photos = sorted(
+        p
+        for p in folder.iterdir()
+        if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+        and not p.name.startswith(("_", "."))
+    )
+    return title, info.get("photos", {}), photos
+
+
+def use_real_photos(directory: Path = REAL_PHOTOS_DIR) -> int:
+    """
+    Swap demo creators' drawn portfolio photos for real ones (D-048).
+
+    Each mapped creator loses their generated photos (and albums left
+    empty, keeping albums with videos) and gets one album per real
+    gallery, compressed through the normal upload pipeline (D-006) with
+    the gallery's alt text as captions. Creators without a matching
+    gallery keep their drawn photos. Does nothing if the folder is absent
+    (for example in CI).
+
+    Returns:
+        How many real photos were added.
+    """
+    if not directory.is_dir():
+        return 0
+    added = 0
+    for email, galleries in REAL_GALLERIES.items():
+        profile = CreatorProfile.objects.filter(user__email=email).first()
+        if profile is None:
+            continue
+        found = [(directory / name, slug) for name, slug in galleries]
+        found = [(folder, slug) for folder, slug in found if folder.is_dir()]
+        if not found:
+            continue
+        added += _replace_portfolio(profile, found)
+    return added
+
+
+@transaction.atomic
+def _replace_portfolio(profile: CreatorProfile, found: list[tuple[Path, str]]) -> int:
+    """Swap one creator's photos in one transaction, so a failure leaves none half done."""
+    added = 0
+    for photo in Photo.objects.filter(album__creator=profile):
+        photo.delete()  # Also removes the files from disk.
+    profile.albums.filter(photos__isnull=True, videos__isnull=True).delete()
+    for folder, slug in found:
+        title, notes, files = _gallery(folder)
+        category = Category.objects.filter(slug=slug).first()
+        album = Album.objects.create(
+            creator=profile, title=title[:100], category=category
+        )
+        for path in files[:MAX_PER_GALLERY]:
+            upload = _shrunk_upload(path)
+            caption = notes.get(path.name, {}).get("alt", "")[:200]
+            Photo.objects.create(
+                album=album, caption=caption, **compress_portfolio_image(upload)
+            )
+            added += 1
+    return added
+
+
+# Films from Veen's own studio, Vibeshots Nepal (D-048, D-049): titles and
+# links as listed in the studio's Upper Dolpo quotation.
+VIBESHOTS_FILMS = [
+    (
+        "Bajaj Dominar: Lo Manthang road trip",
+        "https://drive.google.com/file/d/1Z8AUFkGhaq9CI2r5pyGGfIgR6KLty1Jn/view",
+    ),
+    (
+        "Annapurna Circuit trek",
+        "https://drive.google.com/file/d/1Q5klPnn6lT_X6TVMP48cSTkbNNvgrJVw/view",
+    ),
+    (
+        "Pashupatinath Temple",
+        "https://drive.google.com/file/d/1eaJN5rxmtZrkHyzUvP30ZIM7oePCrNO2/view",
+    ),
+    (
+        "Tinjure Tea Cooperative",
+        "https://drive.google.com/file/d/14RRxNtgIPYT9VXhc68XgVvxgvGr2MRG1/view",
+    ),
+    ("Amayangri trip vlog", "https://www.youtube.com/watch?v=ugn8nmSbyU4"),
+    ("KULAT, a short musical drama", "https://www.youtube.com/watch?v=BLlwhJpQTDM"),
+    (
+        "Foton Motors Nepal commercial",
+        "https://drive.google.com/file/d/1aeqtt4WuKVB51-U7NmDz0IxMOBhm6qxP/view",
+    ),
+    (
+        "Pokhara from the air",
+        "https://drive.google.com/file/d/1naF8f4dqjvLjnDLRxt3_W0-MZjlGImKU/view",
+    ),
+]
+
+
+def use_vibeshots_details() -> int:
+    """
+    Give the demo studio (Vibeshots Nepal) its real films, gear, crew and
+    Instagram from the studio's quotation (D-048).
+
+    Safe to run again: films already added are skipped.
+
+    Returns:
+        How many films were added.
+    """
+    profile = CreatorProfile.objects.filter(user__email=f"frames@{DEMO_DOMAIN}").first()
+    if profile is None:
+        return 0
+    profile.gear = (
+        "Sony a7 IV x2, Sony 24-70mm x2, 85mm, DJI Mavic Air 2S drone, DJI Osmo, "
+        "lights and microphones"
+    )
+    profile.instagram_url = "https://www.instagram.com/vibeshotsnepal"
+    profile.offers_video = True
+    profile.save()
+    for name, role, link in [
+        ("Roshan Thapa", "cinematographer", "https://www.instagram.com/tantan_solti"),
+        ("Naveen Subedi", "photographer", "https://www.instagram.com/naveensubedii"),
+    ]:
+        StudioMember.objects.get_or_create(
+            studio=profile,
+            name=name,
+            defaults={"role": role, "link": link, "status": "listed"},
+        )
+    album, _ = Album.objects.get_or_create(
+        creator=profile,
+        title="Films",
+        defaults={"description": "Travel, temple, commercial and drone films."},
+    )
+    added = 0
+    # Added last-first, so the featured films are the newest and lead the
+    # home page "Watch the work" section.
+    for title, url in reversed(VIBESHOTS_FILMS):
+        if album.videos.filter(url=url).exists():
+            continue
+        album.videos.create(url=url, embed_url=video_embed_url(url), title=title)
+        added += 1
+    if not Package.objects.filter(creator=profile, title__startswith="Trek").exists():
+        Package.objects.create(
+            creator=profile,
+            title="Trek and travel film crew",
+            description=(
+                "Per crew member per day: cinematography, drone and stills on the "
+                "trail. Travel, lodging and food covered by the client."
+            ),
+            category=Category.objects.filter(slug="travel-and-landscape").first(),
+            price_npr=5000,
+            rate_type="day",
+        )
+    return added
+
+
 def add_content_portfolios() -> int:
     """
     Give the demo influencer and editor portfolio photos (D-045).
@@ -519,6 +729,11 @@ class Command(BaseCommand):
             "--reset", action="store_true", help="Delete existing demo data first."
         )
         parser.add_argument(
+            "--real-photos",
+            action="store_true",
+            help="Only swap demo portfolios for the real photos in photos/.",
+        )
+        parser.add_argument(
             "--content",
             action="store_true",
             help="Only add the demo influencer, editor and project.",
@@ -532,6 +747,13 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         """Create everything in one transaction, so a failure leaves no half data."""
         demo_users = User.objects.filter(email__endswith=f"@{DEMO_DOMAIN}")
+        if options["real_photos"]:
+            # Leaves all other demo data alone (D-048).
+            self.stdout.write(
+                f"Added {use_real_photos()} real photos and "
+                f"{use_vibeshots_details()} Vibeshots films."
+            )
+            return
         if options["content"]:
             # Leaves all other demo data alone (D-043, D-044).
             added = add_content_demo()
@@ -554,6 +776,8 @@ class Command(BaseCommand):
             self._seed()
             add_content_demo()
             add_content_portfolios()
+            use_real_photos()
+            use_vibeshots_details()
             add_demo_avatars()
         self.stdout.write(
             self.style.SUCCESS(

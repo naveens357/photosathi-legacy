@@ -251,6 +251,12 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-047 · 2026-10-29 · Everyone lands on Find creators after logging in.**
 *Why:* Veen wants the main search page to open after logging in, rather than My studio. Login, Google sign-in and sign-up now go to `/creators` for every role, unless a `?next=` page was requested. Professionals who haven't finished their profile are still sent on to the setup checklist (D-045), so the setup rule is unchanged. The app already opened Discover after sign-in. *Alternatives:* keeping My studio for professionals (what Veen asked to change).
 
+**D-048 · 2026-10-29 · Real photos and films in the demo data; the photos stay out of git.**
+*Why:* Veen added a `photos/` folder of his own galleries (pre-wedding, bridal, maternity, treks, bike races) and a quotation PDF from his studio, Vibeshots Nepal, to use in the product. `seed_demo --real-photos` maps gallery folders to demo creators (Aarav pre-wedding, Vibeshots bridal, Pema treks, Nisha maternity, Kabita and Rohan bike races), keeps each gallery's alt text as captions, and runs every photo through the normal WebP pipeline (D-006), first shrinking camera originals over the 25 MB upload limit to 3000 px. `photos/hero.jpg` became a 109 KB `web/public/hero.webp`, the first image of the home page hero. The studio gets its real films, gear, crew (Roshan Thapa, Naveen Subedi) and Instagram from the quotation. The folder holds several GB, so it is git-ignored and mounted read-only into the backend; without it the seed falls back to drawn pictures. *Alternatives:* committing the photos (GitHub refuses large files and the repo would balloon); Git LFS (paid storage beyond the free tier, Guardrail 4); stock photos (not real local work).
+
+**D-049 · 2026-10-29 · Google Drive video links are accepted in portfolios.**
+*Why:* most of Vibeshots Nepal's films are shared from Google Drive, as is common in Nepal. `video_embed_url()` now turns `drive.google.com/file/d/<id>/...` into Drive's embeddable player (`/preview`), alongside YouTube and Vimeo (D-008). The file must be shared with "anyone with the link", which the upload screens say. *Alternatives:* asking creators to re-upload to YouTube (extra work for them); hosting video files ourselves (storage and bandwidth costs, Guardrail 4).
+
 ---
 
 ## 6. Code conventions
@@ -412,6 +418,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Final-product polish: no "prototype" wording, demo notice only in demo mode (D-039), white background and black text by default (D-040) (29 Oct 2026)
 - [x] Header fixes and single theme button (D-042); Log in / Join always visible on phones (29 Oct 2026)
 - [x] Content creators, influencers and editors (D-043); projects with hired teams and a live group chat on API, website and app (D-044) (29 Oct 2026)
+- [x] Real demo photos and Vibeshots films, Google Drive video links (D-048, D-049) (29 Oct 2026)
 - [x] Required profile setup with checklist, web addresses without https:// (D-045); one branch per task (D-046); 154 backend tests (29 Oct 2026)
 - [ ] Supervisor agrees the scope changes D-035 to D-045
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)

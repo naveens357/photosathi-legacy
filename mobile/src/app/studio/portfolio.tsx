@@ -103,7 +103,7 @@ function AlbumCard({ album, onChange }: { album: Album; onChange: () => void }) 
       <T variant="caption" tone="muted">
         We resize photos for fast loading and remove location data. Keep your originals.
       </T>
-      <Field label="YouTube or Vimeo link" autoCapitalize="none" keyboardType="url" value={videoUrl} onChangeText={setVideoUrl} />
+      <Field label="YouTube, Vimeo or Google Drive link" hint="For Google Drive, share the file with anyone who has the link." autoCapitalize="none" keyboardType="url" value={videoUrl} onChangeText={setVideoUrl} />
       <Button
         title="Add video"
         icon="video"

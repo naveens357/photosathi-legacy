@@ -194,7 +194,7 @@ function AlbumEditor({
                     confirm({
                       path: `/api/v1/creators/me/videos/${video.id}/`,
                       title: "Remove this video?",
-                      body: "The link is removed from your portfolio. The video itself stays on YouTube or Vimeo.",
+                      body: "The link is removed from your portfolio. The video itself stays on YouTube, Vimeo or Google Drive.",
                       label: "Remove video",
                     })
                   }
@@ -207,7 +207,11 @@ function AlbumEditor({
         )}
         <form onSubmit={addVideo} className="flex flex-wrap items-start gap-2">
           <div className="min-w-56 flex-1">
-            <Field label="YouTube or Vimeo link" error={videoError}>
+            <Field
+              label="YouTube, Vimeo or Google Drive link"
+              hint="For Google Drive, share the file with anyone who has the link."
+              error={videoError}
+            >
               <Input
                 type="url"
                 required
