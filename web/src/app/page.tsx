@@ -79,8 +79,13 @@ export default async function HomePage() {
   const creators = topRated?.results ?? [];
 
   // Hero background: full-size work from the shoot-type covers, credited.
+  // Several shoot types can share a cover photo, so keep each photo once.
   const heroImages = categories
-    .filter((category) => category.cover_image)
+    .filter(
+      (category, index) =>
+        category.cover_image &&
+        categories.findIndex((other) => other.cover_image === category.cover_image) === index,
+    )
     .slice(0, 5)
     .map((category) => ({
       src: mediaUrl(category.cover_image) ?? "",
@@ -92,8 +97,11 @@ export default async function HomePage() {
     <>
       <section className="relative isolate overflow-hidden" aria-labelledby="hero-heading">
         <HeroMedia images={heroImages} />
-        <Container className="relative py-20 md:py-28">
-          <h1 id="hero-heading" className="type-display max-w-2xl text-white">
+        <Container className="relative py-24 md:py-32">
+          <p className="type-eyebrow mb-5 text-highlight">
+            Photographers · Cinematographers · Studios
+          </p>
+          <h1 id="hero-heading" className="type-display max-w-3xl text-white">
             Find the photographer your day deserves.
           </h1>
           <p className="type-body-lg mt-4 max-w-xl text-white/90">
@@ -103,7 +111,7 @@ export default async function HomePage() {
           <form
             action="/creators"
             role="search"
-            className="mt-8 flex max-w-xl rounded-sm bg-surface p-1 shadow-md"
+            className="mt-10 flex max-w-xl rounded-full bg-surface p-1.5 shadow-md"
           >
             <label htmlFor="home-search" className="sr-only">
               Search creators
@@ -112,9 +120,9 @@ export default async function HomePage() {
               id="home-search"
               name="q"
               placeholder="Try “wedding Pokhara” or “product photos”"
-              className="type-body h-12 min-w-0 flex-1 rounded-sm bg-transparent px-3 text-ink placeholder:text-muted focus:outline-none"
+              className="type-body h-12 min-w-0 flex-1 rounded-full bg-transparent px-4 text-ink placeholder:text-muted focus:outline-none"
             />
-            <button className="type-body flex h-12 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-semibold text-on-brand hover:bg-brand-hover">
+            <button className="type-body flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 font-semibold text-page transition-opacity hover:opacity-85">
               <Search className="h-5 w-5" aria-hidden />
               <span className="hidden sm:inline">Search</span>
             </button>
@@ -125,7 +133,7 @@ export default async function HomePage() {
                 <li key={category.id}>
                   <Link
                     href={`/creators?category=${category.slug}`}
-                    className="type-body-sm inline-flex h-10 items-center gap-1.5 rounded-sm border border-white/60 px-3 font-medium text-white hover:bg-white/15"
+                    className="type-body-sm inline-flex h-10 items-center gap-1.5 rounded-full border border-white/50 px-4 font-semibold text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-white/15"
                   >
                     {category.name}
                     <ArrowRight className="h-4 w-4" aria-hidden />
@@ -143,6 +151,7 @@ export default async function HomePage() {
 
       {categories.length > 0 && (
         <Container className="pt-14">
+          <p className="type-eyebrow mb-2 text-muted">Browse</p>
           <h2 className="type-h2">Popular shoot types</h2>
           <p className="type-body mt-1 text-muted">Real work from PhotoSathi creators.</p>
           <div className="mt-6">
@@ -153,7 +162,8 @@ export default async function HomePage() {
 
       <section id="how-it-works" className="mt-14 border-y border-line bg-surface">
         <Container className="py-14">
-          <h2 className="type-h2">How booking works</h2>
+          <p className="type-eyebrow mb-2 text-muted">How it works</p>
+          <h2 className="type-h2">Booking, start to finish</h2>
           <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(({ icon: Icon, title, text }, index) => (
               <li key={title}>
@@ -173,6 +183,7 @@ export default async function HomePage() {
 
       {videos && videos.length > 0 && (
         <Container className="pt-14">
+          <p className="type-eyebrow mb-2 text-muted">Showreels</p>
           <h2 className="type-h2">Watch the work</h2>
           <p className="type-body mt-1 text-muted">Recent films from creators&apos; portfolios.</p>
           <ul className="mt-6 grid gap-5 md:grid-cols-2">
@@ -227,27 +238,29 @@ export default async function HomePage() {
         )}
       </Container>
 
-      <section className="bg-ink text-page">
-        <Container className="grid items-center gap-8 py-14 md:grid-cols-[1.2fr_1fr]">
+      <section className="px-3 sm:px-4">
+        <Container className="grid items-center gap-8 rounded-lg bg-deep px-6 py-16 text-on-deep sm:px-10 md:grid-cols-[1.2fr_1fr] lg:px-14">
           <div>
-            <h2 className="type-h2">Grow your photography business</h2>
-            <p className="type-body-lg mt-3 text-page/80">
+            <p className="type-eyebrow mb-3 text-highlight">For creators and studios</p>
+            <h2 className="type-h1">Grow your photography business</h2>
+            <p className="type-body-lg mt-4 text-on-deep-muted">
               Freelancers and studios get a portfolio page, booking requests, payment records,
               deliverable tracking and insights into their earnings. Studios can list their team and
               hire freelancers for big jobs.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 md:justify-end">
-            <ButtonLink href="/register?role=creator" size="lg" icon={Images}>
+            <ButtonLink href="/register?role=creator" size="lg" variant="bright" icon={Images}>
               List your work
             </ButtonLink>
-            <Link
+            <ButtonLink
               href="/register?role=studio"
-              className="type-body inline-flex h-12 items-center gap-2 rounded-sm border border-page/40 px-6 font-semibold hover:bg-page/10"
+              size="lg"
+              variant="outlineLight"
+              icon={Building2}
             >
-              <Building2 className="h-4 w-4" aria-hidden />
               Register a studio
-            </Link>
+            </ButtonLink>
           </div>
         </Container>
       </section>
