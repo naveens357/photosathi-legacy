@@ -55,6 +55,11 @@ const PAIRS = [
   ["danger-text", "danger-bg", 4.5, "errors"],
   ["danger-text", "surface", 4.5, "destructive buttons"],
   ["info-text", "info-bg", 4.5, "info messages"],
+  ["on-deep", "deep", 4.5, "text on dark bands"],
+  ["on-deep-muted", "deep", 4.5, "secondary text on dark bands"],
+  ["on-deep", "deep-raised", 4.5, "text on raised dark cards"],
+  ["on-highlight", "highlight", 4.5, "bright button label"],
+  ["highlight", "deep", 3, "bright button against dark band"],
 ];
 
 let failures = 0;

@@ -1,5 +1,5 @@
 /*
- * PhotoSathi design tokens and base styles (D-023).
+ * PhotoSathi design tokens and base styles (D-023, modernised in D-033).
  *
  * Follows the PhotoSathi Design Best Practices Playbook: an evergreen
  * brand, neutral surfaces so portfolio photos stay the focus, a fixed type
@@ -58,6 +58,14 @@
   --chart-1: #0a8560;
   --chart-2: #b07418;
 
+  /* Dark bands (hero, footer, call-to-action) and their bright button. */
+  --deep: #0b0d0c;
+  --deep-raised: #171a19;
+  --on-deep: #f4f6f5;
+  --on-deep-muted: #a9b2ae;
+  --highlight: #5ee6a0;
+  --on-highlight: #0b0d0c;
+
   --overlay: rgb(10 15 13 / 0.6);
   --shadow-color: 160 20% 10%;
   color-scheme: light;
@@ -98,6 +106,13 @@
   --chart-1: #2f9c77;
   --chart-2: #b9862f;
 
+  --deep: #070908;
+  --deep-raised: #121614;
+  --on-deep: #f4f6f5;
+  --on-deep-muted: #a9b2ae;
+  --highlight: #5ee6a0;
+  --on-highlight: #0b0d0c;
+
   --overlay: rgb(0 0 0 / 0.75);
   --shadow-color: 0 0% 0%;
   color-scheme: dark;
@@ -130,18 +145,25 @@
   --color-info-bg: var(--info-bg);
   --color-info-border: var(--info-border);
   --color-overlay: var(--overlay);
+  --color-deep: var(--deep);
+  --color-deep-raised: var(--deep-raised);
+  --color-on-deep: var(--on-deep);
+  --color-on-deep-muted: var(--on-deep-muted);
+  --color-highlight: var(--highlight);
+  --color-on-highlight: var(--on-highlight);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
 
   /* Fonts are loaded by next/font in layout.tsx. Devanagari is in every
      stack so mixed Nepali/English text renders well (playbook §3). */
-  --font-sans: var(--font-inter), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-manrope), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-fragment-mono), ui-monospace, monospace;
 
-  /* Radius scale: small for inputs, medium for cards, large for dialogs. */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  /* Radius scale (D-033): softer, modern corners; buttons are pills. */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
 
   /* Two elevations only (playbook §12). */
   --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 1px 3px hsl(var(--shadow-color) / 0.08);
@@ -154,29 +176,39 @@
 @layer components {
   .type-display {
     font-family: var(--font-display);
-    font-size: 36px;
-    line-height: 42px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: 40px;
+    line-height: 44px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
   }
   .type-h1 {
     font-family: var(--font-display);
-    font-size: 30px;
+    font-size: 32px;
     line-height: 38px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    letter-spacing: -0.03em;
   }
   .type-h2 {
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: 26px;
     line-height: 32px;
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: -0.025em;
   }
   .type-h3 {
     font-family: var(--font-display);
     font-size: 20px;
     line-height: 28px;
     font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  /* Small monospace label above a heading (as on Lifted). */
+  .type-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   .type-h4 {
     font-size: 18px;
@@ -202,16 +234,16 @@
   }
   @media (min-width: 768px) {
     .type-display {
-      font-size: 48px;
-      line-height: 56px;
+      font-size: 64px;
+      line-height: 66px;
     }
     .type-h1 {
-      font-size: 36px;
-      line-height: 44px;
+      font-size: 40px;
+      line-height: 46px;
     }
     .type-h2 {
-      font-size: 28px;
-      line-height: 36px;
+      font-size: 32px;
+      line-height: 38px;
     }
     .type-h3 {
       font-size: 22px;

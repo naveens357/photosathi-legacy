@@ -2,7 +2,7 @@
  * Root layout: fonts, theme, sign-in state, navbar, demo notice and footer.
  */
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope, Noto_Sans_Devanagari } from "next/font/google";
+import { Fragment_Mono, Geist, Noto_Sans_Devanagari } from "next/font/google";
 
 import { DemoNotice } from "@/components/DemoNotice";
 import { Navbar } from "@/components/Navbar";
@@ -12,13 +12,15 @@ import { THEME_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 
-// Typography (D-023, playbook §3): Inter for interface and body text,
-// Manrope for headings, Noto Sans Devanagari for Nepali text.
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const manrope = Manrope({
+// Typography (D-033): Geist for text and headings (a free neo-grotesk in
+// the same family of shapes as the Neue Montreal used by Upwork and
+// Lifted), Fragment Mono for small labels (as Lifted uses), and Noto Sans
+// Devanagari for Nepali text. All three are open-licence Google Fonts.
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const fragmentMono = Fragment_Mono({
   subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-manrope",
+  weight: "400",
+  variable: "--font-fragment-mono",
   display: "swap",
 });
 const devanagari = Noto_Sans_Devanagari({
@@ -49,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${manrope.variable} ${devanagari.variable}`}
+      className={`${geist.variable} ${fragmentMono.variable} ${devanagari.variable}`}
     >
       <head>
         {/* Runs before first paint so a dark-theme user never sees a white flash. */}
