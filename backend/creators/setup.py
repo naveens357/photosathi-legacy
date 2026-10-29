@@ -1,0 +1,87 @@
+"""
+Profile setup (D-045): what a professional must fill in before they are
+listed anywhere on PhotoSathi.
+
+A new photographer, studio, content creator or editor isn't shown in
+search, on the home page, in compare or saved lists, and can't be booked
+until their profile is complete. Both checks live here so they always
+agree:
+- `setup_missing(profile)` lists what one profile still lacks (for the
+  setup checklist on the website and in the app);
+- `listed()` is the same rule as a database filter, so search and
+  every other public list hide incomplete profiles in one query.
+"""
+
+from django.db.models import Exists, OuterRef, Q
+from django.db.models.functions import Length, Trim
+
+from .models import CreatorProfile, Package, Photo, Video
+
+MIN_BIO_LENGTH = 50
+
+# Order matters: the checklist shows them in this order.
+STEPS = [
+    ("name", "Your name, or your studio's name"),
+    ("bio", f"A short bio (at least {MIN_BIO_LENGTH} characters)"),
+    ("district", "The district you work from"),
+    ("shoot_types", "At least one shoot type"),
+    ("package", "At least one package with a price"),
+    ("portfolio", "At least one portfolio photo or video"),
+]
+STEP_LABELS = dict(STEPS)
+
+
+def setup_missing(profile: CreatorProfile) -> list[str]:
+    """
+    The setup steps this profile hasn't done yet, as keys of STEPS.
+
+    An empty list means the profile is complete and listed.
+    """
+    missing = []
+    is_studio = profile.kind == CreatorProfile.Kind.STUDIO
+    if not (
+        profile.business_name.strip() if is_studio else profile.user.first_name.strip()
+    ):
+        missing.append("name")
+    if len(profile.bio.strip()) < MIN_BIO_LENGTH:
+        missing.append("bio")
+    if not profile.district:
+        missing.append("district")
+    if not profile.specialisations.exists():
+        missing.append("shoot_types")
+    if not profile.packages.filter(is_active=True).exists():
+        missing.append("package")
+    has_work = (
+        Photo.objects.filter(album__creator=profile).exists()
+        or Video.objects.filter(album__creator=profile).exists()
+    )
+    if not has_work:
+        missing.append("portfolio")
+    return missing
+
+
+def listed(queryset):
+    """
+    Keep only complete profiles (the database version of setup_missing).
+
+    Each check is an EXISTS subquery, so profiles with many packages or
+    photos are never duplicated.
+    """
+    through = CreatorProfile.specialisations.through
+    return (
+        queryset.annotate(_bio_length=Length(Trim("bio")))
+        .filter(
+            Q(kind=CreatorProfile.Kind.STUDIO, business_name__regex=r"\S")
+            | Q(kind=CreatorProfile.Kind.INDIVIDUAL, user__first_name__regex=r"\S"),
+            _bio_length__gte=MIN_BIO_LENGTH,
+        )
+        .exclude(district="")
+        .filter(
+            Exists(through.objects.filter(creatorprofile_id=OuterRef("pk"))),
+            Exists(Package.objects.filter(creator=OuterRef("pk"), is_active=True)),
+        )
+        .filter(
+            Exists(Photo.objects.filter(album__creator=OuterRef("pk")))
+            | Exists(Video.objects.filter(album__creator=OuterRef("pk")))
+        )
+    )

@@ -14,6 +14,7 @@ from rest_framework.test import APITestCase
 
 from accounts.models import User
 from creators.models import CreatorProfile
+from creators.testing import make_listed
 
 from .models import Booking, Payment
 
@@ -23,7 +24,9 @@ TODAY = timezone.localdate()
 def make_creator(email: str, kind: str = "individual") -> CreatorProfile:
     """A creator account with a profile."""
     user = User.objects.create_user(email, role=User.Role.CREATOR, first_name=email[:4])
-    return CreatorProfile.objects.create(user=user, kind=kind, business_name=email[:4])
+    return make_listed(
+        CreatorProfile.objects.create(user=user, kind=kind, business_name=email[:4])
+    )
 
 
 def make_booking(client, creator, status=Booking.Status.CONFIRMED, **fields) -> Booking:

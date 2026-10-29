@@ -11,6 +11,7 @@ from rest_framework.test import APITestCase
 from accounts.models import User
 
 from .models import CreatorProfile, Favourite
+from .testing import make_listed
 
 
 class FavouriteTests(APITestCase):
@@ -19,8 +20,10 @@ class FavouriteTests(APITestCase):
     def setUp(self):
         """A client and two creators, one of them deactivated."""
         self.sita = User.objects.create_user("sita@example.com")
-        self.ram = CreatorProfile.objects.create(
-            user=User.objects.create_user("ram@example.com", role=User.Role.CREATOR)
+        self.ram = make_listed(
+            CreatorProfile.objects.create(
+                user=User.objects.create_user("ram@example.com", role=User.Role.CREATOR)
+            )
         )
         banned_user = User.objects.create_user(
             "gone@example.com", role=User.Role.CREATOR

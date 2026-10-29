@@ -12,12 +12,13 @@ from rest_framework.test import APITestCase
 from accounts.models import User
 
 from .models import CreatorProfile, StudioMember
+from .testing import make_listed
 
 
 def make_profile(email: str, kind: str = "individual", **fields) -> CreatorProfile:
     """Create a creator account with a profile of the given kind."""
     user = User.objects.create_user(email, role=User.Role.CREATOR, first_name="Test")
-    return CreatorProfile.objects.create(user=user, kind=kind, **fields)
+    return make_listed(CreatorProfile.objects.create(user=user, kind=kind, **fields))
 
 
 class StudioProfileTests(APITestCase):

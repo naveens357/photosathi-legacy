@@ -20,6 +20,7 @@ from accounts.models import User
 
 from .media import video_embed_url
 from .models import Album, Category, CreatorProfile, Package, Photo
+from .testing import make_listed
 
 TEMP_MEDIA = tempfile.mkdtemp()
 
@@ -162,6 +163,7 @@ class PublicPortfolioTests(APITestCase):
         album = Album.objects.create(creator=profile, title="Films")
         url = "https://youtu.be/dQw4w9WgXcQ"
         album.videos.create(url=url, embed_url=video_embed_url(url))
+        make_listed(profile)
         response = self.client.get(reverse("creator-detail", args=[profile.pk]))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data["albums"][0]["videos"]), 1)
@@ -219,6 +221,8 @@ class SearchTests(APITestCase):
         )
         self.ktm.specialisations.add(product)
         Package.objects.create(creator=self.ktm, title="Shoot", price_npr=15000)
+        make_listed(self.pokhara)
+        make_listed(self.ktm)
 
     def ids(self, **params) -> set[int]:
         """Profile ids returned for the given query parameters."""
@@ -261,6 +265,8 @@ class HomeShowcaseTests(APITestCase):
         banned.specialisations.add(wedding)
         banned.user.is_active = False
         banned.user.save()
+        make_listed(active)
+        make_listed(banned)
         rows = {
             r["slug"]: r for r in self.client.get(reverse("category-showcase")).data
         }
@@ -284,6 +290,8 @@ class HomeShowcaseTests(APITestCase):
         Photo.objects.create(
             album=other, image="g.webp", thumbnail="g_t.webp", width=10, height=10
         )
+        make_listed(specialist)
+        make_listed(generalist)
         rows = {
             r["slug"]: r for r in self.client.get(reverse("category-showcase")).data
         }
@@ -297,6 +305,7 @@ class HomeShowcaseTests(APITestCase):
         album = Album.objects.create(creator=profile, title="Films")
         url = "https://youtu.be/dQw4w9WgXcQ"
         album.videos.create(url=url, embed_url=video_embed_url(url))
+        make_listed(profile)
         data = self.client.get(reverse("featured-videos")).data
         self.assertEqual(len(data), 1)
         self.assertEqual(data[0]["creator_id"], profile.pk)

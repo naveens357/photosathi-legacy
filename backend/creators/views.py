@@ -53,6 +53,7 @@ from .serializers import (
     StudioMemberSerializer,
     VideoSerializer,
 )
+from .setup import STEP_LABELS, listed, setup_missing
 
 
 class CategoryListView(generics.ListAPIView):
@@ -96,6 +97,21 @@ class ChoicesView(APIView):
         )
 
 
+def listed_profiles():
+    """
+    Active creators whose profile setup is complete (D-045).
+
+    SECURITY: hides deactivated accounts, users whose role was changed
+    away from Creator, and professionals who haven't finished their
+    profile, so none of them appear anywhere or can be booked.
+    """
+    return listed(
+        CreatorProfile.objects.filter(
+            user__is_active=True, user__role=User.Role.CREATOR
+        )
+    )
+
+
 def public_profiles():
     """
     Return the profiles anyone may see, with search-card figures added.
@@ -105,9 +121,8 @@ def public_profiles():
     Each is a subquery, not a join, so one creator with many packages and
     reviews can't multiply rows and skew the numbers.
 
-    SECURITY: hides profiles of deactivated accounts and of users whose
-    role was changed away from Creator, so a banned creator disappears
-    from the site straight away.
+    SECURITY: built on listed_profiles(), so banned, re-roled and
+    unfinished profiles (D-045) never appear.
     """
     cheapest = (
         Package.objects.filter(creator=OuterRef("pk"), is_active=True)
@@ -118,9 +133,7 @@ def public_profiles():
     reviews = Review.objects.filter(creator=OuterRef("pk")).values("creator")
     cover = Photo.objects.filter(album__creator=OuterRef("pk")).order_by("-created_at")
     return (
-        CreatorProfile.objects.filter(
-            user__is_active=True, user__role=User.Role.CREATOR
-        )
+        listed_profiles()
         .annotate(
             starting_price_npr=Subquery(cheapest, output_field=IntegerField()),
             average_rating=Subquery(
@@ -476,14 +489,15 @@ class CategoryShowcaseView(APIView):
 
     def get(self, request) -> Response:
         """Active categories, most-offered first, with cover and count."""
-        visible = {"creator__user__is_active": True, "creator__user__role": "creator"}
+        # Only listed creators (D-045) count and supply covers.
+        shown = listed_profiles().values("pk")
         # Prefer an album of that shoot type; otherwise any work by a creator
         # who lists it as a specialisation.
         cover = (
             Photo.objects.filter(
                 Q(album__category=OuterRef("pk"))
                 | Q(album__creator__specialisations=OuterRef("pk")),
-                **{f"album__{key}": value for key, value in visible.items()},
+                album__creator__in=shown,
             )
             .annotate(
                 # 0 for an album of this exact shoot type, 1 for the fallback.
@@ -500,7 +514,7 @@ class CategoryShowcaseView(APIView):
             .annotate(
                 creator_count=Count(
                     "creators",
-                    filter=Q(creators__user__is_active=True),
+                    filter=Q(creators__in=shown),
                     distinct=True,
                 ),
                 cover=Subquery(cover.values("thumbnail")[:1]),
@@ -540,10 +554,7 @@ class FeaturedVideosView(generics.ListAPIView):
     def list(self, request, *args, **kwargs) -> Response:
         """Return the newest videos from visible creators."""
         videos = (
-            Video.objects.filter(
-                album__creator__user__is_active=True,
-                album__creator__user__role="creator",
-            )
+            Video.objects.filter(album__creator__in=listed_profiles().values("pk"))
             .select_related("album__creator__user")
             .order_by("-created_at")[:4]
         )
@@ -623,3 +634,26 @@ class FavouriteViewSet(viewsets.ViewSet):
         """Unsave a creator; already unsaved is fine too."""
         Favourite.objects.filter(user=request.user, creator_id=pk).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class MySetupView(APIView):
+    """
+    GET /api/v1/creators/me/setup/ : what the signed-in professional still
+    has to fill in before they are listed (D-045).
+
+    Returns `{"listed": bool, "missing": [{"key", "label"}]}`. The website
+    and app use it for the setup checklist and to send unfinished
+    professionals there after signing in.
+    """
+
+    permission_classes = [IsCreator]
+
+    def get(self, request) -> Response:
+        """The checklist for the requesting creator's own profile."""
+        missing = setup_missing(my_profile(request))
+        return Response(
+            {
+                "listed": not missing,
+                "missing": [{"key": key, "label": STEP_LABELS[key]} for key in missing],
+            }
+        )
