@@ -70,7 +70,7 @@ export default function AccountTab() {
       )}
       <Button title="Log out" variant="secondary" icon="log-out" onPress={logout} />
       <T variant="caption" tone="muted">
-        PhotoSathi · Final Year Project prototype · prices in NPR
+        PhotoSathi · prices in NPR
       </T>
     </Screen>
   );
