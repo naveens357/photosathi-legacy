@@ -20,14 +20,14 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  /* Neutrals: white page, warm greys, near-black text (after Indeed). */
+  /* Neutrals: white page, black text (D-040), warm greys for lines. */
   --page: #ffffff;
   --surface: #ffffff;
   --surface-sunken: #f3f2f1;
   --line: #e4e2e0;
   --line-strong: #767676;
-  --ink: #2d2d2d;
-  --muted: #595959;
+  --ink: #111111;
+  --muted: #4d4d4d;
 
   /* Brand blue: primary actions, links, active navigation, focus. */
   --brand: #004fcb;

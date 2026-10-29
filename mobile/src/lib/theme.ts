@@ -4,16 +4,14 @@
  * Same values as the website's globals.css, so both apps look like one
  * product. Light and dark follow the phone's setting.
  */
-import { useColorScheme } from "react-native";
-
 const light = {
   page: "#ffffff",
   surface: "#ffffff",
   sunken: "#f3f2f1",
   line: "#e4e2e0",
   lineStrong: "#767676",
-  ink: "#2d2d2d",
-  muted: "#595959",
+  ink: "#111111",
+  muted: "#4d4d4d",
   brand: "#004fcb",
   brandText: "#004fcb",
   brandSoft: "#eef4ff",
@@ -54,10 +52,17 @@ const dark: Palette = {
   infoBg: "#11222f",
 };
 
-/** The palette for the phone's current light/dark setting. */
+/**
+ * The palette to draw with. The app is always light, white with black
+ * text (D-040), like the website's default; the dark palette is kept for a
+ * future setting.
+ */
 export function usePalette(): Palette {
-  return useColorScheme() === "dark" ? dark : light;
+  return light;
 }
+
+/** The dark palette, for a future in-app theme setting. */
+export const darkPalette = dark;
 
 /**
  * Font families (D-033): Geist like the website, loaded in app/_layout.tsx.

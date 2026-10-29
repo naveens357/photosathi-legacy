@@ -10,9 +10,8 @@ import {
   Geist_700Bold,
   useFonts,
 } from "@expo-google-fonts/geist";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useColorScheme } from "react-native";
 
 import { AuthProvider } from "@/lib/auth";
 import { fonts, usePalette } from "@/lib/theme";
@@ -44,7 +43,6 @@ function Screens() {
 }
 
 export default function RootLayout() {
-  const scheme = useColorScheme();
   // Same typefaces as the website (D-033); wait for them so text doesn't
   // jump from the system font.
   const [fontsLoaded] = useFonts({
@@ -57,8 +55,9 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
   return (
     <AuthProvider>
-      <ThemeProvider value={scheme === "dark" ? DarkTheme : DefaultTheme}>
-        <StatusBar style="auto" />
+      {/* Always light: white with black text (D-040). */}
+      <ThemeProvider value={DefaultTheme}>
+        <StatusBar style="dark" />
         <Screens />
       </ThemeProvider>
     </AuthProvider>
