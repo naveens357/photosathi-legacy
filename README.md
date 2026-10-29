@@ -129,7 +129,7 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-011 · 2026-10-28 · Agile Scrum, 2-week sprints, Trello board plus GitHub.**
 *Why:* requirements will shift after the survey and supervisor feedback, and each sprint gives a demo for the weekly log. *Alternatives:* Waterfall (locks requirements too early). Still to confirm with the supervisor.
 
-**D-012 · 2026-10-28 · PROPOSED: the mobile app is client-focused; creators manage portfolios on the web.**
+**D-012 · 2026-10-28 · PROPOSED: the mobile app is client-focused; creators manage portfolios on the web.** *(Rejected on 29 Oct 2026, see D-032.)*
 *Why:* cuts the mobile workload roughly in half. Uploading and arranging albums is easier on a laptop. *Status:* not yet confirmed by Veen. Decide before the proposal is submitted.
 
 **D-013 · 2026-10-28 · One custom `User` model: email login, single `role` field (client / creator / admin).**
@@ -188,6 +188,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 
 **D-031 · 2026-10-29 · Production runs as Docker Compose behind Nginx; GitHub Actions checks every push.**
 *Why:* one command builds and starts the whole stack on any Linux server, with no paid cloud services (Guardrail 4). Nginx gives one public address, so cookies stay first-party and no CORS is needed: `/api`, `/admin` and `/ws` go to Django (Daphne, HTTP + WebSockets), `/static` and `/media` are served from disk, and everything else goes to Next.js (standalone build). Images are slimmer and run as non-root users. HTTPS is terminated in front of Nginx. CI runs ruff, black, the migration check and the tests on PostgreSQL, plus ESLint, TypeScript, Prettier, the contrast check and a production build for the website. *Alternatives:* a PaaS such as Render (paid tiers, less control); no CI (the college marks irregular, untested development).
+
+**D-032 · 2026-10-29 · D-012 rejected: the mobile app serves clients, creators and studios.**
+*Why:* Veen decided the phone app should do everything the website does for every role, since many creators in Nepal work mainly from their phones. Built with Expo (React Native) and Expo Router (D-004), in `mobile/`. It calls the same API (D-001), so every business rule stays in Django. Because a phone app has no browser cookies, it uses the app route of D-029: tokens from `/auth/token/` sent as a Bearer header and kept in the phone's encrypted storage (Keychain/Keystore via expo-secure-store); chat passes the token in the WebSocket URL. Photos are picked from the camera roll and compressed by the server as on the web (D-006). Colours and type sizes copy the website's tokens (D-023). Admin work stays in the Django admin. *Supersedes:* D-012 (client-only mobile app). *Alternatives:* client-only app (D-012, less work but excludes creators who only have a phone); Flutter (a second language, rejected in D-004).
 
 ---
 
@@ -256,7 +259,7 @@ photo app/
 ├── deploy/nginx.conf      ← production reverse proxy (D-031)
 ├── .github/workflows/     ← CI (D-031)
 ├── docs/DEVELOPER_GUIDE.md← how everything works, how to run and debug it
-├── mobile/                ← Expo app (not started; waits for D-012)
+├── mobile/                ← Expo app for all roles (D-032)
 ├── docs/                  ← diagrams, survey, evidence for the folder
 └── docker-compose.yml
 ```
@@ -273,6 +276,7 @@ docker compose exec backend python manage.py seed_demo --reset    # start the de
 docker compose exec backend python manage.py test                 # backend tests
 docker compose exec web npm run lint                              # web lint
 docker compose exec web npm run check:contrast                    # WCAG AA colour check
+cd mobile && npm install && npx expo start                        # mobile app (see mobile/README.md)
 ```
 
 The first start takes a few minutes while npm installs packages. Production setup, Google Sign-In, and fixes for common problems are in [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md).
@@ -301,7 +305,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Project plan drafted (28 Oct 2026)
 - [x] College lecture slides reviewed; module requirements captured
 - [ ] Three-idea pitch to supervisor
-- [ ] Decide D-012 (mobile scope)
+- [x] Decide D-012 (mobile scope): rejected, full app for all roles (D-032) (29 Oct 2026)
 - [ ] Proposal written by Veen and approved (5%)
 
 **Research**
@@ -333,7 +337,9 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [ ] Supervisor agrees the scope change (D-024)
 - [ ] Prototype feedback from supervisor; adjust before the interim report
 - [ ] Interim report (25%)
-- [ ] Mobile app + Phase 2 features
+- [x] Mobile app (Expo) for clients, creators and studios: discover, profiles, booking/hiring, deliverables, payments, chat, insights, profile/packages/portfolio/team management (D-032) (29 Oct 2026)
+- [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
+- [ ] Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)
 - [ ] Final report (40%) + viva (10%)
 

@@ -20,6 +20,7 @@ How the whole system works, why it is built this way, how to run it, and how to 
 10. [Common problems and fixes](#10-common-problems-and-fixes)
 11. [How to change things (cookbook)](#11-how-to-change-things-cookbook)
 12. [Glossary](#12-glossary)
+13. [Mobile app](#13-mobile-app)
 
 ---
 
@@ -487,3 +488,40 @@ Then log the decision in the README if it changes how something is built.
 | WCAG AA | Accessibility standard; e.g. text contrast at least 4.5:1. |
 | Container / image / volume | Running program / its packaged template / Docker-managed saved folder. |
 | CI | Continuous integration: automatic checks on every push. |
+
+---
+
+## 13. Mobile app
+
+The phone app in `mobile/` (D-032) does everything the website does for clients, creators and studios. It is a separate front end on the **same API**, so the rules you learned in §5 apply unchanged.
+
+**Stack:** Expo SDK 58, React Native, Expo Router (file-based screens, like Next.js), TypeScript, `expo-secure-store` (encrypted token storage), `expo-image-picker` (camera roll), `expo-image` (fast cached images), `@expo/vector-icons` (Feather icons).
+
+**Why Expo:** one JavaScript/TypeScript codebase for Android and iOS, and React knowledge carries over from the website (D-004). Expo Go lets you run it on a phone without Android Studio or Xcode. *Why not Flutter:* a second language (Dart). *Why not native Kotlin/Swift:* two separate apps to build.
+
+**How sign-in differs from the website:** phones have no browser cookies, so the app uses the Bearer route (D-029):
+1. `lib/auth.tsx` `login()` → `POST /api/v1/auth/token/` → access + refresh tokens.
+2. `lib/api.ts` stores them with SecureStore (Android Keystore / iOS Keychain), and sends `Authorization: Bearer <access>` on every request with `credentials: "omit"`, so the website's cookie and CSRF rules never apply.
+3. On a 401 it calls `/auth/token/refresh/` once and retries.
+4. Chat opens `ws://.../ws/chat/<id>/?token=<access>`; `chat/middleware.py` accepts the query token when no cookie is present.
+
+**Screens** (`src/app/`): tabs for Discover, Bookings, Messages, Insights and Account; stacked screens for a creator profile, a booking (actions, deliverables, payments, crew, review), a chat, and studio management (profile, packages, portfolio upload, team, invitations). `components/ui.tsx` mirrors the website's design system: same colours (`lib/theme.ts`), 48 pt buttons, labelled fields with errors underneath, status shown with words.
+
+**`useApi(path)`** (`lib/useApi.ts`) loads data and reloads it whenever the screen comes back into view, so lists are fresh after you change something on another screen.
+
+**Running it:** see [mobile/README.md](../mobile/README.md). Quick version: `docker compose up -d`, then `cd mobile && npm install && npx expo start`, then press `a` (Android emulator), `w` (web preview), or scan the QR code with Expo Go after setting `EXPO_PUBLIC_API_URL` to your computer's LAN address.
+
+**Common mobile problems:**
+
+| Symptom | Fix |
+|---|---|
+| "We couldn't reach PhotoSathi" on a phone | The phone can't see `localhost`. Start Expo with `EXPO_PUBLIC_API_URL=http://<your PC's LAN IP>:8000`, add that IP to `DJANGO_ALLOWED_HOSTS` in `.env`, recreate the backend, use the same Wi-Fi, allow port 8000 in the firewall. |
+| `DisallowedHost` / 400 Bad Request from Django | The phone's address isn't in `DJANGO_ALLOWED_HOSTS`. |
+| Android emulator can't connect | The emulator reaches your computer as `10.0.2.2` (already the default); keep `10.0.2.2` in `DJANGO_ALLOWED_HOSTS`. |
+| Web preview: CORS error | `http://localhost:8081` must be in `CORS_ALLOWED_ORIGINS`. |
+| Web preview signs out on reload | Expected: SecureStore doesn't exist on the web, so tokens live in memory there. Phones keep them. |
+| Photo upload fails with "not a readable image" | iPhones may save HEIC; Expo usually converts, but if not, pick a JPEG/PNG. |
+| "Expo Go doesn't support this module" | A package needs native code not in Expo Go; build a development build (`npx expo run:android`) or use EAS Build. |
+| Red screen "Unable to resolve module" | Run `npx expo install` (not `npm install`) for Expo packages, then restart with `npx expo start -c` (clears the cache). |
+
+**Building an installable app:** use EAS (`npx eas-cli@latest build -p android --profile preview`) to get an APK for testers, after setting `EXPO_PUBLIC_API_URL` to the production address.
