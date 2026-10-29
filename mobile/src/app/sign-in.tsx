@@ -18,7 +18,9 @@ export default function SignIn() {
     setError(null);
     try {
       await login(email, password);
-      router.back();
+      // Back to where they came from; opened directly (e.g. a link), go home.
+      if (router.canGoBack()) router.back();
+      else router.replace("/");
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 401

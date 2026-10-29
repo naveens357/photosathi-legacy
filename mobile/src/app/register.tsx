@@ -35,7 +35,9 @@ export default function Register() {
         role,
         business_name: businessName,
       });
-      router.back();
+      // Back to where they came from; opened directly (e.g. a link), go home.
+      if (router.canGoBack()) router.back();
+      else router.replace("/");
     } catch (err) {
       setErrors(fieldErrors(err));
     } finally {
