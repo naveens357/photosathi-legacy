@@ -65,6 +65,10 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 - [x] **Saved creators** on the account, shared by website and app (D-038).
 - [x] **Profile pictures and studio logos**, with Google photos reused at sign-in (D-041).
 
+*Added on 29 Oct 2026 at Veen's request, still to be agreed with the supervisor (D-043, D-044):*
+- [x] **Content creators, influencers and editors** as creator services, with social links and self-reported followers (D-043).
+- [x] **Projects**: hire a team (content creator, photographer, videographer, editor) into one brief, with a live **group chat** for everyone confirmed (D-044).
+
 ### Should (Phase 2, if time allows)
 ~~Availability calendar~~ (built, D-037) · push/email notifications · editing-services listings · creator dashboard.
 
@@ -72,7 +76,7 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 ~~Favourites~~ (built, D-038) · ~~compare~~ (moved to the MVP, D-035) · Khalti/eSewa **sandbox** deposits · off-season deals.
 
 ### Future work (Phase 3, written up, not built)
-Brand briefs · ~~crew hiring~~ (moved to the MVP for studios, D-024) · influencer collaborations · recommendations.
+~~Brand briefs~~ (built as projects, D-044) · ~~crew hiring~~ (moved to the MVP for studios, D-024) · ~~influencer collaborations~~ (built, D-043, D-044) · recommendations.
 
 ---
 
@@ -231,6 +235,12 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-042 · 2026-10-29 · Two-row header for signed-in people and a single theme button.**
 *Why:* Veen spotted the header overlapping at about 1650 px: with search, six section links, the theme switch and the account in one row, the search box was squeezed to nothing and covered "Find creators", the name was cut off and "Log out" wrapped. Signed-in section links now have their own row under the top bar on large screens, as on Upwork, so the top row only holds logo, search, theme and account; small screens keep the Menu button. The header publishes its real height as the CSS variable `--header-h`, so sticky panels (search filters, profile sidebar) always sit just below it. At Veen's request the three-way light/dark/device switch became one button that shows a sun in light mode and a moon in dark mode and switches on click (light stays the default, D-040). Checked at 375, 1024, 1280, 1440, 1650 and 1920 px signed in and out: no overlaps, cut-off text or wrapping. *Changes:* the single-row header of D-028/D-033 and the device-setting option of D-023. *Alternatives:* icon-only section links (the playbook rules out unlabelled navigation); hiding the search when signed in (search is the main task).
 
+**D-043 · 2026-10-29 · Content creators, influencers and editors join as creator services (scope change, Phase 3 item moved in).**
+*Why:* Veen asked for businesses and people to hire content creators and influencers to shoot and post about their business, and to hire editors. This was "influencer collaborations" in Phase 3 future work, and D-023 had left the playbook's influencer ideas out; Veen chose to build it now (to be agreed with the supervisor, like D-024). Rather than new account types, any creator can now offer four services: photography, video, **content creation** (content creators and influencers) and **editing** (`CreatorProfile.offers_content`, `offers_editing`). Influencers add Instagram, TikTok and YouTube links (each checked to point at that site) and a follower count that is always labelled *self-reported*, because PhotoSathi can't verify it. Search filters by `service=content` and `service=editing`, and a "Social Media Content" shoot type was added. Booking, payments, deliverables, reviews, availability and compare all work unchanged because these are still creators. *Alternatives:* separate Influencer and Editor roles (duplicates profiles, search and booking logic, more screens); importing follower counts from Instagram/TikTok APIs (needs app review and tokens, can break, Guardrail 4).
+
+**D-044 · 2026-10-29 · Projects: hire a team into one piece of work and plan it in a group chat.**
+*Why:* Veen asked that a business can hire a content creator either alone or together with a photographer, videographer and editor from PhotoSathi, and that everyone can collaborate and text in a group. A **Project** (new `projects` app) holds the brief, shoot date, place and budget. The owner (a client or studio, D-025) hires each person with the **normal booking request**, which now carries `project` and `project_role` (content creator, photographer, videographer, editor, other), so prices, availability (D-037), payments, deliverables and reviews stay per booking and need no new rules. Once a booking is confirmed, that person joins the project's **group chat** with the owner and the rest of the team, live over WebSocket (`/ws/projects/<id>/`, same sign-in as D-019) with REST fallback and unread counts. Someone with a pending request can read the brief and team to decide, but not the chat. The team list shows names, roles and status, never prices, so hires don't see each other's fees. Strangers get 404. Only the owner edits, completes or cancels a project; a cancelled project takes no new messages or hires. *Alternatives:* free-form group chats without projects (no shared brief, nothing ties the hires together); one booking covering the whole team (breaks per-person prices, payments and reviews); a third-party chat such as WhatsApp groups (data leaves PhotoSathi, no link to the bookings).
+
 ---
 
 ## 6. Code conventions
@@ -293,6 +303,7 @@ photo app/
 │   ├── bookings/          ← booking flow + delivery links
 │   ├── reviews/
 │   ├── chat/              ← Channels consumers
+│   ├── projects/          ← projects and group chat (D-044)
 │   └── moderation/        ← reports, verification
 ├── web/                   ← Next.js (Dockerfile = production image)
 ├── deploy/nginx.conf      ← production reverse proxy (D-031)
@@ -325,15 +336,19 @@ The first start takes a few minutes while npm installs packages. Production setu
 | Role | Accounts | Try this |
 |---|---|---|
 | Admin | `admin@photosathi.test` | Django admin at http://localhost:8000/admin/: verify creators, handle the open report |
-| Client | `sita@`, `bikash@`, `anjali@photosathi.test` | Bikash: accept Pema's counter-offer, confirm Suman's delivery, then review |
+| Client | `sita@`, `bikash@`, `anjali@photosathi.test` | Bikash: accept Pema's counter-offer, confirm Suman's delivery, then review. Sita: open Projects → "Café launch reel" and chat with the team |
 | Creator | `aarav@`, `pema@`, `nisha@`, `rohan@`, `suman@`, `kabita@photosathi.test` | Nisha: accept or counter Sita's request; Aarav: deliver Anjali's booking; Rohan: answer the studio's team invitation |
 | Studio | `frames@photosathi.test` (Himalayan Frames Studio) | Open Insights; open Sita's booking to see deliverables, payments and crew |
+| Content creator / influencer | `asha@photosathi.test` | Open Projects: join the "Café launch reel" group chat |
+| Editor | `bimal@photosathi.test` | Accept Sita's editing request on the café project, then join its group chat |
 
 **API overview** (all under `/api/v1/`):
-- `auth/`: `register/`, `token/`, `token/refresh/`, `me/`
-- creators: `categories/`, `choices/`, `creators/` (search), `creators/<id>/`, `creators/<id>/reviews/`, `creators/me/` + `packages/`, `albums/`, `photos/`, `videos/`
-- `bookings/` and `bookings/<id>/<action>/` (accept, decline, counter, accept_counter, decline_counter, cancel, deliver, complete), `bookings/<id>/review/`
-- `conversations/`, `conversations/<id>/messages/`, WebSocket `ws://localhost:8000/ws/chat/<id>/?token=…`
+- `auth/`: `csrf/`, `login/`, `refresh/`, `logout/`, `google/`, `register/`, `token/`, `token/refresh/`, `me/`, `me/avatar/` (D-041)
+- creators: `categories/`, `categories/showcase/`, `choices/`, `videos/featured/`, `creators/` (search; `service=photo|video|content|editing`), `creators/<id>/`, `creators/<id>/reviews/`, `creators/<id>/availability/` (D-037), `creators/me/` + `packages/`, `albums/`, `photos/`, `videos/`, `team/`, `invitations/`, `busy-dates/` (D-037)
+- `favourites/`, `favourites/ids/` (D-038)
+- `bookings/` and `bookings/<id>/<action>/` (accept, decline, counter, accept_counter, decline_counter, cancel, deliver, complete), `bookings/<id>/payments/`, `bookings/<id>/deliverables/`, `bookings/<id>/review/`, `insights/`
+- `projects/`, `projects/<id>/`, `projects/<id>/complete|cancel/`, `projects/<id>/messages/` (D-044)
+- `conversations/`, `conversations/<id>/messages/`; WebSockets `/ws/chat/<id>/` and `/ws/projects/<id>/`
 - `reports/`
 
 ---
@@ -383,6 +398,9 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Availability calendar (D-037), saved creators (D-038), profile pictures and Google photos (D-041) on website, app and API; 132 backend tests (29 Oct 2026)
 - [x] Phone app matches the website: compare, saved creators, availability, Helper, pictures (D-032) (29 Oct 2026)
 - [x] Final-product polish: no "prototype" wording, demo notice only in demo mode (D-039), white background and black text by default (D-040) (29 Oct 2026)
+- [x] Header fixes and single theme button (D-042); Log in / Join always visible on phones (29 Oct 2026)
+- [x] Content creators, influencers and editors (D-043); projects with hired teams and a live group chat on API, website and app (D-044) (29 Oct 2026)
+- [ ] Supervisor agrees the scope changes D-035 to D-044
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)

@@ -26,7 +26,7 @@ How the whole system works, why it is built this way, how to run it, and how to 
 
 ## 1. The big picture
 
-PhotoSathi has **one backend and one website** (D-001). The mobile app (D-012, not started) will use the same backend.
+PhotoSathi has **one backend** (D-001) with **two front ends**: the Next.js website and the Expo phone app (D-032). Both call the same API, so every rule lives once, in Django.
 
 ```
                          ┌───────────────────────── Docker ─────────────────────────┐
@@ -102,10 +102,12 @@ photo app/
 │   ├── creators/              profiles, studios + teams, packages, portfolio,
 │   │                          photo compression, search, demo seed command
 │   ├── bookings/              booking state machine, payments, deliverables,
-│   │                          insights
+│   │                          insights, availability (D-037)
 │   ├── reviews/               reviews after completed bookings
 │   ├── chat/                  conversations, messages, WebSocket consumer
+│   ├── projects/              projects, hiring a team, group chat (D-044)
 │   └── moderation/            reports for admins
+├── mobile/                    Expo phone app (see §13)
 └── web/                       Next.js website
     ├── Dockerfile             production image
     ├── package.json           npm packages and scripts
@@ -117,6 +119,8 @@ photo app/
         │   ├── creators/      search, profile ([id])
         │   ├── bookings/      list, detail ([id]) with payments/deliverables/crew
         │   ├── messages/      chat
+        │   ├── projects/      projects and their group chat (D-044)
+        │   ├── compare/, saved/, account/   compare, shortlist, picture
         │   ├── dashboard/     "My studio": profile, packages, portfolio, team
         │   ├── insights/      business dashboard
         │   └── login/, register/
@@ -185,6 +189,16 @@ Every Django app has the same files, which makes the backend predictable:
 3. When an API call gets 401 after 30 minutes, `api()` calls `POST /auth/refresh/` once and retries.
 4. Google: Google's button returns an ID token → `POST /auth/google/` → `verify_google_token()` checks it with Google's keys → `user_from_google()` finds or creates the account (asks first-timers for their role).
 
+
+### 4.6 Planning a project with a team (D-044)
+
+1. Sita (a client) opens **Projects → Start a project**: `POST /api/v1/projects/` with a title, brief, date, place and budget. `ProjectViewSet.perform_create` checks `user.can_hire` and saves her as the owner.
+2. From the project page she taps **Hire a content creator**, which opens search with `?service=content&project=<id>`. On a profile, the booking form pre-selects the project and a role.
+3. The request is a normal `POST /api/v1/bookings/` with `project` and `project_role`. `BookingCreateSerializer.validate` refuses someone else's project or a missing role, and `check_available()` still refuses a taken day (D-037).
+4. While the request is open, the creator's `role_in_project()` is **invited**: they can read the brief and team, but `can_chat()` is false.
+5. When they accept, the booking is **confirmed** and they become a **member**. The project page opens `/ws/projects/<id>/`; `ProjectChatConsumer` lets in only the owner and members, and `save_project_message()` stores each message and bumps the project.
+6. Unread counts come from `ProjectReadMark`: opening the chat (`GET .../messages/`) marks it read.
+
 ---
 
 ## 5. Backend in depth (Django)
@@ -198,11 +212,14 @@ Everything secret or machine-specific comes from environment variables (`.env`),
 - **`permissions.py`**: `IsClient`, `IsCreator`, `IsStudio`, `CanHire`, `IsPlatformAdmin`, reused across apps.
 - **`authentication.py`**: `CookieJWTAuthentication` (cookie or Bearer header, CSRF on cookie requests), `set_auth_cookies` / `clear_auth_cookies` (D-029).
 - **`google.py`**: verify Google token; find/create user; studios get a studio profile (D-030).
+- **Pictures (D-041):** `User.avatar`; `POST/DELETE /auth/me/avatar/` (`AvatarView`) crops uploads to a 400 px square WebP with `creators.media.compress_avatar()`. `google.copy_google_picture()` copies a Google photo once, only from `*.googleusercontent.com` (SSRF guard), and never replaces an upload.
 - **`views.py`**: csrf, register, login, refresh, logout, google, me. `token/` and `token/refresh/` (SimpleJWT) stay for apps.
 - **Security rule to remember:** sign-up can never choose Admin, and `/me/` can never change a role.
 
 ### 5.3 creators
 - **Models:** `Category` (shoot types, admin-managed), `CreatorProfile` (bio, district from the 77-district list, specialisations, languages array, verified flag, `kind` individual/studio, `business_name`, `website`), `StudioMember` (team: invited/active/declined/listed), `Package` (NPR price + per hour/day/package), `Album`, `Photo` (deletes its files when deleted), `Video`.
+- **Services (D-043):** `offers_photo`, `offers_video`, `offers_content` (content creators and influencers), `offers_editing`; influencers add `instagram_url`, `tiktok_url`, `youtube_url` (each checked against its site) and a self-reported `followers` count. Search takes `service=photo|video|content|editing`.
+- **`Favourite`** (D-038): saved creators per account, `FavouriteViewSet` at `/favourites/`.
 - **`choices.py`**: districts by province, languages (D-015). The website reads them from `GET /choices/`, never its own copy.
 - **`media.py`**: photo compression and YouTube/Vimeo link parsing (D-006, D-008).
 - **`views.py`**: categories, showcase tiles, featured videos, search with filters (D-017), profile detail, and the creator's own `me/` endpoints (profile, packages, albums, photos, videos, team, invitations). Every `me/` queryset filters by `request.user`, so other people's data returns 404.
@@ -213,16 +230,19 @@ Everything secret or machine-specific comes from environment variables (`.env`),
 - **`services.py`** (D-018): the `TRANSITIONS` table, `allowed_actions()` (drives the buttons), `perform_action()` (row lock + rules), delivery-link check (only Drive/Dropbox/OneDrive https).
 - **`progress.py`** (D-026): payment totals, record/confirm/delete payments, deliverable moves (`DELIVERABLE_MOVES`), assignment check.
 - **`insights.py`** (D-027): all dashboard figures and the CSV ledger.
+- **`availability.py`** (D-037): `BusyDate` days plus confirmed bookings make a day unavailable; `check_available()` refuses requests and second confirmations on a taken day. Public calendar at `creators/<id>/availability/`.
+- **Projects link (D-044):** `Booking.project` and `Booking.project_role` tie a hire to a project.
 - **`serializers.py`**: `BookingSerializer` adds `my_role`, `actions`, `money`, `progress`, and `crew` (studio-only). `person_name()` shows studios by business name.
 - **Privacy rules worth knowing for the viva:** clients never see crew or crew costs; freelancers never see the studio's client; deliverable assignment is hidden from the hirer.
 
-### 5.5 reviews, chat, moderation
+### 5.5 reviews, chat, projects, moderation
 - **reviews**: one review per booking (database `OneToOne`), rating 1–5 (validator + database `CheckConstraint`), reason ≥ 30 characters, only the booking's client, only after *completed* (D-009).
 - **chat**: `Conversation` (one per client–creator pair), `Message`, `services.save_message()` shared by REST and WebSocket, `ChatConsumer`, cookie/`?token=` middleware.
+- **projects** (D-044): `Project` (owner, brief, date, place, budget, status open/done/cancelled), `ProjectMessage`, `ProjectReadMark`. `services.py` holds every access rule: `role_in_project()` (owner / member / invited), `can_chat()`, `save_project_message()`, `unread_count()`. `ProjectViewSet` (list, create, edit, complete, cancel, messages) and `ProjectChatConsumer` both use them, and `config/asgi.py` routes `/ws/projects/<id>/` next to `/ws/chat/<id>/`.
 - **moderation**: `Report` about exactly one creator or review (database constraint); admins work the queue in the Django admin (D-020).
 
 ### 5.6 Tests
-Every app has tests. Run them all with `docker compose exec backend python manage.py test` (110 tests). They create a temporary PostgreSQL database (`test_photosathi`) and delete it afterwards. Useful patterns:
+Every app has tests. Run them all with `docker compose exec backend python manage.py test` (146 tests). They create a temporary PostgreSQL database (`test_photosathi`) and delete it afterwards. Useful patterns:
 - `self.client.force_authenticate(user)`: act as a user without logging in.
 - `APIClient(enforce_csrf_checks=True)`: behave like a real browser (CSRF tests).
 - `mock.patch("accounts.google.verify_google_token")`: test Google sign-in without calling Google.
@@ -266,6 +286,7 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 | `/dashboard` | `ProfileEditor`, `PackagesEditor`, `PortfolioEditor`, `TeamEditor`, `InvitationsPanel` | "My studio". |
 | `/insights` | `app/insights/page.tsx`, `components/MonthlyChart.tsx` | Business figures, CSV export. |
 | `/compare` | `app/compare/page.tsx`, `components/Compare.tsx`, `lib/compare.ts` | Two creators side by side; picks kept in localStorage (D-035). |
+| `/projects`, `/projects/[id]` | `app/projects/` | Projects, the team and the live group chat (D-044). |
 | `/saved` | `app/saved/page.tsx`, `components/FavouriteToggle.tsx`, `lib/favourites.ts` | Saved creators, stored on the account (D-038). |
 | `/account` | `app/account/page.tsx`, `components/AvatarEditor.tsx`, `components/Avatar.tsx` | Picture and name for every role (D-041). |
 | `/creators/[id]` (calendar), `/dashboard` (Availability tab) | `components/AvailabilityCalendar.tsx`, `components/MonthCalendar.tsx`, `app/dashboard/AvailabilityEditor.tsx` | Busy days and confirmed bookings (D-037). |
@@ -511,6 +532,8 @@ The phone app in `mobile/` (D-032) does everything the website does for clients,
 4. Chat opens `ws://.../ws/chat/<id>/?token=<access>`; `chat/middleware.py` accepts the query token when no cookie is present.
 
 **Screens** (`src/app/`): tabs for Discover, Bookings, Messages, Insights and Account; stacked screens for a creator profile, a booking (actions, deliverables, payments, crew, review), a chat, and studio management (profile, packages, portfolio upload, team, invitations). `components/ui.tsx` mirrors the website's design system: same colours (`lib/theme.ts`), 48 pt buttons, labelled fields with errors underneath, status shown with words.
+
+**Also in the app** (same API as the website): compare two creators (`app/compare.tsx`), saved creators (`app/saved.tsx`), availability (`app/studio/availability.tsx`), the PhotoSathi Helper (`app/helper.tsx`, rules shared with the website in `lib/helper.ts`), profile pictures (`components/AvatarEditor.tsx`), and projects with their group chat (`app/projects/`, D-044). Every tab's top bar shows Log in / Sign up, or your picture once signed in.
 
 **`useApi(path)`** (`lib/useApi.ts`) loads data and reloads it whenever the screen comes back into view, so lists are fresh after you change something on another screen.
 
