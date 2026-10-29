@@ -240,12 +240,12 @@ export function Navbar() {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-30 border-b border-line bg-surface">
-      <Container className="flex h-[72px] items-center gap-5">
+      <Container className="flex h-[72px] items-center gap-2 sm:gap-5">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="PhotoSathi home">
           <span className="grid h-9 w-9 place-items-center rounded-md bg-brand text-on-brand">
             <Camera className="h-[18px] w-[18px]" aria-hidden />
           </span>
-          <span className="font-display text-xl font-bold tracking-[-0.03em] text-brand-text">
+          <span className="font-display text-xl font-bold tracking-[-0.03em] text-brand-text max-[359px]:sr-only">
             PhotoSathi
           </span>
         </Link>
@@ -260,8 +260,28 @@ export function Navbar() {
           {account}
         </div>
 
+        {/* Phones: the main account action stays visible next to Menu. */}
+        <div className="ml-auto flex shrink-0 items-center gap-1 lg:hidden">
+          {user ? (
+            <Link href="/account" className="rounded-full" aria-label="Your account">
+              <Avatar name={user.first_name || user.email} src={user.avatar} size="sm" />
+            </Link>
+          ) : (
+            !loading && (
+              <>
+                <ButtonLink href="/login" variant="ghost" size="sm">
+                  Log in
+                </ButtonLink>
+                <ButtonLink href="/register" size="sm">
+                  Join
+                </ButtonLink>
+              </>
+            )
+          )}
+        </div>
+
         <button
-          className="type-body-sm ml-auto flex h-10 items-center gap-2 rounded-md px-3 font-semibold hover:bg-sunken lg:hidden"
+          className="type-body-sm flex h-10 shrink-0 items-center gap-2 rounded-md px-2.5 font-semibold hover:bg-sunken lg:hidden"
           aria-expanded={menuOpen}
           aria-controls="site-menu"
           onClick={() => setMenuOpen((open) => !open)}
@@ -271,7 +291,7 @@ export function Navbar() {
           ) : (
             <Menu className="h-5 w-5" aria-hidden />
           )}
-          Menu
+          <span className="sr-only sm:not-sr-only">Menu</span>
         </button>
       </Container>
 
