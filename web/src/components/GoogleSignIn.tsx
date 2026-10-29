@@ -66,7 +66,9 @@ export function GoogleSignIn({ next }: { next?: string | null }) {
         return;
       }
       setChoosing(false);
-      router.push(next ?? (result.role === "creator" ? "/dashboard" : "/creators"));
+      // Land on search (D-047); SetupGate sends unfinished professionals
+      // to their checklist (D-045).
+      router.push(next ?? "/creators");
     } catch (err) {
       setError(fieldErrors(err).form ?? fieldErrors(err).business_name ?? "Google sign-in failed.");
     } finally {

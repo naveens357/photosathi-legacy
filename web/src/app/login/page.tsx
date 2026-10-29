@@ -42,8 +42,10 @@ function LoginForm() {
             setBusy(true);
             setError(null);
             try {
-              const user = await login(email, password);
-              router.push(next ?? (user.role === "creator" ? "/dashboard" : "/creators"));
+              await login(email, password);
+              // Everyone lands on search (D-047); unfinished professionals
+              // are then sent to their setup checklist (D-045).
+              router.push(next ?? "/creators");
             } catch (err) {
               setError(
                 err instanceof ApiError && err.status === 401

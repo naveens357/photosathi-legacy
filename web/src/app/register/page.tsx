@@ -76,7 +76,9 @@ function RegisterForm() {
                 });
                 await refresh();
               }
-              router.push(role === "client" ? "/creators" : "/dashboard");
+              // Search first (D-047); a new professional is sent on to the
+              // setup checklist by SetupGate (D-045).
+              router.push("/creators");
             } catch (err) {
               setErrors(fieldErrors(err));
               setBusy(false);
