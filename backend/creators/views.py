@@ -6,7 +6,19 @@ endpoints let a creator manage their own profile, packages and albums.
 """
 
 from django.contrib.postgres.search import SearchQuery, SearchVector
-from django.db.models import Avg, Count, F, IntegerField, Min, OuterRef, Q, Subquery
+from django.db.models import (
+    Avg,
+    Case,
+    Count,
+    F,
+    IntegerField,
+    Min,
+    OuterRef,
+    Q,
+    Subquery,
+    Value,
+    When,
+)
 from rest_framework import generics, mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -448,7 +460,10 @@ class CategoryShowcaseView(APIView):
     how many creators offer them, for the home page tiles (D-028).
 
     The cover is the newest portfolio photo from an album of that shoot
-    type by a visible creator, so every tile shows real work.
+    type by a visible creator, so every tile shows real work. Only when no
+    album of that type exists does it fall back to work by a creator who
+    lists the shoot type; otherwise one creator who lists many types would
+    put their newest photo on every tile.
     """
 
     permission_classes = [AllowAny]
@@ -458,11 +473,22 @@ class CategoryShowcaseView(APIView):
         visible = {"creator__user__is_active": True, "creator__user__role": "creator"}
         # Prefer an album of that shoot type; otherwise any work by a creator
         # who lists it as a specialisation.
-        cover = Photo.objects.filter(
-            Q(album__category=OuterRef("pk"))
-            | Q(album__creator__specialisations=OuterRef("pk")),
-            **{f"album__{key}": value for key, value in visible.items()},
-        ).order_by("-created_at")
+        cover = (
+            Photo.objects.filter(
+                Q(album__category=OuterRef("pk"))
+                | Q(album__creator__specialisations=OuterRef("pk")),
+                **{f"album__{key}": value for key, value in visible.items()},
+            )
+            .annotate(
+                # 0 for an album of this exact shoot type, 1 for the fallback.
+                fallback=Case(
+                    When(album__category=OuterRef("pk"), then=Value(0)),
+                    default=Value(1),
+                    output_field=IntegerField(),
+                )
+            )
+            .order_by("fallback", "-created_at")
+        )
         categories = (
             Category.objects.filter(is_active=True)
             .annotate(

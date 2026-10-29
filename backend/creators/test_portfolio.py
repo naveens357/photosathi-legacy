@@ -267,6 +267,30 @@ class HomeShowcaseTests(APITestCase):
         self.assertEqual(rows["wedding"]["creator_count"], 1)
         self.assertIsNone(rows["wedding"]["cover"])
 
+    def test_cover_prefers_an_album_of_that_shoot_type(self):
+        """A real album of the shoot type beats a newer photo from a generalist."""
+        wedding = Category.objects.get(slug="wedding")
+        specialist = make_creator("w@example.com")
+        album = Album.objects.create(
+            creator=specialist, title="Weddings", category=wedding
+        )
+        Photo.objects.create(
+            album=album, image="w.webp", thumbnail="w_t.webp", width=10, height=10
+        )
+        # Lists every shoot type and uploads later, but has no wedding album.
+        generalist = make_creator("g@example.com")
+        generalist.specialisations.set(Category.objects.all())
+        other = Album.objects.create(creator=generalist, title="Misc")
+        Photo.objects.create(
+            album=other, image="g.webp", thumbnail="g_t.webp", width=10, height=10
+        )
+        rows = {
+            r["slug"]: r for r in self.client.get(reverse("category-showcase")).data
+        }
+        self.assertTrue(rows["wedding"]["cover_image"].endswith("w.webp"))
+        # Shoot types without an album still fall back to the generalist.
+        self.assertTrue(rows["portrait"]["cover_image"].endswith("g.webp"))
+
     def test_featured_videos_are_public(self):
         """Newest videos from visible creators, with creator name."""
         profile = make_creator("v@example.com")
