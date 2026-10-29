@@ -219,6 +219,7 @@ Everything secret or machine-specific comes from environment variables (`.env`),
 ### 5.3 creators
 - **Models:** `Category` (shoot types, admin-managed), `CreatorProfile` (bio, district from the 77-district list, specialisations, languages array, verified flag, `kind` individual/studio, `business_name`, `website`), `StudioMember` (team: invited/active/declined/listed), `Package` (NPR price + per hour/day/package), `Album`, `Photo` (deletes its files when deleted), `Video`.
 - **Services (D-043):** `offers_photo`, `offers_video`, `offers_content` (content creators and influencers), `offers_editing`; influencers add `instagram_url`, `tiktok_url`, `youtube_url` (each checked against its site) and a self-reported `followers` count. Search takes `service=photo|video|content|editing`.
+- **Required setup (D-045):** `setup.py` has `setup_missing()` (one profile's checklist, served at `creators/me/setup/`) and `listed()` (the same rule as a database filter). `listed_profiles()` in `views.py` builds on it, and `public_profiles()`, the home tiles, featured videos and booking all use it, so unfinished professionals appear nowhere. The website's `SetupGate` and the app's tab layout send them to their checklist. In tests, `creators/testing.make_listed()` finishes a profile. The API adds `https://` to links typed without it (`with_scheme()` in `serializers.py`).
 - **`Favourite`** (D-038): saved creators per account, `FavouriteViewSet` at `/favourites/`.
 - **`choices.py`**: districts by province, languages (D-015). The website reads them from `GET /choices/`, never its own copy.
 - **`media.py`**: photo compression and YouTube/Vimeo link parsing (D-006, D-008).
@@ -242,7 +243,7 @@ Everything secret or machine-specific comes from environment variables (`.env`),
 - **moderation**: `Report` about exactly one creator or review (database constraint); admins work the queue in the Django admin (D-020).
 
 ### 5.6 Tests
-Every app has tests. Run them all with `docker compose exec backend python manage.py test` (146 tests). They create a temporary PostgreSQL database (`test_photosathi`) and delete it afterwards. Useful patterns:
+Every app has tests. Run them all with `docker compose exec backend python manage.py test` (154 tests). They create a temporary PostgreSQL database (`test_photosathi`) and delete it afterwards. Useful patterns:
 - `self.client.force_authenticate(user)`: act as a user without logging in.
 - `APIClient(enforce_csrf_checks=True)`: behave like a real browser (CSRF tests).
 - `mock.patch("accounts.google.verify_google_token")`: test Google sign-in without calling Google.
@@ -421,6 +422,19 @@ docker compose exec backend python manage.py migrate
 
 ### 9.6 Continuous integration
 `.github/workflows/ci.yml` runs on every push once the project is on GitHub. A red ❌ on a commit means a check failed: open it on GitHub to see which step, fix it locally with the same command (§9.2), commit and push again.
+
+---
+
+### 9.7 Working on a task (branches, D-046)
+
+```bash
+git switch main && git pull
+git switch -c feature/<short-name>     # one branch per task
+# ...work, run the checks, commit little and often...
+git switch main && git merge --no-ff feature/<short-name>
+```
+
+Push the branch (`git push -u origin feature/<short-name>`) to open a pull request instead of merging locally.
 
 ---
 

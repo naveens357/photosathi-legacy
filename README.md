@@ -68,6 +68,7 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 *Added on 29 Oct 2026 at Veen's request, still to be agreed with the supervisor (D-043, D-044):*
 - [x] **Content creators, influencers and editors** as creator services, with social links and self-reported followers (D-043).
 - [x] **Projects**: hire a team (content creator, photographer, videographer, editor) into one brief, with a live **group chat** for everyone confirmed (D-044).
+- [x] **Required profile setup**: professionals are hidden until their profile is complete, with a checklist on website and app (D-045).
 
 ### Should (Phase 2, if time allows)
 ~~Availability calendar~~ (built, D-037) · push/email notifications · editing-services listings · creator dashboard.
@@ -241,6 +242,12 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-044 · 2026-10-29 · Projects: hire a team into one piece of work and plan it in a group chat.**
 *Why:* Veen asked that a business can hire a content creator either alone or together with a photographer, videographer and editor from PhotoSathi, and that everyone can collaborate and text in a group. A **Project** (new `projects` app) holds the brief, shoot date, place and budget. The owner (a client or studio, D-025) hires each person with the **normal booking request**, which now carries `project` and `project_role` (content creator, photographer, videographer, editor, other), so prices, availability (D-037), payments, deliverables and reviews stay per booking and need no new rules. Once a booking is confirmed, that person joins the project's **group chat** with the owner and the rest of the team, live over WebSocket (`/ws/projects/<id>/`, same sign-in as D-019) with REST fallback and unread counts. Someone with a pending request can read the brief and team to decide, but not the chat. The team list shows names, roles and status, never prices, so hires don't see each other's fees. Strangers get 404. Only the owner edits, completes or cancels a project; a cancelled project takes no new messages or hires. *Alternatives:* free-form group chats without projects (no shared brief, nothing ties the hires together); one booking covering the whole team (breaks per-person prices, payments and reviews); a third-party chat such as WhatsApp groups (data leaves PhotoSathi, no link to the bookings).
 
+**D-045 · 2026-10-29 · Professionals must finish their profile before they are listed; web addresses without https:// are accepted.**
+*Why:* Veen wants photographers, studios, content creators and editors to fill in their details as soon as they create an account (by email or Google), and not to appear anywhere until they do. A profile is complete with a name (or studio name), a bio of at least 50 characters, a district, at least one shoot type, at least one package with a price, and at least one portfolio photo or video; a profile picture stays optional (D-041). `creators/setup.py` holds this rule twice so they always agree: `setup_missing()` for one profile's checklist (`GET /api/v1/creators/me/setup/`) and `listed()` as a database filter used by search, profiles, home tiles, featured videos, saved lists and booking. Until then the website sends the professional to My studio, and the app to a "Finish your profile" screen, both with a checklist that links to each step. Also, Veen's website "naveensubedi.com.np" was refused because the field needed `https://`; the API now adds `https://` to the website, social links and team links when it is missing, and the website's link fields no longer use the browser's strict URL input. *Alternatives:* letting incomplete profiles show with a warning (clients see empty profiles); a step-by-step wizard before the first page (more code; the checklist reuses the existing editors); requiring a profile picture too (Veen didn't ask for it, and it blocks people without a good photo ready).
+
+**D-046 · 2026-10-29 · One git branch per task.**
+*Why:* Veen asked for separate branches for different tasks, so the history shows each piece of work on its own and `main` only receives finished, tested work. Each task gets a branch named `feature/<short-name>` (or `fix/<short-name>`), commits follow the usual rules, and it is merged into `main` (or opened as a pull request) once checks pass. *Alternatives:* committing straight to `main` (what the project did until now: simpler, but unfinished work lands on `main`).
+
 ---
 
 ## 6. Code conventions
@@ -286,6 +293,7 @@ def compress_portfolio_image(upload):
 ### Git
 - Branches: `main` (always works) ← `dev` ← `feature/<short-name>`.
 - Commit messages: [Conventional Commits](https://www.conventionalcommits.org/), e.g. `feat(booking): add counter-offer status`.
+- Branches (D-046): one per task, `feature/<short-name>` or `fix/<short-name>` (e.g. `feature/profile-setup`), merged into `main` once tests pass.
 - Each feature lands with its tests. CI must pass before merging to `dev`.
 
 ---
@@ -341,10 +349,11 @@ The first start takes a few minutes while npm installs packages. Production setu
 | Studio | `frames@photosathi.test` (Himalayan Frames Studio) | Open Insights; open Sita's booking to see deliverables, payments and crew |
 | Content creator / influencer | `asha@photosathi.test` | Open Projects: join the "Café launch reel" group chat |
 | Editor | `bimal@photosathi.test` | Accept Sita's editing request on the café project, then join its group chat |
+| New professional | `newpro@photosathi.test` (local only, not in the seed) | Shows the "Finish your profile" checklist; your own Google sign-up does the same |
 
 **API overview** (all under `/api/v1/`):
 - `auth/`: `csrf/`, `login/`, `refresh/`, `logout/`, `google/`, `register/`, `token/`, `token/refresh/`, `me/`, `me/avatar/` (D-041)
-- creators: `categories/`, `categories/showcase/`, `choices/`, `videos/featured/`, `creators/` (search; `service=photo|video|content|editing`), `creators/<id>/`, `creators/<id>/reviews/`, `creators/<id>/availability/` (D-037), `creators/me/` + `packages/`, `albums/`, `photos/`, `videos/`, `team/`, `invitations/`, `busy-dates/` (D-037)
+- creators: `categories/`, `categories/showcase/`, `choices/`, `videos/featured/`, `creators/` (search; `service=photo|video|content|editing`), `creators/<id>/`, `creators/<id>/reviews/`, `creators/<id>/availability/` (D-037), `creators/me/` + `setup/` (D-045), `packages/`, `albums/`, `photos/`, `videos/`, `team/`, `invitations/`, `busy-dates/` (D-037)
 - `favourites/`, `favourites/ids/` (D-038)
 - `bookings/` and `bookings/<id>/<action>/` (accept, decline, counter, accept_counter, decline_counter, cancel, deliver, complete), `bookings/<id>/payments/`, `bookings/<id>/deliverables/`, `bookings/<id>/review/`, `insights/`
 - `projects/`, `projects/<id>/`, `projects/<id>/complete|cancel/`, `projects/<id>/messages/` (D-044)
@@ -400,7 +409,8 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Final-product polish: no "prototype" wording, demo notice only in demo mode (D-039), white background and black text by default (D-040) (29 Oct 2026)
 - [x] Header fixes and single theme button (D-042); Log in / Join always visible on phones (29 Oct 2026)
 - [x] Content creators, influencers and editors (D-043); projects with hired teams and a live group chat on API, website and app (D-044) (29 Oct 2026)
-- [ ] Supervisor agrees the scope changes D-035 to D-044
+- [x] Required profile setup with checklist, web addresses without https:// (D-045); one branch per task (D-046); 154 backend tests (29 Oct 2026)
+- [ ] Supervisor agrees the scope changes D-035 to D-045
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)
