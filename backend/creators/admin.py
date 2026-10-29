@@ -11,6 +11,7 @@ from .models import (
     Album,
     Category,
     CreatorProfile,
+    Favourite,
     Package,
     Photo,
     StudioMember,
@@ -108,3 +109,15 @@ class StudioMemberAdmin(admin.ModelAdmin):
     list_filter = ["status", "role"]
     search_fields = ["studio__business_name", "name", "creator__user__email"]
     raw_id_fields = ["studio", "creator"]
+
+
+@admin.register(Favourite)
+class FavouriteAdmin(admin.ModelAdmin):
+    """Saved creators (D-038); read-only, as they belong to each person."""
+
+    list_display = ["user", "creator", "created_at"]
+    search_fields = ["user__email", "creator__business_name"]
+
+    def has_add_permission(self, request) -> bool:
+        """People save creators themselves; admins only look."""
+        return False

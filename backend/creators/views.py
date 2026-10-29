@@ -19,11 +19,11 @@ from django.db.models import (
     Value,
     When,
 )
-from rest_framework import generics, mixins, viewsets
+from rest_framework import generics, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -36,6 +36,7 @@ from .models import (
     Album,
     Category,
     CreatorProfile,
+    Favourite,
     Package,
     Photo,
     StudioMember,
@@ -553,3 +554,67 @@ class FeaturedVideosView(generics.ListAPIView):
                 for video in videos
             ]
         )
+
+
+class FavouriteViewSet(viewsets.ViewSet):
+    """
+    The signed-in person's saved creators (D-038).
+
+        GET    /api/v1/favourites/            saved creators, newest first
+        GET    /api/v1/favourites/ids/        just their ids (for heart icons)
+        POST   /api/v1/favourites/            {"creator": <id>} save one
+        DELETE /api/v1/favourites/<id>/       unsave creator <id>
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def list(self, request) -> Response:
+        """Saved creators that are still listed, as search cards."""
+        saved = Favourite.objects.filter(user=request.user)
+        profiles = (
+            public_profiles()
+            .filter(pk__in=saved.values("creator"))
+            .annotate(
+                saved_at=Subquery(
+                    saved.filter(creator=OuterRef("pk")).values("created_at")[:1]
+                )
+            )
+            .order_by("-saved_at")
+        )
+        return Response(
+            CreatorProfileSerializer(
+                profiles, many=True, context={"request": request}
+            ).data
+        )
+
+    @action(detail=False, methods=["get"])
+    def ids(self, request) -> Response:
+        """Ids of every saved creator."""
+        return Response(
+            list(
+                Favourite.objects.filter(user=request.user).values_list(
+                    "creator_id", flat=True
+                )
+            )
+        )
+
+    def create(self, request) -> Response:
+        """
+        Save a creator. Saving one twice is harmless.
+
+        Raises:
+            ValidationError: unknown creator, or saving yourself.
+        """
+        try:
+            creator = public_profiles().get(pk=int(request.data.get("creator")))
+        except (TypeError, ValueError, CreatorProfile.DoesNotExist) as error:
+            raise ValidationError({"creator": "Choose a listed creator."}) from error
+        if creator.user_id == request.user.pk:
+            raise ValidationError({"creator": "You can't save your own profile."})
+        Favourite.objects.get_or_create(user=request.user, creator=creator)
+        return Response({"creator": creator.pk}, status=status.HTTP_201_CREATED)
+
+    def destroy(self, request, pk=None) -> Response:
+        """Unsave a creator; already unsaved is fine too."""
+        Favourite.objects.filter(user=request.user, creator_id=pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

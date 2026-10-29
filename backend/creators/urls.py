@@ -14,6 +14,7 @@ Creator and category routes, mounted at `/api/v1/`.
     creators/me/videos/        POST, DELETE  add / remove video links
     creators/me/team/          GET, POST, DELETE  a studio's team (D-025)
     creators/me/invitations/   GET; POST <id>/accept|decline/  studio invites
+    favourites/                GET, POST; ids/; DELETE <id>/  saved creators (D-038)
 """
 
 from django.urls import path
@@ -25,6 +26,7 @@ from .views import (
     ChoicesView,
     CreatorProfileDetailView,
     CreatorProfileListView,
+    FavouriteViewSet,
     FeaturedVideosView,
     MyAlbumViewSet,
     MyCreatorProfileView,
@@ -36,6 +38,7 @@ from .views import (
 )
 
 router = SimpleRouter()
+router.register("favourites", FavouriteViewSet, basename="favourite")
 router.register("creators/me/packages", MyPackageViewSet, basename="my-package")
 router.register("creators/me/albums", MyAlbumViewSet, basename="my-album")
 router.register("creators/me/photos", MyPhotoViewSet, basename="my-photo")

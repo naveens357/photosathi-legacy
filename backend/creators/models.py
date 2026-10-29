@@ -314,3 +314,32 @@ class Video(models.Model):
     def __str__(self) -> str:
         """Show the original link in the admin."""
         return self.url
+
+
+class Favourite(models.Model):
+    """
+    A creator someone saved to their shortlist (D-038).
+
+    Saved on the account, so the shortlist follows the person between the
+    website and the phone app.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="favourites"
+    )
+    creator = models.ForeignKey(
+        CreatorProfile, on_delete=models.CASCADE, related_name="saved_by"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "creator"], name="save_creator_once"
+            )
+        ]
+
+    def __str__(self) -> str:
+        """Who saved whom, for the admin."""
+        return f"{self.user} saved {self.creator}"
