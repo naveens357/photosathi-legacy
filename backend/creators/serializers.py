@@ -2,6 +2,8 @@
 Serializers for categories, creator profiles, packages and portfolios.
 """
 
+from urllib.parse import urlparse
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
@@ -242,6 +244,12 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
             "specialisation_details",
             "offers_photo",
             "offers_video",
+            "offers_content",
+            "offers_editing",
+            "instagram_url",
+            "tiktok_url",
+            "youtube_url",
+            "followers",
             "gear",
             "languages",
             "is_verified",
@@ -293,26 +301,58 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs: dict) -> dict:
         """
-        Make sure the creator offers at least photo or video.
+        Make sure the creator offers at least one service (D-043).
 
-        Why: a profile offering neither would show up in no search filter
+        Why: a profile offering nothing would show up in no search filter
         and can't be booked for anything.
 
         Raises:
-            ValidationError: both `offers_photo` and `offers_video` are False.
+            ValidationError: photo, video, content creation and editing are
+                all switched off.
         """
         instance = self.instance
-        offers_photo = attrs.get(
-            "offers_photo", getattr(instance, "offers_photo", True)
-        )
-        offers_video = attrs.get(
-            "offers_video", getattr(instance, "offers_video", False)
-        )
-        if not (offers_photo or offers_video):
+        defaults = {
+            "offers_photo": True,
+            "offers_video": False,
+            "offers_content": False,
+            "offers_editing": False,
+        }
+        offered = [
+            attrs.get(field, getattr(instance, field, default))
+            for field, default in defaults.items()
+        ]
+        if not any(offered):
             raise serializers.ValidationError(
-                "Offer at least one service: photo or video."
+                "Offer at least one service: photo, video, content creation or "
+                "editing."
             )
         return attrs
+
+    def _social(self, value: str, hosts: tuple[str, ...], site: str) -> str:
+        """
+        Accept only a link to the named social site.
+
+        Raises:
+            ValidationError: the link points somewhere else.
+        """
+        if not value:
+            return value
+        host = (urlparse(value).hostname or "").lower()
+        if not any(host == h or host.endswith("." + h) for h in hosts):
+            raise serializers.ValidationError(f"Enter a link to your {site} page.")
+        return value
+
+    def validate_instagram_url(self, value: str) -> str:
+        """An instagram.com link."""
+        return self._social(value, ("instagram.com",), "Instagram")
+
+    def validate_tiktok_url(self, value: str) -> str:
+        """A tiktok.com link."""
+        return self._social(value, ("tiktok.com",), "TikTok")
+
+    def validate_youtube_url(self, value: str) -> str:
+        """A youtube.com or youtu.be link."""
+        return self._social(value, ("youtube.com", "youtu.be"), "YouTube")
 
 
 class StudioMemberSerializer(serializers.ModelSerializer):

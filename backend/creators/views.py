@@ -173,7 +173,8 @@ class CreatorProfileListView(generics.ListAPIView):
            using PostgreSQL full-text search (D-003).
         category: category slug, e.g. `wedding`.
         district: district name, e.g. `Kaski`.
-        service: `photo` or `video`.
+        service: `photo`, `video`, `content` (content creators and
+            influencers) or `editing` (D-043).
         min_price / max_price: budget in NPR, matched on starting price.
         min_rating: 1-5.
         verified: `true` for verified creators only.
@@ -228,6 +229,10 @@ class CreatorProfileListView(generics.ListAPIView):
             queryset = queryset.filter(offers_photo=True)
         elif service == "video":
             queryset = queryset.filter(offers_video=True)
+        elif service == "content":  # Content creators and influencers (D-043).
+            queryset = queryset.filter(offers_content=True)
+        elif service == "editing":
+            queryset = queryset.filter(offers_editing=True)
 
         min_price = _int_param(params, "min_price")
         if min_price is not None:

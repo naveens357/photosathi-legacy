@@ -77,6 +77,17 @@ class CreatorProfile(models.Model):
     )
     offers_photo = models.BooleanField(default=True)
     offers_video = models.BooleanField(default=False)
+    # D-043: content creators / influencers shoot and post for businesses;
+    # editors cut photos and videos others shot.
+    offers_content = models.BooleanField(default=False)
+    offers_editing = models.BooleanField(default=False)
+    # Public social pages, mainly for influencers (D-043).
+    instagram_url = models.URLField(blank=True)
+    tiktok_url = models.URLField(blank=True)
+    youtube_url = models.URLField(blank=True)
+    # Self-reported total followers; shown with that label because
+    # PhotoSathi can't check it.
+    followers = models.PositiveIntegerField(null=True, blank=True)
     gear = models.TextField(max_length=1000, blank=True)
     # A Postgres array keeps the list in one column; fine because languages
     # are only filtered, never joined on (D-003, D-015).
