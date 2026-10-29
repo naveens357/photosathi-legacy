@@ -92,7 +92,7 @@ function HeaderSearch({ className = "" }: { className?: string }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="What are you shooting? e.g. wedding in Pokhara"
+          placeholder="Search creators"
           className="type-body-sm h-full min-w-0 flex-1 bg-transparent placeholder:text-muted focus:outline-none"
         />
         <button
@@ -222,7 +222,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <div className="hidden min-w-0 flex-1 md:block">
+        <div className="hidden min-w-0 flex-1 lg:block">
           {showSearch && <HeaderSearch className="max-w-md" />}
         </div>
 
@@ -260,7 +260,7 @@ export function Navbar() {
       {menuOpen && (
         <div id="site-menu" className="border-t border-line bg-surface">
           <Container className="space-y-4 py-4">
-            <HeaderSearch className="md:hidden" />
+            <HeaderSearch className="lg:hidden" />
             <nav aria-label="Main" className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((item) => (
                 <NavLink key={item.href} item={item} onClick={() => setMenuOpen(false)} />

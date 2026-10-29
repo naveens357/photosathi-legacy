@@ -95,14 +95,17 @@ function Studio() {
           </Alert>
         </div>
       )}
-      <div className="mb-8 flex gap-1 overflow-x-auto border-b border-line" role="tablist">
+      <div
+        className="mb-8 flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--line)]"
+        role="tablist"
+      >
         {tabs.map((name) => (
           <button
             key={name}
             role="tab"
             aria-selected={tab === name}
             onClick={() => setTab(name)}
-            className={`type-body -mb-px h-11 shrink-0 border-b-2 px-4 font-semibold ${
+            className={`type-body h-11 shrink-0 border-b-2 px-4 font-semibold ${
               tab === name
                 ? "border-brand text-brand-text"
                 : "border-transparent text-muted hover:text-ink"

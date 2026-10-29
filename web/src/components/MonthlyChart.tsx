@@ -63,7 +63,8 @@ export function MonthlyChart({ data, currentMonth }: { data: Point[]; currentMon
         ))}
       </ul>
 
-      <div className="relative flex gap-2" aria-hidden>
+      {/* Top padding keeps the highest axis label clear of the legend. */}
+      <div className="relative flex gap-2 pt-3" aria-hidden>
         {/* Y axis labels, aligned with the grid lines. */}
         <div className="type-caption relative h-48 w-9 shrink-0 text-right text-muted tabular-nums">
           {ticks.map((tick) => (

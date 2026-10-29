@@ -88,6 +88,8 @@ export function GoogleSignIn({ next }: { next?: string | null }) {
         size: "large",
         text: "continue_with",
         width: 320,
+        // Match the page language rather than the browser's.
+        locale: "en",
       });
     };
     if (window.google) return draw();
