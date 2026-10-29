@@ -192,6 +192,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-032 · 2026-10-29 · D-012 rejected: the mobile app serves clients, creators and studios.**
 *Why:* Veen decided the phone app should do everything the website does for every role, since many creators in Nepal work mainly from their phones. Built with Expo (React Native) and Expo Router (D-004), in `mobile/`. It calls the same API (D-001), so every business rule stays in Django. Because a phone app has no browser cookies, it uses the app route of D-029: tokens from `/auth/token/` sent as a Bearer header and kept in the phone's encrypted storage (Keychain/Keystore via expo-secure-store); chat passes the token in the WebSocket URL. Photos are picked from the camera roll and compressed by the server as on the web (D-006). Colours and type sizes copy the website's tokens (D-023). Admin work stays in the Django admin. *Supersedes:* D-012 (client-only mobile app). *Alternatives:* client-only app (D-012, less work but excludes creators who only have a phone); Flutter (a second language, rejected in D-004).
 
+**D-033 · 2026-10-29 · Design modernised after Fiverr, Upwork and Lifted; Geist and Fragment Mono replace Inter and Manrope.**
+*Why:* Veen asked for a more modern look, using fiverr.com, upwork.com and go-lifted.com as references. Their typefaces (Macan, Domaine Display, Neue Montreal) are paid licences, so PhotoSathi uses free look-alikes from Google Fonts: **Geist** for text and headings (a neo-grotesk close to Neue Montreal) and **Fragment Mono** for small uppercase labels (the same mono Lifted uses); Noto Sans Devanagari stays for Nepali. The patterns adopted are generic ones these sites share, rebuilt with our own tokens: pill-shaped buttons with a near-black "dark" variant, a pill search bar with a round submit button, a taller blurred navbar, a dark rounded footer panel and call-to-action band with a bright mint button, mono "eyebrow" labels above section headings, larger and tighter headings, and softer corners (10/16/24 px). The mobile app loads the same fonts (expo-font) and uses the same pill buttons and radii. No logos, wording, images or code were copied from the reference sites. The new dark-band colours are added to `npm run check:contrast` and pass WCAG AA. *Changes:* the font choice in D-023 (palette, type-scale rules and accessibility rules stay). *Alternatives:* buying the original fonts (cost, Guardrail 4); keeping Inter and Manrope (Veen wanted a closer match to the references); Inter Tight (less like Neue Montreal than Geist).
+
 ---
 
 ## 6. Code conventions
@@ -331,13 +334,14 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Business insights dashboard and CSV ledger (D-027) (28 Oct 2026)
 - [x] Marketplace-style header, home page and footer (D-028) (29 Oct 2026)
 - [x] httpOnly cookie sign-in with CSRF protection (D-029) and Google Sign-In (D-030), 110 backend tests (29 Oct 2026)
-- [ ] Google Sign-In switched on: create a Google OAuth client ID and set `GOOGLE_CLIENT_ID` in `.env`
+- [x] Google Sign-In switched on: Google OAuth client ID set in `.env` (29 Oct 2026)
 - [x] Production Docker setup (Nginx, Daphne, standalone Next.js) and GitHub Actions CI (D-031) (29 Oct 2026)
-- [ ] GitHub repository created and pushed, so CI starts running
+- [x] GitHub repository created (private) and pushed; CI green (29 Oct 2026)
 - [ ] Supervisor agrees the scope change (D-024)
 - [ ] Prototype feedback from supervisor; adjust before the interim report
 - [ ] Interim report (25%)
 - [x] Mobile app (Expo) for clients, creators and studios: discover, profiles, booking/hiring, deliverables, payments, chat, insights, profile/packages/portfolio/team management (D-032) (29 Oct 2026)
+- [x] Modern design pass after Fiverr, Upwork and Lifted: Geist and Fragment Mono fonts, pill buttons, dark footer, web and mobile (D-033) (29 Oct 2026)
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)
