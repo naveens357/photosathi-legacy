@@ -63,27 +63,34 @@ export function Card({ className = "", ...props }: ComponentProps<"div">) {
 
 /* ---------- Buttons ---------- */
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "bright" | "outlineLight";
 type Size = "sm" | "md" | "lg";
 
+// Pill buttons (D-033, after Upwork's): solid brand for the main action,
+// near-black "dark" for header actions like Join (after Fiverr), and
+// "bright"/"outlineLight" for buttons sitting on dark bands (after Lifted).
 const VARIANT: Record<Variant, string> = {
   primary: "bg-brand text-on-brand hover:bg-brand-hover",
-  secondary: "border border-line-strong bg-surface text-ink hover:bg-sunken",
+  secondary: "border border-line-strong bg-surface text-ink hover:border-ink hover:bg-sunken",
   ghost: "text-ink hover:bg-sunken",
   danger: "border border-danger-border bg-surface text-danger-text hover:bg-danger-bg",
+  dark: "bg-ink text-page hover:opacity-85",
+  bright: "bg-highlight text-on-highlight hover:brightness-95",
+  outlineLight: "border border-on-deep/40 text-on-deep hover:border-on-deep hover:bg-on-deep/10",
 };
 
-// 40 px default height for comfortable touch targets (playbook §10).
+// 44 px default height for comfortable touch targets (playbook §10).
 const SIZE: Record<Size, string> = {
-  sm: "h-9 px-3 type-body-sm",
-  md: "h-10 px-4 type-body-sm",
-  lg: "h-12 px-6 type-body",
+  sm: "h-9 px-4 type-body-sm",
+  md: "h-11 px-5 type-body-sm",
+  lg: "h-13 px-7 type-body",
 };
 
 function buttonClasses(variant: Variant, size: Size, className: string) {
   return (
-    "inline-flex items-center justify-center gap-2 rounded-sm font-semibold whitespace-nowrap " +
-    "transition-colors duration-150 ease-standard disabled:cursor-not-allowed disabled:opacity-55 " +
+    "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap " +
+    "transition-[background-color,border-color,opacity,transform] duration-150 ease-standard " +
+    "active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 " +
     `${VARIANT[variant]} ${SIZE[size]} ${className}`
   );
 }
@@ -149,9 +156,9 @@ const FIELD =
   "focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 " +
   "aria-[invalid=true]:border-danger-text disabled:opacity-60";
 
-/** Single-line text input (min 40 px tall). */
+/** Single-line text input (44 px tall). */
 export function Input({ className = "", ...props }: ComponentProps<"input">) {
-  return <input className={`${FIELD} h-10 ${className}`} {...props} />;
+  return <input className={`${FIELD} h-11 ${className}`} {...props} />;
 }
 
 /** Multi-line text input. */
@@ -161,7 +168,7 @@ export function Textarea({ className = "", ...props }: ComponentProps<"textarea"
 
 /** Native dropdown: accessible and familiar on phones. */
 export function Select({ className = "", ...props }: ComponentProps<"select">) {
-  return <select className={`${FIELD} h-10 ${className}`} {...props} />;
+  return <select className={`${FIELD} h-11 ${className}`} {...props} />;
 }
 
 /**

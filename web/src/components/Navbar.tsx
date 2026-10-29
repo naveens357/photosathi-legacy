@@ -1,7 +1,9 @@
 "use client";
 /**
- * Site header (D-028): logo, a search box, account actions, and a row of
- * shoot types on browsing pages. The pattern (search in the header, a
+ * Site header (D-028, restyled in D-033): logo, a pill search box, account
+ * actions, and a row of shoot types on browsing pages. Styling follows the
+ * clean white marketplace headers of Fiverr and Upwork: 72 px tall, ghost
+ * links, a dark "Join" pill. The pattern (search in the header, a
  * category row, a clear "join" action) follows common marketplace
  * headers; the look is PhotoSathi's own (D-023).
  *
@@ -42,7 +44,7 @@ function NavLink({ item, onClick }: { item: NavItem; onClick?: () => void }) {
   const pathname = usePathname();
   const active = !item.external && pathname.startsWith(item.href);
   const Icon = item.icon;
-  const className = `type-body-sm flex h-10 items-center gap-2 rounded-sm px-3 font-medium whitespace-nowrap ${
+  const className = `type-body-sm flex h-10 items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap transition-colors ${
     active ? "bg-brand-soft text-brand-text" : "text-ink hover:bg-sunken"
   }`;
   const content = (
@@ -83,21 +85,23 @@ function HeaderSearch({ className = "" }: { className?: string }) {
       <label htmlFor="header-search" className="sr-only">
         Search creators
       </label>
-      <input
-        id="header-search"
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="What are you shooting? e.g. wedding in Pokhara"
-        className="type-body-sm h-10 min-w-0 flex-1 rounded-l-sm border border-r-0 border-line-strong bg-surface px-3 placeholder:text-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
-      />
-      <button
-        type="submit"
-        aria-label="Search"
-        className="grid h-10 w-11 shrink-0 place-items-center rounded-r-sm bg-ink text-page hover:opacity-90"
-      >
-        <Search className="h-4 w-4" aria-hidden />
-      </button>
+      <div className="flex h-11 min-w-0 flex-1 items-center rounded-full border border-line-strong bg-surface pl-4 pr-1 transition-colors focus-within:border-ink">
+        <input
+          id="header-search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="What are you shooting? e.g. wedding in Pokhara"
+          className="type-body-sm h-full min-w-0 flex-1 bg-transparent placeholder:text-muted focus:outline-none"
+        />
+        <button
+          type="submit"
+          aria-label="Search"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-page transition-opacity hover:opacity-85"
+        >
+          <Search className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
     </form>
   );
 }
@@ -114,12 +118,12 @@ function CategoryBar() {
   return (
     <nav aria-label="Shoot types" className="border-t border-line">
       <Container>
-        <ul className="flex gap-1 overflow-x-auto py-1 [scrollbar-width:none]">
+        <ul className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
           {categories.map((category) => (
             <li key={category.id} className="shrink-0">
               <Link
                 href={`/creators?category=${category.slug}`}
-                className="type-body-sm flex h-9 items-center rounded-sm px-3 text-muted hover:bg-sunken hover:text-ink"
+                className="type-body-sm flex h-10 items-center border-b-2 border-transparent px-3 font-medium text-muted transition-colors hover:border-ink hover:text-ink"
               >
                 {category.name}
               </Link>
@@ -183,7 +187,7 @@ export function Navbar() {
       </span>
       <button
         onClick={signOut}
-        className="type-body-sm flex h-10 items-center gap-1.5 rounded-sm px-3 font-medium hover:bg-sunken"
+        className="type-body-sm flex h-10 items-center gap-1.5 rounded-full px-4 font-semibold hover:bg-sunken"
       >
         <LogOut className="h-4 w-4" aria-hidden />
         Log out
@@ -194,26 +198,28 @@ export function Navbar() {
       <div className="flex items-center gap-1">
         <Link
           href="/register?role=creator"
-          className="type-body-sm hidden h-10 items-center rounded-sm px-3 font-medium whitespace-nowrap hover:bg-sunken sm:flex"
+          className="type-body-sm hidden h-10 items-center rounded-full px-4 font-semibold whitespace-nowrap hover:bg-sunken sm:flex"
         >
           List your work
         </Link>
         <ButtonLink href="/login" variant="ghost">
           Log in
         </ButtonLink>
-        <ButtonLink href="/register">Join</ButtonLink>
+        <ButtonLink href="/register" variant="dark">
+          Join
+        </ButtonLink>
       </div>
     )
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-      <Container className="flex h-16 items-center gap-4">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
+      <Container className="flex h-[72px] items-center gap-5">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="PhotoSathi home">
-          <span className="grid h-8 w-8 place-items-center rounded-sm bg-brand text-on-brand">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-brand text-on-brand">
             <Camera className="h-[18px] w-[18px]" aria-hidden />
           </span>
-          <span className="font-display text-lg font-bold">PhotoSathi</span>
+          <span className="font-display text-xl font-semibold tracking-[-0.03em]">PhotoSathi</span>
         </Link>
 
         <div className="hidden min-w-0 flex-1 md:block">
@@ -235,7 +241,7 @@ export function Navbar() {
         </div>
 
         <button
-          className={`type-body-sm ml-auto flex h-10 items-center gap-2 rounded-sm px-3 font-medium hover:bg-sunken lg:ml-0 ${
+          className={`type-body-sm ml-auto flex h-10 items-center gap-2 rounded-full px-4 font-semibold hover:bg-sunken lg:ml-0 ${
             user ? "2xl:hidden" : "lg:hidden"
           }`}
           aria-expanded={menuOpen}
