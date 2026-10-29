@@ -19,13 +19,14 @@ import {
 import { api } from "@/lib/api";
 import type { Category, Choices, CreatorProfile } from "@/lib/types";
 
+import { AvailabilityEditor } from "./AvailabilityEditor";
 import { InvitationsPanel } from "./InvitationsPanel";
 import { PackagesEditor } from "./PackagesEditor";
 import { PortfolioEditor } from "./PortfolioEditor";
 import { ProfileEditor } from "./ProfileEditor";
 import { TeamEditor } from "./TeamEditor";
 
-type Tab = "Profile" | "Packages" | "Portfolio" | "Team" | "Studios";
+type Tab = "Profile" | "Packages" | "Portfolio" | "Availability" | "Team" | "Studios";
 
 function Studio() {
   const [tab, setTab] = useState<Tab>("Profile");
@@ -69,6 +70,7 @@ function Studio() {
     "Profile",
     "Packages",
     "Portfolio",
+    "Availability",
     profile.kind === "studio" ? "Team" : "Studios",
   ];
   const missing = [
@@ -126,6 +128,7 @@ function Studio() {
         )}
         {tab === "Packages" && <PackagesEditor categories={categories} choices={choices} />}
         {tab === "Portfolio" && <PortfolioEditor categories={categories} />}
+        {tab === "Availability" && <AvailabilityEditor creatorId={profile.id} />}
         {tab === "Team" && <TeamEditor />}
         {tab === "Studios" && <InvitationsPanel />}
       </div>

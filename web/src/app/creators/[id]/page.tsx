@@ -23,6 +23,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
 import { CompareToggle } from "@/components/Compare";
 import { Badge, Card, Container, Price, Rating, Stars, VerifiedBadge } from "@/components/ui";
 import { mediaUrl } from "@/lib/api";
@@ -164,14 +165,14 @@ export default async function CreatorPage({ params }: Props) {
               <Price amount={creator.starting_price_npr} size="lg" />
             </div>
             <CreatorActions creator={creator} choices={choices} />
-            <CompareToggle
-              variant="inline"
-              pick={{
-                id: creator.id,
-                name: creator.display_name,
-                cover: mediaUrl(creator.cover_thumbnail),
-              }}
-            />
+              <CompareToggle
+                variant="inline"
+                pick={{
+                  id: creator.id,
+                  name: creator.display_name,
+                  cover: mediaUrl(creator.cover_thumbnail),
+                }}
+              />
           </Card>
         </aside>
 
@@ -267,6 +268,16 @@ export default async function CreatorPage({ params }: Props) {
               Prices are set by the creator. Travel and extra editing are agreed in chat before you
               confirm.
             </p>
+          </section>
+
+          <section aria-labelledby="availability-heading">
+            <h2 id="availability-heading" className="type-h2 mb-1">
+              Availability
+            </h2>
+            <p className="type-body-sm mb-4 text-muted">
+              Pick a free day before you request. Crossed-out days are already taken.
+            </p>
+            <AvailabilityCalendar creatorId={creator.id} />
           </section>
 
           <section aria-labelledby="about-heading" className="space-y-4">
