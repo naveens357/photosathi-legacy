@@ -179,3 +179,33 @@ class Deliverable(models.Model):
     def __str__(self) -> str:
         """Title and status, for the admin."""
         return f"{self.title} ({self.get_status_display()})"
+
+
+class BusyDate(models.Model):
+    """
+    A day a creator has marked as unavailable (D-037).
+
+    Together with the creator's confirmed bookings, these days are shown
+    as unavailable on their profile, and new booking requests for them are
+    refused (see bookings/availability.py).
+    """
+
+    creator = models.ForeignKey(
+        CreatorProfile, on_delete=models.CASCADE, related_name="busy_dates"
+    )
+    date = models.DateField()
+    # Private to the creator, e.g. "Family wedding"; never shown publicly.
+    note = models.CharField(max_length=120, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["date"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["creator", "date"], name="one_busy_mark_per_day"
+            )
+        ]
+
+    def __str__(self) -> str:
+        """Creator and day, for the admin."""
+        return f"{self.creator} busy on {self.date}"

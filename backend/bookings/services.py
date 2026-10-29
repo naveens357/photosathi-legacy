@@ -13,6 +13,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from .availability import check_available
 from .models import Booking
 
 Status = Booking.Status
@@ -202,8 +203,11 @@ def perform_action(booking_id: int, action: str, user, data: dict) -> Booking:
             booking.counter_price_npr = price
             booking.counter_note = str(data.get("counter_note", ""))[:500]
         elif action == "accept":
+            # No two confirmed jobs on one day (D-037).
+            check_available(booking.creator, booking.event_date, booking.pk)
             booking.agreed_price_npr = booking.offered_price_npr
         elif action == "accept_counter":
+            check_available(booking.creator, booking.event_date, booking.pk)
             booking.agreed_price_npr = booking.counter_price_npr
         elif action == "deliver":
             # Work can't be delivered for a shoot that hasn't happened yet.

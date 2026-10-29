@@ -8,7 +8,8 @@ from rest_framework import serializers
 from accounts.models import User
 from creators.models import CreatorProfile, Package
 
-from .models import Booking, Deliverable, Payment
+from .availability import check_available
+from .models import Booking, BusyDate, Deliverable, Payment
 from .progress import allowed_moves, payment_totals
 from .services import CREATOR, allowed_actions, role_in_booking
 
@@ -89,7 +90,8 @@ class BookingCreateSerializer(serializers.ModelSerializer):
 
         Raises:
             ValidationError: booking yourself, someone else's package, a
-                client job that isn't yours, or no package and no price.
+                client job that isn't yours, no package and no price, or
+                a day the creator isn't available (D-037).
         """
         user = self.context["request"].user
         creator = attrs["creator"]
@@ -106,6 +108,7 @@ class BookingCreateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"for_booking": "Choose one of your own client bookings."}
             )
+        check_available(creator, attrs["event_date"])
         if "offered_price_npr" not in attrs:
             if not package:
                 raise serializers.ValidationError(
@@ -339,3 +342,22 @@ class BookingSerializer(serializers.ModelSerializer):
             }
             for crew in booking.crew_bookings.all()
         ]
+
+
+class BusyDateSerializer(serializers.ModelSerializer):
+    """A day the signed-in creator marked as busy (D-037)."""
+
+    class Meta:
+        model = BusyDate
+        fields = ["id", "date", "note"]
+
+    def validate_date(self, value):
+        """
+        Only today or later can be marked.
+
+        Raises:
+            ValidationError: the date is in the past.
+        """
+        if value < timezone.localdate():
+            raise serializers.ValidationError("Choose today or a later date.")
+        return value

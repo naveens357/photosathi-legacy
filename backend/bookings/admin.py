@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from .models import Booking
+from .models import Booking, BusyDate
 
 
 @admin.register(Booking)
@@ -22,3 +22,12 @@ class BookingAdmin(admin.ModelAdmin):
     search_fields = ["client__email", "creator__user__email", "event_location"]
     date_hierarchy = "event_date"
     raw_id_fields = ["client", "creator", "package"]
+
+
+@admin.register(BusyDate)
+class BusyDateAdmin(admin.ModelAdmin):
+    """Days creators marked unavailable (D-037), for support questions."""
+
+    list_display = ["creator", "date", "note"]
+    list_filter = ["date"]
+    search_fields = ["creator__business_name", "creator__user__email"]

@@ -16,21 +16,30 @@ API views for bookings, payment records and deliverables.
     POST   /api/v1/deliverables/<id>/move/    change status ({"status", "feedback"})
     GET    /api/v1/insights/                  business insights (D-027)
     GET    /api/v1/insights/?export=csv       payment ledger as CSV
+    GET/POST/DELETE /api/v1/creators/me/busy-dates/  own busy days (D-037)
+    GET    /api/v1/creators/<id>/availability/       public unavailable days
 """
+
+from datetime import date
 
 from django.db.models import Q
 from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.permissions import CanHire
+from accounts.permissions import CanHire, IsCreator
+from creators.views import my_profile, public_profiles
 
+from .availability import date_range, unavailable_dates
 from .insights import build_insights, ledger_csv
-from .models import Booking, Deliverable, Payment
+from .models import Booking, BusyDate, Deliverable, Payment
 from .progress import (
     MONEY_STATUSES,
     confirm_payment,
@@ -44,6 +53,7 @@ from .progress import (
 from .serializers import (
     BookingCreateSerializer,
     BookingSerializer,
+    BusyDateSerializer,
     DeliverableSerializer,
     PaymentSerializer,
     person_name,
@@ -336,3 +346,76 @@ class InsightsView(APIView):
             )
             return response
         return Response(build_insights(request.user))
+
+
+class MyBusyDateViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    """
+    The signed-in creator's busy days (D-037).
+
+        GET    /api/v1/creators/me/busy-dates/       today onwards
+        POST   /api/v1/creators/me/busy-dates/       {"date", "note"}
+        DELETE /api/v1/creators/me/busy-dates/<id>/  free the day again
+    """
+
+    serializer_class = BusyDateSerializer
+    permission_classes = [IsCreator]  # SECURITY: creators only.
+    pagination_class = None  # At most a few months of days.
+
+    def get_queryset(self):
+        """SECURITY: only the requesting creator's own days."""
+        return BusyDate.objects.filter(
+            creator=my_profile(self.request), date__gte=timezone.localdate()
+        )
+
+    def perform_create(self, serializer) -> None:
+        """Mark a day busy; marking the same day twice is refused."""
+        creator = my_profile(self.request)
+        day = serializer.validated_data["date"]
+        if BusyDate.objects.filter(creator=creator, date=day).exists():
+            raise ValidationError({"date": "This day is already marked busy."})
+        serializer.save(creator=creator)
+
+    def get_destroy_queryset(self):
+        """Past days may be removed too, so use all of the creator's days."""
+        return BusyDate.objects.filter(creator=my_profile(self.request))
+
+    def get_object(self) -> BusyDate:
+        """Look up within the creator's own days only (any date)."""
+        return get_object_or_404(self.get_destroy_queryset(), pk=self.kwargs["pk"])
+
+
+class AvailabilityView(APIView):
+    """
+    GET /api/v1/creators/<id>/availability/?from=YYYY-MM-DD&days=90
+
+    Public list of a creator's unavailable days (D-037): busy marks and
+    confirmed bookings, without saying which is which. Defaults to 90
+    days from today; at most 120.
+    """
+
+    permission_classes = [AllowAny]
+
+    def get(self, request: Request, pk: int) -> Response:
+        """Unavailable days in the requested window."""
+        creator = get_object_or_404(public_profiles(), pk=pk)
+        try:
+            start = date.fromisoformat(request.query_params.get("from", ""))
+        except ValueError:
+            start = timezone.localdate()
+        try:
+            days = int(request.query_params.get("days", 90))
+        except ValueError:
+            days = 90
+        start, end = date_range(start, days)
+        return Response(
+            {
+                "from": start,
+                "to": end,
+                "unavailable": unavailable_dates(creator, start, end),
+            }
+        )
