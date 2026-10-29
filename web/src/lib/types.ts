@@ -86,6 +86,16 @@ export interface CreatorProfile {
   specialisation_details: Category[];
   offers_photo: boolean;
   offers_video: boolean;
+  /** Shoots and posts content for a business: content creator or influencer (D-043). */
+  offers_content: boolean;
+  /** Edits other people's photos or videos (D-043). */
+  offers_editing: boolean;
+  /** Social links ("" if none); the API checks each one points at its own site (D-043). */
+  instagram_url: string;
+  tiktok_url: string;
+  youtube_url: string;
+  /** Total followers as the creator states them; never checked, so always shown as self-reported. */
+  followers: number | null;
   gear: string;
   languages: string[];
   is_verified: boolean;
@@ -194,6 +204,63 @@ export interface Booking {
   progress: { total: number; approved: number };
   /** Freelancers hired for this job; shown to the studio only. */
   crew: { id: number; creator_name: string; status: BookingStatus; money: MoneyTotals }[];
+  /** The project this hire belongs to (D-044), if any. */
+  project: number | null;
+  project_title: string | null;
+  /** What the person does on the project; "" when it isn't part of one. */
+  project_role: ProjectRole | "";
+}
+
+/** What someone hired into a project does there (D-044). */
+export type ProjectRole = "content" | "photographer" | "videographer" | "editor" | "other";
+
+/** One person hired, or asked, to work on a project (D-044). */
+export interface ProjectTeamMember {
+  creator_id: number;
+  user_id: number;
+  name: string;
+  avatar: string | null;
+  project_role: ProjectRole;
+  /** Status of the booking that brought them in. */
+  status: BookingStatus;
+  /** True once that booking is confirmed (or later): they can use the group chat. */
+  hired: boolean;
+  /** Shown to the project owner only, so they can open the booking. */
+  booking_id: number | null;
+}
+
+/** A message in a project's group chat (D-044). */
+export interface ProjectMessage {
+  id: number;
+  project: number;
+  sender: number;
+  sender_name: string;
+  sender_avatar: string | null;
+  body: string;
+  created_at: string;
+}
+
+/**
+ * A project: one brief that a client or studio hires several creators
+ * into, with a group chat for the hired team (D-044).
+ */
+export interface Project {
+  id: number;
+  title: string;
+  brief: string;
+  shoot_date: string | null;
+  district: string;
+  location: string;
+  budget_npr: number | null;
+  status: "open" | "done" | "cancelled";
+  owner: { id: number; name: string; avatar: string | null };
+  /** "invited" means a pending booking request: brief and team, but no chat yet. */
+  my_role: "owner" | "member" | "invited";
+  team: ProjectTeamMember[];
+  unread_count: number;
+  last_message: ProjectMessage | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface MoneyTotals {

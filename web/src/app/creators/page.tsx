@@ -6,6 +6,11 @@
  * a search can be bookmarked or shared, and Back returns to the same
  * results. All filtering is done by the API. On phones the filters open
  * in a side sheet; on desktop they stay in a sidebar (playbook §5).
+ *
+ * `?project=<id>` means the person came from "Hire for this project"
+ * (D-044). It isn't a filter, so it is kept out of the API query and the
+ * filter count, survives "Clear all filters", and is passed on to each
+ * profile link so the booking form can pick that project.
  */
 import { RotateCcw, SearchX, SlidersHorizontal, WifiOff } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -113,9 +118,11 @@ function Filters({
           value={params.get("service") ?? ""}
           onChange={(e) => setFilter("service", e.target.value)}
         >
-          <option value="">Photo or video</option>
+          <option value="">Any service</option>
           <option value="photo">Photography</option>
           <option value="video">Videography</option>
+          <option value="content">Content creators &amp; influencers</option>
+          <option value="editing">Editors</option>
         </Select>
       </Field>
       <Field label="Budget" hint="Compared with each creator's cheapest package.">
@@ -172,7 +179,14 @@ function SearchPage() {
       .catch(() => {});
   }, []);
 
-  const queryString = params.toString();
+  // The project being hired for travels with the search but isn't sent
+  // to the creator API (see the file comment).
+  const projectId = params.get("project");
+  const linkSuffix = projectId ? `?project=${encodeURIComponent(projectId)}` : "";
+  const clearHref = `/creators${linkSuffix}`;
+  const apiParams = new URLSearchParams(params.toString());
+  apiParams.delete("project");
+  const queryString = apiParams.toString();
   const search = useCallback(() => {
     setLoading(true);
     setFailed(false);
@@ -210,12 +224,21 @@ function SearchPage() {
   }
 
   const shown = [...(results?.results ?? []), ...extra];
-  const activeFilters = [...params.keys()].filter((key) => key !== "ordering").length;
+  const activeFilters = [...params.keys()].filter(
+    (key) => key !== "ordering" && key !== "project",
+  ).length;
   const filterProps = { params, setFilter, categories, choices };
 
   return (
     <Container className="py-8">
       <h1 className="type-h1">Find creators</h1>
+      {projectId && (
+        <div className="mt-4">
+          <Alert tone="info" title="Hiring for your project">
+            Open a creator and send a booking request. Your project is already picked in the form.
+          </Alert>
+        </div>
+      )}
       <div className="mt-6 grid gap-8 lg:grid-cols-[264px_1fr]">
         <aside
           aria-label="Filters"
@@ -227,7 +250,7 @@ function SearchPage() {
               variant="ghost"
               icon={RotateCcw}
               className="mt-4 w-full"
-              onClick={() => router.replace("/creators")}
+              onClick={() => router.replace(clearHref)}
             >
               Clear all filters
             </Button>
@@ -289,7 +312,7 @@ function SearchPage() {
                 <Button
                   variant="secondary"
                   icon={RotateCcw}
-                  onClick={() => router.replace("/creators")}
+                  onClick={() => router.replace(clearHref)}
                 >
                   Clear all filters
                 </Button>
@@ -299,7 +322,7 @@ function SearchPage() {
           {!loading && !failed && (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {shown.map((creator) => (
-                <CreatorCard key={creator.id} creator={creator} />
+                <CreatorCard key={creator.id} creator={creator} linkSuffix={linkSuffix} />
               ))}
             </div>
           )}
@@ -328,7 +351,7 @@ function SearchPage() {
             Show {results?.count ?? 0} result{results?.count === 1 ? "" : "s"}
           </Button>
           {activeFilters > 0 && (
-            <Button variant="ghost" onClick={() => router.replace("/creators")}>
+            <Button variant="ghost" onClick={() => router.replace(clearHref)}>
               Clear
             </Button>
           )}

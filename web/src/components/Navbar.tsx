@@ -12,11 +12,13 @@
  *
  * Task-based labels, role-aware links (the server still checks every
  * permission), and a labelled menu on smaller screens (playbook §7).
+ * "Projects" (D-044) sits next to Bookings, since a project groups bookings.
  */
 import {
   Calendar,
   Camera,
   ChartColumn,
+  FolderKanban,
   Heart,
   LogOut,
   Menu,
@@ -185,6 +187,7 @@ export function Navbar() {
   const items: NavItem[] = [{ href: "/creators", label: "Find creators", icon: Search }];
   if (user) {
     items.push({ href: "/bookings", label: "Bookings", icon: Calendar });
+    items.push({ href: "/projects", label: "Projects", icon: FolderKanban });
     items.push({ href: "/messages", label: "Messages", icon: MessageSquare });
     items.push({ href: "/saved", label: "Saved", icon: Heart });
     items.push({ href: "/insights", label: "Insights", icon: ChartColumn });

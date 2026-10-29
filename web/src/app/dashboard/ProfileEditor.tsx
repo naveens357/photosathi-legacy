@@ -1,7 +1,9 @@
 "use client";
 /**
  * Creator profile form: bio, location, specialisations, services, gear and
- * languages (README §3, MVP item 2; D-015).
+ * languages (README §3, MVP item 2; D-015). Content creators, influencers
+ * and editors also tick those services and add their social pages and a
+ * self-reported follower count (D-043).
  */
 import { useState } from "react";
 
@@ -44,6 +46,13 @@ export function ProfileEditor({
     gear: profile.gear,
     offers_photo: profile.offers_photo,
     offers_video: profile.offers_video,
+    offers_content: profile.offers_content,
+    offers_editing: profile.offers_editing,
+    instagram_url: profile.instagram_url,
+    tiktok_url: profile.tiktok_url,
+    youtube_url: profile.youtube_url,
+    // Kept as text while typing; sent as a number or null (empty).
+    followers: profile.followers === null ? "" : String(profile.followers),
     specialisations: profile.specialisations,
     languages: profile.languages,
   });
@@ -67,7 +76,7 @@ export function ProfileEditor({
         try {
           const saved = await api<CreatorProfile>("/api/v1/creators/me/", {
             method: "PATCH",
-            body: form,
+            body: { ...form, followers: form.followers ? Number(form.followers) : null },
           });
           onSaved(saved);
           setMessage("Profile saved. Clients see the changes straight away.");
@@ -155,7 +164,73 @@ export function ProfileEditor({
               checked={form.offers_video}
               onChange={(e) => set("offers_video", e.target.checked)}
             />
+            <Checkbox
+              label="Content creation (influencer)"
+              checked={form.offers_content}
+              onChange={(e) => set("offers_content", e.target.checked)}
+            />
+            <Checkbox
+              label="Photo or video editing"
+              checked={form.offers_editing}
+              onChange={(e) => set("offers_editing", e.target.checked)}
+            />
           </div>
+          <p className="type-body-sm mt-1 text-muted">
+            Choose at least one. Content creation means you shoot and post for a business on your
+            own social pages.
+          </p>
+        </fieldset>
+        <fieldset className="space-y-4">
+          <legend className="type-body-sm mb-1 font-medium">Social pages</legend>
+          <p className="type-body-sm text-muted">
+            Optional. Clients hiring content creators and influencers look at these first.
+          </p>
+          <Field
+            label="Instagram"
+            hint="For example: https://www.instagram.com/yourname"
+            error={errors.instagram_url}
+          >
+            <Input
+              type="url"
+              value={form.instagram_url}
+              onChange={(e) => set("instagram_url", e.target.value)}
+            />
+          </Field>
+          <Field
+            label="TikTok"
+            hint="For example: https://www.tiktok.com/@yourname"
+            error={errors.tiktok_url}
+          >
+            <Input
+              type="url"
+              value={form.tiktok_url}
+              onChange={(e) => set("tiktok_url", e.target.value)}
+            />
+          </Field>
+          <Field
+            label="YouTube"
+            hint="For example: https://www.youtube.com/@yourname"
+            error={errors.youtube_url}
+          >
+            <Input
+              type="url"
+              value={form.youtube_url}
+              onChange={(e) => set("youtube_url", e.target.value)}
+            />
+          </Field>
+          <Field
+            label="Total followers"
+            hint="Optional. Shown as self-reported: PhotoSathi doesn't check it."
+            error={errors.followers}
+          >
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              value={form.followers}
+              onChange={(e) => set("followers", e.target.value)}
+            />
+          </Field>
         </fieldset>
         <fieldset>
           <legend className="type-body-sm mb-2 font-medium">Specialisations</legend>

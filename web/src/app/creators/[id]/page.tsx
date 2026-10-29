@@ -4,7 +4,9 @@
  * background, how booking works, and reviews.
  *
  * Rendered on the server so profiles are indexed by search engines (D-004);
- * the interactive parts are client components.
+ * the interactive parts are client components. Content creators,
+ * influencers and editors show their services, social links and a
+ * self-reported follower count (D-043).
  */
 import {
   Building2,
@@ -14,9 +16,12 @@ import {
   Camera,
   Languages,
   MapPin,
+  Megaphone,
   MessageSquareText,
   PackageCheck,
+  Scissors,
   Undo2,
+  Users,
   Video,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -29,7 +34,7 @@ import { CompareToggle } from "@/components/Compare";
 import { FavouriteToggle } from "@/components/FavouriteToggle";
 import { Badge, Card, Container, Price, Rating, Stars, VerifiedBadge } from "@/components/ui";
 import { mediaUrl } from "@/lib/api";
-import { formatDate, initials, TEAM_ROLE_LABEL } from "@/lib/format";
+import { formatCount, formatDate, initials, TEAM_ROLE_LABEL } from "@/lib/format";
 import { serverGet } from "@/lib/server-api";
 import type { Choices, CreatorDetail, Paginated, Review } from "@/lib/types";
 
@@ -83,6 +88,13 @@ export default async function CreatorPage({ params }: Props) {
   const languages = creator.languages.map((code) => languageLabel[code] ?? code);
   const place = [creator.city, creator.district].filter(Boolean).join(", ");
   const firstName = creator.display_name.split(" ")[0];
+  // Social pages, in a fixed order; the API already checked each link
+  // points at its own site (D-043).
+  const socials = [
+    { label: "Instagram", href: creator.instagram_url },
+    { label: "TikTok", href: creator.tiktok_url },
+    { label: "YouTube", href: creator.youtube_url },
+  ].filter((link) => link.href);
 
   return (
     <Container className="py-8">
@@ -114,6 +126,18 @@ export default async function CreatorPage({ params }: Props) {
               Videography
             </span>
           )}
+          {creator.offers_content && (
+            <span className="flex items-center gap-1.5">
+              <Megaphone className="h-4 w-4" aria-hidden />
+              Content creation
+            </span>
+          )}
+          {creator.offers_editing && (
+            <span className="flex items-center gap-1.5">
+              <Scissors className="h-4 w-4" aria-hidden />
+              Editing
+            </span>
+          )}
           <Rating rating={creator.average_rating} count={creator.review_count} />
           {creator.website && (
             <a
@@ -128,6 +152,33 @@ export default async function CreatorPage({ params }: Props) {
             </a>
           )}
         </div>
+        {(socials.length > 0 || creator.followers !== null) && (
+          <div className="type-body flex flex-wrap items-center gap-x-5 gap-y-2">
+            {creator.followers !== null && (
+              <span className="flex items-center gap-1.5 text-muted">
+                <Users className="h-4 w-4" aria-hidden />
+                {/* Never checked by PhotoSathi, so it always says so (D-043). */}
+                <span>
+                  <span className="font-semibold text-ink">{formatCount(creator.followers)}</span>{" "}
+                  follower{creator.followers === 1 ? "" : "s"} (self-reported)
+                </span>
+              </span>
+            )}
+            {socials.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 font-medium text-brand-text hover:underline"
+              >
+                <ExternalLink className="h-4 w-4" aria-hidden />
+                {link.label}
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ))}
+          </div>
+        )}
         {creator.studios.length > 0 && (
           <p className="type-body text-muted">
             Works with{" "}

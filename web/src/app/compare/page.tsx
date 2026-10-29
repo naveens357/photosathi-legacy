@@ -1,7 +1,8 @@
 /**
  * Compare two creators side by side (D-035): price, rating, services,
  * shoot types, location, languages, gear, packages, portfolio size and,
- * for studios, the team.
+ * for studios, the team. Content creators and influencers also show a
+ * follower count, labelled self-reported because nobody checks it (D-043).
  *
  * Rendered on the server from the public creator API, so the numbers are
  * the same ones shown on each profile. "Lower price" and "Higher rated"
@@ -32,7 +33,7 @@ import {
   VerifiedBadge,
 } from "@/components/ui";
 import { mediaUrl } from "@/lib/api";
-import { TEAM_ROLE_LABEL } from "@/lib/format";
+import { formatCount, TEAM_ROLE_LABEL } from "@/lib/format";
 import { serverGet } from "@/lib/server-api";
 import type { CreatorDetail } from "@/lib/types";
 
@@ -144,9 +145,12 @@ export default async function ComparePage({ searchParams }: Props) {
       label: "Services",
       cell: (c) => (
         <List
-          items={[c.offers_photo && "Photography", c.offers_video && "Video"].filter(
-            (s): s is string => Boolean(s),
-          )}
+          items={[
+            c.offers_photo && "Photography",
+            c.offers_video && "Video",
+            c.offers_content && "Content creation",
+            c.offers_editing && "Editing",
+          ].filter((s): s is string => Boolean(s))}
           empty="Not set"
         />
       ),
@@ -196,6 +200,21 @@ export default async function ComparePage({ searchParams }: Props) {
       cell: (c) => c.gear || <span className="text-muted">Not listed</span>,
     },
   ];
+  // Only when it means something for at least one of the two (D-043).
+  if (creators.some((c) => c.followers !== null)) {
+    rows.push({
+      label: "Followers (self-reported)",
+      cell: (c) =>
+        c.followers === null ? (
+          <span className="text-muted">Not stated</span>
+        ) : (
+          <span className="tabular-nums">
+            {formatCount(c.followers)}{" "}
+            <span className="text-muted">(self-reported, not checked by PhotoSathi)</span>
+          </span>
+        ),
+    });
+  }
   if (creators.some((c) => c.kind === "studio")) {
     rows.push({
       label: "Team",

@@ -1,7 +1,7 @@
 /**
  * Display helpers for prices, dates and labels.
  */
-import type { BookingStatus, PaymentMethod, RateType, TeamRole } from "./types";
+import type { BookingStatus, PaymentMethod, ProjectRole, RateType, TeamRole } from "./types";
 
 /** "NPR 1,25,000": Nepal groups digits in lakhs, like the en-IN locale. */
 export function formatNPR(amount: number | null | undefined): string {
@@ -72,6 +72,39 @@ export const TEAM_ROLE_LABEL: Record<TeamRole, string> = {
   assistant: "Assistant",
   other: "Team member",
 };
+
+/** What a person does on a project (D-044), in the same words as the API. */
+export const PROJECT_ROLE_LABEL: Record<ProjectRole, string> = {
+  content: "Content creator / influencer",
+  photographer: "Photographer",
+  videographer: "Videographer",
+  editor: "Editor",
+  other: "Other",
+};
+
+/**
+ * The services a creator offers as short words for cards and lists,
+ * e.g. ["Photo", "Video", "Content"] (D-043). One helper, so the search
+ * card, profile and compare page always name services the same way.
+ */
+export function serviceNames(creator: {
+  offers_photo: boolean;
+  offers_video: boolean;
+  offers_content: boolean;
+  offers_editing: boolean;
+}): string[] {
+  return [
+    creator.offers_photo && "Photo",
+    creator.offers_video && "Video",
+    creator.offers_content && "Content",
+    creator.offers_editing && "Editing",
+  ].filter((name): name is string => Boolean(name));
+}
+
+/** "48,000": a follower count grouped like other Nepali numbers (D-043). */
+export function formatCount(value: number): string {
+  return value.toLocaleString("en-IN");
+}
 
 /** Today's date as YYYY-MM-DD (local time), the default payment date. */
 export function todayISO(): string {

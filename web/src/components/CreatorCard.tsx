@@ -3,12 +3,13 @@
  * stable 4:3 photo, name, specialty and service area, rating with its
  * count, and a price with its basis. The whole card links to the profile;
  * the Compare and save (heart) buttons sit on the photo, outside the link
- * (D-035, D-038).
+ * (D-035, D-038). Services include content creation and editing (D-043).
  */
 import { ImageOff, MapPin } from "lucide-react";
 import Link from "next/link";
 
 import { mediaUrl } from "@/lib/api";
+import { serviceNames } from "@/lib/format";
 import type { CreatorProfile } from "@/lib/types";
 
 import { Avatar } from "./Avatar";
@@ -16,18 +17,30 @@ import { CompareToggle } from "./Compare";
 import { FavouriteToggle } from "./FavouriteToggle";
 import { Price, Rating, VerifiedBadge } from "./ui";
 
-export function CreatorCard({ creator }: { creator: CreatorProfile }) {
+/**
+ * @param linkSuffix - added to the profile link, e.g. "?project=4", so a
+ *   search started from a project keeps that project when a card is
+ *   opened (D-044).
+ */
+export function CreatorCard({
+  creator,
+  linkSuffix = "",
+}: {
+  creator: CreatorProfile;
+  linkSuffix?: string;
+}) {
   const cover = mediaUrl(creator.cover_thumbnail);
   const place = [creator.city, creator.district].filter(Boolean).join(", ");
   const specialties = creator.specialisation_details.map((category) => category.name);
-  const services = [creator.offers_photo && "Photo", creator.offers_video && "Video"]
-    .filter(Boolean)
-    .join(" & ");
+  // "Photo & Video", or "Photo, Video & Content" for three or more.
+  const names = serviceNames(creator);
+  const services =
+    names.length > 2 ? `${names.slice(0, -1).join(", ")} & ${names.at(-1)}` : names.join(" & ");
 
   return (
     <div className="relative">
       <Link
-        href={`/creators/${creator.id}`}
+        href={`/creators/${creator.id}${linkSuffix}`}
         className="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-shadow duration-150 hover:shadow-md"
       >
         <div className="relative aspect-[4/3] overflow-hidden bg-sunken">

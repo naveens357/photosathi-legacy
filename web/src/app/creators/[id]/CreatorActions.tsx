@@ -2,10 +2,15 @@
 /**
  * The interactive side of a profile: Request a booking, Message and
  * Report. What's shown depends on who is signed in.
+ *
+ * Clients and studios can also hire the creator into one of their open
+ * projects (D-044): the booking form then sends the project and the
+ * person's role on it. Arriving with `?project=<id>` (from a project's
+ * "Hire for this project" links) opens the form with that project picked.
  */
 import { CalendarPlus, Flag, LogIn, MessageSquare } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { openChat } from "@/components/ChatDock";
@@ -23,8 +28,16 @@ import {
 } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatDate, formatNPR, RATE_LABEL, tomorrowISO } from "@/lib/format";
-import type { Booking, Choices, Conversation, CreatorDetail, Paginated } from "@/lib/types";
+import { formatDate, formatNPR, PROJECT_ROLE_LABEL, RATE_LABEL, tomorrowISO } from "@/lib/format";
+import type {
+  Booking,
+  Choices,
+  Conversation,
+  CreatorDetail,
+  Paginated,
+  Project,
+  ProjectRole,
+} from "@/lib/types";
 
 const REASONS = [
   ["fake", "Fake or stolen work"],
@@ -111,6 +124,17 @@ function ReportButton({
   );
 }
 
+/**
+ * The most likely project role for this creator, from what they offer
+ * (D-043), so the owner usually doesn't have to change it.
+ */
+function guessRole(creator: CreatorDetail): ProjectRole {
+  if (creator.offers_content) return "content";
+  if (creator.offers_editing && !creator.offers_photo && !creator.offers_video) return "editor";
+  if (creator.offers_video && !creator.offers_photo) return "videographer";
+  return "photographer";
+}
+
 /** Booking request form for clients (README §3, booking flow). */
 function BookingForm({
   creator,
@@ -127,6 +151,21 @@ function BookingForm({
   const router = useRouter();
   const [jobs, setJobs] = useState<Booking[]>([]);
   const [jobId, setJobId] = useState("");
+  const wantedProject = useSearchParams().get("project") ?? "";
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [projectId, setProjectId] = useState("");
+  const [projectRole, setProjectRole] = useState<ProjectRole>(() => guessRole(creator));
+
+  // Only the person's own open projects can be hired into (D-044).
+  useEffect(() => {
+    api<Project[]>("/api/v1/projects/")
+      .then((all) => {
+        const mine = all.filter((p) => p.my_role === "owner" && p.status === "open");
+        setProjects(mine);
+        if (mine.some((p) => String(p.id) === wantedProject)) setProjectId(wantedProject);
+      })
+      .catch(() => setProjects([]));
+  }, [wantedProject]);
 
   // A studio can attach the freelancer to one of its open client jobs.
   useEffect(() => {
@@ -169,6 +208,7 @@ function BookingForm({
               creator: creator.id,
               package: packageId ? Number(packageId) : null,
               for_booking: jobId ? Number(jobId) : null,
+              ...(projectId ? { project: Number(projectId), project_role: projectRole } : {}),
               event_date: eventDate,
               event_district: district,
               event_location: location,
@@ -210,6 +250,48 @@ function BookingForm({
             ))}
           </Select>
         </Field>
+      )}
+      {projects.length > 0 && (
+        <>
+          <Field
+            label="For a project (optional)"
+            hint="Adds this person to the project's team. Once they accept, they join its group chat."
+            error={errors.project}
+          >
+            <Select
+              value={projectId}
+              onChange={(e) => {
+                setProjectId(e.target.value);
+                // Fill in the project's date and place if not typed yet.
+                const project = projects.find((p) => String(p.id) === e.target.value);
+                if (project?.shoot_date && !eventDate) setEventDate(project.shoot_date);
+                if (project?.district) setDistrict(project.district);
+                if (project?.location && !location) setLocation(project.location);
+              }}
+            >
+              <option value="">Not part of a project</option>
+              {projects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.title}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {projectId && (
+            <Field label="Their role on the project" required error={errors.project_role}>
+              <Select
+                value={projectRole}
+                onChange={(e) => setProjectRole(e.target.value as ProjectRole)}
+              >
+                {(Object.keys(PROJECT_ROLE_LABEL) as ProjectRole[]).map((role) => (
+                  <option key={role} value={role}>
+                    {PROJECT_ROLE_LABEL[role]}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
+        </>
       )}
       <Field label="Package" error={errors.package}>
         <Select value={packageId} onChange={(e) => setPackageId(e.target.value)}>
@@ -299,7 +381,15 @@ export function CreatorActions({
   choices: Choices | null;
 }) {
   const { user, loading } = useAuth();
-  const [booking, setBooking] = useState(false);
+  // Arriving from "Hire for this project" (D-044) opens the form directly.
+  const projectParam = useSearchParams().get("project");
+  const fromProject = Boolean(projectParam);
+  const [booking, setBooking] = useState(fromProject);
+  // Logging in from a "Hire for this project" link returns to the same
+  // profile with the project still picked.
+  const loginNext = encodeURIComponent(
+    `/creators/${creator.id}${projectParam ? `?project=${projectParam}` : ""}`,
+  );
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ownProfileId, setOwnProfileId] = useState<number | null>(null);
@@ -317,12 +407,7 @@ export function CreatorActions({
   if (!user) {
     return (
       <div className="space-y-3">
-        <ButtonLink
-          href={`/login?next=/creators/${creator.id}`}
-          size="lg"
-          icon={LogIn}
-          className="w-full"
-        >
+        <ButtonLink href={`/login?next=${loginNext}`} size="lg" icon={LogIn} className="w-full">
           Log in to book or message
         </ButtonLink>
         <p className="type-body-sm text-center text-muted">

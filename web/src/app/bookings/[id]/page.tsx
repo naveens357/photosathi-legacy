@@ -5,9 +5,10 @@
  * the review form after completion (D-009).
  *
  * Every status is explained in words, so neither side has to guess whether
- * a booking is final (playbook §8).
+ * a booking is final (playbook §8). A booking made for a project links back
+ * to it, with the person's role there (D-044).
  */
-import { ArrowLeft, ExternalLink, MessageSquare, SearchX, Star } from "lucide-react";
+import { ArrowLeft, ExternalLink, FolderKanban, MessageSquare, SearchX, Star } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -31,7 +32,7 @@ import {
   Textarea,
 } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
-import { formatDate, formatNPR } from "@/lib/format";
+import { formatDate, formatNPR, PROJECT_ROLE_LABEL } from "@/lib/format";
 import type { Booking, BookingAction, Conversation } from "@/lib/types";
 
 import { CrewPanel } from "./CrewPanel";
@@ -426,6 +427,19 @@ function BookingDetail() {
           {booking.my_role === "creator"
             ? `Freelance job: ${booking.client_name} hired you as crew.`
             : `Freelance booking${booking.for_booking_label ? ` for your client job (${booking.for_booking_label})` : ""}.`}
+        </p>
+      )}
+      {booking.project && (
+        <p className="type-body mt-2 flex flex-wrap items-center gap-x-1.5 text-muted">
+          <FolderKanban className="h-4 w-4 shrink-0" aria-hidden />
+          Part of project:
+          <Link
+            href={`/projects/${booking.project}`}
+            className="font-semibold break-words text-brand-text hover:underline"
+          >
+            {booking.project_title}
+          </Link>
+          {booking.project_role && <span>· {PROJECT_ROLE_LABEL[booking.project_role]}</span>}
         </p>
       )}
 

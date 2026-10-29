@@ -9,6 +9,10 @@
  * lib/helper.ts) and, for signed-in people, their conversations. Chats use
  * the same REST + WebSocket API as the Messages page (D-019), so both stay
  * in step. Other components open a chat with `openChat(conversationId)`.
+ *
+ * Project group chats (D-044) are listed too, after the Helper. They open
+ * on the project's own page, where the brief and team sit next to the
+ * chat, rather than inside this small window.
  */
 import {
   ArrowLeft,
@@ -17,6 +21,7 @@ import {
   MessageCircle,
   Send,
   Sparkles,
+  Users,
   Wifi,
   WifiOff,
   X,
@@ -32,7 +37,7 @@ import { useChatSocket } from "@/lib/chat";
 import { useCompare } from "@/lib/compare";
 import { formatTime } from "@/lib/format";
 import { GREETING, type HelperLink, helperReply, STARTERS } from "@/lib/helper";
-import type { Conversation, Message, User } from "@/lib/types";
+import type { Conversation, Message, Project, User } from "@/lib/types";
 
 const OPEN_EVENT = "photosathi-open-chat";
 const POLL_MS = 30_000;
@@ -175,6 +180,18 @@ function PanelHeader({
         <span className="sr-only">Close chat</span>
       </button>
     </header>
+  );
+}
+
+/** A round group badge for a project chat, sized like a person's picture. */
+function GroupAvatar() {
+  return (
+    <span
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand-text"
+      aria-hidden
+    >
+      <Users className="h-5 w-5" />
+    </span>
   );
 }
 
@@ -392,6 +409,7 @@ export function ChatDock() {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>({ kind: "list" });
   const [conversations, setConversations] = useState<Conversation[] | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [helperMessages, setHelperMessages] = useState<HelperMessage[]>([
     { id: 0, from: "helper", ...GREETING },
   ]);
@@ -401,12 +419,17 @@ export function ChatDock() {
     api<Conversation[]>("/api/v1/conversations/")
       .then(setConversations)
       .catch(() => {});
+    // Group chats the person can use: owners and hired members (D-044).
+    api<Project[]>("/api/v1/projects/")
+      .then((all) => setProjects(all.filter((p) => p.my_role !== "invited")))
+      .catch(() => {});
   }, [user]);
 
   // Keep the unread badge current without a socket per conversation.
   useEffect(() => {
     if (!user) {
       setConversations(null);
+      setProjects([]);
       return;
     }
     loadConversations();
@@ -437,7 +460,9 @@ export function ChatDock() {
   // The Messages page already is a full chat screen.
   if (pathname.startsWith("/messages")) return null;
 
-  const unread = conversations?.reduce((sum, c) => sum + c.unread_count, 0) ?? 0;
+  const unread =
+    (conversations?.reduce((sum, c) => sum + c.unread_count, 0) ?? 0) +
+    projects.reduce((sum, p) => sum + p.unread_count, 0);
   const raised = picks.length > 0 && !pathname.startsWith("/compare");
   const active = view.kind === "chat" ? conversations?.find((c) => c.id === view.id) : undefined;
   const close = () => setOpen(false);
@@ -527,6 +552,41 @@ export function ChatDock() {
                     </span>
                   </button>
                 </li>
+                {projects.map((project) => (
+                  <li key={`project-${project.id}`}>
+                    <Link
+                      href={`/projects/${project.id}`}
+                      onClick={close}
+                      className="flex w-full items-center gap-3 rounded-md p-2.5 text-left hover:bg-sunken"
+                    >
+                      <GroupAvatar />
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className={`type-body block truncate ${
+                            project.unread_count > 0 ? "font-bold" : "font-semibold"
+                          }`}
+                        >
+                          {project.title}
+                        </span>
+                        <span
+                          className={`type-body-sm block truncate ${
+                            project.unread_count > 0 ? "font-semibold text-ink" : "text-muted"
+                          }`}
+                        >
+                          {project.last_message
+                            ? `${project.last_message.sender === user?.id ? "You" : project.last_message.sender_name.split(" ")[0]}: ${project.last_message.body}`
+                            : "Group chat · no messages yet"}
+                        </span>
+                      </span>
+                      {project.unread_count > 0 && (
+                        <span className="h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden />
+                      )}
+                      {project.unread_count > 0 && (
+                        <span className="sr-only">{project.unread_count} unread</span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
                 {!user && (
                   <li className="m-2 rounded-md bg-sunken p-4">
                     <p className="type-body-sm">

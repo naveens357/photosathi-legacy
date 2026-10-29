@@ -9,7 +9,9 @@
  * exists.
  *
  * The answers describe rules that the Django API enforces (D-001); the
- * helper never decides anything itself.
+ * helper never decides anything itself. It also knows about content
+ * creators, influencers and editors (D-043) and projects with a group
+ * chat (D-044).
  */
 import { api } from "./api";
 import { formatNPR } from "./format";
@@ -31,6 +33,7 @@ export const STARTERS = [
   "How does booking work?",
   "How do payments work?",
   "How do I compare creators?",
+  "Find an influencer for my café",
   "I'm a photographer. How do I join?",
 ];
 
@@ -66,6 +69,29 @@ const TOPICS: Topic[] = [
   {
     words: /\b(hi|hello|hey|namaste|namaskar)\b/,
     reply: GREETING,
+  },
+  // Content creators, editors and projects (D-043, D-044) come before
+  // the booking and studio topics, whose words ("hire", "team") they share.
+  {
+    words: /\b(influencer|content creator|reels?|social media|tiktok|instagram)/,
+    reply: {
+      text: "Content creators and influencers shoot and post content for your business, such as reels and social media posts. Their profiles show their Instagram, TikTok or YouTube pages and a follower count the creator typed in themselves (self-reported, not checked by PhotoSathi).",
+      links: [{ label: "Find content creators", href: "/creators?service=content" }],
+    },
+  },
+  {
+    words: /\b(editor|editing|retouch|colou?r grad)/,
+    reply: {
+      text: "Editors retouch photos and cut videos. You can book one on their own or hire one into a project next to your photographer.",
+      links: [{ label: "Find editors", href: "/creators?service=editing" }],
+    },
+  },
+  {
+    words: /\b(projects?|group chat|team chat|hire (a|my|the) team)\b/,
+    reply: {
+      text: "A project is one brief that several people are hired into, for example a photographer, a content creator and an editor for a product launch. Clients and studios start a project, then send each person a normal booking request linked to it. Everyone hired joins the project's group chat once their booking is confirmed.",
+      links: [{ label: "My projects", href: "/projects" }],
+    },
   },
   {
     words: /\bcompar/,
@@ -204,15 +230,26 @@ async function readSearch(text: string) {
   const budget = readBudget(text);
   const wantsStudio = /\bstudios?\b/.test(text);
   const wantsVideo = /\b(video|videographer|cinematographer|film)\b/.test(text);
+  // Services added in D-043: content creators / influencers and editors.
+  const wantsContent = /\b(influencers?|content creators?)\b/.test(text);
+  const wantsEditing = /\b(editors?|editing)\b/.test(text);
   const looking =
     /\b(find|need|looking|want|search|show|recommend|suggest|photographer|cinematographer|videographer)\b/.test(
       text,
     );
   if (!looking && !category && !district && budget === null) return null;
-  if (!category && !district && budget === null && !wantsStudio && !wantsVideo) {
+  if (
+    !category &&
+    !district &&
+    budget === null &&
+    !wantsStudio &&
+    !wantsVideo &&
+    !wantsContent &&
+    !wantsEditing
+  ) {
     return /\b(find|search|show|recommend|suggest)\b/.test(text) ? {} : null;
   }
-  return { category, district, budget, wantsStudio, wantsVideo };
+  return { category, district, budget, wantsStudio, wantsVideo, wantsContent, wantsEditing };
 }
 
 /** Search creators and describe the best matches. */
@@ -226,14 +263,24 @@ async function searchReply(
     params.set("max_price", String(filters.budget));
   }
   if (filters.wantsStudio) params.set("kind", "studio");
-  if (filters.wantsVideo) params.set("service", "video");
+  // One service filter at a time; the most specific word wins.
+  if (filters.wantsContent) params.set("service", "content");
+  else if (filters.wantsEditing) params.set("service", "editing");
+  else if (filters.wantsVideo) params.set("service", "video");
   const searchHref = `/creators?${params.toString()}`;
 
   const what = (count: number) =>
     [
       filters.category?.name.toLowerCase(),
-      (filters.wantsStudio ? "studio" : filters.wantsVideo ? "video creator" : "creator") +
-        (count === 1 ? "" : "s"),
+      (filters.wantsStudio
+        ? "studio"
+        : filters.wantsContent
+          ? "content creator"
+          : filters.wantsEditing
+            ? "editor"
+            : filters.wantsVideo
+              ? "video creator"
+              : "creator") + (count === 1 ? "" : "s"),
     ]
       .filter(Boolean)
       .join(" ");
@@ -286,7 +333,7 @@ export async function helperReply(message: string): Promise<HelperReply> {
   if (topic) return topic.reply;
 
   return {
-    text: 'Sorry, I didn\'t catch that. I can find creators (for example "wedding photographer in Kathmandu under 80000") or explain booking, payments, reviews, studios and comparing.',
+    text: 'Sorry, I didn\'t catch that. I can find creators (for example "wedding photographer in Kathmandu under 80000") or explain booking, payments, reviews, studios, projects and comparing.',
     links: [
       { label: "Find creators", href: "/creators" },
       { label: "How it works", href: "/#how-it-works" },

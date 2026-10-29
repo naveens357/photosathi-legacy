@@ -1,7 +1,7 @@
 "use client";
 /**
- * Live chat over a WebSocket (D-019), shared by the Messages page and the
- * floating chat dock (D-036).
+ * Live chat over a WebSocket (D-019), shared by the Messages page, the
+ * floating chat dock (D-036) and project group chats (D-044).
  *
  * History loads over REST; new messages arrive over the socket. If the
  * socket is down, callers fall back to REST so no message is lost.
@@ -9,22 +9,29 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { API_URL, ensureFreshSession } from "./api";
-import type { Message } from "./types";
+import type { Message, ProjectMessage } from "./types";
 
 export type SocketState = "connecting" | "live" | "offline";
 
-/** Open a socket to one conversation and keep it open; returns state + send(). */
-export function useChatSocket(
-  conversationId: number | null,
-  onMessage: (message: Message) => void,
-) {
+/**
+ * Open a socket at `path` (e.g. `/ws/chat/4/`) and keep it open,
+ * reconnecting after a drop. Every `{"type": "message"}` frame is passed
+ * to `onMessage`. A null path means "no socket" (nothing selected yet).
+ *
+ * One generic hook, so one-to-one chats and group chats share the same
+ * sign-in refresh and reconnect logic instead of two copies drifting apart.
+ *
+ * @returns the socket state and `send(body)`, which is false when the
+ *   socket isn't open (the caller then saves over REST).
+ */
+export function useLiveSocket<T>(path: string | null, onMessage: (message: T) => void) {
   const [state, setState] = useState<SocketState>("offline");
   const socketRef = useRef<WebSocket | null>(null);
   const onMessageRef = useRef(onMessage);
   onMessageRef.current = onMessage;
 
   useEffect(() => {
-    if (!conversationId) return;
+    if (!path) return;
     let stopped = false;
     let retry: ReturnType<typeof setTimeout>;
 
@@ -36,13 +43,12 @@ export function useChatSocket(
       if (stopped || !signedIn) return;
       // Same-origin in production (empty API_URL): use the page's own host.
       const base = API_URL || window.location.origin;
-      const url = `${base.replace(/^http/, "ws")}/ws/chat/${conversationId}/`;
-      const socket = new WebSocket(url);
+      const socket = new WebSocket(`${base.replace(/^http/, "ws")}${path}`);
       socketRef.current = socket;
       socket.onopen = () => setState("live");
       socket.onmessage = (event) => {
         const data = JSON.parse(event.data);
-        if (data.type === "message") onMessageRef.current(data.message as Message);
+        if (data.type === "message") onMessageRef.current(data.message as T);
       };
       socket.onclose = () => {
         setState("offline");
@@ -55,7 +61,7 @@ export function useChatSocket(
       clearTimeout(retry);
       socketRef.current?.close();
     };
-  }, [conversationId]);
+  }, [path]);
 
   const send = useCallback((body: string) => {
     const socket = socketRef.current;
@@ -67,4 +73,23 @@ export function useChatSocket(
   }, []);
 
   return { state, send };
+}
+
+/** Open a socket to one conversation and keep it open; returns state + send(). */
+export function useChatSocket(
+  conversationId: number | null,
+  onMessage: (message: Message) => void,
+) {
+  return useLiveSocket<Message>(conversationId ? `/ws/chat/${conversationId}/` : null, onMessage);
+}
+
+/**
+ * Open a socket to one project's group chat (D-044). Pass null for people
+ * who may not join it yet (invitees), so no doomed socket is opened.
+ */
+export function useProjectSocket(
+  projectId: number | null,
+  onMessage: (message: ProjectMessage) => void,
+) {
+  return useLiveSocket<ProjectMessage>(projectId ? `/ws/projects/${projectId}/` : null, onMessage);
 }
