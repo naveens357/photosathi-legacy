@@ -425,7 +425,18 @@ docker compose exec backend python manage.py migrate
 
 ---
 
-### 9.7 Working on a task (branches, D-046)
+### 9.7 Demo photos (D-048)
+
+Put gallery folders in `photos/` at the project root (git-ignored; see `photos/README.txt` there for the layout). Docker mounts it into the backend at `/demo-photos`. Then:
+
+```bash
+docker compose up -d backend          # picks up the mount
+docker compose exec backend python manage.py seed_demo --real-photos
+```
+
+This swaps the demo creators' drawn photos for real ones and adds Vibeshots Nepal's films, without touching any other data. Which folder goes to which creator is the `REAL_GALLERIES` table in `seed_demo.py`.
+
+### 9.8 Working on a task (branches, D-046)
 
 ```bash
 git switch main && git pull
