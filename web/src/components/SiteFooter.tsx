@@ -93,7 +93,9 @@ export async function SiteFooter() {
           ))}
         </Container>
         <div className="border-t border-on-deep/15">
-          <Container className="type-body-sm flex flex-wrap items-center justify-between gap-3 py-5 text-on-deep-muted">
+          {/* Extra room at the end so the floating chat button (D-036) never
+              covers these links. */}
+          <Container className="type-body-sm flex flex-wrap items-center justify-between gap-3 pt-5 pb-24 text-on-deep-muted sm:pr-24 sm:pb-5 lg:pr-28">
             <span>© 2026 PhotoSathi · Final Year Project prototype</span>
             <nav aria-label="More" className="flex flex-wrap gap-x-5 gap-y-1">
               {COLUMNS[2].links.map(([label, href]) => (

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { openChat } from "@/components/ChatDock";
 import { Dialog } from "@/components/Dialog";
 import {
   Alert,
@@ -298,7 +299,6 @@ export function CreatorActions({
   choices: Choices | null;
 }) {
   const { user, loading } = useAuth();
-  const router = useRouter();
   const [booking, setBooking] = useState(false);
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -335,7 +335,7 @@ export function CreatorActions({
     );
   }
 
-  async function openChat() {
+  async function startChat() {
     setOpening(true);
     setError(null);
     try {
@@ -343,7 +343,10 @@ export function CreatorActions({
         method: "POST",
         body: { creator: creator.id },
       });
-      router.push(`/messages?c=${conversation.id}`);
+      // Open the conversation in the floating chat box (D-036), so the
+      // client stays on the profile while they talk.
+      openChat(conversation.id);
+      setOpening(false);
     } catch (err) {
       setError(fieldErrors(err).form ?? "We couldn't open the chat. Please try again.");
       setOpening(false);
@@ -369,7 +372,7 @@ export function CreatorActions({
             icon={MessageSquare}
             className="w-full"
             loading={opening}
-            onClick={openChat}
+            onClick={startChat}
           >
             Message {firstName}
           </Button>
