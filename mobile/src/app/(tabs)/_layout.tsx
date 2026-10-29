@@ -1,12 +1,17 @@
 /**
  * Bottom tabs: Discover, Bookings, Messages, Insights and Account. Every
  * tab has an icon and a text label (playbook §7: no icon-only navigation).
+ * The top bar always shows how to get into an account: "Log in" and
+ * "Sign up" when signed out, the person's picture when signed in.
  */
 import { Feather } from "@expo/vector-icons";
-import { Tabs } from "expo-router";
+import { router, Tabs } from "expo-router";
+import { Pressable, Text, View } from "react-native";
 
+import { Avatar } from "@/components/Avatar";
 import type { IconName } from "@/components/ui";
-import { fonts, usePalette } from "@/lib/theme";
+import { useAuth } from "@/lib/auth";
+import { fonts, radius, usePalette } from "@/lib/theme";
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: "index", title: "Discover", icon: "search" },
@@ -15,6 +20,49 @@ const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: "insights", title: "Insights", icon: "bar-chart-2" },
   { name: "account", title: "Account", icon: "user" },
 ];
+
+/** Top-right of every tab: sign-in buttons, or your picture. */
+function HeaderAccount() {
+  const c = usePalette();
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (user) {
+    return (
+      <Pressable
+        onPress={() => router.push("/account")}
+        accessibilityRole="button"
+        accessibilityLabel="Your account"
+        style={{ marginRight: 16 }}
+      >
+        <Avatar name={user.first_name || user.email} src={user.avatar} size={34} />
+      </Pressable>
+    );
+  }
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginRight: 12 }}>
+      <Pressable
+        onPress={() => router.push("/sign-in")}
+        accessibilityRole="button"
+        style={{ paddingHorizontal: 10, height: 36, justifyContent: "center" }}
+      >
+        <Text style={{ fontFamily: fonts.bold, fontSize: 15, color: c.ink }}>Log in</Text>
+      </Pressable>
+      <Pressable
+        onPress={() => router.push("/register")}
+        accessibilityRole="button"
+        style={{
+          paddingHorizontal: 14,
+          height: 36,
+          justifyContent: "center",
+          borderRadius: radius.md,
+          backgroundColor: c.brand,
+        }}
+      >
+        <Text style={{ fontFamily: fonts.bold, fontSize: 15, color: c.onBrand }}>Sign up</Text>
+      </Pressable>
+    </View>
+  );
+}
 
 export default function TabLayout() {
   const c = usePalette();
@@ -28,6 +76,7 @@ export default function TabLayout() {
         headerTintColor: c.ink,
         headerTitleStyle: { fontFamily: fonts.semibold },
         tabBarLabelStyle: { fontFamily: fonts.medium },
+        headerRight: () => <HeaderAccount />,
       }}
     >
       {TABS.map((tab) => (
