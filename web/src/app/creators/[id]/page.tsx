@@ -24,6 +24,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
+import { Avatar } from "@/components/Avatar";
 import { CompareToggle } from "@/components/Compare";
 import { FavouriteToggle } from "@/components/FavouriteToggle";
 import { Badge, Card, Container, Price, Rating, Stars, VerifiedBadge } from "@/components/ui";
@@ -87,6 +88,7 @@ export default async function CreatorPage({ params }: Props) {
     <Container className="py-8">
       <header className="flex flex-col gap-4 border-b border-line pb-8">
         <div className="flex flex-wrap items-center gap-3">
+          <Avatar name={creator.display_name} src={creator.avatar} size="lg" />
           <h1 className="type-h1 min-w-0 break-words">{creator.display_name}</h1>
           {creator.kind === "studio" && (
             <Badge tone="brand" icon={Building2}>

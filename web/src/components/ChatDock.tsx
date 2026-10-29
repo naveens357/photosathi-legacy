@@ -25,11 +25,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
+import { Avatar } from "@/components/Avatar";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useChatSocket } from "@/lib/chat";
 import { useCompare } from "@/lib/compare";
-import { formatTime, initials } from "@/lib/format";
+import { formatTime } from "@/lib/format";
 import { GREETING, type HelperLink, helperReply, STARTERS } from "@/lib/helper";
 import type { Conversation, Message, User } from "@/lib/types";
 
@@ -52,15 +53,14 @@ interface HelperMessage {
 
 /* ---------- Shared pieces ---------- */
 
-function Avatar({ name, bot = false }: { name: string; bot?: boolean }) {
+/** The Helper's round bot badge, sized like a person's picture. */
+function BotAvatar() {
   return (
     <span
-      className={`type-body-sm grid h-10 w-10 shrink-0 place-items-center rounded-full font-semibold ${
-        bot ? "bg-brand text-on-brand" : "bg-sunken text-ink"
-      }`}
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand text-on-brand"
       aria-hidden
     >
-      {bot ? <Bot className="h-5 w-5" /> : initials(name)}
+      <Bot className="h-5 w-5" />
     </span>
   );
 }
@@ -211,7 +211,7 @@ function HelperChat({
       <PanelHeader
         title="PhotoSathi Helper"
         subtitle="Automatic answers · not a person"
-        avatar={<Avatar name="Helper" bot />}
+        avatar={<BotAvatar />}
         onBack={onBack}
         onClose={onClose}
       />
@@ -323,7 +323,7 @@ function PersonChat({
     <>
       <PanelHeader
         title={name}
-        avatar={<Avatar name={name} />}
+        avatar={<Avatar name={name} src={conversation.other_party.avatar} />}
         subtitle={
           <span className="inline-flex items-center gap-1">
             {state === "live" ? (
@@ -515,7 +515,7 @@ export function ChatDock() {
                     onClick={() => setView({ kind: "helper" })}
                     className="flex w-full items-center gap-3 rounded-md p-2.5 text-left hover:bg-sunken"
                   >
-                    <Avatar name="Helper" bot />
+                    <BotAvatar />
                     <span className="min-w-0 flex-1">
                       <span className="type-body flex items-center gap-1.5 font-semibold">
                         PhotoSathi Helper
@@ -556,7 +556,10 @@ export function ChatDock() {
                       onClick={() => setView({ kind: "chat", id: conversation.id })}
                       className="flex w-full items-center gap-3 rounded-md p-2.5 text-left hover:bg-sunken"
                     >
-                      <Avatar name={conversation.other_party.name} />
+                      <Avatar
+                        name={conversation.other_party.name}
+                        src={conversation.other_party.avatar}
+                      />
                       <span className="min-w-0 flex-1">
                         <span
                           className={`type-body block truncate ${

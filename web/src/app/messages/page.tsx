@@ -10,11 +10,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
+import { Avatar } from "@/components/Avatar";
 import { RequireUser } from "@/components/RequireUser";
 import { Button, Container, ErrorText, Input, Loading } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useChatSocket } from "@/lib/chat";
-import { formatDate, formatTime, initials } from "@/lib/format";
+import { formatDate, formatTime } from "@/lib/format";
 import type { Conversation, Message, User } from "@/lib/types";
 
 function Inbox({ user }: { user: User }) {
@@ -113,9 +114,10 @@ function Inbox({ user }: { user: User }) {
                   conversation.id === selected ? "bg-brand-soft" : "hover:bg-sunken"
                 }`}
               >
-                <span className="type-body-sm grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sunken font-semibold">
-                  {initials(conversation.other_party.name)}
-                </span>
+                <Avatar
+                  name={conversation.other_party.name}
+                  src={conversation.other_party.avatar}
+                />
                 <span className="min-w-0 flex-1">
                   <span className="flex justify-between gap-2">
                     <span className="type-body truncate font-semibold">

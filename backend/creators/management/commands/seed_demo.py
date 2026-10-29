@@ -20,12 +20,16 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from accounts.models import User
 from bookings.models import Booking, Deliverable, Payment
 from chat.models import Conversation, Message
-from creators.media import compress_portfolio_image, video_embed_url
+from creators.media import (
+    compress_avatar,
+    compress_portfolio_image,
+    video_embed_url,
+)
 from creators.models import (
     Album,
     Category,
@@ -296,6 +300,50 @@ def draw_scene(seed: int, palette: list[tuple], portrait: bool) -> SimpleUploade
     return SimpleUploadedFile(f"demo-{seed}.jpg", buffer.getvalue(), "image/jpeg")
 
 
+# Colours for demo pictures: deep, calm tones that read well behind white
+# letters (all at least 4.5:1 against white).
+AVATAR_COLOURS = ["#004fcb", "#0d2150", "#1d6b3a", "#8a3b12", "#5b2a86", "#0b4a8f"]
+
+
+def draw_avatar(text: str, colour: str) -> SimpleUploadedFile:
+    """
+    A plain demo picture: initials on a coloured square (D-041).
+
+    Real people upload a photo or logo; these only stand in for them so
+    the demo shows how pictures look on cards, profiles and chats.
+    """
+    image = Image.new("RGB", (400, 400), colour)
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.load_default(size=150)
+    draw.text((200, 200), text, fill="white", font=font, anchor="mm")
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    return SimpleUploadedFile("demo-avatar.png", buffer.getvalue(), "image/png")
+
+
+def add_demo_avatars() -> int:
+    """
+    Give demo accounts without a picture a generated one.
+
+    Two clients are left without, so the initials fallback shows too.
+
+    Returns:
+        How many pictures were added.
+    """
+    added = 0
+    accounts = User.objects.filter(email__endswith=f"@{DEMO_DOMAIN}", avatar="")
+    for index, user in enumerate(accounts.order_by("pk")):
+        if user.is_client and user.email.split("@")[0] in ("bikash", "anjali"):
+            continue
+        profile = getattr(user, "creator_profile", None)
+        name = profile.display_name if profile else user.get_full_name() or user.email
+        letters = "".join(word[0] for word in name.split()[:2]).upper() or "P"
+        picture = compress_avatar(draw_avatar(letters, AVATAR_COLOURS[index % 6]))
+        user.avatar.save(picture.name, picture, save=True)
+        added += 1
+    return added
+
+
 class Command(BaseCommand):
     """Seeds demo accounts and content; see the module docstring."""
 
@@ -306,10 +354,19 @@ class Command(BaseCommand):
         parser.add_argument(
             "--reset", action="store_true", help="Delete existing demo data first."
         )
+        parser.add_argument(
+            "--avatars",
+            action="store_true",
+            help="Only add pictures to existing demo accounts that have none.",
+        )
 
     def handle(self, *args, **options):
         """Create everything in one transaction, so a failure leaves no half data."""
         demo_users = User.objects.filter(email__endswith=f"@{DEMO_DOMAIN}")
+        if options["avatars"]:
+            # Leaves all other demo data alone (D-041).
+            self.stdout.write(f"Added {add_demo_avatars()} demo pictures.")
+            return
         if options["reset"]:
             self._reset(demo_users)
         elif demo_users.exists():
@@ -317,6 +374,7 @@ class Command(BaseCommand):
             return
         with transaction.atomic():
             self._seed()
+            add_demo_avatars()
         self.stdout.write(
             self.style.SUCCESS(
                 f"Demo data created. Log in with any @{DEMO_DOMAIN} account "

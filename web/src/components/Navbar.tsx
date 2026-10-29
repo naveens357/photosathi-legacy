@@ -19,7 +19,6 @@ import {
   MessageSquare,
   Search,
   Shield,
-  SquareUserRound,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -30,6 +29,7 @@ import { api, API_URL } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { Category } from "@/lib/types";
 
+import { Avatar } from "./Avatar";
 import { ThemeToggle } from "./ThemeToggle";
 import { ButtonLink, Container } from "./ui";
 
@@ -180,13 +180,16 @@ export function Navbar() {
 
   const account = user ? (
     <div className="flex items-center gap-2">
-      <span className="type-body-sm flex items-center gap-1.5 text-muted">
-        <SquareUserRound className="h-4 w-4" aria-hidden />
+      <Link
+        href="/account"
+        className="type-body-sm flex items-center gap-2 rounded-md py-1 pr-2 pl-1 text-muted hover:bg-sunken hover:text-ink"
+      >
+        <Avatar name={user.first_name || user.email} src={user.avatar} size="sm" />
         <span className="max-w-32 truncate">{user.first_name || user.email}</span>
         <span className="rounded-full bg-sunken px-2 capitalize">
           {user.creator_kind === "studio" ? "studio" : user.role}
         </span>
-      </span>
+      </Link>
       <button
         onClick={signOut}
         className="type-body-sm flex h-10 items-center gap-1.5 rounded-md px-3 font-semibold hover:bg-sunken"

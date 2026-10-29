@@ -20,6 +20,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Avatar } from "@/components/Avatar";
 import {
   Badge,
   ButtonLink,
@@ -248,7 +249,10 @@ export default async function ComparePage({ searchParams }: Props) {
                         </div>
                       )}
                     </div>
-                    <p className="type-h4 mt-3 break-words">{c.display_name}</p>
+                    <div className="mt-3 flex items-center gap-2">
+                      <Avatar name={c.display_name} src={c.avatar} size="sm" />
+                      <p className="type-h4 min-w-0 break-words">{c.display_name}</p>
+                    </div>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <ButtonLink href={`/creators/${c.id}`} size="sm">
                         View and book

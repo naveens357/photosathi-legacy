@@ -6,11 +6,13 @@
 import { ExternalLink, WifiOff } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { AvatarEditor } from "@/components/AvatarEditor";
 import { RequireUser } from "@/components/RequireUser";
 import {
   Alert,
   Button,
   ButtonLink,
+  Card,
   Container,
   EmptyState,
   Loading,
@@ -118,6 +120,11 @@ function Studio() {
         ))}
       </div>
       <div role="tabpanel">
+        {tab === "Profile" && (
+          <Card className="mb-6">
+            <AvatarEditor />
+          </Card>
+        )}
         {tab === "Profile" && (
           <ProfileEditor
             profile={profile}

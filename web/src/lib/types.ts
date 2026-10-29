@@ -15,6 +15,8 @@ export interface User {
   role: Role;
   /** "individual" or "studio" for creators (D-025); null otherwise. */
   creator_kind: CreatorKind | null;
+  /** Profile picture or studio logo path (D-041); null if none. */
+  avatar: string | null;
   date_joined: string;
 }
 
@@ -94,6 +96,8 @@ export interface CreatorProfile {
   average_rating: number | null;
   review_count: number;
   cover_thumbnail: string | null;
+  /** The creator's photo or studio logo (D-041). */
+  avatar: string | null;
   updated_at: string;
 }
 
@@ -256,6 +260,7 @@ export interface Conversation {
     name: string;
     role: Role;
     creator_profile_id: number | null;
+    avatar: string | null;
   };
   last_message: Message | null;
   unread_count: number;

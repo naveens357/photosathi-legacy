@@ -11,6 +11,7 @@ import Link from "next/link";
 import { mediaUrl } from "@/lib/api";
 import type { CreatorProfile } from "@/lib/types";
 
+import { Avatar } from "./Avatar";
 import { CompareToggle } from "./Compare";
 import { FavouriteToggle } from "./FavouriteToggle";
 import { Price, Rating, VerifiedBadge } from "./ui";
@@ -29,7 +30,7 @@ export function CreatorCard({ creator }: { creator: CreatorProfile }) {
         href={`/creators/${creator.id}`}
         className="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-shadow duration-150 hover:shadow-md"
       >
-        <div className="aspect-[4/3] overflow-hidden bg-sunken">
+        <div className="relative aspect-[4/3] overflow-hidden bg-sunken">
           {cover ? (
             <img
               src={cover}
@@ -44,6 +45,13 @@ export function CreatorCard({ creator }: { creator: CreatorProfile }) {
               <ImageOff className="h-6 w-6" aria-hidden />
               No portfolio photos yet
             </div>
+          )}
+          {creator.avatar && (
+            <Avatar
+              name={creator.display_name}
+              src={creator.avatar}
+              className="absolute bottom-3 left-3 ring-2 ring-surface"
+            />
           )}
         </div>
         <div className="flex flex-1 flex-col gap-2 p-4">
