@@ -25,6 +25,7 @@ import { notFound } from "next/navigation";
 
 import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
 import { CompareToggle } from "@/components/Compare";
+import { FavouriteToggle } from "@/components/FavouriteToggle";
 import { Badge, Card, Container, Price, Rating, Stars, VerifiedBadge } from "@/components/ui";
 import { mediaUrl } from "@/lib/api";
 import { formatDate, initials, TEAM_ROLE_LABEL } from "@/lib/format";
@@ -165,6 +166,12 @@ export default async function CreatorPage({ params }: Props) {
               <Price amount={creator.starting_price_npr} size="lg" />
             </div>
             <CreatorActions creator={creator} choices={choices} />
+            <div className="grid grid-cols-2 gap-2">
+              <FavouriteToggle
+                creatorId={creator.id}
+                name={creator.display_name}
+                variant="inline"
+              />
               <CompareToggle
                 variant="inline"
                 pick={{
@@ -173,6 +180,7 @@ export default async function CreatorPage({ params }: Props) {
                   cover: mediaUrl(creator.cover_thumbnail),
                 }}
               />
+            </div>
           </Card>
         </aside>
 

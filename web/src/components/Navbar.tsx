@@ -13,6 +13,7 @@ import {
   Calendar,
   Camera,
   ChartColumn,
+  Heart,
   LogOut,
   Menu,
   MessageSquare,
@@ -162,6 +163,7 @@ export function Navbar() {
   if (user) {
     items.push({ href: "/bookings", label: "Bookings", icon: Calendar });
     items.push({ href: "/messages", label: "Messages", icon: MessageSquare });
+    items.push({ href: "/saved", label: "Saved", icon: Heart });
     items.push({ href: "/insights", label: "Insights", icon: ChartColumn });
   }
   if (user?.role === "creator") {

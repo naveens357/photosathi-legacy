@@ -2,7 +2,8 @@
  * Search-result card for one creator (playbook §6 "card anatomy"):
  * stable 4:3 photo, name, specialty and service area, rating with its
  * count, and a price with its basis. The whole card links to the profile;
- * the Compare button sits on the photo, outside the link (D-035).
+ * the Compare and save (heart) buttons sit on the photo, outside the link
+ * (D-035, D-038).
  */
 import { ImageOff, MapPin } from "lucide-react";
 import Link from "next/link";
@@ -11,6 +12,7 @@ import { mediaUrl } from "@/lib/api";
 import type { CreatorProfile } from "@/lib/types";
 
 import { CompareToggle } from "./Compare";
+import { FavouriteToggle } from "./FavouriteToggle";
 import { Price, Rating, VerifiedBadge } from "./ui";
 
 export function CreatorCard({ creator }: { creator: CreatorProfile }) {
@@ -71,6 +73,9 @@ export function CreatorCard({ creator }: { creator: CreatorProfile }) {
       </Link>
       <div className="absolute left-3 top-3">
         <CompareToggle pick={{ id: creator.id, name: creator.display_name, cover }} />
+      </div>
+      <div className="absolute right-3 top-3">
+        <FavouriteToggle creatorId={creator.id} name={creator.display_name} />
       </div>
     </div>
   );
