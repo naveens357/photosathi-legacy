@@ -19,6 +19,7 @@ class UserSerializer(serializers.ModelSerializer):
     """
 
     creator_kind = serializers.SerializerMethodField()
+    avatar = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -29,9 +30,14 @@ class UserSerializer(serializers.ModelSerializer):
             "last_name",
             "role",
             "creator_kind",
+            "avatar",
             "date_joined",
         ]
         read_only_fields = ["id", "email", "role", "date_joined"]
+
+    def get_avatar(self, user: User) -> str | None:
+        """Picture path (front ends add the host), or None (D-041)."""
+        return user.avatar.url if user.avatar else None
 
     def get_creator_kind(self, user: User) -> str | None:
         """

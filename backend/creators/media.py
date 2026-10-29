@@ -128,3 +128,50 @@ def video_embed_url(url: str) -> str:
         # The no-cookie domain avoids tracking visitors until they press play.
         return f"https://www.youtube-nocookie.com/embed/{video_id}"
     raise ValidationError("Paste a YouTube or Vimeo video link.")
+
+
+AVATAR_SIZE = 400  # Square profile pictures and studio logos, in pixels.
+
+
+def compress_avatar(upload) -> ContentFile:
+    """
+    Turn an uploaded profile picture or studio logo into a square WebP
+    (D-041), using the same checks and metadata stripping as portfolio
+    photos (D-006).
+
+    The centre is cropped to a square because avatars are shown in
+    circles; a logo with transparency keeps it.
+
+    Args:
+        upload: an uploaded file, or any file-like object with `size`.
+
+    Returns:
+        A ContentFile with a random `.webp` name, ready to save.
+
+    Raises:
+        ValidationError: over 25 MB, not an image, or not JPEG/PNG/WebP.
+    """
+    if upload.size > MAX_UPLOAD_BYTES:
+        raise ValidationError("Pictures must be 25 MB or smaller.")
+    try:
+        image = Image.open(upload)
+        image_format = image.format
+        image.load()
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError) as error:
+        raise ValidationError("This file is not a readable image.") from error
+    if image_format not in ALLOWED_FORMATS:
+        raise ValidationError("Upload a JPEG, PNG or WebP picture.")
+    image = ImageOps.exif_transpose(image)
+    if image.mode not in ("RGB", "RGBA"):
+        image = image.convert("RGBA" if "transparency" in image.info else "RGB")
+    square = ImageOps.fit(
+        image,
+        (AVATAR_SIZE, AVATAR_SIZE),
+        Image.Resampling.LANCZOS,
+        centering=(0.5, 0.5),
+    )
+    buffer = BytesIO()
+    square.save(buffer, format="WEBP", quality=WEBP_QUALITY, method=6)
+    picture = ContentFile(buffer.getvalue())
+    picture.name = f"{uuid.uuid4().hex}.webp"
+    return picture

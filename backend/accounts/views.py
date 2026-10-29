@@ -8,15 +8,20 @@ SimpleJWT's `token/` and `token/refresh/`, which return tokens as JSON.
 
 from django.conf import settings
 from django.contrib.auth import authenticate
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+
+from creators.media import compress_avatar
 
 from . import google
 from .authentication import (
@@ -220,6 +225,45 @@ class GoogleSignInView(APIView):
                 {"code": "role_required", "email": claims["email"]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        google.copy_google_picture(user, claims.get("picture"))
         return signed_in_response(
             user, status.HTTP_200_OK if existed else status.HTTP_201_CREATED
         )
+
+
+class AvatarView(APIView):
+    """
+    POST   /api/v1/auth/me/avatar/  upload a profile picture or studio logo
+                                    (multipart field `image`, D-041)
+    DELETE /api/v1/auth/me/avatar/  remove it
+
+    Every role can set one. The upload is cropped to a square WebP with
+    location data removed before it is stored.
+    """
+
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request: Request) -> Response:
+        """Replace the picture; returns the updated account."""
+        upload = request.FILES.get("image")
+        if upload is None:
+            raise ValidationError({"image": "Choose a picture to upload."})
+        try:
+            picture = compress_avatar(upload)
+        except DjangoValidationError as error:
+            raise ValidationError({"image": error.messages}) from error
+        user = request.user
+        old = user.avatar.name if user.avatar else None
+        user.avatar.save(picture.name, picture, save=True)
+        if old:
+            # Remove the previous file so replaced pictures don't pile up.
+            user.avatar.storage.delete(old)
+        return Response(UserSerializer(user).data)
+
+    def delete(self, request: Request) -> Response:
+        """Remove the picture and its file."""
+        user = request.user
+        if user.avatar:
+            user.avatar.delete(save=True)
+        return Response(UserSerializer(user).data)

@@ -39,6 +39,10 @@ class User(AbstractUser):
         db_index=True,  # Search lists creators, so filtering by role is common.
     )
 
+    # Profile picture, or a studio's logo (D-041). Always a 400 px square
+    # WebP made by creators.media.compress_avatar, never the raw upload.
+    avatar = models.ImageField(upload_to="avatars/", blank=True)
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: list[str] = []  # createsuperuser asks only for email.
 

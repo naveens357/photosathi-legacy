@@ -9,15 +9,24 @@ expiry with Google's library, then trust the email Google confirmed.
 No Google password ever reaches PhotoSathi.
 """
 
+import logging
+from urllib.parse import urlparse
+from urllib.request import urlopen
+
 from django.conf import settings
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.files.base import ContentFile
 from django.db import transaction
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from rest_framework.exceptions import AuthenticationFailed, ValidationError
 
+from creators.media import compress_avatar
 from creators.models import CreatorProfile
 
 from .models import User
+
+logger = logging.getLogger(__name__)
 
 SIGN_UP_ROLES = ("client", "creator", "studio")
 
@@ -94,3 +103,39 @@ def user_from_google(claims: dict, role: str | None, business_name: str = "") ->
             business_name=business_name.strip()[:120],
         )
     return user
+
+
+# Google serves profile photos only from this domain; nothing else is
+# fetched, so a forged `picture` claim can't make the server call
+# arbitrary addresses (SSRF).
+GOOGLE_PHOTO_HOST = ".googleusercontent.com"
+GOOGLE_PHOTO_MAX_BYTES = 5 * 1024 * 1024
+
+
+def copy_google_picture(user: User, picture_url: str | None) -> None:
+    """
+    Use the Google account's photo as the profile picture (D-041).
+
+    Only when the person has no picture yet, so one they uploaded is never
+    replaced. The photo is downloaded once and stored like an upload
+    (square WebP, metadata removed), so visitors' browsers never load
+    images from Google. Any failure is ignored: sign-in must still work.
+    """
+    if user.avatar or not picture_url:
+        return
+    parts = urlparse(picture_url)
+    host = parts.hostname or ""
+    if parts.scheme != "https" or not host.endswith(GOOGLE_PHOTO_HOST):
+        return
+    try:
+        # Ask for a 400 px version (Google's "=s400" size suffix).
+        url = picture_url.split("=")[0] + "=s400-c"
+        with urlopen(
+            url, timeout=5
+        ) as response:  # noqa: S310 - https Google host checked above
+            data = response.read(GOOGLE_PHOTO_MAX_BYTES + 1)
+        if len(data) > GOOGLE_PHOTO_MAX_BYTES:
+            return
+        user.avatar.save("google.webp", compress_avatar(ContentFile(data)), save=True)
+    except (OSError, DjangoValidationError):
+        logger.warning("Couldn't copy the Google photo for user %s", user.pk)

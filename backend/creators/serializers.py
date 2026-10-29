@@ -228,6 +228,7 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
     average_rating = serializers.SerializerMethodField()
     review_count = serializers.SerializerMethodField()
     cover_thumbnail = serializers.SerializerMethodField()
+    avatar = serializers.SerializerMethodField()
 
     class Meta:
         model = CreatorProfile
@@ -251,10 +252,16 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
             "average_rating",
             "review_count",
             "cover_thumbnail",
+            "avatar",
             "updated_at",
         ]
         # SECURITY: only an admin can verify a creator (README §3, Admin).
         read_only_fields = ["id", "is_verified", "updated_at"]
+
+    def get_avatar(self, profile: CreatorProfile) -> str | None:
+        """The owner's profile picture or studio logo (D-041), if set."""
+        avatar = profile.user.avatar
+        return avatar.url if avatar else None
 
     def get_display_name(self, profile: CreatorProfile) -> str:
         """Studio business name, else full name, else email prefix (D-025)."""

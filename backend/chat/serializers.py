@@ -40,7 +40,7 @@ class ConversationSerializer(serializers.ModelSerializer):
         return self.context["request"].user
 
     def get_other_party(self, conversation: Conversation) -> dict:
-        """Name, user id, role and creator profile id of the other person."""
+        """Name, user id, role, creator profile id and picture of the other person."""
         other = conversation.other_party(self._viewer())
         profile = getattr(other, "creator_profile", None)
         return {
@@ -48,6 +48,7 @@ class ConversationSerializer(serializers.ModelSerializer):
             "name": short_name(other),
             "role": other.role,
             "creator_profile_id": profile.pk if profile else None,
+            "avatar": other.avatar.url if other.avatar else None,
         }
 
     def get_last_message(self, conversation: Conversation) -> dict | None:
