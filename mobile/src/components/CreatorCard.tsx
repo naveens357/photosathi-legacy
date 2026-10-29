@@ -1,6 +1,7 @@
 /**
  * Search-result card (same anatomy as the website, playbook §6): photo,
- * name, studio/services, place, rating with count, starting price.
+ * name, studio/services, place, rating with count, starting price. Save
+ * and Compare sit on the photo (D-035, D-038).
  */
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
@@ -11,6 +12,7 @@ import { mediaUrl } from "@/lib/api";
 import { radius, space, usePalette } from "@/lib/theme";
 import type { CreatorProfile } from "@/lib/types";
 
+import { CompareButton, SaveButton } from "./Shortlist";
 import { Badge, Price, Rating, T } from "./ui";
 
 export function CreatorCard({ creator }: { creator: CreatorProfile }) {
@@ -42,6 +44,12 @@ export function CreatorCard({ creator }: { creator: CreatorProfile }) {
             <Feather name="image" size={28} color={c.muted} />
           </View>
         )}
+        <View style={{ position: "absolute", top: space.sm, left: space.sm }}>
+          <CompareButton pick={{ id: creator.id, name: creator.display_name }} />
+        </View>
+        <View style={{ position: "absolute", top: space.sm, right: space.sm }}>
+          <SaveButton creatorId={creator.id} name={creator.display_name} />
+        </View>
       </View>
       <View style={{ padding: space.lg, gap: 6 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", gap: space.sm }}>

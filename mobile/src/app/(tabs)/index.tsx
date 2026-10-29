@@ -1,13 +1,19 @@
 /**
  * Discover: search and filter creators and studios (README §3, MVP item 5).
- * All filtering is done by the API, exactly as on the website.
+ * All filtering is done by the API, exactly as on the website. Links from
+ * the Helper (D-036) open this tab with filters in the URL; district and
+ * budget filters from there show as a removable note.
  */
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { FlatList, RefreshControl, ScrollView, View } from "react-native";
 
+import { CompareBar } from "@/components/Shortlist";
+
 import { CreatorCard } from "@/components/CreatorCard";
-import { Chips, Empty, ErrorText, Field, Loading, T } from "@/components/ui";
+import { Button, Chips, Empty, ErrorText, Field, Loading, T } from "@/components/ui";
 import { api } from "@/lib/api";
+import { formatNPR } from "@/lib/format";
 import { space, usePalette } from "@/lib/theme";
 import type { Category, CreatorProfile, Paginated } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -28,17 +34,38 @@ const SORTS = [
   { value: "price_low", label: "Lowest price" },
 ];
 
+type LinkParams = Partial<Record<"q" | "category" | "kind" | "service" | "ordering" | "district" | "max_price", string>>;
+
 export default function Discover() {
   const c = usePalette();
-  const [query, setQuery] = useState("");
-  const [submitted, setSubmitted] = useState("");
-  const [category, setCategory] = useState("");
-  const [kind, setKind] = useState("");
-  const [service, setService] = useState("");
-  const [ordering, setOrdering] = useState("");
+  const link = useLocalSearchParams<LinkParams>();
+  const [query, setQuery] = useState(link.q ?? "");
+  const [submitted, setSubmitted] = useState(link.q ?? "");
+  const [category, setCategory] = useState(link.category ?? "");
+  const [kind, setKind] = useState(link.kind ?? "");
+  const [service, setService] = useState(link.service ?? "");
+  const [ordering, setOrdering] = useState(link.ordering ?? "");
+  const [district, setDistrict] = useState(link.district ?? "");
+  const [maxPrice, setMaxPrice] = useState(link.max_price ?? "");
+
+  // A new Helper link replaces the filters (reset during render, as React
+  // recommends for state that follows a prop).
+  const linkKey = JSON.stringify(link);
+  const [seenLink, setSeenLink] = useState(linkKey);
+  if (linkKey !== seenLink) {
+    setSeenLink(linkKey);
+    setQuery(link.q ?? "");
+    setSubmitted(link.q ?? "");
+    setCategory(link.category ?? "");
+    setKind(link.kind ?? "");
+    setService(link.service ?? "");
+    setOrdering(link.ordering ?? "");
+    setDistrict(link.district ?? "");
+    setMaxPrice(link.max_price ?? "");
+  }
   const [categories, setCategories] = useState<Category[]>([]);
   const params = new URLSearchParams(
-    Object.entries({ q: submitted, category, kind, service, ordering }).filter(([, v]) => v),
+    Object.entries({ q: submitted, category, kind, service, ordering, district, max_price: maxPrice }).filter(([, v]) => v),
   ).toString();
   const first = useApi<Paginated<CreatorProfile>>(`/api/v1/creators/?${params}`);
   // Later pages, remembered per search so a new search starts afresh.
@@ -84,12 +111,30 @@ export default function Discover() {
       <Chips options={KINDS} value={kind} onChange={setKind} />
       <Chips options={SERVICES} value={service} onChange={setService} />
       <Chips options={SORTS} value={ordering} onChange={setOrdering} />
+      {(district || maxPrice) && (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" }}>
+          <T variant="small" tone="muted">
+            {[district && `In ${district}`, maxPrice && `from ${formatNPR(Number(maxPrice))} or less`]
+              .filter(Boolean)
+              .join(" · ")}
+          </T>
+          <Button
+            title="Clear"
+            variant="ghost"
+            onPress={() => {
+              setDistrict("");
+              setMaxPrice("");
+            }}
+          />
+        </View>
+      )}
       <T bold>{loading ? "Searching…" : `${first.data?.count ?? 0} found`}</T>
       <ErrorText message={error} />
     </View>
   );
 
   return (
+    <View style={{ flex: 1, backgroundColor: c.page }}>
     <FlatList
       style={{ backgroundColor: c.page }}
       contentContainerStyle={{ padding: space.lg, gap: space.lg }}
@@ -108,5 +153,7 @@ export default function Discover() {
       onEndReachedThreshold={0.5}
       refreshControl={<RefreshControl refreshing={false} onRefresh={first.reload} />}
     />
+    <CompareBar />
+    </View>
   );
 }

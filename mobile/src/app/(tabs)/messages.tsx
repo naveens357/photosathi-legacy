@@ -14,6 +14,14 @@ function Inbox() {
   const { data, loading, error } = useApi<Conversation[]>("/api/v1/conversations/");
   return (
     <Screen>
+      <Pressable onPress={() => router.push("/helper")} accessibilityRole="button">
+        <Card>
+          <T bold>PhotoSathi Helper</T>
+          <T variant="small" tone="muted">
+            Automatic answers: find creators or ask how things work
+          </T>
+        </Card>
+      </Pressable>
       <ErrorText message={error} />
       {loading && !data && <Loading />}
       {data?.length === 0 && (

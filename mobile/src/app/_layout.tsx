@@ -14,6 +14,7 @@ import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
 import { AuthProvider } from "@/lib/auth";
+import { ShortlistsProvider } from "@/lib/shortlists";
 import { fonts, usePalette } from "@/lib/theme";
 
 function Screens() {
@@ -38,6 +39,10 @@ function Screens() {
       <Stack.Screen name="studio/portfolio" options={{ title: "Portfolio" }} />
       <Stack.Screen name="studio/team" options={{ title: "Team" }} />
       <Stack.Screen name="studio/invitations" options={{ title: "Studio invitations" }} />
+      <Stack.Screen name="studio/availability" options={{ title: "Availability" }} />
+      <Stack.Screen name="compare" options={{ title: "Compare creators" }} />
+      <Stack.Screen name="saved" options={{ title: "Saved creators" }} />
+      <Stack.Screen name="helper" options={{ title: "PhotoSathi Helper" }} />
     </Stack>
   );
 }
@@ -58,7 +63,9 @@ export default function RootLayout() {
       {/* Always light: white with black text (D-040). */}
       <ThemeProvider value={DefaultTheme}>
         <StatusBar style="dark" />
-        <Screens />
+        <ShortlistsProvider>
+          <Screens />
+        </ShortlistsProvider>
       </ThemeProvider>
     </AuthProvider>
   );

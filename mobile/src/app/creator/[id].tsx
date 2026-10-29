@@ -8,6 +8,8 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 
+import { MonthCalendar } from "@/components/MonthCalendar";
+import { CompareButton, SaveButton } from "@/components/Shortlist";
 import {
   Alert,
   Badge,
@@ -29,6 +31,30 @@ import { formatDate, formatNPR, TEAM_ROLE_LABEL, tomorrowISO } from "@/lib/forma
 import { radius, space, usePalette } from "@/lib/theme";
 import type { Booking, Conversation, CreatorDetail, Paginated, Review } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+
+/** Next months with taken days crossed out (D-037), to pick a free date. */
+function Availability({ creatorId }: { creatorId: number }) {
+  const { data } = useApi<{ unavailable: string[] }>(`/api/v1/creators/${creatorId}/availability/?days=120`);
+  const [offset, setOffset] = useState(0);
+  if (!data) return <Loading label="Loading availability…" />;
+  const taken = new Set(data.unavailable);
+  const now = new Date();
+  return (
+    <Card>
+      <MonthCalendar
+        month={new Date(now.getFullYear(), now.getMonth() + offset, 1)}
+        stateOf={(iso) => (taken.has(iso) ? "unavailable" : "free")}
+      />
+      <View style={{ flexDirection: "row", gap: space.sm }}>
+        <Button title="Earlier" variant="secondary" icon="chevron-left" disabled={offset === 0} onPress={() => setOffset((o) => o - 1)} style={{ flex: 1 }} />
+        <Button title="Later" variant="secondary" icon="chevron-right" disabled={offset >= 3} onPress={() => setOffset((o) => o + 1)} style={{ flex: 1 }} />
+      </View>
+      <T variant="small" tone="muted">
+        Crossed-out days are already taken.
+      </T>
+    </Card>
+  );
+}
 
 /** Booking (or freelance hiring) request form. */
 function BookingForm({ creator, asStudio, onClose }: { creator: CreatorDetail; asStudio: boolean; onClose: () => void }) {
@@ -214,8 +240,19 @@ export default function CreatorScreen() {
             Client and studio accounts can book and message creators.
           </T>
         )}
+        <View style={{ flexDirection: "row", gap: space.sm }}>
+          <View style={{ flex: 1 }}>
+            <SaveButton creatorId={creator.id} name={creator.display_name} full />
+          </View>
+          <View style={{ flex: 1 }}>
+            <CompareButton pick={{ id: creator.id, name: creator.display_name }} full />
+          </View>
+        </View>
       </Card>
       {booking && <BookingForm creator={creator} asStudio={isStudio} onClose={() => setBooking(false)} />}
+
+      <SectionTitle title="Availability" />
+      <Availability creatorId={creator.id} />
 
       <SectionTitle title="Portfolio" />
       {photos.length === 0 ? (

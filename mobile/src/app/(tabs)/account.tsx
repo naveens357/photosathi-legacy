@@ -44,6 +44,7 @@ function CreatorTools() {
       <Row icon="edit-3" title="Profile" text="Bio, location, specialisations, languages" href="/studio/profile" />
       <Row icon="tag" title="Packages" text="Your services and NPR prices" href="/studio/packages" />
       <Row icon="image" title="Portfolio" text="Albums, photos and video links" href="/studio/portfolio" />
+      <Row icon="calendar" title="Availability" text="Mark days you can't take bookings" href="/studio/availability" />
       {isStudio ? (
         <Row icon="users" title="Team" text="Invite creators or list your people" href="/studio/team" />
       ) : (
@@ -64,6 +65,8 @@ export default function AccountTab() {
         <T tone="muted">{user.email}</T>
         <Badge label={user.creator_kind === "studio" ? "Studio" : user.role} tone="brand" />
       </Card>
+      <Row icon="heart" title="Saved creators" text="Your shortlist" href="/saved" />
+      <Row icon="help-circle" title="PhotoSathi Helper" text="Find creators or ask how things work" href="/helper" />
       {user.role === "creator" && <CreatorTools />}
       {user.role === "admin" && (
         <T tone="muted">Admin tools (verification, reports, categories) are in the Django admin on the website.</T>
