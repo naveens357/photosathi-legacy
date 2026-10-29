@@ -1,0 +1,128 @@
+"""Serializers for projects and their group chat (D-044)."""
+
+from django.utils import timezone
+from rest_framework import serializers
+
+from .models import Project
+from .services import (
+    HIRED,
+    INVITED,
+    message_payload,
+    role_in_project,
+    sender_name,
+    unread_count,
+)
+
+
+class ProjectSerializer(serializers.ModelSerializer):
+    """
+    A project with its team, as the signed-in person may see it.
+
+    SECURITY: the team shows names, project roles and booking status only;
+    prices stay on each person's own booking, so hires never see what the
+    others are paid.
+    """
+
+    owner = serializers.SerializerMethodField()
+    my_role = serializers.SerializerMethodField()
+    team = serializers.SerializerMethodField()
+    unread_count = serializers.SerializerMethodField()
+    last_message = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Project
+        fields = [
+            "id",
+            "title",
+            "brief",
+            "shoot_date",
+            "district",
+            "location",
+            "budget_npr",
+            "status",
+            "owner",
+            "my_role",
+            "team",
+            "unread_count",
+            "last_message",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "status", "created_at", "updated_at"]
+
+    def _viewer(self):
+        """The signed-in user."""
+        return self.context["request"].user
+
+    def get_owner(self, project: Project) -> dict:
+        """Who created the project."""
+        owner = project.owner
+        return {
+            "id": owner.pk,
+            "name": sender_name(owner),
+            "avatar": owner.avatar.url if owner.avatar else None,
+        }
+
+    def get_my_role(self, project: Project) -> str | None:
+        """owner, member or invited (see services.role_in_project)."""
+        return role_in_project(project, self._viewer())
+
+    def get_team(self, project: Project) -> list[dict]:
+        """
+        Everyone hired or asked, newest status first.
+
+        The owner also sees each booking id, to open it. Declined and
+        cancelled requests are left out.
+        """
+        is_owner = project.owner_id == self._viewer().pk
+        team = []
+        bookings = project.bookings.filter(
+            status__in=(*HIRED, *INVITED)
+        ).select_related("creator__user")
+        for booking in bookings:
+            user = booking.creator.user
+            team.append(
+                {
+                    "creator_id": booking.creator_id,
+                    "user_id": user.pk,
+                    "name": booking.creator.display_name,
+                    "avatar": user.avatar.url if user.avatar else None,
+                    "project_role": booking.project_role,
+                    "status": booking.status,
+                    "hired": booking.status in HIRED,
+                    "booking_id": booking.pk if is_owner else None,
+                }
+            )
+        return team
+
+    def get_unread_count(self, project: Project) -> int:
+        """Unread group messages; 0 for people outside the chat."""
+        if role_in_project(project, self._viewer()) not in ("owner", "member"):
+            return 0
+        return unread_count(project, self._viewer())
+
+    def get_last_message(self, project: Project) -> dict | None:
+        """Newest group message, for list previews; chat members only."""
+        if role_in_project(project, self._viewer()) not in ("owner", "member"):
+            return None
+        message = project.messages.select_related("sender").last()
+        return message_payload(message) if message else None
+
+    def validate_title(self, value: str) -> str:
+        """A project needs a name."""
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Give the project a name.")
+        return value
+
+    def validate_shoot_date(self, value):
+        """
+        Only future shoot dates for new or moved projects.
+
+        Raises:
+            ValidationError: the date is today or earlier.
+        """
+        if value is not None and value <= timezone.localdate():
+            if self.instance is None or self.instance.shoot_date != value:
+                raise serializers.ValidationError("Choose a date after today.")
+        return value

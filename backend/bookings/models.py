@@ -39,6 +39,15 @@ class Booking(models.Model):
         DELIVERED = "delivered", "Delivered"
         COMPLETED = "completed", "Completed"
 
+    class ProjectRole(models.TextChoices):
+        """What a hire does on a project (D-044)."""
+
+        CONTENT = "content", "Content creator / influencer"
+        PHOTOGRAPHER = "photographer", "Photographer"
+        VIDEOGRAPHER = "videographer", "Videographer"
+        EDITOR = "editor", "Editor"
+        OTHER = "other", "Other"
+
     client = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,  # Keep booking history if someone leaves.
@@ -59,6 +68,17 @@ class Booking(models.Model):
         blank=True,
         related_name="crew_bookings",
         help_text="The studio's client booking this freelancer is hired for.",
+    )
+    # D-044: the project this hire is for, and their part in it.
+    project = models.ForeignKey(
+        "projects.Project",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="bookings",
+    )
+    project_role = models.CharField(
+        max_length=15, choices=ProjectRole.choices, blank=True
     )
     event_date = models.DateField()
     event_district = models.CharField(max_length=30, choices=DISTRICT_CHOICES)

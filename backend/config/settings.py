@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "bookings",
     "reviews",
     "chat",
+    "projects",
     "moderation",
 ]
 

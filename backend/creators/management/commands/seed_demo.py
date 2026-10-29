@@ -344,6 +344,134 @@ def add_demo_avatars() -> int:
     return added
 
 
+def add_content_demo() -> bool:
+    """
+    Add a content creator, an editor and a sample project (D-043, D-044).
+
+    Safe to run on existing demo data: it does nothing if the demo
+    influencer already exists.
+
+    Returns:
+        True if anything was added.
+    """
+    from bookings.models import Booking
+    from projects.models import Project, ProjectMessage
+
+    if User.objects.filter(email=f"asha@{DEMO_DOMAIN}").exists():
+        return False
+    social = Category.objects.filter(slug="social-media-content").first()
+
+    def person(first, last, **profile_fields):
+        user = User.objects.create_user(
+            f"{first.lower()}@{DEMO_DOMAIN}",
+            DEMO_PASSWORD,
+            first_name=first,
+            last_name=last,
+            role=User.Role.CREATOR,
+        )
+        return CreatorProfile.objects.create(user=user, **profile_fields)
+
+    asha = person(
+        "Asha",
+        "Gurung",
+        bio=(
+            "Food and lifestyle creator from Kathmandu. I plan, shoot and post "
+            "short reels for cafés, hotels and local brands, and share them with "
+            "my followers."
+        ),
+        district="Kathmandu",
+        city="Jhamsikhel",
+        languages=["nepali", "english"],
+        offers_photo=False,
+        offers_video=True,
+        offers_content=True,
+        instagram_url="https://www.instagram.com/asha.eats.ktm",
+        tiktok_url="https://www.tiktok.com/@asha.eats.ktm",
+        followers=48000,
+        is_verified=True,
+    )
+    bimal = person(
+        "Bimal",
+        "Thapa",
+        bio=(
+            "Video and photo editor. Colour grading, reels cut to music, "
+            "subtitles in Nepali and English. Usual turnaround 3 days."
+        ),
+        district="Lalitpur",
+        city="Pulchowk",
+        languages=["nepali", "english"],
+        offers_photo=False,
+        offers_editing=True,
+        gear="DaVinci Resolve Studio, Lightroom, calibrated display",
+    )
+    if social:
+        asha.specialisations.add(social)
+    asha.specialisations.add(*Category.objects.filter(slug__in=["product", "event"]))
+    bimal.specialisations.add(
+        *Category.objects.filter(slug__in=["music-video", "wedding"])
+    )
+    Package.objects.create(
+        creator=asha,
+        title="Reel + post for your business",
+        description="Visit, shoot and post one 30-second reel and 3 stories",
+        category=social,
+        price_npr=15000,
+        rate_type="package",
+    )
+    Package.objects.create(
+        creator=bimal,
+        title="Reel edit",
+        description="Cut, colour and subtitles for one reel up to 60 seconds",
+        price_npr=4000,
+        rate_type="package",
+    )
+
+    owner = User.objects.filter(email=f"sita@{DEMO_DOMAIN}").first()
+    videographer = CreatorProfile.objects.filter(
+        user__email=f"rohan@{DEMO_DOMAIN}"
+    ).first()
+    if owner is None:
+        return True
+    day = timezone.localdate() + timedelta(days=21)
+    project = Project.objects.create(
+        owner=owner,
+        title="Café launch reel",
+        brief=(
+            "We open our second café in Jhamsikhel. We want a 30-second reel "
+            "posted on launch day, plus 20 edited photos of the food and space."
+        ),
+        shoot_date=day,
+        district="Lalitpur",
+        location="Jhamsikhel",
+        budget_npr=40000,
+    )
+    hires = [(asha, "content", 15000, Booking.Status.CONFIRMED)]
+    if videographer:
+        hires.append((videographer, "videographer", 20000, Booking.Status.CONFIRMED))
+    hires.append((bimal, "editor", 4000, Booking.Status.REQUESTED))
+    for profile, role, price, status in hires:
+        Booking.objects.create(
+            client=owner,
+            creator=profile,
+            project=project,
+            project_role=role,
+            event_date=day,
+            event_district="Lalitpur",
+            event_location="Jhamsikhel",
+            offered_price_npr=price,
+            agreed_price_npr=price if status == Booking.Status.CONFIRMED else None,
+            status=status,
+            confirmed_at=timezone.now() if status == Booking.Status.CONFIRMED else None,
+        )
+    for sender, body in [
+        (owner, "Namaste all! Thanks for joining. Launch is on the date above."),
+        (asha.user, "Excited! I'll post the reel at 6 pm, our best time."),
+        (owner, "Perfect. Can we start the shoot at 3 pm for the light?"),
+    ]:
+        ProjectMessage.objects.create(project=project, sender=sender, body=body)
+    return True
+
+
 class Command(BaseCommand):
     """Seeds demo accounts and content; see the module docstring."""
 
@@ -355,6 +483,11 @@ class Command(BaseCommand):
             "--reset", action="store_true", help="Delete existing demo data first."
         )
         parser.add_argument(
+            "--content",
+            action="store_true",
+            help="Only add the demo influencer, editor and project.",
+        )
+        parser.add_argument(
             "--avatars",
             action="store_true",
             help="Only add pictures to existing demo accounts that have none.",
@@ -363,6 +496,11 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         """Create everything in one transaction, so a failure leaves no half data."""
         demo_users = User.objects.filter(email__endswith=f"@{DEMO_DOMAIN}")
+        if options["content"]:
+            # Leaves all other demo data alone (D-043, D-044).
+            added = add_content_demo()
+            self.stdout.write("Added the content demo." if added else "Already there.")
+            return
         if options["avatars"]:
             # Leaves all other demo data alone (D-041).
             self.stdout.write(f"Added {add_demo_avatars()} demo pictures.")
@@ -374,6 +512,7 @@ class Command(BaseCommand):
             return
         with transaction.atomic():
             self._seed()
+            add_content_demo()
             add_demo_avatars()
         self.stdout.write(
             self.style.SUCCESS(

@@ -93,6 +93,7 @@ class BookingViewSet(
                 "creator__user",
                 "package",
                 "review",
+                "project",
                 "for_booking__client",
                 "for_booking__creator",
             )

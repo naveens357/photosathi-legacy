@@ -7,6 +7,7 @@ from rest_framework import serializers
 
 from accounts.models import User
 from creators.models import CreatorProfile, Package
+from projects.models import Project
 
 from .availability import check_available
 from .models import Booking, BusyDate, Deliverable, Payment
@@ -58,6 +59,11 @@ class BookingCreateSerializer(serializers.ModelSerializer):
         allow_null=True,
     )
     offered_price_npr = serializers.IntegerField(min_value=1, required=False)
+    project = serializers.PrimaryKeyRelatedField(
+        queryset=Project.objects.filter(status=Project.Status.OPEN),
+        required=False,
+        allow_null=True,
+    )
 
     class Meta:
         model = Booking
@@ -66,6 +72,8 @@ class BookingCreateSerializer(serializers.ModelSerializer):
             "creator",
             "package",
             "for_booking",
+            "project",
+            "project_role",
             "event_date",
             "event_district",
             "event_location",
@@ -108,6 +116,19 @@ class BookingCreateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"for_booking": "Choose one of your own client bookings."}
             )
+        project = attrs.get("project")
+        # SECURITY: people can only hire into their own projects (D-044).
+        if project is not None:
+            if project.owner_id != user.pk:
+                raise serializers.ValidationError(
+                    {"project": "Choose one of your own projects."}
+                )
+            if not attrs.get("project_role"):
+                raise serializers.ValidationError(
+                    {"project_role": "Say what this person will do on the project."}
+                )
+        else:
+            attrs["project_role"] = ""
         check_available(creator, attrs["event_date"])
         if "offered_price_npr" not in attrs:
             if not package:
@@ -227,6 +248,7 @@ class BookingSerializer(serializers.ModelSerializer):
     creator_name = serializers.SerializerMethodField()
     package_title = serializers.CharField(source="package.title", default=None)
     for_booking_label = serializers.SerializerMethodField()
+    project_title = serializers.SerializerMethodField()
     my_role = serializers.SerializerMethodField()
     actions = serializers.SerializerMethodField()
     has_review = serializers.SerializerMethodField()
@@ -247,6 +269,9 @@ class BookingSerializer(serializers.ModelSerializer):
             "package_title",
             "for_booking",
             "for_booking_label",
+            "project",
+            "project_title",
+            "project_role",
             "event_date",
             "event_district",
             "event_location",
@@ -285,6 +310,10 @@ class BookingSerializer(serializers.ModelSerializer):
     def get_creator_name(self, booking: Booking) -> str:
         """The creator's display name (business name for studios)."""
         return booking.creator.display_name
+
+    def get_project_title(self, booking: Booking) -> str | None:
+        """The project this hire belongs to (D-044), if any."""
+        return booking.project.title if booking.project_id else None
 
     def get_for_booking_label(self, booking: Booking) -> str | None:
         """
