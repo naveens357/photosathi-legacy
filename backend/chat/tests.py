@@ -6,6 +6,7 @@ Run inside Docker:
 """
 
 from channels.db import database_sync_to_async
+from channels.routing import URLRouter
 from channels.testing import WebsocketCommunicator
 from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
@@ -13,12 +14,18 @@ from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
 from accounts.models import User
-from config.asgi import application
 from creators.models import CreatorProfile
 
+from .middleware import JWTAuthMiddleware
 from .models import Conversation, Message
+from .routing import websocket_urlpatterns
 
 IN_MEMORY_LAYER = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+
+# The socket stack from config/asgi.py without Channels' origin check, which
+# reads ALLOWED_HOSTS once at import time and so would make these tests
+# depend on the machine's .env (it passed locally but failed in CI).
+application = JWTAuthMiddleware(URLRouter(websocket_urlpatterns))
 
 
 def make_pair():

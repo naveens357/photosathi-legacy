@@ -26,7 +26,8 @@ jobs:
           --health-cmd "pg_isready -U photosathi"
           --health-interval 5s --health-retries 10
     env:
-      DJANGO_SECRET_KEY: ci-only-secret-key
+      # 32+ characters, like a real key, so JWT signing behaves as in production.
+      DJANGO_SECRET_KEY: ci-only-secret-key-not-used-anywhere-else-0123456789
       POSTGRES_DB: photosathi
       POSTGRES_USER: photosathi
       POSTGRES_PASSWORD: ci-only-password
