@@ -207,6 +207,26 @@ class AlbumSerializer(serializers.ModelSerializer):
         read_only_fields = ["created_at"]
 
 
+# Profile fields that hold a web address.
+URL_FIELDS = ("website", "instagram_url", "tiktok_url", "youtube_url")
+
+
+def with_scheme(value):
+    """
+    "naveensubedi.com.np" -> "https://naveensubedi.com.np".
+
+    People type addresses the way they see them in their browser; the
+    database stores full links. Empty values and links that already start
+    with http:// or https:// are left alone.
+    """
+    if not isinstance(value, str):
+        return value
+    value = value.strip()
+    if value and not value.lower().startswith(("http://", "https://")):
+        value = "https://" + value.lstrip("/")
+    return value
+
+
 class CreatorProfileSerializer(serializers.ModelSerializer):
     """
     A creator profile for search results and for the owner to edit.
@@ -295,6 +315,18 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
             return None
         return Photo._meta.get_field("thumbnail").storage.url(name)
 
+    def to_internal_value(self, data):
+        """
+        Add https:// to web addresses typed without it, e.g.
+        "naveensubedi.com.np", before the URL check runs.
+        """
+        if hasattr(data, "copy"):
+            data = data.copy()
+            for field in URL_FIELDS:
+                if field in data:
+                    data[field] = with_scheme(data[field])
+        return super().to_internal_value(data)
+
     def validate_languages(self, value: list[str]) -> list[str]:
         """Drop duplicates while keeping the order the creator chose."""
         return list(dict.fromkeys(value))
@@ -380,6 +412,13 @@ class StudioMemberSerializer(serializers.ModelSerializer):
         fields = ["id", "creator", "display_name", "name", "role", "link", "status"]
         # SECURITY: status is decided by the invited creator, not the studio.
         read_only_fields = ["status"]
+
+    def to_internal_value(self, data):
+        """Add https:// to a team member's link typed without it (D-045)."""
+        if hasattr(data, "copy") and "link" in data:
+            data = data.copy()
+            data["link"] = with_scheme(data["link"])
+        return super().to_internal_value(data)
 
     def get_display_name(self, member: StudioMember) -> str:
         """The member's profile name, or the typed-in name."""
