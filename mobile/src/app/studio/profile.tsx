@@ -1,0 +1,143 @@
+/** Edit the creator or studio profile (README §3 MVP item 2; D-015, D-025). */
+import { useEffect, useState } from "react";
+
+import { Toggles } from "@/components/Toggles";
+import { Alert, Button, ErrorText, Field, Loading, Screen, T } from "@/components/ui";
+import { api, fieldErrors } from "@/lib/api";
+import type { Category, Choices, CreatorProfile } from "@/lib/types";
+
+export default function EditProfile() {
+  const [profile, setProfile] = useState<CreatorProfile | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [choices, setChoices] = useState<Choices | null>(null);
+  const [form, setForm] = useState<Partial<CreatorProfile>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    Promise.all([
+      api<CreatorProfile>("/api/v1/creators/me/"),
+      api<Category[]>("/api/v1/categories/"),
+      api<Choices>("/api/v1/choices/"),
+    ])
+      .then(([me, cats, lists]) => {
+        setProfile(me);
+        setForm(me);
+        setCategories(cats);
+        setChoices(lists);
+      })
+      .catch(() => setErrors({ form: "We couldn't load your profile." }));
+  }, []);
+
+  if (!profile || !choices) {
+    return errors.form ? (
+      <Screen>
+        <ErrorText message={errors.form} />
+      </Screen>
+    ) : (
+      <Loading />
+    );
+  }
+
+  const set = (patch: Partial<CreatorProfile>) => {
+    setSaved(false);
+    setForm((current) => ({ ...current, ...patch }));
+  };
+
+  async function save() {
+    setBusy(true);
+    setErrors({});
+    try {
+      const body = {
+        business_name: form.business_name,
+        website: form.website,
+        bio: form.bio,
+        district: form.district,
+        city: form.city,
+        gear: form.gear,
+        offers_photo: form.offers_photo,
+        offers_video: form.offers_video,
+        specialisations: form.specialisations,
+        languages: form.languages,
+      };
+      setProfile(await api<CreatorProfile>("/api/v1/creators/me/", { method: "PATCH", body }));
+      setSaved(true);
+    } catch (err) {
+      setErrors(fieldErrors(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen>
+      {profile.kind === "studio" && (
+        <Field
+          label="Studio name"
+          value={form.business_name ?? ""}
+          onChangeText={(v) => set({ business_name: v })}
+          error={errors.business_name}
+        />
+      )}
+      <Field
+        label="Bio"
+        multiline
+        hint={`Your style and experience. ${(form.bio ?? "").length}/1000`}
+        maxLength={1000}
+        value={form.bio ?? ""}
+        onChangeText={(v) => set({ bio: v })}
+        error={errors.bio}
+      />
+      <Field
+        label="District"
+        hint="One of Nepal's 77 districts, e.g. Lalitpur"
+        value={form.district ?? ""}
+        onChangeText={(v) => set({ district: v })}
+        error={errors.district}
+      />
+      <Field label="City or area" value={form.city ?? ""} onChangeText={(v) => set({ city: v })} />
+      <Field label="Gear" multiline value={form.gear ?? ""} onChangeText={(v) => set({ gear: v })} />
+      <Field
+        label="Website or social page"
+        autoCapitalize="none"
+        keyboardType="url"
+        value={form.website ?? ""}
+        onChangeText={(v) => set({ website: v })}
+        error={errors.website}
+      />
+      <T variant="small" bold>
+        Services
+      </T>
+      <Toggles
+        options={[
+          { value: "photo", label: "Photography" },
+          { value: "video", label: "Videography" },
+        ]}
+        selected={[form.offers_photo && "photo", form.offers_video && "video"].filter(Boolean) as string[]}
+        onChange={(values) =>
+          set({ offers_photo: values.includes("photo"), offers_video: values.includes("video") })
+        }
+      />
+      <T variant="small" bold>
+        Specialisations
+      </T>
+      <Toggles
+        options={categories.map((cat) => ({ value: cat.slug, label: cat.name }))}
+        selected={form.specialisations ?? []}
+        onChange={(values) => set({ specialisations: values })}
+      />
+      <T variant="small" bold>
+        Languages
+      </T>
+      <Toggles
+        options={choices.languages}
+        selected={form.languages ?? []}
+        onChange={(values) => set({ languages: values })}
+      />
+      <ErrorText message={errors.form ?? errors.non_field_errors} />
+      {saved && <Alert tone="success">Profile saved. Clients see the changes straight away.</Alert>}
+      <Button title="Save profile" onPress={save} loading={busy} />
+    </Screen>
+  );
+}

@@ -1,0 +1,313 @@
+/**
+ * Creator profile: portfolio, services and prices, team (studios), about,
+ * reviews, and the Book / Hire / Message / Report actions.
+ */
+import { Feather } from "@expo/vector-icons";
+import { Image } from "expo-image";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { Linking, Pressable, View } from "react-native";
+
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Chips,
+  ErrorText,
+  Field,
+  Loading,
+  Price,
+  Rating,
+  Screen,
+  SectionTitle,
+  T,
+} from "@/components/ui";
+import { api, fieldErrors, mediaUrl } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { formatDate, formatNPR, TEAM_ROLE_LABEL, tomorrowISO } from "@/lib/format";
+import { radius, space, usePalette } from "@/lib/theme";
+import type { Booking, Conversation, CreatorDetail, Paginated, Review } from "@/lib/types";
+import { useApi } from "@/lib/useApi";
+
+/** Booking (or freelance hiring) request form. */
+function BookingForm({ creator, asStudio, onClose }: { creator: CreatorDetail; asStudio: boolean; onClose: () => void }) {
+  const [packageId, setPackageId] = useState(String(creator.packages[0]?.id ?? ""));
+  const [date, setDate] = useState(tomorrowISO());
+  const [district, setDistrict] = useState(creator.district || "Kathmandu");
+  const [location, setLocation] = useState("");
+  const [details, setDetails] = useState("");
+  const [offer, setOffer] = useState("");
+  const [jobId, setJobId] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  // A studio can link the freelancer to one of its open client jobs (D-025).
+  const jobs = useApi<Paginated<Booking>>(asStudio ? "/api/v1/bookings/" : null);
+  const openJobs =
+    jobs.data?.results.filter(
+      (b) => b.my_role === "creator" && !b.hired_by_studio && ["requested", "countered", "confirmed"].includes(b.status),
+    ) ?? [];
+  const chosen = creator.packages.find((p) => String(p.id) === packageId);
+
+  async function send() {
+    setBusy(true);
+    setErrors({});
+    try {
+      const booking = await api<Booking>("/api/v1/bookings/", {
+        method: "POST",
+        body: {
+          creator: creator.id,
+          package: packageId ? Number(packageId) : null,
+          for_booking: jobId ? Number(jobId) : null,
+          event_date: date,
+          event_district: district,
+          event_location: location,
+          details,
+          ...(offer ? { offered_price_npr: Number(offer) } : {}),
+        },
+      });
+      router.replace(`/booking/${booking.id}`);
+    } catch (err) {
+      setErrors(fieldErrors(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card>
+      <T variant="h3">{asStudio ? "Hire as freelancer" : "Request a booking"}</T>
+      {asStudio && openJobs.length > 0 && (
+        <>
+          <T variant="small" bold>
+            For which client job? (optional)
+          </T>
+          <Chips
+            options={[
+              { value: "", label: "Not linked" },
+              ...openJobs.map((j) => ({ value: String(j.id), label: `${j.client_name}, ${formatDate(j.event_date)}` })),
+            ]}
+            value={jobId}
+            onChange={(value) => {
+              setJobId(value);
+              const job = openJobs.find((j) => String(j.id) === value);
+              if (job) {
+                setDate(job.event_date);
+                setDistrict(job.event_district);
+                setLocation(job.event_location);
+              }
+            }}
+          />
+        </>
+      )}
+      <T variant="small" bold>
+        Package
+      </T>
+      <Chips
+        options={[
+          ...creator.packages.map((p) => ({ value: String(p.id), label: `${p.title} · ${formatNPR(p.price_npr)}` })),
+          { value: "", label: "Custom request" },
+        ]}
+        value={packageId}
+        onChange={setPackageId}
+      />
+      <Field label="Shoot date" hint="YYYY-MM-DD, after today" value={date} onChangeText={setDate} error={errors.event_date} />
+      <Field label="District" hint="One of Nepal's 77 districts, e.g. Kaski" value={district} onChangeText={setDistrict} error={errors.event_district} />
+      <Field label="Venue or address" value={location} onChangeText={setLocation} error={errors.event_location} />
+      <Field label="Details" multiline value={details} onChangeText={setDetails} hint="Event type, hours, number of guests." />
+      <Field
+        label="Your offer in NPR"
+        keyboardType="number-pad"
+        value={offer}
+        onChangeText={setOffer}
+        hint={chosen ? `Leave empty to offer ${formatNPR(chosen.price_npr)}.` : "Required for a custom request."}
+        error={errors.offered_price_npr}
+      />
+      <ErrorText message={errors.form ?? errors.creator ?? errors.for_booking ?? errors.package} />
+      <Button title={asStudio ? "Send freelance request" : "Send booking request"} onPress={send} loading={busy} />
+      <Button title="Cancel" variant="ghost" onPress={onClose} />
+      <T variant="small" tone="muted">
+        Free to send. Nothing is confirmed until the creator accepts.
+      </T>
+    </Card>
+  );
+}
+
+export default function CreatorScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { user } = useAuth();
+  const c = usePalette();
+  const { data: creator, loading, error } = useApi<CreatorDetail>(`/api/v1/creators/${id}/`);
+  const reviews = useApi<Paginated<Review>>(`/api/v1/creators/${id}/reviews/`);
+  const [booking, setBooking] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  if (loading && !creator) return <Loading />;
+  if (!creator) return <Screen><ErrorText message={error ?? "Creator not found."} /></Screen>;
+
+  const isStudio = user?.role === "creator" && user.creator_kind === "studio";
+  const canHire = user?.role === "client" || isStudio;
+  const photos = creator.albums.flatMap((album) => album.photos);
+  const videos = creator.albums.flatMap((album) => album.videos);
+
+  async function message() {
+    setActionError(null);
+    try {
+      const conversation = await api<Conversation>("/api/v1/conversations/", { method: "POST", body: { creator: creator!.id } });
+      router.push(`/chat/${conversation.id}`);
+    } catch (err) {
+      setActionError(fieldErrors(err).form ?? "We couldn't open the chat.");
+    }
+  }
+
+  async function report() {
+    try {
+      await api("/api/v1/reports/", { method: "POST", body: { creator: creator!.id, reason: "other", details: "Reported from the mobile app" } });
+      setNotice("Thanks. A PhotoSathi admin will look at this profile.");
+    } catch (err) {
+      setActionError(fieldErrors(err).form ?? "We couldn't send the report.");
+    }
+  }
+
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: creator.display_name }} />
+      <View style={{ gap: space.sm }}>
+        <T variant="h1">{creator.display_name}</T>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+          {creator.kind === "studio" && <Badge label="Studio" tone="brand" icon="home" />}
+          {creator.is_verified && <Badge label="Verified" tone="info" icon="check-circle" />}
+          {creator.offers_photo && <Badge label="Photography" />}
+          {creator.offers_video && <Badge label="Videography" />}
+        </View>
+        <T tone="muted">{[creator.city, creator.district].filter(Boolean).join(", ") || "Nepal"}</T>
+        <Rating rating={creator.average_rating} count={creator.review_count} />
+        {creator.is_verified && (
+          <T variant="small" tone="muted">
+            Verified means a PhotoSathi admin checked this creator&apos;s identity and portfolio.
+          </T>
+        )}
+        {creator.studios.length > 0 && (
+          <T variant="small" tone="muted">
+            Works with {creator.studios.map((s) => s.name).join(", ")}
+          </T>
+        )}
+      </View>
+
+      <Card>
+        <T variant="small" tone="muted">
+          Packages start at
+        </T>
+        <Price amount={creator.starting_price_npr} />
+        {notice && <Alert tone="success">{notice}</Alert>}
+        <ErrorText message={actionError} />
+        {!user && <Button title="Log in to book or message" onPress={() => router.push("/sign-in")} />}
+        {user && canHire && !booking && (
+          <>
+            <Button title={isStudio ? "Hire as freelancer" : "Request a booking"} icon="calendar" onPress={() => setBooking(true)} />
+            <Button title="Message" icon="message-square" variant="secondary" onPress={message} />
+          </>
+        )}
+        {user && !canHire && (
+          <T variant="small" tone="muted">
+            Client and studio accounts can book and message creators.
+          </T>
+        )}
+      </Card>
+      {booking && <BookingForm creator={creator} asStudio={isStudio} onClose={() => setBooking(false)} />}
+
+      <SectionTitle title="Portfolio" />
+      {photos.length === 0 ? (
+        <T tone="muted">No portfolio photos yet.</T>
+      ) : (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}>
+          {photos.slice(0, 18).map((photo) => (
+            <Pressable
+              key={photo.id}
+              onPress={() => Linking.openURL(mediaUrl(photo.image) ?? "")}
+              accessibilityLabel={photo.caption || "Open portfolio photo"}
+              style={{ width: "32%", aspectRatio: 1, borderRadius: radius.sm, overflow: "hidden", backgroundColor: c.sunken }}
+            >
+              <Image source={mediaUrl(photo.thumbnail)} style={{ flex: 1 }} contentFit="cover" />
+            </Pressable>
+          ))}
+        </View>
+      )}
+      {videos.map((video) => (
+        <Button key={video.id} title={`Watch: ${video.title || "portfolio video"}`} icon="play-circle" variant="secondary" onPress={() => Linking.openURL(video.url)} />
+      ))}
+
+      {creator.kind === "studio" && (
+        <>
+          <SectionTitle title="The team" />
+          {creator.team.length === 0 ? (
+            <T tone="muted">The studio hasn&apos;t listed its team yet.</T>
+          ) : (
+            creator.team.map((member) => (
+              <Pressable
+                key={member.id}
+                onPress={() =>
+                  member.creator ? router.push(`/creator/${member.creator}`) : member.link && Linking.openURL(member.link)
+                }
+              >
+                <Card style={{ flexDirection: "row", alignItems: "center" }}>
+                  <View style={{ flex: 1 }}>
+                    <T bold>{member.display_name}</T>
+                    <T variant="small" tone="muted">
+                      {TEAM_ROLE_LABEL[member.role]}
+                      {!member.on_photosathi && " · not on PhotoSathi"}
+                    </T>
+                  </View>
+                  <Feather name="chevron-right" size={18} color={c.muted} />
+                </Card>
+              </Pressable>
+            ))
+          )}
+        </>
+      )}
+
+      <SectionTitle title="Services and prices" />
+      {creator.packages.length === 0 ? (
+        <T tone="muted">No packages yet. Send a message to ask for a quote.</T>
+      ) : (
+        creator.packages.map((pkg) => (
+          <Card key={pkg.id}>
+            <T variant="h3">{pkg.title}</T>
+            {pkg.description ? <T tone="muted">{pkg.description}</T> : null}
+            <Price amount={pkg.price_npr} rate={pkg.rate_type} />
+          </Card>
+        ))
+      )}
+
+      <SectionTitle title="About" />
+      <T>{creator.bio || "No introduction yet."}</T>
+      {creator.gear ? <T tone="muted">Gear: {creator.gear}</T> : null}
+      {creator.website ? <Button title="Website" variant="ghost" icon="globe" onPress={() => Linking.openURL(creator.website)} /> : null}
+
+      <SectionTitle title="Reviews" />
+      <T variant="small" tone="muted">
+        Only clients who completed a booking can review.
+      </T>
+      {(reviews.data?.results ?? []).length === 0 ? (
+        <T tone="muted">No reviews yet.</T>
+      ) : (
+        reviews.data!.results.map((review) => (
+          <Card key={review.id}>
+            <View style={{ flexDirection: "row", gap: space.sm, alignItems: "center" }}>
+              <Badge label={`${review.rating} / 5`} tone="warning" icon="star" />
+              <T variant="small" bold>
+                {review.client_name}
+              </T>
+            </View>
+            <T>{review.comment}</T>
+            <T variant="small" tone="muted">
+              {review.package_title ?? "Custom booking"} · shoot on {formatDate(review.event_date)}
+            </T>
+          </Card>
+        ))
+      )}
+      {user && <Button title="Report this profile" variant="ghost" icon="flag" onPress={report} />}
+    </Screen>
+  );
+}
