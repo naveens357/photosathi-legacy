@@ -217,7 +217,10 @@ function SearchPage() {
     <Container className="py-8">
       <h1 className="type-h1">Find creators</h1>
       <div className="mt-6 grid gap-8 lg:grid-cols-[264px_1fr]">
-        <aside aria-label="Filters" className="hidden lg:block lg:sticky lg:top-24 lg:self-start">
+        <aside
+          aria-label="Filters"
+          className="hidden lg:block lg:sticky lg:top-[calc(var(--header-h,72px)+1rem)] lg:self-start"
+        >
           <Filters {...filterProps} />
           {activeFilters > 0 && (
             <Button

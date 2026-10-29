@@ -162,7 +162,7 @@ export default async function CreatorPage({ params }: Props) {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_340px]">
         <aside className="order-first lg:order-none lg:col-start-2 lg:row-start-1">
-          <Card className="space-y-4 lg:sticky lg:top-24">
+          <Card className="space-y-4 lg:sticky lg:top-[calc(var(--header-h,72px)+1rem)]">
             <div>
               <p className="type-body-sm text-muted">Packages start at</p>
               <Price amount={creator.starting_price_npr} size="lg" />

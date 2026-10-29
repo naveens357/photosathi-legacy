@@ -1,54 +1,36 @@
 "use client";
 /**
- * Theme switcher: light, dark, or follow the device (D-023).
+ * One theme button (D-042): a sun while the site is light, a moon while it
+ * is dark; pressing it switches to the other. Light is the default
+ * (D-040), and the choice is remembered on this device.
  */
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { applyThemeChoice, readThemeChoice, type ThemeChoice } from "@/lib/theme";
-
-const OPTIONS: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Light theme", icon: Sun },
-  { value: "dark", label: "Dark theme", icon: Moon },
-  { value: "system", label: "Use device setting", icon: Monitor },
-];
+import { applyThemeChoice } from "@/lib/theme";
 
 export function ThemeToggle() {
-  const [choice, setChoice] = useState<ThemeChoice>("system");
+  const [dark, setDark] = useState(false);
 
+  // The theme script in <head> has already applied the saved theme.
   useEffect(() => {
-    setChoice(readThemeChoice());
-    // While on "system", follow the device if it switches (e.g. at sunset).
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const follow = () => readThemeChoice() === "system" && applyThemeChoice("system");
-    media.addEventListener("change", follow);
-    return () => media.removeEventListener("change", follow);
+    setDark(document.documentElement.dataset.theme === "dark");
   }, []);
 
+  const Icon = dark ? Moon : Sun;
+  const label = dark ? "Dark theme on. Switch to light" : "Light theme on. Switch to dark";
   return (
-    <div
-      role="radiogroup"
-      aria-label="Colour theme"
-      className="flex rounded-sm border border-line p-0.5"
+    <button
+      type="button"
+      onClick={() => {
+        applyThemeChoice(dark ? "light" : "dark");
+        setDark(!dark);
+      }}
+      aria-label={label}
+      title={label}
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink hover:bg-sunken"
     >
-      {OPTIONS.map(({ value, label, icon: Icon }) => (
-        <button
-          key={value}
-          role="radio"
-          aria-checked={choice === value}
-          aria-label={label}
-          title={label}
-          onClick={() => {
-            setChoice(value);
-            applyThemeChoice(value);
-          }}
-          className={`grid h-8 w-8 place-items-center rounded-[4px] ${
-            choice === value ? "bg-brand-soft text-brand-text" : "text-muted hover:text-ink"
-          }`}
-        >
-          <Icon className="h-4 w-4" aria-hidden />
-        </button>
-      ))}
-    </div>
+      <Icon className="h-5 w-5" aria-hidden />
+    </button>
   );
 }

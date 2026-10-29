@@ -1,10 +1,14 @@
 "use client";
 /**
- * Site header (D-028, restyled in D-033 and D-034): logo, a search box,
- * account actions, and a row of shoot types on browsing pages. Styling
- * follows the plain white headers of Indeed, Upwork and Fiverr: 72 px tall,
- * the current section underlined in blue, and a blue "Join" button. The
- * look is PhotoSathi's own; no logos or wording are copied.
+ * Site header (D-028, restyled in D-033, D-034 and D-042): logo, a search
+ * box and account actions on top; for signed-in people a second row of
+ * section links (as on Upwork), so the top row never runs out of room;
+ * and a row of shoot types on browsing pages. The current section is
+ * underlined in blue. The look is PhotoSathi's own; no logos or wording
+ * are copied.
+ *
+ * The header's height changes with these rows, so it publishes it as the
+ * CSS variable --header-h; sticky panels use it to sit just below.
  *
  * Task-based labels, role-aware links (the server still checks every
  * permission), and a labelled menu on smaller screens (playbook §7).
@@ -23,7 +27,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api, API_URL } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -142,6 +146,25 @@ export function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Tell sticky panels how tall the header is right now (--header-h):
+  // after every render (rows appear on sign-in, menus, browsing pages)
+  // and whenever its size changes for other reasons, e.g. wrapping text.
+  const publishHeight = useCallback(() => {
+    const header = headerRef.current;
+    if (header) {
+      document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
+    }
+  }, []);
+  useEffect(publishHeight);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const observer = new ResizeObserver(publishHeight);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [publishHeight]);
 
   // Close the menu whenever the page changes.
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -179,10 +202,10 @@ export function Navbar() {
   }
 
   const account = user ? (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2">
       <Link
         href="/account"
-        className="type-body-sm flex items-center gap-2 rounded-md py-1 pr-2 pl-1 text-muted hover:bg-sunken hover:text-ink"
+        className="type-body-sm flex shrink-0 items-center gap-2 rounded-md py-1 pr-2 pl-1 whitespace-nowrap text-muted hover:bg-sunken hover:text-ink"
       >
         <Avatar name={user.first_name || user.email} src={user.avatar} size="sm" />
         <span className="max-w-32 truncate">{user.first_name || user.email}</span>
@@ -192,7 +215,7 @@ export function Navbar() {
       </Link>
       <button
         onClick={signOut}
-        className="type-body-sm flex h-10 items-center gap-1.5 rounded-md px-3 font-semibold hover:bg-sunken"
+        className="type-body-sm flex h-10 shrink-0 items-center gap-1.5 rounded-md px-3 font-semibold whitespace-nowrap hover:bg-sunken"
       >
         <LogOut className="h-4 w-4" aria-hidden />
         Log out
@@ -200,10 +223,10 @@ export function Navbar() {
     </div>
   ) : (
     !loading && (
-      <div className="flex items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1">
         <Link
           href="/register?role=creator"
-          className="type-body-sm hidden h-10 items-center rounded-md px-3 font-semibold whitespace-nowrap text-brand-text hover:bg-brand-soft sm:flex"
+          className="type-body-sm flex h-10 items-center rounded-md px-3 font-semibold whitespace-nowrap text-brand-text hover:bg-brand-soft lg:hidden xl:flex"
         >
           List your work
         </Link>
@@ -216,7 +239,7 @@ export function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface">
+    <header ref={headerRef} className="sticky top-0 z-30 border-b border-line bg-surface">
       <Container className="flex h-[72px] items-center gap-5">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="PhotoSathi home">
           <span className="grid h-9 w-9 place-items-center rounded-md bg-brand text-on-brand">
@@ -228,27 +251,17 @@ export function Navbar() {
         </Link>
 
         <div className="hidden min-w-0 flex-1 lg:block">
-          {showSearch && <HeaderSearch className="max-w-md" />}
+          {showSearch && <HeaderSearch className="max-w-xl" />}
         </div>
 
-        {/* Signed-in sections sit in the header on wide screens. */}
-        {user && (
-          <nav aria-label="Main" className="hidden items-center gap-1 2xl:flex">
-            {items.map((item) => (
-              <NavLink key={item.href} item={item} />
-            ))}
-          </nav>
-        )}
-        <div className="ml-auto hidden items-center gap-2 lg:flex">
+        <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex">
           {!user && <NavLink item={items[0]} />}
           <ThemeToggle />
           {account}
         </div>
 
         <button
-          className={`type-body-sm ml-auto flex h-10 items-center gap-2 rounded-md px-3 font-semibold hover:bg-sunken lg:ml-0 ${
-            user ? "2xl:hidden" : "lg:hidden"
-          }`}
+          className="type-body-sm ml-auto flex h-10 items-center gap-2 rounded-md px-3 font-semibold hover:bg-sunken lg:hidden"
           aria-expanded={menuOpen}
           aria-controls="site-menu"
           onClick={() => setMenuOpen((open) => !open)}
@@ -261,6 +274,17 @@ export function Navbar() {
           Menu
         </button>
       </Container>
+
+      {/* Signed-in sections get their own row on large screens. */}
+      {user && (
+        <nav aria-label="Main" className="hidden border-t border-line lg:block">
+          <Container className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+            {items.map((item) => (
+              <NavLink key={item.href} item={item} />
+            ))}
+          </Container>
+        </nav>
+      )}
 
       {menuOpen && (
         <div id="site-menu" className="border-t border-line bg-surface">
