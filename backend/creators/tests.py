@@ -12,6 +12,7 @@ from accounts.models import User
 
 from .choices import DISTRICTS_BY_PROVINCE
 from .models import Category, CreatorProfile
+from .testing import make_listed
 
 
 class DistrictListTests(APITestCase):
@@ -146,8 +147,8 @@ class PublicCreatorProfileTests(APITestCase):
         self.creator = User.objects.create_user(
             "anil@example.com", role=User.Role.CREATOR
         )
-        self.profile = CreatorProfile.objects.create(
-            user=self.creator, district="Kathmandu"
+        self.profile = make_listed(
+            CreatorProfile.objects.create(user=self.creator, district="Kathmandu")
         )
 
     def test_anyone_can_list_and_view_profiles(self):

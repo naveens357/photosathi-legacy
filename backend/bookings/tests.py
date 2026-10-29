@@ -13,6 +13,7 @@ from rest_framework.test import APITestCase
 
 from accounts.models import User
 from creators.models import CreatorProfile, Package
+from creators.testing import make_listed
 
 from .models import Booking
 
@@ -33,6 +34,7 @@ class BookingFlowTests(APITestCase):
         self.package = Package.objects.create(
             creator=self.profile, title="Wedding day", price_npr=80000
         )
+        make_listed(self.profile)
         self.stranger = User.objects.create_user("x@example.com")
 
     def request_booking(self, **overrides):

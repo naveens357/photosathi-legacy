@@ -6,6 +6,7 @@ import { Fragment_Mono, Geist, Noto_Sans_Devanagari } from "next/font/google";
 
 import { ChatDock } from "@/components/ChatDock";
 import { CompareBar } from "@/components/Compare";
+import { SetupGate } from "@/components/SetupGate";
 import { DemoNotice } from "@/components/DemoNotice";
 import { Navbar } from "@/components/Navbar";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteFooter />
           <CompareBar />
           <ChatDock />
+          <SetupGate />
         </AuthProvider>
       </body>
     </html>

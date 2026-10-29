@@ -14,6 +14,7 @@ from rest_framework.test import APITestCase
 from accounts.models import User
 from bookings.models import Booking
 from creators.models import CreatorProfile
+from creators.testing import make_listed
 
 GOOD_COMMENT = "Arrived early, captured every ritual and delivered in a week."
 
@@ -27,7 +28,7 @@ class ReviewTests(APITestCase):
             "sita@example.com", first_name="Sita", last_name="Karki"
         )
         creator_user = User.objects.create_user("ram@example.com", role="creator")
-        self.profile = CreatorProfile.objects.create(user=creator_user)
+        self.profile = make_listed(CreatorProfile.objects.create(user=creator_user))
         self.booking = Booking.objects.create(
             client=self.client_user,
             creator=self.profile,

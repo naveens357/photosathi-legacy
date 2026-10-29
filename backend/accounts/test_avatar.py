@@ -18,6 +18,7 @@ from PIL import Image
 from rest_framework.test import APITestCase
 
 from creators.models import CreatorProfile
+from creators.testing import make_listed
 
 from . import google
 from .models import User
@@ -53,6 +54,7 @@ class AvatarUploadTests(APITestCase):
             kind=CreatorProfile.Kind.STUDIO,
             business_name="Frames",
         )
+        make_listed(self.studio)
 
     def upload(self, user, data: bytes, name: str = "me.jpg"):
         """`user` uploads `data` as their picture."""

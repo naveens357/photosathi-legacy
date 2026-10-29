@@ -7,6 +7,7 @@ from rest_framework import serializers
 
 from accounts.models import User
 from creators.models import CreatorProfile, Package
+from creators.setup import listed
 from projects.models import Project
 
 from .availability import check_available
@@ -43,9 +44,12 @@ class BookingCreateSerializer(serializers.ModelSerializer):
     """
 
     creator = serializers.PrimaryKeyRelatedField(
-        # SECURITY: only active Creator accounts can be booked.
-        queryset=CreatorProfile.objects.filter(
-            user__is_active=True, user__role=User.Role.CREATOR
+        # SECURITY: only active creators with a finished profile (D-045)
+        # can be booked.
+        queryset=listed(
+            CreatorProfile.objects.filter(
+                user__is_active=True, user__role=User.Role.CREATOR
+            )
         )
     )
     package = serializers.PrimaryKeyRelatedField(

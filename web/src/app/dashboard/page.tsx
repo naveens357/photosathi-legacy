@@ -9,7 +9,6 @@ import { useCallback, useEffect, useState } from "react";
 import { AvatarEditor } from "@/components/AvatarEditor";
 import { RequireUser } from "@/components/RequireUser";
 import {
-  Alert,
   Button,
   ButtonLink,
   Card,
@@ -19,6 +18,7 @@ import {
   PageHeader,
 } from "@/components/ui";
 import { api } from "@/lib/api";
+import { useSetup } from "@/lib/setup";
 import type { Category, Choices, CreatorProfile } from "@/lib/types";
 
 import { AvailabilityEditor } from "./AvailabilityEditor";
@@ -26,6 +26,7 @@ import { InvitationsPanel } from "./InvitationsPanel";
 import { PackagesEditor } from "./PackagesEditor";
 import { PortfolioEditor } from "./PortfolioEditor";
 import { ProfileEditor } from "./ProfileEditor";
+import { SetupChecklist } from "./SetupChecklist";
 import { TeamEditor } from "./TeamEditor";
 
 type Tab = "Profile" | "Packages" | "Portfolio" | "Availability" | "Team" | "Studios";
@@ -36,6 +37,8 @@ function Studio() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [choices, setChoices] = useState<Choices | null>(null);
   const [failed, setFailed] = useState(false);
+  // Checklist (D-045): re-read on tab change and every 4 s until listed.
+  const { setup } = useSetup(true, tab, 4000);
 
   const load = useCallback(() => {
     setFailed(false);
@@ -75,11 +78,6 @@ function Studio() {
     "Availability",
     profile.kind === "studio" ? "Team" : "Studios",
   ];
-  const missing = [
-    !profile.bio && "a bio",
-    !profile.district && "your district",
-    profile.specialisations.length === 0 && "at least one specialisation",
-  ].filter(Boolean);
 
   return (
     <Container className="py-8">
@@ -87,16 +85,22 @@ function Studio() {
         title="My studio"
         description="Everything here appears on your public profile."
         actions={
-          <ButtonLink href={`/creators/${profile.id}`} variant="secondary" icon={ExternalLink}>
-            View public profile
-          </ButtonLink>
+          setup?.listed && (
+            <ButtonLink href={`/creators/${profile.id}`} variant="secondary" icon={ExternalLink}>
+              View public profile
+            </ButtonLink>
+          )
         }
       />
-      {missing.length > 0 && (
+      {/* Required setup before being listed (D-045). */}
+      {setup && (
         <div className="mb-6">
-          <Alert tone="warning" title="Finish your profile so clients can find you">
-            Add {missing.join(", ")}. Search filters use these details.
-          </Alert>
+          <SetupChecklist
+            setup={setup}
+            isStudio={profile.kind === "studio"}
+            profileId={profile.id}
+            onOpen={setTab}
+          />
         </div>
       )}
       <div

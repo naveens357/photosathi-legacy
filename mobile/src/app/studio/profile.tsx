@@ -110,6 +110,7 @@ export default function EditProfile() {
       <Field label="Gear" multiline value={form.gear ?? ""} onChangeText={(v) => set({ gear: v })} />
       <Field
         label="Website or social page"
+        hint="For example naveensubedi.com.np. https:// is added for you."
         autoCapitalize="none"
         keyboardType="url"
         value={form.website ?? ""}

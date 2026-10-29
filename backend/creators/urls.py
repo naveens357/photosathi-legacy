@@ -8,6 +8,7 @@ Creator and category routes, mounted at `/api/v1/`.
     creators/                  GET         search creator profiles (public)
     creators/<id>/             GET         full profile with packages, albums
     creators/me/               GET, PATCH  the signed-in creator's profile
+    creators/me/setup/         GET         what's left before being listed (D-045)
     creators/me/packages/      CRUD        own packages
     creators/me/albums/        CRUD        own portfolio albums
     creators/me/photos/        POST, DELETE  upload / remove photos
@@ -33,6 +34,7 @@ from .views import (
     MyInvitationViewSet,
     MyPackageViewSet,
     MyPhotoViewSet,
+    MySetupView,
     MyTeamViewSet,
     MyVideoViewSet,
 )
@@ -59,6 +61,7 @@ urlpatterns = [
     path("choices/", ChoicesView.as_view(), name="choices"),
     path("creators/", CreatorProfileListView.as_view(), name="creator-list"),
     path("creators/me/", MyCreatorProfileView.as_view(), name="creator-me"),
+    path("creators/me/setup/", MySetupView.as_view(), name="creator-setup"),
     path(
         "creators/<int:pk>/",
         CreatorProfileDetailView.as_view(),

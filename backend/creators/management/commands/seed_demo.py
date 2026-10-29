@@ -344,6 +344,42 @@ def add_demo_avatars() -> int:
     return added
 
 
+def add_content_portfolios() -> int:
+    """
+    Give the demo influencer and editor portfolio photos (D-045).
+
+    Since D-045 a profile without any work is hidden, so the demo needs
+    some. Safe to run again: creators who already have work are skipped.
+
+    Returns:
+        How many creators got a portfolio.
+    """
+    added = 0
+    for email, title, palette in [
+        (
+            f"asha@{DEMO_DOMAIN}",
+            "Café and food reels",
+            [(255, 183, 77), (229, 115, 115), (93, 64, 55)],
+        ),
+        (
+            f"bimal@{DEMO_DOMAIN}",
+            "Edited stills",
+            [(129, 212, 250), (92, 107, 192), (38, 50, 56)],
+        ),
+    ]:
+        profile = CreatorProfile.objects.filter(user__email=email).first()
+        if profile is None or Photo.objects.filter(album__creator=profile).exists():
+            continue
+        album = Album.objects.create(creator=profile, title=title)
+        for number in range(4):
+            upload = draw_scene(
+                900 + added * 10 + number, palette, portrait=number == 3
+            )
+            Photo.objects.create(album=album, **compress_portfolio_image(upload))
+        added += 1
+    return added
+
+
 def add_content_demo() -> bool:
     """
     Add a content creator, an editor and a sample project (D-043, D-044).
@@ -499,7 +535,11 @@ class Command(BaseCommand):
         if options["content"]:
             # Leaves all other demo data alone (D-043, D-044).
             added = add_content_demo()
-            self.stdout.write("Added the content demo." if added else "Already there.")
+            portfolios = add_content_portfolios()
+            self.stdout.write(
+                f"Content demo: {'added' if added else 'already there'}; "
+                f"portfolios added for {portfolios} creator(s)."
+            )
             return
         if options["avatars"]:
             # Leaves all other demo data alone (D-041).
@@ -513,6 +553,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             self._seed()
             add_content_demo()
+            add_content_portfolios()
             add_demo_avatars()
         self.stdout.write(
             self.style.SUCCESS(

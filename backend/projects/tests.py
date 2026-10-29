@@ -21,6 +21,7 @@ from accounts.models import User
 from bookings.models import Booking
 from chat.middleware import JWTAuthMiddleware
 from creators.models import CreatorProfile
+from creators.testing import make_listed
 
 from .models import Project, ProjectMessage
 from .routing import websocket_urlpatterns
@@ -34,7 +35,7 @@ application = JWTAuthMiddleware(URLRouter(websocket_urlpatterns))
 def creator(email: str, **fields) -> CreatorProfile:
     """A creator account with a profile."""
     user = User.objects.create_user(email, role=User.Role.CREATOR)
-    return CreatorProfile.objects.create(user=user, **fields)
+    return make_listed(CreatorProfile.objects.create(user=user, **fields))
 
 
 class ProjectFlowTests(APITestCase):
