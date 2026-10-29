@@ -1,6 +1,9 @@
 /**
  * Creator profile: portfolio, services and prices, team (studios), about,
- * reviews, and the Book / Hire / Message / Report actions.
+ * reviews, and the Book / Hire / Message / Report actions. Content
+ * creators and editors (D-043) show their social pages and self-reported
+ * followers; a hirer can send the request as part of a project (D-044),
+ * and `?project=ID` opens the form with that project picked.
  */
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
@@ -28,9 +31,24 @@ import {
 } from "@/components/ui";
 import { api, fieldErrors, mediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatDate, formatNPR, TEAM_ROLE_LABEL, tomorrowISO } from "@/lib/format";
+import {
+  formatCount,
+  formatDate,
+  formatNPR,
+  PROJECT_ROLE_LABEL,
+  TEAM_ROLE_LABEL,
+  tomorrowISO,
+} from "@/lib/format";
 import { radius, space, usePalette } from "@/lib/theme";
-import type { Booking, Conversation, CreatorDetail, Paginated, Review } from "@/lib/types";
+import type {
+  Booking,
+  Conversation,
+  CreatorDetail,
+  Paginated,
+  Project,
+  ProjectRole,
+  Review,
+} from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
 /** Next months with taken days crossed out (D-037), to pick a free date. */
@@ -57,8 +75,40 @@ function Availability({ creatorId }: { creatorId: number }) {
   );
 }
 
-/** Booking (or freelance hiring) request form. */
-function BookingForm({ creator, asStudio, onClose }: { creator: CreatorDetail; asStudio: boolean; onClose: () => void }) {
+/**
+ * The most likely job for this creator in a project, from what they offer
+ * (D-043), so the role chips start on a sensible choice.
+ */
+function defaultRole(creator: CreatorDetail): ProjectRole {
+  if (creator.offers_content) return "content";
+  if (creator.offers_photo) return "photographer";
+  if (creator.offers_video) return "videographer";
+  if (creator.offers_editing) return "editor";
+  return "other";
+}
+
+const ROLE_OPTIONS = (Object.keys(PROJECT_ROLE_LABEL) as ProjectRole[]).map((value) => ({
+  value,
+  label: PROJECT_ROLE_LABEL[value],
+}));
+
+/**
+ * Booking (or freelance hiring) request form. A hirer can link the request
+ * to one of their own open projects with a role (D-044); hiring into a
+ * project is the normal booking request with two extra fields.
+ */
+function BookingForm({
+  creator,
+  asStudio,
+  projectParam,
+  onClose,
+}: {
+  creator: CreatorDetail;
+  asStudio: boolean;
+  /** Project id from the `?project=` link, picked on open. */
+  projectParam?: string;
+  onClose: () => void;
+}) {
   const [packageId, setPackageId] = useState(String(creator.packages[0]?.id ?? ""));
   const [date, setDate] = useState(tomorrowISO());
   const [district, setDistrict] = useState(creator.district || "Kathmandu");
@@ -66,6 +116,8 @@ function BookingForm({ creator, asStudio, onClose }: { creator: CreatorDetail; a
   const [details, setDetails] = useState("");
   const [offer, setOffer] = useState("");
   const [jobId, setJobId] = useState("");
+  const [projectId, setProjectId] = useState(projectParam ?? "");
+  const [role, setRole] = useState<ProjectRole>(defaultRole(creator));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   // A studio can link the freelancer to one of its open client jobs (D-025).
@@ -75,6 +127,29 @@ function BookingForm({ creator, asStudio, onClose }: { creator: CreatorDetail; a
       (b) => b.my_role === "creator" && !b.hired_by_studio && ["requested", "countered", "confirmed"].includes(b.status),
     ) ?? [];
   const chosen = creator.packages.find((p) => String(p.id) === packageId);
+  // Only the hirer's own open projects can take a new hire (D-044).
+  const projects = useApi<Project[]>("/api/v1/projects/");
+  const openProjects = projects.data?.filter((p) => p.my_role === "owner" && p.status === "open") ?? [];
+
+  /** Copy a project's date and place into the form, so they match. */
+  function applyProject(project: Project) {
+    if (project.shoot_date) setDate(project.shoot_date);
+    if (project.district) setDistrict(project.district);
+    if (project.location) setLocation(project.location);
+  }
+
+  // A project picked from the link is copied in once its data arrives
+  // (set during render, not in an effect, as React recommends).
+  const [linkApplied, setLinkApplied] = useState(false);
+  const linked = openProjects.find((p) => String(p.id) === projectParam);
+  if (!linkApplied && linked) {
+    setLinkApplied(true);
+    applyProject(linked);
+  }
+  // Only send a project the hirer still owns and is open: a stale
+  // `?project=` link (closed, or someone else's) would otherwise fail with
+  // an error under chips that aren't shown.
+  const projectChoice = openProjects.some((p) => String(p.id) === projectId) ? projectId : "";
 
   async function send() {
     setBusy(true);
@@ -91,9 +166,11 @@ function BookingForm({ creator, asStudio, onClose }: { creator: CreatorDetail; a
           event_location: location,
           details,
           ...(offer ? { offered_price_npr: Number(offer) } : {}),
+          ...(projectChoice ? { project: Number(projectChoice), project_role: role } : {}),
         },
       });
-      router.replace(`/booking/${booking.id}`);
+      // Back to the project when hiring into one, so the next hire is a tap away.
+      router.replace(projectChoice ? `/projects/${projectChoice}` : `/booking/${booking.id}`);
     } catch (err) {
       setErrors(fieldErrors(err));
     } finally {
@@ -125,6 +202,35 @@ function BookingForm({ creator, asStudio, onClose }: { creator: CreatorDetail; a
               }
             }}
           />
+        </>
+      )}
+      {openProjects.length > 0 && (
+        <>
+          <T variant="small" bold>
+            For a project (optional)
+          </T>
+          <Chips
+            options={[
+              { value: "", label: "No project" },
+              ...openProjects.map((p) => ({ value: String(p.id), label: p.title })),
+            ]}
+            value={projectChoice}
+            onChange={(value) => {
+              setProjectId(value);
+              const project = openProjects.find((p) => String(p.id) === value);
+              if (project) applyProject(project);
+            }}
+          />
+          <ErrorText message={errors.project} />
+          {projectChoice ? (
+            <>
+              <T variant="small" bold>
+                Their role in the project
+              </T>
+              <Chips options={ROLE_OPTIONS} value={role} onChange={setRole} />
+              <ErrorText message={errors.project_role} />
+            </>
+          ) : null}
         </>
       )}
       <T variant="small" bold>
@@ -161,12 +267,13 @@ function BookingForm({ creator, asStudio, onClose }: { creator: CreatorDetail; a
 }
 
 export default function CreatorScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, project } = useLocalSearchParams<{ id: string; project?: string }>();
   const { user } = useAuth();
   const c = usePalette();
   const { data: creator, loading, error } = useApi<CreatorDetail>(`/api/v1/creators/${id}/`);
   const reviews = useApi<Paginated<Review>>(`/api/v1/creators/${id}/reviews/`);
-  const [booking, setBooking] = useState(false);
+  // Opened from "Hire for this project": show the form straight away.
+  const [booking, setBooking] = useState(Boolean(project));
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -212,9 +319,17 @@ export default function CreatorScreen() {
           {creator.is_verified && <Badge label="Verified" tone="info" icon="check-circle" />}
           {creator.offers_photo && <Badge label="Photography" />}
           {creator.offers_video && <Badge label="Videography" />}
+          {creator.offers_content && <Badge label="Content creation" icon="instagram" />}
+          {creator.offers_editing && <Badge label="Editing" icon="scissors" />}
         </View>
         <T tone="muted">{[creator.city, creator.district].filter(Boolean).join(", ") || "Nepal"}</T>
         <Rating rating={creator.average_rating} count={creator.review_count} />
+        {creator.followers !== null && (
+          // The number is the creator's own; PhotoSathi can't check it (D-043).
+          <T variant="small" tone="muted">
+            {formatCount(creator.followers)} followers (self-reported)
+          </T>
+        )}
         {creator.is_verified && (
           <T variant="small" tone="muted">
             Verified means a PhotoSathi admin checked this creator&apos;s identity and portfolio.
@@ -255,7 +370,9 @@ export default function CreatorScreen() {
           </View>
         </View>
       </Card>
-      {booking && <BookingForm creator={creator} asStudio={isStudio} onClose={() => setBooking(false)} />}
+      {booking && user && canHire && (
+        <BookingForm creator={creator} asStudio={isStudio} projectParam={project} onClose={() => setBooking(false)} />
+      )}
 
       <SectionTitle title="Availability" />
       <Availability creatorId={creator.id} />
@@ -327,6 +444,16 @@ export default function CreatorScreen() {
       <T>{creator.bio || "No introduction yet."}</T>
       {creator.gear ? <T tone="muted">Gear: {creator.gear}</T> : null}
       {creator.website ? <Button title="Website" variant="ghost" icon="globe" onPress={() => Linking.openURL(creator.website)} /> : null}
+      {/* Social pages (D-043); the API already checked each one links to its site. */}
+      {creator.instagram_url ? (
+        <Button title="Instagram" variant="ghost" icon="instagram" onPress={() => Linking.openURL(creator.instagram_url)} />
+      ) : null}
+      {creator.tiktok_url ? (
+        <Button title="TikTok" variant="ghost" icon="music" onPress={() => Linking.openURL(creator.tiktok_url)} />
+      ) : null}
+      {creator.youtube_url ? (
+        <Button title="YouTube" variant="ghost" icon="youtube" onPress={() => Linking.openURL(creator.youtube_url)} />
+      ) : null}
 
       <SectionTitle title="Reviews" />
       <T variant="small" tone="muted">

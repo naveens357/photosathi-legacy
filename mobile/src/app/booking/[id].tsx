@@ -1,7 +1,8 @@
 /**
  * One booking (D-018, D-026): what the status means, the buttons the API
  * allows, counter/delivery forms, payment records, deliverables, the
- * studio's crew, and the review form after completion (D-009).
+ * studio's crew, and the review form after completion (D-009). A hire
+ * made for a project (D-044) links back to that project.
  */
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -22,7 +23,7 @@ import {
   T,
 } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
-import { formatDate, formatNPR, PAYMENT_METHOD_LABEL, todayISO } from "@/lib/format";
+import { formatDate, formatNPR, PAYMENT_METHOD_LABEL, PROJECT_ROLE_LABEL, todayISO } from "@/lib/format";
 import { space } from "@/lib/theme";
 import type { Booking, Conversation, Deliverable, MoneyTotals, Payment, PaymentMethod } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -327,6 +328,18 @@ export default function BookingScreen() {
         <StatusBadge status={booking.status} />
         {booking.hired_by_studio && (
           <T tone="muted">{booking.my_role === "creator" ? `Freelance job for ${booking.client_name}.` : "Freelance booking."}</T>
+        )}
+        {booking.project !== null && (
+          <Pressable
+            onPress={() => router.push(`/projects/${booking.project!}`)}
+            accessibilityRole="link"
+            accessibilityLabel={`Open project ${booking.project_title ?? ""}`}
+          >
+            <T tone="brand" bold>
+              Part of project: {booking.project_title ?? "Project"}
+              {booking.project_role ? ` · ${PROJECT_ROLE_LABEL[booking.project_role]}` : ""}
+            </T>
+          </Pressable>
         )}
       </View>
       <Card>

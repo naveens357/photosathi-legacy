@@ -2,7 +2,9 @@
  * Discover: search and filter creators and studios (README §3, MVP item 5).
  * All filtering is done by the API, exactly as on the website. Links from
  * the Helper (D-036) open this tab with filters in the URL; district and
- * budget filters from there show as a removable note.
+ * budget filters from there show as a removable note. A project's "Hire
+ * for this project" opens it with `?project=ID` (D-044); the cards then
+ * pass that project on to the creator's booking form.
  */
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -24,9 +26,12 @@ const KINDS = [
   { value: "studio", label: "Studios" },
 ];
 const SERVICES = [
-  { value: "", label: "Photo or video" },
+  { value: "", label: "Any service" },
   { value: "photo", label: "Photo" },
   { value: "video", label: "Video" },
+  // Content creators / influencers and editors (D-043).
+  { value: "content", label: "Content" },
+  { value: "editing", label: "Editing" },
 ];
 const SORTS = [
   { value: "", label: "Newest" },
@@ -34,7 +39,7 @@ const SORTS = [
   { value: "price_low", label: "Lowest price" },
 ];
 
-type LinkParams = Partial<Record<"q" | "category" | "kind" | "service" | "ordering" | "district" | "max_price", string>>;
+type LinkParams = Partial<Record<"q" | "category" | "kind" | "service" | "ordering" | "district" | "max_price" | "project", string>>;
 
 export default function Discover() {
   const c = usePalette();
@@ -47,6 +52,8 @@ export default function Discover() {
   const [ordering, setOrdering] = useState(link.ordering ?? "");
   const [district, setDistrict] = useState(link.district ?? "");
   const [maxPrice, setMaxPrice] = useState(link.max_price ?? "");
+  // The project being hired for (D-044); not a search filter.
+  const [project, setProject] = useState(link.project ?? "");
 
   // A new Helper link replaces the filters (reset during render, as React
   // recommends for state that follows a prop).
@@ -62,6 +69,7 @@ export default function Discover() {
     setOrdering(link.ordering ?? "");
     setDistrict(link.district ?? "");
     setMaxPrice(link.max_price ?? "");
+    setProject(link.project ?? "");
   }
   const [categories, setCategories] = useState<Category[]>([]);
   const params = new URLSearchParams(
@@ -93,6 +101,14 @@ export default function Discover() {
 
   const header = (
     <View style={{ gap: space.md, paddingBottom: space.md }}>
+      {project ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" }}>
+          <T variant="small" bold style={{ flex: 1 }}>
+            Hiring for your project: open a profile to send the request.
+          </T>
+          <Button title="Stop" variant="ghost" onPress={() => setProject("")} />
+        </View>
+      ) : null}
       <Field
         label="Search"
         placeholder="e.g. wedding Pokhara"
@@ -140,7 +156,7 @@ export default function Discover() {
       contentContainerStyle={{ padding: space.lg, gap: space.lg }}
       data={results}
       keyExtractor={(item) => String(item.id)}
-      renderItem={({ item }) => <CreatorCard creator={item} />}
+      renderItem={({ item }) => <CreatorCard creator={item} projectId={project || undefined} />}
       ListHeaderComponent={header}
       ListEmptyComponent={
         loading ? (

@@ -1,7 +1,7 @@
 /**
  * Display helpers for prices, dates and labels.
  */
-import type { BookingStatus, PaymentMethod, RateType, TeamRole } from "./types";
+import type { BookingStatus, CreatorProfile, PaymentMethod, ProjectRole, RateType, TeamRole } from "./types";
 
 /** "NPR 1,25,000": Nepal groups digits in lakhs, like the en-IN locale. */
 export function formatNPR(amount: number | null | undefined): string {
@@ -79,3 +79,39 @@ export function todayISO(): string {
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
   return date.toISOString().slice(0, 10);
 }
+
+/** What each person in a project does (D-044); same words as the website. */
+export const PROJECT_ROLE_LABEL: Record<ProjectRole, string> = {
+  content: "Content creator / influencer",
+  photographer: "Photographer",
+  videographer: "Videographer",
+  editor: "Editor",
+  other: "Other",
+};
+
+/**
+ * A creator's services in words (D-043), e.g. ["Photo", "Content creation"].
+ * One list so the card, profile and compare screens never disagree.
+ */
+export function serviceNames(
+  creator: Pick<CreatorProfile, "offers_photo" | "offers_video" | "offers_content" | "offers_editing">,
+): string[] {
+  return [
+    creator.offers_photo && "Photo",
+    creator.offers_video && "Video",
+    creator.offers_content && "Content creation",
+    creator.offers_editing && "Editing",
+  ].filter((s): s is string => !!s);
+}
+
+/** "12,400" in the local digit grouping, e.g. for follower counts. */
+export function formatCount(value: number): string {
+  return value.toLocaleString("en-IN");
+}
+
+/** Words and badge tone for a project's status (D-044); never colour alone. */
+export const PROJECT_STATUS: Record<"open" | "done" | "cancelled", { label: string; tone: "info" | "success" | "neutral" }> = {
+  open: { label: "Open", tone: "info" },
+  done: { label: "Completed", tone: "success" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+};

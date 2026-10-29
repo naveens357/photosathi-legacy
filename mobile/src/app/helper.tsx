@@ -32,6 +32,8 @@ function openLink(href: string) {
     "/bookings": "/bookings",
     "/messages": "/messages",
     "/insights": "/insights",
+    // Projects and their group chats (D-044).
+    "/projects": "/projects",
     "/login": "/sign-in",
     "/register": "/register",
     "/": "/",

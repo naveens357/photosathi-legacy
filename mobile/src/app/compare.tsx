@@ -1,7 +1,8 @@
 /**
  * Compare two creators side by side (D-035), the phone version of the
  * website's /compare page: price, rating, type, place, services, shoot
- * types, languages, packages, portfolio, gear and studio team. "Lower
+ * types, languages, packages, portfolio, gear and studio team, plus
+ * self-reported followers for content creators (D-043). "Lower
  * price" and "Higher rated" only show when one is clearly ahead.
  */
 import { Feather } from "@expo/vector-icons";
@@ -12,7 +13,7 @@ import { View } from "react-native";
 
 import { Button, Empty, Loading, Price, Rating, Screen, T } from "@/components/ui";
 import { api, mediaUrl } from "@/lib/api";
-import { TEAM_ROLE_LABEL } from "@/lib/format";
+import { formatCount, serviceNames, TEAM_ROLE_LABEL } from "@/lib/format";
 import { radius, space, usePalette } from "@/lib/theme";
 import type { CreatorDetail } from "@/lib/types";
 
@@ -100,7 +101,15 @@ export default function CompareScreen() {
     { label: "Location", cell: (x) => list([[x.city, x.district].filter(Boolean).join(", ")].filter(Boolean), "Not set") },
     {
       label: "Services",
-      cell: (x) => list([x.offers_photo && "Photography", x.offers_video && "Video"].filter((s): s is string => !!s), "Not set"),
+      cell: (x) => list(serviceNames(x), "Not set"),
+    },
+    {
+      label: "Followers",
+      cell: (x) => (
+        <T variant="small" tone={x.followers !== null ? "ink" : "muted"}>
+          {x.followers !== null ? `${formatCount(x.followers)} (self-reported)` : "Not listed"}
+        </T>
+      ),
     },
     { label: "Shoot types", cell: (x) => list(x.specialisation_details.map((s) => s.name), "Not set") },
     { label: "Languages", cell: (x) => list(x.languages.map(cap), "Not set") },

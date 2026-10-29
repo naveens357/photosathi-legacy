@@ -47,10 +47,11 @@ src/
 │   ├── _layout.tsx      sign-in state, theme, screen stack
 │   ├── (tabs)/          Discover, Bookings, Messages, Insights, Account
 │   ├── sign-in.tsx, register.tsx
-│   ├── creator/[id].tsx profile, book / hire / message
+│   ├── creator/[id].tsx profile, book / hire (optionally into a project) / message
 │   ├── booking/[id].tsx actions, deliverables, payments, crew, review
 │   ├── chat/[id].tsx    live chat (WebSocket)
-│   └── studio/          profile, packages, portfolio (photo upload), team, invitations
+│   ├── projects/        project list + "Start a project", one project with team and group chat (D-044)
+│   └── studio/          profile (services, social links, followers), packages, portfolio, team, invitations
 ├── components/          ui.tsx (design system), cards, badges
 └── lib/                 api.ts (Bearer tokens in SecureStore), auth.tsx, types.ts, format.ts, theme.ts
 ```

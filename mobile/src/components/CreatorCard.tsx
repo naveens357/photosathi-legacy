@@ -9,6 +9,7 @@ import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { mediaUrl } from "@/lib/api";
+import { serviceNames } from "@/lib/format";
 import { radius, space, usePalette } from "@/lib/theme";
 import type { CreatorProfile } from "@/lib/types";
 
@@ -16,19 +17,27 @@ import { Avatar } from "./Avatar";
 import { CompareButton, SaveButton } from "./Shortlist";
 import { Badge, Price, Rating, T } from "./ui";
 
-export function CreatorCard({ creator }: { creator: CreatorProfile }) {
+/**
+ * One creator in the search results.
+ *
+ * `projectId` is set when Discover was opened from a project's "Hire for
+ * this project" (D-044): the profile then opens with the booking form
+ * already pointed at that project.
+ */
+export function CreatorCard({ creator, projectId }: { creator: CreatorProfile; projectId?: string }) {
   const c = usePalette();
   const cover = mediaUrl(creator.cover_thumbnail);
   const place = [creator.city, creator.district].filter(Boolean).join(", ");
-  const services = [creator.offers_photo && "Photo", creator.offers_video && "Video"]
-    .filter(Boolean)
-    .join(" & ");
+  // All four services (D-043), so a content creator or editor reads right.
+  const services = serviceNames(creator).join(", ");
   // The Save and Compare buttons sit beside the card's own pressable area,
   // not inside it: a button inside a button is invalid on the web build.
   return (
     <View>
       <Pressable
-        onPress={() => router.push(`/creator/${creator.id}`)}
+        onPress={() =>
+          router.push(projectId ? `/creator/${creator.id}?project=${projectId}` : `/creator/${creator.id}`)
+        }
         accessibilityRole="button"
         accessibilityLabel={`${creator.display_name}, ${place}`}
         style={({ pressed }) => ({

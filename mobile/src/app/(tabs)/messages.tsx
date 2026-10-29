@@ -1,14 +1,56 @@
-/** Messages tab: the inbox of conversations (D-019). */
+/**
+ * Messages tab: the inbox of conversations (D-019), with project group
+ * chats (D-044) listed above them so a busy team chat isn't missed.
+ */
+import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { Avatar } from "@/components/Avatar";
 import { SignInPrompt } from "@/components/SignInPrompt";
-import { Badge, Card, Empty, ErrorText, Loading, Screen, T } from "@/components/ui";
+import { Badge, Button, Card, Empty, ErrorText, Loading, Screen, SectionTitle, T } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { space } from "@/lib/theme";
-import type { Conversation } from "@/lib/types";
+import { space, usePalette } from "@/lib/theme";
+import type { Conversation, Project } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+
+/**
+ * Group chats of the projects the person can talk in (owner or hired;
+ * pending invitees can't read the chat yet, so they're left out).
+ */
+function ProjectChats() {
+  const c = usePalette();
+  const { data } = useApi<Project[]>("/api/v1/projects/");
+  const chats = data?.filter((p) => p.my_role !== "invited") ?? [];
+  if (chats.length === 0) return null;
+  return (
+    <>
+      <SectionTitle
+        title="Projects"
+        right={<Button title="All" variant="ghost" onPress={() => router.push("/projects")} />}
+      />
+      {chats.map((project) => (
+        <Pressable key={project.id} onPress={() => router.push(`/projects/${project.id}`)} accessibilityRole="button">
+          <Card>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+              <Feather name="users" size={18} color={c.muted} />
+              <T bold style={{ flex: 1 }}>
+                {project.title}
+              </T>
+              {project.unread_count > 0 && <Badge label={`${project.unread_count} new`} tone="brand" />}
+            </View>
+            <T variant="small" tone="muted" numberOfLines={1}>
+              {project.last_message
+                ? `${project.last_message.sender_name}: ${project.last_message.body}`
+                : "No posts yet"}
+            </T>
+          </Card>
+        </Pressable>
+      ))}
+      <SectionTitle title="Conversations" />
+    </>
+  );
+}
 
 function Inbox() {
   const { user } = useAuth();
@@ -23,6 +65,7 @@ function Inbox() {
           </T>
         </Card>
       </Pressable>
+      <ProjectChats />
       <ErrorText message={error} />
       {loading && !data && <Loading />}
       {data?.length === 0 && (

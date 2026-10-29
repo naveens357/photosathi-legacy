@@ -86,6 +86,16 @@ export interface CreatorProfile {
   specialisation_details: Category[];
   offers_photo: boolean;
   offers_video: boolean;
+  /** Content creator / influencer who shoots and posts for a business (D-043). */
+  offers_content: boolean;
+  /** Photo or video editor (D-043). */
+  offers_editing: boolean;
+  /** Social pages ("" if none); the API checks each links to that site (D-043). */
+  instagram_url: string;
+  tiktok_url: string;
+  youtube_url: string;
+  /** Total followers as the creator typed it; always shown as self-reported (D-043). */
+  followers: number | null;
   gear: string;
   languages: string[];
   is_verified: boolean;
@@ -192,8 +202,65 @@ export interface Booking {
   for_booking_label: string | null;
   money: MoneyTotals;
   progress: { total: number; approved: number };
+  /** The project this hire is part of (D-044), or null. */
+  project: number | null;
+  project_title: string | null;
+  /** The person's job in that project; "" if none. */
+  project_role: ProjectRole | "";
   /** Freelancers hired for this job; shown to the studio only. */
   crew: { id: number; creator_name: string; status: BookingStatus; money: MoneyTotals }[];
+}
+
+/** What a hired person does in a project (D-044). */
+export type ProjectRole = "content" | "photographer" | "videographer" | "editor" | "other";
+
+/** A post in a project's group chat (D-044). */
+export interface ProjectMessage {
+  id: number;
+  project: number;
+  /** User id of the sender. */
+  sender: number;
+  sender_name: string;
+  sender_avatar: string | null;
+  body: string;
+  created_at: string;
+}
+
+/** One person hired (or asked) for a project. */
+export interface ProjectTeamMember {
+  creator_id: number;
+  user_id: number;
+  name: string;
+  avatar: string | null;
+  project_role: ProjectRole;
+  /** Status of the booking that hired them. */
+  status: BookingStatus;
+  hired: boolean;
+  /** The hiring booking; only sent to the project owner. */
+  booking_id: number | null;
+}
+
+/**
+ * A project (D-044): one brief with several people hired into it, e.g. a
+ * product launch with a photographer, a content creator and an editor.
+ */
+export interface Project {
+  id: number;
+  title: string;
+  brief: string;
+  shoot_date: string | null;
+  district: string;
+  location: string;
+  budget_npr: number | null;
+  status: "open" | "done" | "cancelled";
+  owner: { id: number; name: string; avatar: string | null };
+  /** "invited" = a request is still pending: brief and team, but no chat. */
+  my_role: "owner" | "member" | "invited";
+  team: ProjectTeamMember[];
+  unread_count: number;
+  last_message: ProjectMessage | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface MoneyTotals {

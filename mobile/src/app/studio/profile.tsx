@@ -1,4 +1,8 @@
-/** Edit the creator or studio profile (README §3 MVP item 2; D-015, D-025). */
+/**
+ * Edit the creator or studio profile (README §3 MVP item 2; D-015, D-025).
+ * Content creators and editors (D-043) also set their social pages and a
+ * self-reported follower count here.
+ */
 import { useEffect, useState } from "react";
 
 import { Toggles } from "@/components/Toggles";
@@ -58,6 +62,12 @@ export default function EditProfile() {
         gear: form.gear,
         offers_photo: form.offers_photo,
         offers_video: form.offers_video,
+        offers_content: form.offers_content,
+        offers_editing: form.offers_editing,
+        instagram_url: form.instagram_url,
+        tiktok_url: form.tiktok_url,
+        youtube_url: form.youtube_url,
+        followers: form.followers ?? null,
         specialisations: form.specialisations,
         languages: form.languages,
       };
@@ -113,11 +123,67 @@ export default function EditProfile() {
         options={[
           { value: "photo", label: "Photography" },
           { value: "video", label: "Videography" },
+          { value: "content", label: "Content creation / influencer" },
+          { value: "editing", label: "Photo & video editing" },
         ]}
-        selected={[form.offers_photo && "photo", form.offers_video && "video"].filter(Boolean) as string[]}
-        onChange={(values) =>
-          set({ offers_photo: values.includes("photo"), offers_video: values.includes("video") })
+        selected={
+          [
+            form.offers_photo && "photo",
+            form.offers_video && "video",
+            form.offers_content && "content",
+            form.offers_editing && "editing",
+          ].filter(Boolean) as string[]
         }
+        onChange={(values) =>
+          set({
+            offers_photo: values.includes("photo"),
+            offers_video: values.includes("video"),
+            offers_content: values.includes("content"),
+            offers_editing: values.includes("editing"),
+          })
+        }
+      />
+      <T variant="small" tone="muted">
+        Pick at least one. Content creation means you shoot and post content for a business.
+      </T>
+      <Field
+        label="Instagram"
+        hint="Your profile link, e.g. https://instagram.com/yourname"
+        autoCapitalize="none"
+        keyboardType="url"
+        value={form.instagram_url ?? ""}
+        onChangeText={(v) => set({ instagram_url: v })}
+        error={errors.instagram_url}
+      />
+      <Field
+        label="TikTok"
+        hint="e.g. https://www.tiktok.com/@yourname"
+        autoCapitalize="none"
+        keyboardType="url"
+        value={form.tiktok_url ?? ""}
+        onChangeText={(v) => set({ tiktok_url: v })}
+        error={errors.tiktok_url}
+      />
+      <Field
+        label="YouTube"
+        hint="e.g. https://www.youtube.com/@yourname"
+        autoCapitalize="none"
+        keyboardType="url"
+        value={form.youtube_url ?? ""}
+        onChangeText={(v) => set({ youtube_url: v })}
+        error={errors.youtube_url}
+      />
+      <Field
+        label="Total followers"
+        hint="Across your social pages. Shown as self-reported: PhotoSathi can't check it."
+        keyboardType="number-pad"
+        value={form.followers === null || form.followers === undefined ? "" : String(form.followers)}
+        onChangeText={(v) => {
+          // Digits only; an empty box means "not shown" (null).
+          const digits = v.replace(/[^0-9]/g, "");
+          set({ followers: digits ? Number(digits) : null });
+        }}
+        error={errors.followers}
       />
       <T variant="small" bold>
         Specialisations
