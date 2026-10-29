@@ -5,12 +5,14 @@
  * "Sign up" when signed out, the person's picture when signed in.
  */
 import { Feather } from "@expo/vector-icons";
-import { router, Tabs } from "expo-router";
+import { Redirect, router, Tabs } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 import { Avatar } from "@/components/Avatar";
 import type { IconName } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { isMarkedListed } from "@/lib/setup";
+import { useApi } from "@/lib/useApi";
 import { fonts, radius, usePalette } from "@/lib/theme";
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
@@ -66,6 +68,13 @@ function HeaderAccount() {
 
 export default function TabLayout() {
   const c = usePalette();
+  const { user } = useAuth();
+  // Unfinished professionals go to the setup checklist first (D-045).
+  const isCreator = user?.role === "creator";
+  const setup = useApi<{ listed: boolean }>(isCreator ? "/api/v1/creators/me/setup/" : null);
+  if (isCreator && user && setup.data && !setup.data.listed && !isMarkedListed(user.id)) {
+    return <Redirect href="/studio/setup" />;
+  }
   return (
     <Tabs
       screenOptions={{

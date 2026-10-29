@@ -40,6 +40,10 @@ function Screens() {
       <Stack.Screen name="studio/team" options={{ title: "Team" }} />
       <Stack.Screen name="studio/invitations" options={{ title: "Studio invitations" }} />
       <Stack.Screen name="studio/availability" options={{ title: "Availability" }} />
+      <Stack.Screen
+        name="studio/setup"
+        options={{ title: "Finish your profile", headerBackVisible: false, gestureEnabled: false }}
+      />
       <Stack.Screen name="projects/index" options={{ title: "Projects" }} />
       <Stack.Screen name="projects/[id]" options={{ title: "Project" }} />
       <Stack.Screen name="compare" options={{ title: "Compare creators" }} />
