@@ -248,6 +248,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-046 · 2026-10-29 · One git branch per task.**
 *Why:* Veen asked for separate branches for different tasks, so the history shows each piece of work on its own and `main` only receives finished, tested work. Each task gets a branch named `feature/<short-name>` (or `fix/<short-name>`), commits follow the usual rules, and it is merged into `main` (or opened as a pull request) once checks pass. *Alternatives:* committing straight to `main` (what the project did until now: simpler, but unfinished work lands on `main`).
 
+**D-047 · 2026-10-29 · Everyone lands on Find creators after logging in.**
+*Why:* Veen wants the main search page to open after logging in, rather than My studio. Login, Google sign-in and sign-up now go to `/creators` for every role, unless a `?next=` page was requested. Professionals who haven't finished their profile are still sent on to the setup checklist (D-045), so the setup rule is unchanged. The app already opened Discover after sign-in. *Alternatives:* keeping My studio for professionals (what Veen asked to change).
+
 ---
 
 ## 6. Code conventions
