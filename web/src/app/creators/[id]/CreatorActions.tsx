@@ -302,7 +302,16 @@ export function CreatorActions({
   const [booking, setBooking] = useState(false);
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ownProfileId, setOwnProfileId] = useState<number | null>(null);
   const firstName = creator.display_name.split(" ")[0];
+
+  // A creator viewing their own profile edits it instead of booking it.
+  useEffect(() => {
+    if (user?.role !== "creator") return;
+    api<{ id: number }>("/api/v1/creators/me/")
+      .then((me) => setOwnProfileId(me.id))
+      .catch(() => {});
+  }, [user]);
 
   if (loading) return null;
   if (!user) {
@@ -322,6 +331,16 @@ export function CreatorActions({
             Create a free account
           </Link>
         </p>
+      </div>
+    );
+  }
+  if (ownProfileId === creator.id) {
+    return (
+      <div className="space-y-3">
+        <p className="type-body-sm text-muted">This is your public profile, as clients see it.</p>
+        <ButtonLink href="/dashboard" size="lg" className="w-full">
+          Edit in My studio
+        </ButtonLink>
       </div>
     );
   }
