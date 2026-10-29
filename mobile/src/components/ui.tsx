@@ -106,7 +106,7 @@ export function Button({
   const c = usePalette();
   const look = {
     primary: { bg: c.brand, fg: c.onBrand, border: c.brand },
-    secondary: { bg: c.surface, fg: c.ink, border: c.lineStrong },
+    secondary: { bg: c.line, fg: c.ink, border: c.line },
     ghost: { bg: "transparent", fg: c.ink, border: "transparent" },
     danger: { bg: c.surface, fg: c.dangerText, border: c.dangerText },
     dark: { bg: c.ink, fg: c.page, border: c.ink },
@@ -130,7 +130,7 @@ export function Button({
       ) : (
         icon && <Feather name={icon} size={18} color={look.fg} />
       )}
-      <Text style={[type.body, { color: look.fg, fontFamily: fonts.semibold }]}>{title}</Text>
+      <Text style={[type.body, { color: look.fg, fontFamily: fonts.bold }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -344,9 +344,9 @@ export function SectionTitle({ title, right }: { title: string; right?: ReactNod
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 50,
-    paddingHorizontal: space.xl,
-    borderRadius: radius.pill,
+    minHeight: 48,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",

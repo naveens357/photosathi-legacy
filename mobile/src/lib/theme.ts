@@ -1,5 +1,5 @@
 /**
- * Colour, type and spacing tokens for the mobile app (D-023, D-032).
+ * Colour, type and spacing tokens for the mobile app (D-023, D-032, D-034).
  *
  * Same values as the website's globals.css, so both apps look like one
  * product. Light and dark follow the phone's setting.
@@ -7,16 +7,16 @@
 import { useColorScheme } from "react-native";
 
 const light = {
-  page: "#fafbf9",
+  page: "#ffffff",
   surface: "#ffffff",
-  sunken: "#f2f5f3",
-  line: "#dce4de",
-  lineStrong: "#7f8f88",
-  ink: "#17211f",
-  muted: "#58645f",
-  brand: "#176b55",
-  brandText: "#176b55",
-  brandSoft: "#e9f4ef",
+  sunken: "#f3f2f1",
+  line: "#e4e2e0",
+  lineStrong: "#767676",
+  ink: "#2d2d2d",
+  muted: "#595959",
+  brand: "#004fcb",
+  brandText: "#004fcb",
+  brandSoft: "#eef4ff",
   onBrand: "#ffffff",
   accent: "#a8721c",
   successText: "#1d6b3a",
@@ -25,24 +25,24 @@ const light = {
   warningBg: "#fdf4e3",
   dangerText: "#b42318",
   dangerBg: "#fdecea",
-  infoText: "#175c8a",
-  infoBg: "#e8f2fa",
+  infoText: "#0b4a8f",
+  infoBg: "#e8f1fb",
 };
 
 export type Palette = typeof light;
 
 const dark: Palette = {
-  page: "#0e1412",
-  surface: "#151d1a",
-  sunken: "#1b2522",
-  line: "#2a3632",
-  lineStrong: "#64786f",
-  ink: "#e8efec",
-  muted: "#a3b1ab",
-  brand: "#4cc39a",
-  brandText: "#6fd3b0",
-  brandSoft: "#173029",
-  onBrand: "#0b1311",
+  page: "#0f1218",
+  surface: "#171b23",
+  sunken: "#1e232d",
+  line: "#2c3340",
+  lineStrong: "#6e7a8e",
+  ink: "#eceff4",
+  muted: "#a7b0bf",
+  brand: "#5b8def",
+  brandText: "#8ab0f5",
+  brandSoft: "#16264a",
+  onBrand: "#0b1220",
   accent: "#e2b65a",
   successText: "#7fd8a0",
   successBg: "#12291c",
@@ -68,13 +68,14 @@ export const fonts = {
   regular: "Geist_400Regular",
   medium: "Geist_500Medium",
   semibold: "Geist_600SemiBold",
+  bold: "Geist_700Bold",
   mono: "FragmentMono_400Regular",
 };
 
 /** Type scale (playbook §3, D-033), sizes in points; headings tightly tracked. */
 export const type = {
-  h1: { fontSize: 30, lineHeight: 34, fontFamily: fonts.semibold, letterSpacing: -0.9 },
-  h2: { fontSize: 22, lineHeight: 28, fontFamily: fonts.semibold, letterSpacing: -0.5 },
+  h1: { fontSize: 30, lineHeight: 34, fontFamily: fonts.bold, letterSpacing: -0.9 },
+  h2: { fontSize: 22, lineHeight: 28, fontFamily: fonts.bold, letterSpacing: -0.5 },
   h3: { fontSize: 18, lineHeight: 24, fontFamily: fonts.semibold, letterSpacing: -0.3 },
   body: { fontSize: 16, lineHeight: 24, fontFamily: fonts.regular },
   small: { fontSize: 14, lineHeight: 20, fontFamily: fonts.regular },
@@ -83,4 +84,5 @@ export const type = {
 
 /** 4-point spacing scale. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
-export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
+// Corners match the website (D-034): 12 px buttons and fields, as on Indeed.
+export const radius = { sm: 8, md: 12, lg: 16, pill: 999 };

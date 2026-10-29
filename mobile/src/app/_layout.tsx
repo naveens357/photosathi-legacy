@@ -7,6 +7,7 @@ import {
   Geist_400Regular,
   Geist_500Medium,
   Geist_600SemiBold,
+  Geist_700Bold,
   useFonts,
 } from "@expo-google-fonts/geist";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
@@ -50,6 +51,7 @@ export default function RootLayout() {
     Geist_400Regular,
     Geist_500Medium,
     Geist_600SemiBold,
+    Geist_700Bold,
     FragmentMono_400Regular,
   });
   if (!fontsLoaded) return null;
