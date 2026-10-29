@@ -57,7 +57,7 @@ export function CompareBar() {
     <>
       {/* Keeps the end of the page from hiding under the bar. It follows the
           navy footer, so it shares its colour. */}
-      <div className="h-24 bg-deep sm:h-20" aria-hidden />
+      <div className="h-32 bg-deep sm:h-20" aria-hidden />
       <div
         role="region"
         aria-label="Creators to compare"
@@ -65,11 +65,11 @@ export function CompareBar() {
       >
         <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <GitCompareArrows className="hidden h-5 w-5 text-brand-text sm:block" aria-hidden />
-          <ul className="flex min-w-0 flex-1 flex-wrap gap-2">
+          <ul className="flex w-full min-w-0 gap-2 overflow-x-auto sm:w-auto sm:flex-1 [scrollbar-width:none]">
             {picks.map((pick) => (
               <li
                 key={pick.id}
-                className="type-body-sm flex h-10 max-w-[220px] items-center gap-2 rounded-md border border-line bg-sunken pl-1 pr-1"
+                className="type-body-sm flex h-10 max-w-[160px] shrink-0 items-center gap-2 rounded-md border border-line bg-sunken pl-1 pr-1 sm:max-w-[220px]"
               >
                 {pick.cover ? (
                   <img src={pick.cover} alt="" className="h-8 w-8 rounded-sm object-cover" />
@@ -96,7 +96,7 @@ export function CompareBar() {
           <button
             type="button"
             onClick={clear}
-            className="type-body-sm h-10 rounded-md px-3 font-semibold text-muted hover:bg-sunken hover:text-ink"
+            className="type-body-sm ml-auto h-10 rounded-md px-3 font-semibold text-muted hover:bg-sunken hover:text-ink sm:ml-0"
           >
             Clear
           </button>
