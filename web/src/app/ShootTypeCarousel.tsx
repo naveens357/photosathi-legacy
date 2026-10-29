@@ -41,7 +41,7 @@ export function ShootTypeCarousel({ categories }: { categories: ShowcaseCategory
               href={`/creators?category=${category.slug}`}
               className="group block overflow-hidden rounded-md border border-line bg-surface"
             >
-              <div className="aspect-[4/5] bg-sunken">
+              <div className="aspect-[4/5] overflow-hidden bg-sunken">
                 {category.cover ? (
                   <img
                     src={mediaUrl(category.cover) ?? ""}

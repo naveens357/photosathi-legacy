@@ -1,7 +1,8 @@
 /**
  * Search-result card for one creator (playbook §6 "card anatomy"):
  * stable 4:3 photo, name, specialty and service area, rating with its
- * count, and a price with its basis. The whole card links to the profile.
+ * count, and a price with its basis. The whole card links to the profile;
+ * the Compare button sits on the photo, outside the link (D-035).
  */
 import { ImageOff, MapPin } from "lucide-react";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import Link from "next/link";
 import { mediaUrl } from "@/lib/api";
 import type { CreatorProfile } from "@/lib/types";
 
+import { CompareToggle } from "./Compare";
 import { Price, Rating, VerifiedBadge } from "./ui";
 
 export function CreatorCard({ creator }: { creator: CreatorProfile }) {
@@ -20,51 +22,56 @@ export function CreatorCard({ creator }: { creator: CreatorProfile }) {
     .join(" & ");
 
   return (
-    <Link
-      href={`/creators/${creator.id}`}
-      className="group flex flex-col overflow-hidden rounded-md border border-line bg-surface transition-shadow duration-150 hover:shadow-md"
-    >
-      <div className="aspect-[4/3] bg-sunken">
-        {cover ? (
-          <img
-            src={cover}
-            alt=""
-            className="h-full w-full object-cover"
-            loading="lazy"
-            width={400}
-            height={300}
-          />
-        ) : (
-          <div className="type-body-sm flex h-full flex-col items-center justify-center gap-2 text-muted">
-            <ImageOff className="h-6 w-6" aria-hidden />
-            No portfolio photos yet
-          </div>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex min-w-0 items-start justify-between gap-2">
-          <h3 className="type-h4 min-w-0 break-words group-hover:text-brand-text">
-            {creator.display_name}
-          </h3>
-          {creator.is_verified && <VerifiedBadge />}
-        </div>
-        <p className="type-body-sm text-muted">
-          {creator.kind === "studio" && (
-            <span className="font-semibold text-brand-text">Studio · </span>
+    <div className="relative">
+      <Link
+        href={`/creators/${creator.id}`}
+        className="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-shadow duration-150 hover:shadow-md"
+      >
+        <div className="aspect-[4/3] overflow-hidden bg-sunken">
+          {cover ? (
+            <img
+              src={cover}
+              alt=""
+              className="h-full w-full object-cover"
+              loading="lazy"
+              width={400}
+              height={300}
+            />
+          ) : (
+            <div className="type-body-sm flex h-full flex-col items-center justify-center gap-2 text-muted">
+              <ImageOff className="h-6 w-6" aria-hidden />
+              No portfolio photos yet
+            </div>
           )}
-          {services}
-          {specialties.length > 0 && ` · ${specialties.slice(0, 2).join(", ")}`}
-          {specialties.length > 2 && ` +${specialties.length - 2}`}
-        </p>
-        <p className="type-body-sm flex items-center gap-1 text-muted">
-          <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-          {place || "Location not set"}
-        </p>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-          <Rating rating={creator.average_rating} count={creator.review_count} />
-          <Price amount={creator.starting_price_npr} prefix="From" />
         </div>
+        <div className="flex flex-1 flex-col gap-2 p-4">
+          <div className="flex min-w-0 items-start justify-between gap-2">
+            <h3 className="type-h4 min-w-0 break-words group-hover:text-brand-text">
+              {creator.display_name}
+            </h3>
+            {creator.is_verified && <VerifiedBadge />}
+          </div>
+          <p className="type-body-sm text-muted">
+            {creator.kind === "studio" && (
+              <span className="font-semibold text-brand-text">Studio · </span>
+            )}
+            {services}
+            {specialties.length > 0 && ` · ${specialties.slice(0, 2).join(", ")}`}
+            {specialties.length > 2 && ` +${specialties.length - 2}`}
+          </p>
+          <p className="type-body-sm flex items-center gap-1 text-muted">
+            <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+            {place || "Location not set"}
+          </p>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+            <Rating rating={creator.average_rating} count={creator.review_count} />
+            <Price amount={creator.starting_price_npr} prefix="From" />
+          </div>
+        </div>
+      </Link>
+      <div className="absolute left-3 top-3">
+        <CompareToggle pick={{ id: creator.id, name: creator.display_name, cover }} />
       </div>
-    </Link>
+    </div>
   );
 }

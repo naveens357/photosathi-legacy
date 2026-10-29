@@ -23,7 +23,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { CompareToggle } from "@/components/Compare";
 import { Badge, Card, Container, Price, Rating, Stars, VerifiedBadge } from "@/components/ui";
+import { mediaUrl } from "@/lib/api";
 import { formatDate, initials, TEAM_ROLE_LABEL } from "@/lib/format";
 import { serverGet } from "@/lib/server-api";
 import type { Choices, CreatorDetail, Paginated, Review } from "@/lib/types";
@@ -162,6 +164,14 @@ export default async function CreatorPage({ params }: Props) {
               <Price amount={creator.starting_price_npr} size="lg" />
             </div>
             <CreatorActions creator={creator} choices={choices} />
+            <CompareToggle
+              variant="inline"
+              pick={{
+                id: creator.id,
+                name: creator.display_name,
+                cover: mediaUrl(creator.cover_thumbnail),
+              }}
+            />
           </Card>
         </aside>
 
