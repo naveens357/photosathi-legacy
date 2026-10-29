@@ -135,10 +135,17 @@ export function ProfileEditor({
         </div>
         <Field
           label="Website or social page"
-          hint="Optional. For example your Instagram or Facebook page (https://)."
+          hint="Optional. For example naveensubedi.com.np or your Facebook page."
           error={errors.website}
         >
-          <Input type="url" value={form.website} onChange={(e) => set("website", e.target.value)} />
+          <Input
+            type="text"
+            inputMode="url"
+            autoComplete="url"
+            placeholder="yourname.com"
+            value={form.website}
+            onChange={(e) => set("website", e.target.value)}
+          />
         </Field>
         <Field
           label="Gear"
@@ -187,33 +194,32 @@ export function ProfileEditor({
           </p>
           <Field
             label="Instagram"
-            hint="For example: https://www.instagram.com/yourname"
+            hint="For example: instagram.com/yourname"
             error={errors.instagram_url}
           >
             <Input
-              type="url"
+              type="text"
+              inputMode="url"
               value={form.instagram_url}
               onChange={(e) => set("instagram_url", e.target.value)}
             />
           </Field>
-          <Field
-            label="TikTok"
-            hint="For example: https://www.tiktok.com/@yourname"
-            error={errors.tiktok_url}
-          >
+          <Field label="TikTok" hint="For example: tiktok.com/@yourname" error={errors.tiktok_url}>
             <Input
-              type="url"
+              type="text"
+              inputMode="url"
               value={form.tiktok_url}
               onChange={(e) => set("tiktok_url", e.target.value)}
             />
           </Field>
           <Field
             label="YouTube"
-            hint="For example: https://www.youtube.com/@yourname"
+            hint="For example: youtube.com/@yourname"
             error={errors.youtube_url}
           >
             <Input
-              type="url"
+              type="text"
+              inputMode="url"
               value={form.youtube_url}
               onChange={(e) => set("youtube_url", e.target.value)}
             />
