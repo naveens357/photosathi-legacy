@@ -1,11 +1,10 @@
 "use client";
 /**
- * Site header (D-028, restyled in D-033): logo, a pill search box, account
- * actions, and a row of shoot types on browsing pages. Styling follows the
- * clean white marketplace headers of Fiverr and Upwork: 72 px tall, ghost
- * links, a dark "Join" pill. The pattern (search in the header, a
- * category row, a clear "join" action) follows common marketplace
- * headers; the look is PhotoSathi's own (D-023).
+ * Site header (D-028, restyled in D-033 and D-034): logo, a search box,
+ * account actions, and a row of shoot types on browsing pages. Styling
+ * follows the plain white headers of Indeed, Upwork and Fiverr: 72 px tall,
+ * the current section underlined in blue, and a blue "Join" button. The
+ * look is PhotoSathi's own; no logos or wording are copied.
  *
  * Task-based labels, role-aware links (the server still checks every
  * permission), and a labelled menu on smaller screens (playbook §7).
@@ -44,8 +43,9 @@ function NavLink({ item, onClick }: { item: NavItem; onClick?: () => void }) {
   const pathname = usePathname();
   const active = !item.external && pathname.startsWith(item.href);
   const Icon = item.icon;
-  const className = `type-body-sm flex h-10 items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap transition-colors ${
-    active ? "bg-brand-soft text-brand-text" : "text-ink hover:bg-sunken"
+  // The current section gets a blue underline, as on Indeed.
+  const className = `type-body-sm flex h-10 items-center gap-2 rounded-md border-b-2 px-3 font-semibold whitespace-nowrap transition-colors ${
+    active ? "border-brand text-brand-text" : "border-transparent text-ink hover:bg-sunken"
   }`;
   const content = (
     <>
@@ -85,7 +85,8 @@ function HeaderSearch({ className = "" }: { className?: string }) {
       <label htmlFor="header-search" className="sr-only">
         Search creators
       </label>
-      <div className="flex h-11 min-w-0 flex-1 items-center rounded-full border border-line-strong bg-surface pl-4 pr-1 transition-colors focus-within:border-ink">
+      <div className="flex h-11 min-w-0 flex-1 items-center rounded-md border border-line-strong bg-surface pl-3 pr-1 shadow-sm transition-colors focus-within:border-brand">
+        <Search className="mr-2 h-4 w-4 shrink-0 text-muted" aria-hidden />
         <input
           id="header-search"
           type="search"
@@ -96,10 +97,9 @@ function HeaderSearch({ className = "" }: { className?: string }) {
         />
         <button
           type="submit"
-          aria-label="Search"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-page transition-opacity hover:opacity-85"
+          className="type-body-sm h-9 shrink-0 rounded-sm bg-brand px-3.5 font-bold text-on-brand transition-colors hover:bg-brand-hover"
         >
-          <Search className="h-4 w-4" aria-hidden />
+          Search
         </button>
       </div>
     </form>
@@ -123,7 +123,7 @@ function CategoryBar() {
             <li key={category.id} className="shrink-0">
               <Link
                 href={`/creators?category=${category.slug}`}
-                className="type-body-sm flex h-10 items-center border-b-2 border-transparent px-3 font-medium text-muted transition-colors hover:border-ink hover:text-ink"
+                className="type-body-sm flex h-10 items-center border-b-2 border-transparent px-3 font-medium text-muted transition-colors hover:border-brand hover:text-ink"
               >
                 {category.name}
               </Link>
@@ -187,7 +187,7 @@ export function Navbar() {
       </span>
       <button
         onClick={signOut}
-        className="type-body-sm flex h-10 items-center gap-1.5 rounded-full px-4 font-semibold hover:bg-sunken"
+        className="type-body-sm flex h-10 items-center gap-1.5 rounded-md px-3 font-semibold hover:bg-sunken"
       >
         <LogOut className="h-4 w-4" aria-hidden />
         Log out
@@ -198,28 +198,28 @@ export function Navbar() {
       <div className="flex items-center gap-1">
         <Link
           href="/register?role=creator"
-          className="type-body-sm hidden h-10 items-center rounded-full px-4 font-semibold whitespace-nowrap hover:bg-sunken sm:flex"
+          className="type-body-sm hidden h-10 items-center rounded-md px-3 font-semibold whitespace-nowrap text-brand-text hover:bg-brand-soft sm:flex"
         >
           List your work
         </Link>
         <ButtonLink href="/login" variant="ghost">
           Log in
         </ButtonLink>
-        <ButtonLink href="/register" variant="dark">
-          Join
-        </ButtonLink>
+        <ButtonLink href="/register">Join</ButtonLink>
       </div>
     )
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface">
       <Container className="flex h-[72px] items-center gap-5">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="PhotoSathi home">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-brand text-on-brand">
+          <span className="grid h-9 w-9 place-items-center rounded-md bg-brand text-on-brand">
             <Camera className="h-[18px] w-[18px]" aria-hidden />
           </span>
-          <span className="font-display text-xl font-semibold tracking-[-0.03em]">PhotoSathi</span>
+          <span className="font-display text-xl font-bold tracking-[-0.03em] text-brand-text">
+            PhotoSathi
+          </span>
         </Link>
 
         <div className="hidden min-w-0 flex-1 md:block">
@@ -241,7 +241,7 @@ export function Navbar() {
         </div>
 
         <button
-          className={`type-body-sm ml-auto flex h-10 items-center gap-2 rounded-full px-4 font-semibold hover:bg-sunken lg:ml-0 ${
+          className={`type-body-sm ml-auto flex h-10 items-center gap-2 rounded-md px-3 font-semibold hover:bg-sunken lg:ml-0 ${
             user ? "2xl:hidden" : "lg:hidden"
           }`}
           aria-expanded={menuOpen}

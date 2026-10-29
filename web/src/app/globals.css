@@ -1,9 +1,10 @@
 /*
- * PhotoSathi design tokens and base styles (D-023, modernised in D-033).
+ * PhotoSathi design tokens and base styles (D-023, D-033, D-034).
  *
- * Follows the PhotoSathi Design Best Practices Playbook: an evergreen
- * brand, neutral surfaces so portfolio photos stay the focus, a fixed type
- * scale, a 4 px spacing rhythm, and a designed (not inverted) dark theme.
+ * The palette follows the clean marketplace look of Indeed, Upwork and
+ * Fiverr (D-034): a white page, warm-grey neutrals and near-black text, one
+ * strong blue for actions and links, and navy for the footer and
+ * call-to-action band. Photography stays the colourful part of the page.
  *
  * How it works:
  * - Raw values live in CSS variables on :root (light) and
@@ -19,22 +20,26 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  /* Neutrals: most of the UI, so photography stays central. */
-  --page: #fafbf9;
+  /* Neutrals: white page, warm greys, near-black text (after Indeed). */
+  --page: #ffffff;
   --surface: #ffffff;
-  --surface-sunken: #f2f5f3;
-  --line: #dce4de;
-  --line-strong: #7f8f88;
-  --ink: #17211f;
-  --muted: #58645f;
+  --surface-sunken: #f3f2f1;
+  --line: #e4e2e0;
+  --line-strong: #767676;
+  --ink: #2d2d2d;
+  --muted: #595959;
 
-  /* Brand: primary actions, active navigation, focus. */
-  --brand: #176b55;
-  --brand-hover: #125644;
-  --brand-text: #176b55;
-  --brand-soft: #e9f4ef;
+  /* Brand blue: primary actions, links, active navigation, focus. */
+  --brand: #004fcb;
+  --brand-hover: #003a9b;
+  --brand-text: #004fcb;
+  --brand-soft: #eef4ff;
   --on-brand: #ffffff;
-  --focus: #176b55;
+  --focus: #004fcb;
+
+  /* Grey button (Indeed's secondary style). */
+  --neutral-button: #e4e2e0;
+  --neutral-button-hover: #d4d2d0;
 
   /* Warm accent: rare highlights such as rating stars (with a number). */
   --accent: #a8721c;
@@ -49,44 +54,47 @@
   --danger-text: #b42318;
   --danger-bg: #fdecea;
   --danger-border: #f5c2bd;
-  --info-text: #175c8a;
-  --info-bg: #e8f2fa;
-  --info-border: #b9d6ec;
+  --info-text: #0b4a8f;
+  --info-bg: #e8f1fb;
+  --info-border: #b9d3ef;
 
-  /* Chart series (D-027): validated for colour-blind separation and
-     3:1 contrast with the dataviz palette validator. */
-  --chart-1: #0a8560;
+  /* Chart series (D-027): blue and amber stay apart for colour-blind
+     readers and keep 3:1 contrast with the background. */
+  --chart-1: #004fcb;
   --chart-2: #b07418;
 
-  /* Dark bands (hero, footer, call-to-action) and their bright button. */
-  --deep: #0b0d0c;
-  --deep-raised: #171a19;
-  --on-deep: #f4f6f5;
-  --on-deep-muted: #a9b2ae;
-  --highlight: #5ee6a0;
-  --on-highlight: #0b0d0c;
+  /* Navy bands (footer, call-to-action) and the white button on them. */
+  --deep: #0d2150;
+  --deep-raised: #16306b;
+  --on-deep: #ffffff;
+  --on-deep-muted: #c3cde3;
+  --highlight: #ffffff;
+  --on-highlight: #004fcb;
 
-  --overlay: rgb(10 15 13 / 0.6);
-  --shadow-color: 160 20% 10%;
+  --overlay: rgb(13 20 35 / 0.6);
+  --shadow-color: 220 25% 15%;
   color-scheme: light;
 }
 
 /* Dark theme: reworked surfaces, borders and muted text, not an inversion. */
 [data-theme="dark"] {
-  --page: #0e1412;
-  --surface: #151d1a;
-  --surface-sunken: #1b2522;
-  --line: #2a3632;
-  --line-strong: #64786f;
-  --ink: #e8efec;
-  --muted: #a3b1ab;
+  --page: #0f1218;
+  --surface: #171b23;
+  --surface-sunken: #1e232d;
+  --line: #2c3340;
+  --line-strong: #6e7a8e;
+  --ink: #eceff4;
+  --muted: #a7b0bf;
 
-  --brand: #4cc39a;
-  --brand-hover: #6fd3b0;
-  --brand-text: #6fd3b0;
-  --brand-soft: #173029;
-  --on-brand: #0b1311;
-  --focus: #6fd3b0;
+  --brand: #5b8def;
+  --brand-hover: #7ba3f3;
+  --brand-text: #8ab0f5;
+  --brand-soft: #16264a;
+  --on-brand: #0b1220;
+  --focus: #8ab0f5;
+
+  --neutral-button: #2c3340;
+  --neutral-button-hover: #38404f;
 
   --accent: #e2b65a;
 
@@ -103,15 +111,15 @@
   --info-bg: #11222f;
   --info-border: #284a63;
 
-  --chart-1: #2f9c77;
+  --chart-1: #5b8def;
   --chart-2: #b9862f;
 
-  --deep: #070908;
-  --deep-raised: #121614;
-  --on-deep: #f4f6f5;
-  --on-deep-muted: #a9b2ae;
-  --highlight: #5ee6a0;
-  --on-highlight: #0b0d0c;
+  --deep: #0a1430;
+  --deep-raised: #122046;
+  --on-deep: #f2f5fa;
+  --on-deep-muted: #b3bfd6;
+  --highlight: #ffffff;
+  --on-highlight: #003a9b;
 
   --overlay: rgb(0 0 0 / 0.75);
   --shadow-color: 0 0% 0%;
@@ -131,6 +139,8 @@
   --color-brand-text: var(--brand-text);
   --color-brand-soft: var(--brand-soft);
   --color-on-brand: var(--on-brand);
+  --color-neutral-button: var(--neutral-button);
+  --color-neutral-button-hover: var(--neutral-button-hover);
   --color-accent: var(--accent);
   --color-success-text: var(--success-text);
   --color-success-bg: var(--success-bg);
@@ -160,10 +170,11 @@
   --font-display: var(--font-geist), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-fragment-mono), ui-monospace, monospace;
 
-  /* Radius scale (D-033): softer, modern corners; buttons are pills. */
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  /* Radius scale (D-034): 8 px for small controls, 12 px for buttons,
+     fields, search boxes and cards (as on Indeed), 16 px for bands. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
 
   /* Two elevations only (playbook §12). */
   --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 1px 3px hsl(var(--shadow-color) / 0.08);
@@ -178,22 +189,22 @@
     font-family: var(--font-display);
     font-size: 40px;
     line-height: 44px;
-    font-weight: 600;
-    letter-spacing: -0.035em;
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
   .type-h1 {
     font-family: var(--font-display);
     font-size: 32px;
     line-height: 38px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
   .type-h2 {
     font-family: var(--font-display);
     font-size: 26px;
     line-height: 32px;
-    font-weight: 600;
-    letter-spacing: -0.025em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   .type-h3 {
     font-family: var(--font-display);
@@ -202,10 +213,10 @@
     font-weight: 600;
     letter-spacing: -0.015em;
   }
-  /* Small monospace label above a heading (as on Lifted). */
+  /* Small bold label above a heading. */
   .type-eyebrow {
-    font-family: var(--font-mono);
     font-size: 13px;
+    font-weight: 700;
     line-height: 16px;
     letter-spacing: 0.06em;
     text-transform: uppercase;

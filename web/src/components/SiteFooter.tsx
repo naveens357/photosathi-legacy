@@ -1,6 +1,6 @@
 /**
- * Site footer (D-028, restyled in D-033): a dark rounded panel with the
- * brand, link columns grouped by who they're for, and a bottom bar. Every link goes to a page that exists: no dead links
+ * Site footer (D-028, restyled in D-033 and D-034): a full-width navy band
+ * with the brand, link columns grouped by who they're for, and a bottom bar. Every link goes to a page that exists: no dead links
  * (playbook §14 "buttons that do nothing").
  */
 import { Camera } from "lucide-react";
@@ -45,15 +45,14 @@ const COLUMNS = [
 export async function SiteFooter() {
   const categories = (await serverGet<Category[]>("/api/v1/categories/")) ?? [];
 
-  // A dark rounded panel inset from the page edges (D-033), the footer
-  // style used by Upwork and Lifted.
+  // A full-width navy band (D-034), like the dark footer on Upwork.
   return (
-    <footer className="mt-20 px-3 pb-3 sm:px-4 sm:pb-4">
-      <div className="rounded-lg bg-deep text-on-deep">
+    <footer className="mt-20">
+      <div className="bg-deep text-on-deep">
         <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-2" aria-label="PhotoSathi home">
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-highlight text-on-highlight">
+              <span className="grid h-9 w-9 place-items-center rounded-md bg-highlight text-on-highlight">
                 <Camera className="h-[18px] w-[18px]" aria-hidden />
               </span>
               <span className="font-display text-xl font-semibold tracking-[-0.03em]">
@@ -65,7 +64,7 @@ export async function SiteFooter() {
             </p>
             <Link
               href="/register?role=creator"
-              className="type-body-sm inline-flex h-11 items-center rounded-full bg-highlight px-5 font-semibold text-on-highlight hover:brightness-95"
+              className="type-body inline-flex h-11 items-center rounded-md bg-highlight px-4 font-bold text-on-highlight hover:bg-brand-soft"
             >
               List your work
             </Link>

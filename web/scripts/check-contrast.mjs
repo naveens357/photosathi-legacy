@@ -46,6 +46,9 @@ const PAIRS = [
   ["brand-text", "brand-soft", 4.5, "selected chips"],
   ["on-brand", "brand", 4.5, "primary button label"],
   ["on-brand", "brand-hover", 4.5, "primary button hover"],
+  ["ink", "neutral-button", 4.5, "grey secondary button"],
+  ["ink", "neutral-button-hover", 4.5, "grey secondary button hover"],
+  ["brand-text", "brand-soft", 4.5, "outline button hover"],
   ["focus", "page", 3, "focus ring"],
   ["focus", "surface", 3, "focus ring on cards"],
   ["line-strong", "surface", 3, "form field borders"],
@@ -59,7 +62,8 @@ const PAIRS = [
   ["on-deep-muted", "deep", 4.5, "secondary text on dark bands"],
   ["on-deep", "deep-raised", 4.5, "text on raised dark cards"],
   ["on-highlight", "highlight", 4.5, "bright button label"],
-  ["highlight", "deep", 3, "bright button against dark band"],
+  ["highlight", "deep", 3, "white button against navy band"],
+  ["on-deep-muted", "deep-raised", 4.5, "secondary text on raised navy"],
 ];
 
 let failures = 0;

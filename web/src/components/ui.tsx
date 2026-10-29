@@ -63,34 +63,34 @@ export function Card({ className = "", ...props }: ComponentProps<"div">) {
 
 /* ---------- Buttons ---------- */
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "bright" | "outlineLight";
+type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "bright" | "outlineLight";
 type Size = "sm" | "md" | "lg";
 
-// Pill buttons (D-033, after Upwork's): solid brand for the main action,
-// near-black "dark" for header actions like Join (after Fiverr), and
-// "bright"/"outlineLight" for buttons sitting on dark bands (after Lifted).
+// Buttons after Indeed's (D-034): 12 px corners and bold labels; solid
+// blue for the main action, grey for secondary actions, a blue outline for
+// alternatives, and white / outline-white for buttons on navy bands.
 const VARIANT: Record<Variant, string> = {
   primary: "bg-brand text-on-brand hover:bg-brand-hover",
-  secondary: "border border-line-strong bg-surface text-ink hover:border-ink hover:bg-sunken",
+  secondary: "bg-neutral-button text-ink hover:bg-neutral-button-hover",
+  outline: "border border-brand-text bg-surface text-brand-text hover:bg-brand-soft",
   ghost: "text-ink hover:bg-sunken",
   danger: "border border-danger-border bg-surface text-danger-text hover:bg-danger-bg",
-  dark: "bg-ink text-page hover:opacity-85",
-  bright: "bg-highlight text-on-highlight hover:brightness-95",
-  outlineLight: "border border-on-deep/40 text-on-deep hover:border-on-deep hover:bg-on-deep/10",
+  bright: "bg-highlight text-on-highlight hover:bg-brand-soft",
+  outlineLight: "border border-on-deep/60 text-on-deep hover:border-on-deep hover:bg-on-deep/10",
 };
 
 // 44 px default height for comfortable touch targets (playbook §10).
 const SIZE: Record<Size, string> = {
-  sm: "h-9 px-4 type-body-sm",
-  md: "h-11 px-5 type-body-sm",
-  lg: "h-13 px-7 type-body",
+  sm: "h-9 px-3.5 type-body-sm",
+  md: "h-11 px-4 type-body",
+  lg: "h-12 px-6 type-body",
 };
 
 function buttonClasses(variant: Variant, size: Size, className: string) {
   return (
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap " +
-    "transition-[background-color,border-color,opacity,transform] duration-150 ease-standard " +
-    "active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 " +
+    "inline-flex items-center justify-center gap-2 rounded-md font-bold whitespace-nowrap " +
+    "transition-[background-color,border-color,opacity] duration-150 ease-standard " +
+    "disabled:cursor-not-allowed disabled:opacity-55 " +
     `${VARIANT[variant]} ${SIZE[size]} ${className}`
   );
 }
@@ -151,7 +151,7 @@ export function ButtonLink({
 /* ---------- Form controls ---------- */
 
 const FIELD =
-  "w-full rounded-sm border border-line-strong bg-surface px-3 text-ink type-body " +
+  "w-full rounded-md border border-line-strong bg-surface px-3 text-ink type-body " +
   "placeholder:text-muted transition-colors duration-150 " +
   "focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 " +
   "aria-[invalid=true]:border-danger-text disabled:opacity-60";

@@ -98,7 +98,7 @@ export default async function HomePage() {
       <section className="relative isolate overflow-hidden" aria-labelledby="hero-heading">
         <HeroMedia images={heroImages} />
         <Container className="relative py-24 md:py-32">
-          <p className="type-eyebrow mb-5 text-highlight">
+          <p className="type-eyebrow mb-5 text-white/85">
             Photographers · Cinematographers · Studios
           </p>
           <h1 id="hero-heading" className="type-display max-w-3xl text-white">
@@ -111,7 +111,7 @@ export default async function HomePage() {
           <form
             action="/creators"
             role="search"
-            className="mt-10 flex max-w-xl rounded-full bg-surface p-1.5 shadow-md"
+            className="mt-10 flex max-w-xl rounded-md bg-surface p-1.5 shadow-md"
           >
             <label htmlFor="home-search" className="sr-only">
               Search creators
@@ -120,9 +120,9 @@ export default async function HomePage() {
               id="home-search"
               name="q"
               placeholder="Try “wedding Pokhara” or “product photos”"
-              className="type-body h-12 min-w-0 flex-1 rounded-full bg-transparent px-4 text-ink placeholder:text-muted focus:outline-none"
+              className="type-body h-12 min-w-0 flex-1 rounded-sm bg-transparent px-3 text-ink placeholder:text-muted focus:outline-none"
             />
-            <button className="type-body flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 font-semibold text-page transition-opacity hover:opacity-85">
+            <button className="type-body flex h-12 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-bold text-on-brand transition-colors hover:bg-brand-hover">
               <Search className="h-5 w-5" aria-hidden />
               <span className="hidden sm:inline">Search</span>
             </button>
@@ -151,7 +151,7 @@ export default async function HomePage() {
 
       {categories.length > 0 && (
         <Container className="pt-14">
-          <p className="type-eyebrow mb-2 text-muted">Browse</p>
+          <p className="type-eyebrow mb-2 text-brand-text">Browse</p>
           <h2 className="type-h2">Popular shoot types</h2>
           <p className="type-body mt-1 text-muted">Real work from PhotoSathi creators.</p>
           <div className="mt-6">
@@ -160,15 +160,15 @@ export default async function HomePage() {
         </Container>
       )}
 
-      <section id="how-it-works" className="mt-14 border-y border-line bg-surface">
+      <section id="how-it-works" className="mt-14 bg-sunken">
         <Container className="py-14">
-          <p className="type-eyebrow mb-2 text-muted">How it works</p>
+          <p className="type-eyebrow mb-2 text-brand-text">How it works</p>
           <h2 className="type-h2">Booking, start to finish</h2>
           <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(({ icon: Icon, title, text }, index) => (
               <li key={title}>
                 <span className="flex items-center gap-3">
-                  <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-soft text-brand-text">
+                  <span className="grid h-12 w-12 place-items-center rounded-md bg-surface text-brand-text shadow-sm">
                     <Icon className="h-6 w-6" aria-hidden />
                   </span>
                   <span className="type-body-sm font-semibold text-muted">Step {index + 1}</span>
@@ -183,7 +183,7 @@ export default async function HomePage() {
 
       {videos && videos.length > 0 && (
         <Container className="pt-14">
-          <p className="type-eyebrow mb-2 text-muted">Showreels</p>
+          <p className="type-eyebrow mb-2 text-brand-text">Showreels</p>
           <h2 className="type-h2">Watch the work</h2>
           <p className="type-body mt-1 text-muted">Recent films from creators&apos; portfolios.</p>
           <ul className="mt-6 grid gap-5 md:grid-cols-2">
@@ -241,7 +241,7 @@ export default async function HomePage() {
       <section className="px-3 sm:px-4">
         <Container className="grid items-center gap-8 rounded-lg bg-deep px-6 py-16 text-on-deep sm:px-10 md:grid-cols-[1.2fr_1fr] lg:px-14">
           <div>
-            <p className="type-eyebrow mb-3 text-highlight">For creators and studios</p>
+            <p className="type-eyebrow mb-3 text-on-deep-muted">For creators and studios</p>
             <h2 className="type-h1">Grow your photography business</h2>
             <p className="type-body-lg mt-4 text-on-deep-muted">
               Freelancers and studios get a portfolio page, booking requests, payment records,

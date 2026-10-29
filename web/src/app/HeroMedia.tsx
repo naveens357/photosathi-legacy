@@ -42,7 +42,7 @@ export function HeroMedia({ images }: { images: { src: string; credit: string }[
 
   return (
     <>
-      <div className="absolute inset-0 overflow-hidden bg-[#0e1412]" aria-hidden>
+      <div className="absolute inset-0 overflow-hidden bg-[#0d1423]" aria-hidden>
         {video ? (
           <video
             id="hero-video"
