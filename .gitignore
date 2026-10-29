@@ -14,6 +14,10 @@ htmlcov/
 
 # Django
 backend/media/
+
+# Demo photos (D-048): several GB of originals, kept out of git. The demo
+# seed reads them from disk (see seed_demo --real-photos).
+/photos/
 backend/staticfiles/
 
 # Editors and OS
