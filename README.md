@@ -60,11 +60,16 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 - [x] **Compare two creators** side by side: price, rating, services, packages, portfolio and team (D-035).
 - [x] **Floating chat box** on every page, with a rule-based **PhotoSathi Helper** that answers common questions and finds creators (D-036).
 
+*Added on 29 Oct 2026 when Veen asked to finish the product (D-037 to D-041):*
+- [x] **Availability calendar** with no double-booking (D-037).
+- [x] **Saved creators** on the account, shared by website and app (D-038).
+- [x] **Profile pictures and studio logos**, with Google photos reused at sign-in (D-041).
+
 ### Should (Phase 2, if time allows)
-Availability calendar · push/email notifications · editing-services listings · creator dashboard.
+~~Availability calendar~~ (built, D-037) · push/email notifications · editing-services listings · creator dashboard.
 
 ### Could (Phase 2, documented, maybe a demo)
-Favourites · ~~compare~~ (moved to the MVP, D-035) · Khalti/eSewa **sandbox** deposits · off-season deals.
+~~Favourites~~ (built, D-038) · ~~compare~~ (moved to the MVP, D-035) · Khalti/eSewa **sandbox** deposits · off-season deals.
 
 ### Future work (Phase 3, written up, not built)
 Brand briefs · ~~crew hiring~~ (moved to the MVP for studios, D-024) · influencer collaborations · recommendations.
@@ -207,6 +212,21 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 
 **D-036 · 2026-10-29 · Floating chat box and a rule-based PhotoSathi Helper.**
 *Why:* Veen asked for a message box like Facebook's and Instagram's and an assistant that helps users. A round chat button sits in the bottom-right corner of every page; it opens a small chat window (full screen on phones) with the person's conversations and the Helper, using the same REST and WebSocket chat as `/messages` (D-019). A profile's Message button now opens the chat in this window, so the client stays on the profile. The Helper is **not an AI model**: Veen chose a free rule-based helper because Guardrail 4 rules out paid services. It matches the visitor's words against fixed topics (booking, payments, delivery, reviews, studios, comparing, joining, insights) and, for messages such as "wedding photographer in Pokhara under 60000", reads the shoot type, place and budget and runs a real search through the public API, so every creator it names exists. It is labelled "Automatic answers · not a person". *Alternatives:* Claude or another LLM API (real conversation, but paid, Guardrail 4); a local model through Ollama (free but needs several GB of RAM and is slow on a laptop); only restyling `/messages` (no help while browsing).
+
+**D-037 · 2026-10-29 · Availability calendar and no double-booking (Phase 2 item moved into scope).**
+*Why:* Veen asked to complete the remaining work and chose the availability calendar. Creators mark busy days in My studio (website) or Account > Availability (app). A creator's profile shows the next months with unavailable days crossed out; busy marks and confirmed bookings look the same publicly, so clients' plans stay private. The API refuses a request for an unavailable day and stops a creator confirming two bookings on the same day (`bookings/availability.py`), so the rule holds for the website and the app alike (D-001). One job per day is a deliberate simplification: most Nepali wedding and event shoots take the whole day. *Alternatives:* time slots within a day (more realistic for short portrait sessions, but much more UI for little gain at this scale); a warning instead of a refusal (still allows accidental double-booking); syncing with Google Calendar (OAuth scopes and a paid-tier risk, Guardrail 4).
+
+**D-038 · 2026-10-29 · Saved creators (favourites) move into scope.**
+*Why:* chosen by Veen with D-037. A heart on every creator card and profile saves the creator to the person's shortlist, listed on /saved (website) and Account > Saved creators (app). Saves are stored on the account (`Favourite` model, `/api/v1/favourites/`), so the same list shows on both front ends, unlike compare picks (D-035) which are short-lived and stay on the device. Deactivated creators drop off the list, and nobody can save their own profile. *Alternatives:* browser-only favourites (lost between devices); folders or notes on saved creators (more than the brief needs).
+
+**D-039 · 2026-10-29 · No "prototype" wording in the finished product; the demo-data notice only appears in demo mode.**
+*Why:* Veen asked for the final product rather than a prototype. The footer and app no longer say "prototype". The notice that the site shows made-up creators and reviews stays, reworded to "Demo data", but only when `NEXT_PUBLIC_DEMO_MODE` is "true" (local development, where `seed_demo` data is loaded); production builds leave it off (`DEMO_MODE` defaults to false in `docker-compose.prod.yml`). This keeps the playbook's honesty rule (D-023): fake content is never shown without a label. *Alternatives:* removing the notice everywhere (screenshots of demo creators could be mistaken for real ones).
+
+**D-040 · 2026-10-29 · White background and black text by default.**
+*Why:* Veen noticed that the reference sites use a white page with black text almost everywhere. The website now opens in the light theme unless the visitor picks dark (before, it followed the device's dark mode), and body text is near-black #111111 instead of dark grey. The phone app is always light. Dark mode stays available on the website as a choice. All colour pairs still pass `npm run check:contrast`. *Changes:* the "follow the device" default from D-023. *Alternatives:* removing dark mode (the playbook asks for a designed dark theme, so it stays as an option).
+
+**D-041 · 2026-10-29 · Profile pictures, studio logos and Google photos.**
+*Why:* Veen asked for studios to add logos, freelancers profile photos, clients their own photos, and Google sign-ins to reuse the Google photo. Every account has one picture (`User.avatar`): uploaded from Account (website or app) or My studio, then cropped to a 400 px square WebP with all metadata removed, through the same pipeline as portfolio photos (D-006). It shows on search cards, profiles, the compare page, the header and chats, with initials when there is none. On Google sign-in, someone without a picture gets their Google photo, downloaded once and stored like an upload, so visitors' browsers never load images from Google; only `https://*.googleusercontent.com` addresses are fetched (an SSRF guard), an uploaded picture is never replaced, and a failed download never blocks sign-in. *Alternatives:* linking straight to the Google photo URL (leaks visitors' IPs to Google and breaks when the URL changes); a separate logo field on studio profiles (two fields for one idea); Gravatar (another third party).
 
 ---
 
@@ -357,6 +377,9 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Modern design pass after Fiverr, Upwork and Lifted: Geist and Fragment Mono fonts, pill buttons, dark footer, web and mobile (D-033) (29 Oct 2026)
 - [x] Blue palette and Indeed-style buttons on web and mobile (D-034) (29 Oct 2026)
 - [x] Compare two creators (D-035) and floating chat box with the PhotoSathi Helper (D-036); every page checked at desktop and phone width (29 Oct 2026)
+- [x] Availability calendar (D-037), saved creators (D-038), profile pictures and Google photos (D-041) on website, app and API; 132 backend tests (29 Oct 2026)
+- [x] Phone app matches the website: compare, saved creators, availability, Helper, pictures (D-032) (29 Oct 2026)
+- [x] Final-product polish: no "prototype" wording, demo notice only in demo mode (D-039), white background and black text by default (D-040) (29 Oct 2026)
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)

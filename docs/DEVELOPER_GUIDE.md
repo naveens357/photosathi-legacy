@@ -266,6 +266,9 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 | `/dashboard` | `ProfileEditor`, `PackagesEditor`, `PortfolioEditor`, `TeamEditor`, `InvitationsPanel` | "My studio". |
 | `/insights` | `app/insights/page.tsx`, `components/MonthlyChart.tsx` | Business figures, CSV export. |
 | `/compare` | `app/compare/page.tsx`, `components/Compare.tsx`, `lib/compare.ts` | Two creators side by side; picks kept in localStorage (D-035). |
+| `/saved` | `app/saved/page.tsx`, `components/FavouriteToggle.tsx`, `lib/favourites.ts` | Saved creators, stored on the account (D-038). |
+| `/account` | `app/account/page.tsx`, `components/AvatarEditor.tsx`, `components/Avatar.tsx` | Picture and name for every role (D-041). |
+| `/creators/[id]` (calendar), `/dashboard` (Availability tab) | `components/AvailabilityCalendar.tsx`, `components/MonthCalendar.tsx`, `app/dashboard/AvailabilityEditor.tsx` | Busy days and confirmed bookings (D-037). |
 | every page | `components/ChatDock.tsx`, `lib/chat.ts`, `lib/helper.ts` | Floating chat box and the rule-based Helper (D-036). Open a chat from code with `openChat(id)`. |
 
 ---
