@@ -56,11 +56,15 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 - [x] **Deliverables checklist** with progress, review and change requests (D-026).
 - [x] **Business insights**: booked vs received, money owed in and out, job margins after crew, price check, CSV export (D-027).
 
+*Added to the MVP on 29 Oct 2026 at Veen's request (D-035, D-036):*
+- [x] **Compare two creators** side by side: price, rating, services, packages, portfolio and team (D-035).
+- [x] **Floating chat box** on every page, with a rule-based **PhotoSathi Helper** that answers common questions and finds creators (D-036).
+
 ### Should (Phase 2, if time allows)
 Availability calendar · push/email notifications · editing-services listings · creator dashboard.
 
 ### Could (Phase 2, documented, maybe a demo)
-Favourites/compare · Khalti/eSewa **sandbox** deposits · off-season deals.
+Favourites · ~~compare~~ (moved to the MVP, D-035) · Khalti/eSewa **sandbox** deposits · off-season deals.
 
 ### Future work (Phase 3, written up, not built)
 Brand briefs · ~~crew hiring~~ (moved to the MVP for studios, D-024) · influencer collaborations · recommendations.
@@ -194,6 +198,15 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 
 **D-033 · 2026-10-29 · Design modernised after Fiverr, Upwork and Lifted; Geist and Fragment Mono replace Inter and Manrope.**
 *Why:* Veen asked for a more modern look, using fiverr.com, upwork.com and go-lifted.com as references. Their typefaces (Macan, Domaine Display, Neue Montreal) are paid licences, so PhotoSathi uses free look-alikes from Google Fonts: **Geist** for text and headings (a neo-grotesk close to Neue Montreal) and **Fragment Mono** for small uppercase labels (the same mono Lifted uses); Noto Sans Devanagari stays for Nepali. The patterns adopted are generic ones these sites share, rebuilt with our own tokens: pill-shaped buttons with a near-black "dark" variant, a pill search bar with a round submit button, a taller blurred navbar, a dark rounded footer panel and call-to-action band with a bright mint button, mono "eyebrow" labels above section headings, larger and tighter headings, and softer corners (10/16/24 px). The mobile app loads the same fonts (expo-font) and uses the same pill buttons and radii. No logos, wording, images or code were copied from the reference sites. The new dark-band colours are added to `npm run check:contrast` and pass WCAG AA. *Changes:* the font choice in D-023 (palette, type-scale rules and accessibility rules stay). *Alternatives:* buying the original fonts (cost, Guardrail 4); keeping Inter and Manrope (Veen wanted a closer match to the references); Inter Tight (less like Neue Montreal than Geist).
+
+**D-034 · 2026-10-29 · Blue palette and Indeed-style buttons replace the green palette and pill buttons.**
+*Why:* Veen felt the green palette looked unprofessional and asked for the look of Indeed, Upwork and Fiverr. Fiverr and Upwork are green and Indeed is blue; Veen chose Indeed's blue. The site now uses a white page, warm-grey neutrals, near-black text (#2D2D2D) and one strong blue (#004FCB) for actions, links and focus, with navy for the footer and call-to-action band. Buttons copy Indeed's style: 12 px corners, bold 16 px labels, solid blue primary, grey secondary and a blue outline variant. The header search becomes a square-cornered box with a blue Search button, and the current section is underlined in blue. The mobile app uses the same colours and buttons. Geist stays as the typeface (D-033). Every colour pair passes `npm run check:contrast` in light and dark. *Changes:* the evergreen colour in D-023 and the pill buttons in D-033. *Alternatives:* Upwork green (closest to the old palette, still read as "too green"); Fiverr green (white text on it fails contrast).
+
+**D-035 · 2026-10-29 · Comparing two creators moves from "Could" into the MVP.**
+*Why:* Veen asked for it; comparing is part of the north star ("find, compare, message and hire"). A Compare button on every creator card and profile adds the creator to a bar at the bottom of the screen; with two picked, `/compare` shows price, rating, type, location, services, shoot types, languages, packages, portfolio size, gear and (for studios) the team side by side. "Lower price" and "Higher rated" tags appear only when one creator is clearly ahead, and a rating only counts with reviews behind it. The page reads the public creator API, so no new backend rules were needed (D-001). Picks are kept in the browser (localStorage), not the account: it's a short-lived shortlist and works signed out. Limited to two, as Veen asked. *Alternatives:* saved comparisons on the account (needs new models; favourites stays Phase 2); up to four creators (wide tables don't fit phones).
+
+**D-036 · 2026-10-29 · Floating chat box and a rule-based PhotoSathi Helper.**
+*Why:* Veen asked for a message box like Facebook's and Instagram's and an assistant that helps users. A round chat button sits in the bottom-right corner of every page; it opens a small chat window (full screen on phones) with the person's conversations and the Helper, using the same REST and WebSocket chat as `/messages` (D-019). A profile's Message button now opens the chat in this window, so the client stays on the profile. The Helper is **not an AI model**: Veen chose a free rule-based helper because Guardrail 4 rules out paid services. It matches the visitor's words against fixed topics (booking, payments, delivery, reviews, studios, comparing, joining, insights) and, for messages such as "wedding photographer in Pokhara under 60000", reads the shoot type, place and budget and runs a real search through the public API, so every creator it names exists. It is labelled "Automatic answers · not a person". *Alternatives:* Claude or another LLM API (real conversation, but paid, Guardrail 4); a local model through Ollama (free but needs several GB of RAM and is slow on a laptop); only restyling `/messages` (no help while browsing).
 
 ---
 
@@ -342,6 +355,8 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [ ] Interim report (25%)
 - [x] Mobile app (Expo) for clients, creators and studios: discover, profiles, booking/hiring, deliverables, payments, chat, insights, profile/packages/portfolio/team management (D-032) (29 Oct 2026)
 - [x] Modern design pass after Fiverr, Upwork and Lifted: Geist and Fragment Mono fonts, pill buttons, dark footer, web and mobile (D-033) (29 Oct 2026)
+- [x] Blue palette and Indeed-style buttons on web and mobile (D-034) (29 Oct 2026)
+- [x] Compare two creators (D-035) and floating chat box with the PhotoSathi Helper (D-036); every page checked at desktop and phone width (29 Oct 2026)
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)

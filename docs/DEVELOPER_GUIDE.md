@@ -246,7 +246,7 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 ### 6.3 Sign-in state: `lib/auth.tsx`
 `AuthProvider` wraps every page (in `layout.tsx`). `useAuth()` gives `user`, `loading`, `login`, `register`, `googleSignIn`, `logout`, `refresh`. Pages that need a signed-in user wrap themselves in `<RequireUser>` (`components/RequireUser.tsx`), which redirects to `/login?next=...`. This is only for a nicer experience: the API enforces the real permissions.
 
-### 6.4 Design system (D-023)
+### 6.4 Design system (D-023, D-033, D-034)
 - **`app/globals.css`**: colour tokens for light (`:root`) and dark (`[data-theme="dark"]`), mapped to Tailwind classes (`bg-surface`, `text-muted`, `border-line`, `bg-brand`...), the type scale (`.type-h1`, `.type-body`...), radius/shadow tokens, focus ring, reduced-motion rule.
 - **`lib/theme.ts` + `ThemeToggle`**: light / dark / device. A tiny script in `<head>` applies the saved theme before the first paint (no white flash).
 - **`components/ui.tsx`**: `Button`, `ButtonLink`, `Input`, `Select`, `Textarea`, `Field` (label + hint + error), `Checkbox`, `Card`, `Badge`, `Alert`, `EmptyState`, `Loading`, `VerifiedBadge`, `Rating`, `Stars`, `Price`, `Container`, `PageHeader`.
@@ -265,6 +265,8 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 | `/messages` | `app/messages/page.tsx` | WebSocket with automatic reconnect. |
 | `/dashboard` | `ProfileEditor`, `PackagesEditor`, `PortfolioEditor`, `TeamEditor`, `InvitationsPanel` | "My studio". |
 | `/insights` | `app/insights/page.tsx`, `components/MonthlyChart.tsx` | Business figures, CSV export. |
+| `/compare` | `app/compare/page.tsx`, `components/Compare.tsx`, `lib/compare.ts` | Two creators side by side; picks kept in localStorage (D-035). |
+| every page | `components/ChatDock.tsx`, `lib/chat.ts`, `lib/helper.ts` | Floating chat box and the rule-based Helper (D-036). Open a chat from code with `openChat(id)`. |
 
 ---
 
