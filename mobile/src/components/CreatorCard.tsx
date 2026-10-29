@@ -12,6 +12,7 @@ import { mediaUrl } from "@/lib/api";
 import { radius, space, usePalette } from "@/lib/theme";
 import type { CreatorProfile } from "@/lib/types";
 
+import { Avatar } from "./Avatar";
 import { CompareButton, SaveButton } from "./Shortlist";
 import { Badge, Price, Rating, T } from "./ui";
 
@@ -22,68 +23,106 @@ export function CreatorCard({ creator }: { creator: CreatorProfile }) {
   const services = [creator.offers_photo && "Photo", creator.offers_video && "Video"]
     .filter(Boolean)
     .join(" & ");
+  // The Save and Compare buttons sit beside the card's own pressable area,
+  // not inside it: a button inside a button is invalid on the web build.
   return (
-    <Pressable
-      onPress={() => router.push(`/creator/${creator.id}`)}
-      accessibilityRole="button"
-      accessibilityLabel={`${creator.display_name}, ${place}`}
-      style={({ pressed }) => ({
-        borderRadius: radius.md,
-        borderWidth: 1,
-        borderColor: c.line,
-        backgroundColor: c.surface,
-        overflow: "hidden",
-        opacity: pressed ? 0.85 : 1,
-      })}
-    >
-      <View style={{ aspectRatio: 4 / 3, backgroundColor: c.sunken }}>
-        {cover ? (
-          <Image source={cover} style={{ flex: 1 }} contentFit="cover" transition={150} />
-        ) : (
-          <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-            <Feather name="image" size={28} color={c.muted} />
+    <View>
+      <Pressable
+        onPress={() => router.push(`/creator/${creator.id}`)}
+        accessibilityRole="button"
+        accessibilityLabel={`${creator.display_name}, ${place}`}
+        style={({ pressed }) => ({
+          borderRadius: radius.md,
+          borderWidth: 1,
+          borderColor: c.line,
+          backgroundColor: c.surface,
+          overflow: "hidden",
+          opacity: pressed ? 0.85 : 1,
+        })}
+      >
+        <View style={{ aspectRatio: 4 / 3, backgroundColor: c.sunken }}>
+          {cover ? (
+            <Image
+              source={cover}
+              style={{ flex: 1 }}
+              contentFit="cover"
+              transition={150}
+            />
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Feather name="image" size={28} color={c.muted} />
+            </View>
+          )}
+          {!!creator.avatar && (
+            <View
+              style={{ position: "absolute", bottom: space.sm, left: space.sm }}
+            >
+              <Avatar
+                name={creator.display_name}
+                src={creator.avatar}
+                size={40}
+                ring
+              />
+            </View>
+          )}
+        </View>
+        <View style={{ padding: space.lg, gap: 6 }}>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              gap: space.sm,
+            }}
+          >
+            <T variant="h3" style={{ flexShrink: 1 }}>
+              {creator.display_name}
+            </T>
+            {creator.is_verified && (
+              <Badge label="Verified" tone="info" icon="check-circle" />
+            )}
           </View>
-        )}
-        <View style={{ position: "absolute", top: space.sm, left: space.sm }}>
-          <CompareButton pick={{ id: creator.id, name: creator.display_name }} />
-        </View>
-        <View style={{ position: "absolute", top: space.sm, right: space.sm }}>
-          <SaveButton creatorId={creator.id} name={creator.display_name} />
-        </View>
-      </View>
-      <View style={{ padding: space.lg, gap: 6 }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", gap: space.sm }}>
-          <T variant="h3" style={{ flexShrink: 1 }}>
-            {creator.display_name}
+          <T variant="small" tone="muted">
+            {creator.kind === "studio" ? "Studio · " : ""}
+            {services}
+            {creator.specialisation_details.length > 0 &&
+              ` · ${creator.specialisation_details
+                .slice(0, 2)
+                .map((s) => s.name)
+                .join(", ")}`}
           </T>
-          {creator.is_verified && <Badge label="Verified" tone="info" icon="check-circle" />}
+          <T variant="small" tone="muted">
+            {place || "Location not set"}
+          </T>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+              borderTopWidth: 1,
+              borderTopColor: c.line,
+              paddingTop: space.sm,
+            }}
+          >
+            <Rating
+              rating={creator.average_rating}
+              count={creator.review_count}
+            />
+            <Price amount={creator.starting_price_npr} prefix="From" />
+          </View>
         </View>
-        <T variant="small" tone="muted">
-          {creator.kind === "studio" ? "Studio · " : ""}
-          {services}
-          {creator.specialisation_details.length > 0 &&
-            ` · ${creator.specialisation_details
-              .slice(0, 2)
-              .map((s) => s.name)
-              .join(", ")}`}
-        </T>
-        <T variant="small" tone="muted">
-          {place || "Location not set"}
-        </T>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-            borderTopWidth: 1,
-            borderTopColor: c.line,
-            paddingTop: space.sm,
-          }}
-        >
-          <Rating rating={creator.average_rating} count={creator.review_count} />
-          <Price amount={creator.starting_price_npr} prefix="From" />
-        </View>
+      </Pressable>
+      <View style={{ position: "absolute", top: space.sm, left: space.sm }}>
+        <CompareButton pick={{ id: creator.id, name: creator.display_name }} />
       </View>
-    </Pressable>
+      <View style={{ position: "absolute", top: space.sm, right: space.sm }}>
+        <SaveButton creatorId={creator.id} name={creator.display_name} />
+      </View>
+    </View>
   );
 }

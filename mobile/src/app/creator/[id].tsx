@@ -8,6 +8,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 
+import { Avatar } from "@/components/Avatar";
 import { MonthCalendar } from "@/components/MonthCalendar";
 import { CompareButton, SaveButton } from "@/components/Shortlist";
 import {
@@ -200,7 +201,12 @@ export default function CreatorScreen() {
     <Screen>
       <Stack.Screen options={{ title: creator.display_name }} />
       <View style={{ gap: space.sm }}>
-        <T variant="h1">{creator.display_name}</T>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+          <Avatar name={creator.display_name} src={creator.avatar} size={56} />
+          <T variant="h1" style={{ flex: 1 }}>
+            {creator.display_name}
+          </T>
+        </View>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
           {creator.kind === "studio" && <Badge label="Studio" tone="brand" icon="home" />}
           {creator.is_verified && <Badge label="Verified" tone="info" icon="check-circle" />}

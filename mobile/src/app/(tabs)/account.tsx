@@ -7,6 +7,7 @@ import { Feather } from "@expo/vector-icons";
 import { type Href, router } from "expo-router";
 import { Pressable, View } from "react-native";
 
+import { AvatarEditor } from "@/components/AvatarEditor";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { Badge, Button, Card, type IconName, Loading, Screen, SectionTitle, T } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -64,6 +65,7 @@ export default function AccountTab() {
         <T variant="h2">{user.first_name || user.email}</T>
         <T tone="muted">{user.email}</T>
         <Badge label={user.creator_kind === "studio" ? "Studio" : user.role} tone="brand" />
+        <AvatarEditor />
       </Card>
       <Row icon="heart" title="Saved creators" text="Your shortlist" href="/saved" />
       <Row icon="help-circle" title="PhotoSathi Helper" text="Find creators or ask how things work" href="/helper" />

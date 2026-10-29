@@ -111,7 +111,7 @@ export default function Discover() {
       <Chips options={KINDS} value={kind} onChange={setKind} />
       <Chips options={SERVICES} value={service} onChange={setService} />
       <Chips options={SORTS} value={ordering} onChange={setOrdering} />
-      {(district || maxPrice) && (
+      {Boolean(district || maxPrice) && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" }}>
           <T variant="small" tone="muted">
             {[district && `In ${district}`, maxPrice && `from ${formatNPR(Number(maxPrice))} or less`]

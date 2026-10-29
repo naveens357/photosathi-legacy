@@ -2,6 +2,7 @@
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 
+import { Avatar } from "@/components/Avatar";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { Badge, Card, Empty, ErrorText, Loading, Screen, T } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -38,8 +39,11 @@ function Inbox() {
       {data?.map((conversation) => (
         <Pressable key={conversation.id} onPress={() => router.push(`/chat/${conversation.id}`)} accessibilityRole="button">
           <Card>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", gap: space.sm }}>
-              <T bold>{conversation.other_party.name}</T>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+              <Avatar name={conversation.other_party.name} src={conversation.other_party.avatar} />
+              <T bold style={{ flex: 1 }}>
+                {conversation.other_party.name}
+              </T>
               {conversation.unread_count > 0 && <Badge label={`${conversation.unread_count} new`} tone="brand" />}
             </View>
             <T variant="small" tone="muted" numberOfLines={1}>
