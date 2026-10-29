@@ -27,3 +27,7 @@ web/node_modules/
 web/.next/
 web/next-env.d.ts
 *.tsbuildinfo
+
+# Google OAuth download: contains the client secret. Never commit.
+oauth/
+client_secret*.json
