@@ -2,12 +2,19 @@
  * Root of the PhotoSathi mobile app (D-032): sign-in state, light/dark
  * navigation theme, and the stack of screens that open on top of the tabs.
  */
+import { FragmentMono_400Regular } from "@expo-google-fonts/fragment-mono";
+import {
+  Geist_400Regular,
+  Geist_500Medium,
+  Geist_600SemiBold,
+  useFonts,
+} from "@expo-google-fonts/geist";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "react-native";
 
 import { AuthProvider } from "@/lib/auth";
-import { usePalette } from "@/lib/theme";
+import { fonts, usePalette } from "@/lib/theme";
 
 function Screens() {
   const c = usePalette();
@@ -16,6 +23,7 @@ function Screens() {
       screenOptions={{
         headerStyle: { backgroundColor: c.surface },
         headerTintColor: c.ink,
+        headerTitleStyle: { fontFamily: fonts.semibold },
         contentStyle: { backgroundColor: c.page },
       }}
     >
@@ -36,6 +44,15 @@ function Screens() {
 
 export default function RootLayout() {
   const scheme = useColorScheme();
+  // Same typefaces as the website (D-033); wait for them so text doesn't
+  // jump from the system font.
+  const [fontsLoaded] = useFonts({
+    Geist_400Regular,
+    Geist_500Medium,
+    Geist_600SemiBold,
+    FragmentMono_400Regular,
+  });
+  if (!fontsLoaded) return null;
   return (
     <AuthProvider>
       <ThemeProvider value={scheme === "dark" ? DarkTheme : DefaultTheme}>

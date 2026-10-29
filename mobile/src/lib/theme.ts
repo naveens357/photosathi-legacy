@@ -59,16 +59,28 @@ export function usePalette(): Palette {
   return useColorScheme() === "dark" ? dark : light;
 }
 
-/** Type scale (playbook §3), sizes in points. */
+/**
+ * Font families (D-033): Geist like the website, loaded in app/_layout.tsx.
+ * React Native picks weight by family name for custom fonts, so each weight
+ * is its own family.
+ */
+export const fonts = {
+  regular: "Geist_400Regular",
+  medium: "Geist_500Medium",
+  semibold: "Geist_600SemiBold",
+  mono: "FragmentMono_400Regular",
+};
+
+/** Type scale (playbook §3, D-033), sizes in points; headings tightly tracked. */
 export const type = {
-  h1: { fontSize: 28, lineHeight: 34, fontWeight: "700" as const },
-  h2: { fontSize: 22, lineHeight: 28, fontWeight: "700" as const },
-  h3: { fontSize: 18, lineHeight: 24, fontWeight: "600" as const },
-  body: { fontSize: 16, lineHeight: 24 },
-  small: { fontSize: 14, lineHeight: 20 },
-  caption: { fontSize: 12, lineHeight: 16 },
+  h1: { fontSize: 30, lineHeight: 34, fontFamily: fonts.semibold, letterSpacing: -0.9 },
+  h2: { fontSize: 22, lineHeight: 28, fontFamily: fonts.semibold, letterSpacing: -0.5 },
+  h3: { fontSize: 18, lineHeight: 24, fontFamily: fonts.semibold, letterSpacing: -0.3 },
+  body: { fontSize: 16, lineHeight: 24, fontFamily: fonts.regular },
+  small: { fontSize: 14, lineHeight: 20, fontFamily: fonts.regular },
+  caption: { fontSize: 12, lineHeight: 16, fontFamily: fonts.regular },
 };
 
 /** 4-point spacing scale. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
-export const radius = { sm: 6, md: 10, lg: 16 };
+export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };

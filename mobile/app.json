@@ -41,7 +41,8 @@
         {
           "photosPermission": "PhotoSathi uses your photos so you can add them to your portfolio."
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,

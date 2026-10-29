@@ -6,7 +6,7 @@ import { Feather } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
 import type { IconName } from "@/components/ui";
-import { usePalette } from "@/lib/theme";
+import { fonts, usePalette } from "@/lib/theme";
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: "index", title: "Discover", icon: "search" },
@@ -26,6 +26,8 @@ export default function TabLayout() {
         tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line },
         headerStyle: { backgroundColor: c.surface },
         headerTintColor: c.ink,
+        headerTitleStyle: { fontFamily: fonts.semibold },
+        tabBarLabelStyle: { fontFamily: fonts.medium },
       }}
     >
       {TABS.map((tab) => (

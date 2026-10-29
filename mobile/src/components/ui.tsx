@@ -19,7 +19,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { formatNPR, RATE_LABEL } from "@/lib/format";
-import { radius, space, type, usePalette } from "@/lib/theme";
+import { fonts, radius, space, type, usePalette } from "@/lib/theme";
 import type { RateType } from "@/lib/types";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
@@ -78,7 +78,7 @@ export function T({
   return (
     <Text
       numberOfLines={numberOfLines}
-      style={[type[variant], { color: colour }, bold && { fontWeight: "600" }, style]}
+      style={[type[variant], { color: colour }, bold && { fontFamily: fonts.semibold }, style]}
     >
       {children}
     </Text>
@@ -97,7 +97,7 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "dark";
   icon?: IconName;
   loading?: boolean;
   disabled?: boolean;
@@ -109,6 +109,7 @@ export function Button({
     secondary: { bg: c.surface, fg: c.ink, border: c.lineStrong },
     ghost: { bg: "transparent", fg: c.ink, border: "transparent" },
     danger: { bg: c.surface, fg: c.dangerText, border: c.dangerText },
+    dark: { bg: c.ink, fg: c.page, border: c.ink },
   }[variant];
   const off = disabled || loading;
   return (
@@ -129,7 +130,7 @@ export function Button({
       ) : (
         icon && <Feather name={icon} size={18} color={look.fg} />
       )}
-      <Text style={[type.body, { color: look.fg, fontWeight: "600" }]}>{title}</Text>
+      <Text style={[type.body, { color: look.fg, fontFamily: fonts.semibold }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -238,7 +239,7 @@ export function Badge({ label, tone = "neutral", icon }: { label: string; tone?:
   return (
     <View style={[styles.badge, { backgroundColor: look[0] }]}>
       {icon && <Feather name={icon} size={13} color={look[1]} />}
-      <Text style={[type.caption, { color: look[1], fontWeight: "600" }]}>{label}</Text>
+      <Text style={[type.caption, { color: look[1], fontFamily: fonts.semibold }]}>{label}</Text>
     </View>
   );
 }
@@ -343,9 +344,9 @@ export function SectionTitle({ title, right }: { title: string; right?: ReactNod
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.sm,
+    minHeight: 50,
+    paddingHorizontal: space.xl,
+    borderRadius: radius.pill,
     borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",
