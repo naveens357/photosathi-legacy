@@ -93,20 +93,24 @@ def compress_portfolio_image(upload) -> dict:
 
 def video_embed_url(url: str) -> str:
     """
-    Convert a YouTube or Vimeo page link into its embeddable player link.
+    Convert a YouTube, Vimeo or Google Drive video link into its
+    embeddable player link.
 
     Accepts the common shapes creators paste: youtube.com/watch?v=ID,
-    youtu.be/ID, youtube.com/shorts/ID and vimeo.com/ID.
+    youtu.be/ID, youtube.com/shorts/ID, vimeo.com/ID and
+    drive.google.com/file/d/ID/view (D-049; the file must be shared with
+    "anyone with the link").
 
     Args:
         url: the link as pasted.
 
     Returns:
-        The `https://www.youtube-nocookie.com/embed/ID` or
-        `https://player.vimeo.com/video/ID` link.
+        The `https://www.youtube-nocookie.com/embed/ID`,
+        `https://player.vimeo.com/video/ID` or
+        `https://drive.google.com/file/d/ID/preview` link.
 
     Raises:
-        ValidationError: the link is not a recognisable YouTube/Vimeo video.
+        ValidationError: the link is not a recognisable video link.
     """
     parsed = urlparse(url.strip())
     host = (parsed.hostname or "").lower().removeprefix("www.").removeprefix("m.")
@@ -122,12 +126,21 @@ def video_embed_url(url: str) -> str:
             video_id = path_parts[1]
     elif host == "vimeo.com" and path_parts and path_parts[0].isdigit():
         return f"https://player.vimeo.com/video/{path_parts[0]}"
+    elif (
+        host == "drive.google.com"
+        and len(path_parts) >= 3
+        and path_parts[:2] == ["file", "d"]
+    ):
+        # Many filmmakers in Nepal share finished films from Drive (D-049).
+        file_id = path_parts[2]
+        if len(file_id) >= 20 and all(c.isalnum() or c in "-_" for c in file_id):
+            return f"https://drive.google.com/file/d/{file_id}/preview"
 
     # YouTube ids are 11 characters of letters, digits, "-" and "_".
     if len(video_id) == 11 and all(c.isalnum() or c in "-_" for c in video_id):
         # The no-cookie domain avoids tracking visitors until they press play.
         return f"https://www.youtube-nocookie.com/embed/{video_id}"
-    raise ValidationError("Paste a YouTube or Vimeo video link.")
+    raise ValidationError("Paste a YouTube, Vimeo or Google Drive video link.")
 
 
 AVATAR_SIZE = 400  # Square profile pictures and studio logos, in pixels.
