@@ -75,12 +75,19 @@ export const fonts = {
   semibold: "Geist_600SemiBold",
   bold: "Geist_700Bold",
   mono: "FragmentMono_400Regular",
+  // Editorial serif for h1 and h2, as on the website (D-056).
+  display: "PlayfairDisplay_700Bold",
+  displayItalic: "PlayfairDisplay_600SemiBold_Italic",
 };
 
-/** Type scale (playbook §3, D-033), sizes in points; headings tightly tracked. */
+/**
+ * Type scale (playbook §3, D-033, D-056), sizes in points. h1 and h2 use
+ * the Playfair serif with a little extra line height for its tall letters;
+ * h3 and smaller stay in Geist for quick reading.
+ */
 export const type = {
-  h1: { fontSize: 30, lineHeight: 34, fontFamily: fonts.bold, letterSpacing: -0.9 },
-  h2: { fontSize: 22, lineHeight: 28, fontFamily: fonts.bold, letterSpacing: -0.5 },
+  h1: { fontSize: 32, lineHeight: 38, fontFamily: fonts.display, letterSpacing: -0.3 },
+  h2: { fontSize: 24, lineHeight: 30, fontFamily: fonts.display, letterSpacing: -0.2 },
   h3: { fontSize: 18, lineHeight: 24, fontFamily: fonts.semibold, letterSpacing: -0.3 },
   body: { fontSize: 16, lineHeight: 24, fontFamily: fonts.regular },
   small: { fontSize: 14, lineHeight: 20, fontFamily: fonts.regular },
