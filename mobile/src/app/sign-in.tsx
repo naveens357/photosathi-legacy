@@ -2,6 +2,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button, ErrorText, Field, Screen, T } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -34,6 +35,7 @@ export default function SignIn() {
 
   return (
     <Screen>
+      <BrandLogo />
       <T variant="h1">Welcome back</T>
       <T tone="muted">Message creators, request bookings and manage your work.</T>
       <Field
