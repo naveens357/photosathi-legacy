@@ -244,7 +244,7 @@ function ReviewScene({ photos }: SceneProps) {
   return (
     <div className="flex h-full flex-col justify-center gap-4 p-6">
       <div className="story-pop h-36 overflow-hidden rounded-md" style={delay(0)}>
-        <ScenePhoto src={pick(photos, 0)} />
+        <ScenePhoto src={pick(photos, 8)} />
       </div>
       <div className="flex gap-1.5">
         {[0, 1, 2, 3, 4].map((i) => (
