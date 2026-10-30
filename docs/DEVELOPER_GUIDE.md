@@ -33,7 +33,7 @@ PhotoSathi has **one backend** (D-001) with **two front ends**: the Next.js webs
   Browser                │                                                           │
   (website,     HTTP     │  ┌──────────────┐   API calls    ┌──────────────────────┐ │
    chat)   ─────────────►│  │  Next.js     │ ─────────────► │  Django + DRF        │ │
-           ◄─────────────│  │  (web)       │  (server-side  │  (backend, Daphne)   │ │
+           ◄─────────────│  │  (web)       │  (server-side  │  (backend, Uvicorn)  │ │
                          │  │  pages, UI   │   rendering)   │  rules, data, auth   │ │
            API + WebSocket  └──────────────┘                └───┬───────────┬──────┘ │
            ─────────────────────────────────────────────────►  │           │        │
@@ -65,7 +65,7 @@ In **production** (D-031) one extra piece sits in front: **Nginx**, which sends 
 | API layer | **Django REST Framework (DRF)** | The standard REST toolkit for Django: serializers validate input, permissions classes, pagination, browsable API for testing. One API for web and mobile (D-001). | **GraphQL**: more flexible queries, but more complex security and caching; overkill. **Plain Django views**: we'd rewrite what DRF already gives. |
 | Database | **PostgreSQL 16** | Data is relational (user → booking → payment → review). Built-in full-text search (D-003), array fields (languages), strong constraints (one review per booking, rating 1–5). | **MySQL**: fine, but weaker full-text search and no array type. **MongoDB**: poor fit for linked records; constraints are harder. **SQLite**: not for multi-user production; tests should match production (D-014). |
 | Real-time chat | **Django Channels + Redis** over WebSockets | Keeps chat in the same Django project, database and permission checks (D-019). Redis lets several server processes share messages. | **Socket.io/Node**: a second backend in another language. **Firebase**: vendor lock-in, rules duplicated outside Django. **Polling every few seconds**: slow, wastes mobile data. |
-| ASGI server | **Daphne** | Serves normal HTTP *and* WebSockets from one process; made by the Channels team. | **Gunicorn** alone can't do WebSockets. **Uvicorn** also works; Daphne integrates with `runserver` in development. |
+| ASGI server | **Uvicorn** (D-052) | Serves normal HTTP *and* WebSockets from one process, reloads on code edits in development, and needs no Twisted. | **Daphne** (used until D-052): its Twisted dependency had security fixes only in a pre-release; it is still installed in development because `channels.testing` imports it. **Gunicorn** alone can't do WebSockets. |
 | Images | **Pillow → WebP** | Compress on the server (2048 px display + 400 px thumbnail, quality 82), fix rotation, strip GPS (D-006). WebP is much smaller than JPEG at the same quality. | **Cloudinary/S3**: paid, and D-005 keeps costs at zero. **Compress in the browser only**: can't be trusted, a user could upload anything. |
 | Videos | **YouTube/Vimeo embeds** | Streaming video is hard and expensive; those platforms already do it (D-008). | **Self-hosted video**: storage and transcoding cost. |
 | Website framework | **Next.js 15 (React 19), App Router** | Server-side rendering for public pages (SEO), file-based routing, good tooling. React skills transfer to React Native for the mobile app (D-004). | **Plain React (Vite)**: no server rendering, so profiles are invisible to search engines. **Vue/Angular**: no path to React Native. **Django templates**: harder to build a rich, app-like UI and no code sharing with mobile. |
@@ -93,7 +93,7 @@ photo app/
 ├── docs/DEVELOPER_GUIDE.md    this file
 ├── backend/                   Django project
 │   ├── Dockerfile             dev image (with black/ruff)
-│   ├── Dockerfile.prod        production image (Daphne, non-root)
+│   ├── Dockerfile.prod        production image (Uvicorn, non-root)
 │   ├── requirements*.txt      Python packages
 │   ├── pyproject.toml         black/ruff settings
 │   ├── manage.py              Django's command-line entry point
@@ -204,7 +204,7 @@ Every Django app has the same files, which makes the backend predictable:
 ## 5. Backend in depth (Django)
 
 ### 5.1 Settings (`config/settings.py`)
-Everything secret or machine-specific comes from environment variables (`.env`), read by the small `env()` helper, which fails loudly if a required one is missing. Key sections: installed apps (Daphne first so `runserver` speaks WebSockets), PostgreSQL connection, custom user model, DRF defaults (**every endpoint requires login unless it says otherwise**, pagination 20), JWT lifetimes, CORS + cookie + CSRF settings, Google client ID, and Channels (Redis, or in-memory if `REDIS_URL` is unset).
+Everything secret or machine-specific comes from environment variables (`.env`), read by the small `env()` helper, which fails loudly if a required one is missing. Key sections: installed apps, PostgreSQL connection, custom user model, DRF defaults (**every endpoint requires login unless it says otherwise**, pagination 20), JWT lifetimes, CORS + cookie + CSRF settings, Google client ID, and Channels (Redis, or in-memory if `REDIS_URL` is unset).
 
 ### 5.2 accounts
 - **`User`** (`models.py`): email instead of username; `role` = client / creator / admin (D-013). Helpers: `is_client`, `is_creator`, `is_studio`, `can_hire` (clients and studios).
@@ -319,6 +319,7 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 | Duplicate requests from a double-click | Refused while the first is still waiting | `BookingCreateSerializer.validate()` |
 | Clickjacking, MIME sniffing | `X-Frame-Options: DENY`, `nosniff`, CSP, Referrer-Policy (D-051) | `web/next.config.ts` |
 | Login link sends you to a fake site | `?next=` must stay on this site | `safeNext()` in `web/src/app/login/page.tsx` |
+| Libraries with known security holes | Check with `pip-audit` (backend) and `npm audit` (web, mobile) before each release; Uvicorn instead of Daphne/Twisted, PostCSS forced to 8.5.32 (D-052) | `requirements*.txt`, `web/package.json` `overrides` |
 
 ---
 
@@ -332,11 +333,11 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 |---|---|---|---|
 | `db` | `postgres:16-alpine` | The database | Data kept in volume `postgres_data`; health check so the backend waits for it. |
 | `redis` | `redis:7-alpine` | Chat message broker | Health check. |
-| `backend` | built from `backend/Dockerfile` | Django on port 8000 | `./backend` is **mounted** into the container, so code edits reload instantly; runs `migrate` then `runserver`. |
+| `backend` | built from `backend/Dockerfile` | Django on port 8000 | `./backend` is **mounted** into the container, so code edits reload instantly; runs `migrate` then Uvicorn with `--reload` (D-052); in development `config/asgi.py` also serves the admin's CSS. |
 | `web` | `node:22-alpine` | Next.js on port 3000 | `./web` mounted; `node_modules` and `.next` live in Docker volumes (faster, and avoids Windows/Linux clashes); `WATCHPACK_POLLING` makes file watching work on Windows. |
 
 ### 8.2 Production: `docker-compose.prod.yml`
-No code is mounted: images contain the built code. Only Nginx publishes a port. `backend/Dockerfile.prod` collects static files and runs Daphne as a non-root user; `web/Dockerfile` builds Next.js in one stage and copies only the result into a small second stage. Volumes: `postgres_data`, `media` (photos), `static` (admin CSS/JS).
+No code is mounted: images contain the built code. Only Nginx publishes a port. `backend/Dockerfile.prod` collects static files and runs Uvicorn as a non-root user; `web/Dockerfile` builds Next.js in one stage and copies only the result into a small second stage. Volumes: `postgres_data`, `media` (photos), `static` (admin CSS/JS).
 
 ### 8.3 Useful Docker commands
 
@@ -538,7 +539,7 @@ Then log the decision in the README if it changes how something is built.
 | CSRF | An attack where another site makes your browser send a request; blocked by the `X-CSRFToken` check. |
 | CORS | Browser rule about which sites may call an API; set by `CORS_ALLOWED_ORIGINS`. |
 | WebSocket | A connection that stays open so the server can push messages (chat). |
-| ASGI / Daphne | The Python server interface/server that handles HTTP and WebSockets. |
+| ASGI / Uvicorn | The Python server interface/server that handles HTTP and WebSockets. |
 | Channel layer | Redis-backed message bus Channels uses to reach every open chat tab. |
 | SSR | Server-side rendering: the page's HTML is built on the server (good for SEO and first load). |
 | Server/Client component | Next.js parts that run on the server vs in the browser. |
