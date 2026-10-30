@@ -272,6 +272,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-054 · 2026-10-30 · Camera-themed loading animations and lazy loading.**
 *Why:* Veen asked for lazy loading and simple waiting and loading animations everywhere on the website and app, with a camera to match the photo theme. Page and section loaders now show a camera that bobs and fires a small flash; buttons show a turning lens aperture while they work; search and saved lists show shimmering cards shaped like the real ones, so the page doesn't jump; and a loading screen covers page changes. Photos load only when they come near the screen, shimmer until they arrive and then fade in (`Photo` on the website, expo-image transitions in the app). The chat box and compare bar load after each page, so pages appear sooner. Everything is CSS or React Native's built-in `Animated`, so no new library, and every animation stops for people whose device asks for less motion (WCAG 2.3.3). *Alternatives:* an animation library such as Lottie (heavier, and a new dependency for a small effect); plain spinners (what the site had; works, but has no link to photography); progress bars (would invent progress the app can't measure).
 
+**D-055 · 2026-10-30 · "How it works" told as a short 3D story.**
+*Why:* Veen asked to upgrade the four-step "How it works" section with 3D animation, better motion and storytelling. The steps now follow one client, Asha, booking a photographer for her sister's wedding. On wide screens a tilted 3D screen stays in view beside the steps and flips to each step's scene as it reaches the middle of the window: creator cards fanning out with a "Best match", chat bubbles leading to a counter-offer and "Accepted", deliverables ticking off with the payment bar filling and a Drive link arriving, and five stars filling in above a review. A progress line fills as the story moves on, and the screen leans towards the mouse. On phones each scene plays under its own step. It is all CSS 3D (perspective, rotate, translateZ) with an IntersectionObserver, so nothing extra is downloaded; the scenes are decorative (the step text says everything), and with reduced motion they appear finished and nothing tilts. The names and prices in the scenes are illustrations, not real bookings. *Alternatives:* a WebGL scene with Three.js (about 150 KB more JavaScript and harder to keep accessible); a video (heavy, can't follow the light and dark themes, no translation of text).
+
 ---
 
 ## 6. Code conventions
@@ -439,7 +442,8 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Dependency warnings cleared: Uvicorn instead of Daphne, black, pip, PostCSS (D-052) (30 Oct 2026)
 - [x] Email verification and password reset on API, website and app; emails free through Gmail (D-053) (30 Oct 2026)
 - [x] Camera-themed loading animations, placeholder cards, lazy-loaded photos on website and app (D-054) (30 Oct 2026)
-- [ ] Supervisor agrees the scope changes D-035 to D-045, D-053, D-054
+- [x] "How it works" as a scroll story with 3D scenes (D-055) (30 Oct 2026)
+- [ ] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-055
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)

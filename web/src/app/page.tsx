@@ -1,6 +1,7 @@
 /**
  * Home page (D-028): a media-led hero with search and quick shoot-type
- * links, popular shoot types as image tiles, how booking works, videos
+ * links, popular shoot types as image tiles, how booking works told as a
+ * short 3D story (D-055), videos
  * from creators' portfolios, top-rated creators, and a call to creators
  * and studios.
  *
@@ -12,15 +13,7 @@
  * Rendered on the server so it loads fast and is indexed by search
  * engines (D-004).
  */
-import {
-  ArrowRight,
-  BadgeCheck,
-  Building2,
-  Images,
-  MessageSquare,
-  PackageCheck,
-  Search,
-} from "lucide-react";
+import { ArrowRight, Building2, Images, Search } from "lucide-react";
 import Link from "next/link";
 
 import { CreatorCard } from "@/components/CreatorCard";
@@ -30,30 +23,8 @@ import { serverGet } from "@/lib/server-api";
 import type { CreatorProfile, Paginated } from "@/lib/types";
 
 import { HeroMedia } from "./HeroMedia";
+import { HowItWorks } from "./HowItWorks";
 import { type ShowcaseCategory, ShootTypeCarousel } from "./ShootTypeCarousel";
-
-const STEPS = [
-  {
-    icon: Search,
-    title: "Compare creators",
-    text: "Filter by shoot type, district, budget in NPR and rating. Every price says what it covers.",
-  },
-  {
-    icon: MessageSquare,
-    title: "Message and request",
-    text: "Ask questions in chat, then send a booking request. The creator accepts, declines or suggests a price.",
-  },
-  {
-    icon: PackageCheck,
-    title: "Track and receive",
-    text: "Follow deliverables and payments on the booking. Finished files arrive as a Drive, Dropbox or OneDrive link.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Review honestly",
-    text: "Only clients with a completed booking can review, and every review explains its rating.",
-  },
-];
 
 /** "1 studio" / "3 studios". */
 function plural(count: number, word: string): string {
@@ -164,26 +135,7 @@ export default async function HomePage() {
         </Container>
       )}
 
-      <section id="how-it-works" className="mt-14 bg-sunken">
-        <Container className="py-14">
-          <p className="type-eyebrow mb-2 text-brand-text">How it works</p>
-          <h2 className="type-h2">Booking, start to finish</h2>
-          <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map(({ icon: Icon, title, text }, index) => (
-              <li key={title}>
-                <span className="flex items-center gap-3">
-                  <span className="grid h-12 w-12 place-items-center rounded-md bg-surface text-brand-text shadow-sm">
-                    <Icon className="h-6 w-6" aria-hidden />
-                  </span>
-                  <span className="type-body-sm font-semibold text-muted">Step {index + 1}</span>
-                </span>
-                <h3 className="type-h4 mt-3">{title}</h3>
-                <p className="type-body mt-1 text-muted">{text}</p>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </section>
+      <HowItWorks />
 
       {videos && videos.length > 0 && (
         <Container className="pt-14">
