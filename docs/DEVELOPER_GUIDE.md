@@ -243,7 +243,7 @@ Everything secret or machine-specific comes from environment variables (`.env`),
 - **moderation**: `Report` about exactly one creator or review (database constraint); admins work the queue in the Django admin (D-020).
 
 ### 5.6 Tests
-Every app has tests. Run them all with `docker compose exec backend python manage.py test` (162 tests). They create a temporary PostgreSQL database (`test_photosathi`) and delete it afterwards. Useful patterns:
+Every app has tests. Run them all with `docker compose exec backend python manage.py test` (163 tests). They create a temporary PostgreSQL database (`test_photosathi`) and delete it afterwards. Useful patterns:
 - `self.client.force_authenticate(user)`: act as a user without logging in.
 - `APIClient(enforce_csrf_checks=True)`: behave like a real browser (CSRF tests).
 - `mock.patch("accounts.google.verify_google_token")`: test Google sign-in without calling Google.
