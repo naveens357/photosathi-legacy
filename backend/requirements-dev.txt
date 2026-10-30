@@ -1,6 +1,6 @@
 # Development-only tools (README §6: black for formatting, ruff for linting).
 -r requirements.txt
-black~=25.1
+black~=26.10                  # 26.10.1+ has security fixes (D-052)
 ruff~=0.12.0
 # Only because channels.testing imports it; never serves traffic, and the
 # production image (requirements.txt only) has no Daphne or Twisted (D-052).

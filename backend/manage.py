@@ -5,6 +5,7 @@ Django's command-line entry point for the PhotoSathi backend.
 Runs admin tasks such as `migrate`, `test` and `createsuperuser`, using the
 settings in `config/settings.py`.
 """
+
 import os
 import sys
 
