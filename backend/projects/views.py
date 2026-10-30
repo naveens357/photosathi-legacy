@@ -47,6 +47,7 @@ class ProjectViewSet(
     permission_classes = [IsAuthenticated]
     pagination_class = None  # A person has a handful of projects.
     http_method_names = ["get", "post", "patch", "head", "options"]
+    throttle_scope = None  # The group chat action sets "messages" (D-051).
 
     def get_queryset(self):
         """
@@ -110,7 +111,7 @@ class ProjectViewSet(
         project.save(update_fields=["status", "updated_at"])
         return Response(self.get_serializer(project).data)
 
-    @action(detail=True, methods=["get", "post"])
+    @action(detail=True, methods=["get", "post"], throttle_scope="messages")
     def messages(self, request: Request, pk=None) -> Response:
         """
         Read the group chat (marks it read) or post to it.
