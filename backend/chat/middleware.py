@@ -6,11 +6,11 @@ WebSocket handshake, so no token appears in JavaScript or the URL. Apps
 that can't use cookies may pass `?token=<access token>` instead.
 """
 
-from http.cookies import SimpleCookie
 from urllib.parse import parse_qs
 
 from channels.db import database_sync_to_async
 from django.contrib.auth.models import AnonymousUser
+from django.http.cookie import parse_cookie
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
@@ -39,10 +39,12 @@ def token_from_scope(scope) -> str:
     """The access token from the auth cookie, else from `?token=`."""
     for name, value in scope.get("headers", []):
         if name == b"cookie":
-            cookie = SimpleCookie()
-            cookie.load(value.decode("latin-1"))
-            if ACCESS_COOKIE in cookie:
-                return cookie[ACCESS_COOKIE].value
+            # Django's lenient parser, as for normal requests. Python's
+            # SimpleCookie gives up on the whole header when one cookie holds
+            # JSON (Google sign-in's `g_state`), losing the login cookie.
+            cookies = parse_cookie(value.decode("latin-1"))
+            if ACCESS_COOKIE in cookies:
+                return cookies[ACCESS_COOKIE]
     query = parse_qs(scope.get("query_string", b"").decode())
     return query.get("token", [""])[0]
 
