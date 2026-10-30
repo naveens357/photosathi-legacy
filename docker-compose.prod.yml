@@ -6,7 +6,7 @@
 #   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 #
 # Differences from development (docker-compose.yml):
-# - production images (Daphne, built Next.js), no source code mounted;
+# - production images (Uvicorn, built Next.js), no source code mounted;
 # - only Nginx is published (port 80); the database and Redis are private;
 # - services restart automatically.
 

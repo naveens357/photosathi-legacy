@@ -4,7 +4,7 @@
 #   db       PostgreSQL 16, the single source of truth (D-003).
 #   redis    Message broker for live chat (D-019).
 #   backend  Django + DRF API and WebSockets (D-001, D-002), served by
-#            runserver with Daphne, with live reload because ./backend is
+#            Uvicorn (D-052), with live reload because ./backend is
 #            mounted into the container.
 #   web      Next.js website (D-004, D-021), with live reload.
 #
@@ -46,7 +46,7 @@ services:
       REDIS_URL: redis://redis:6379/0
     command: >
       sh -c "python manage.py migrate --noinput &&
-             python manage.py runserver 0.0.0.0:8000"
+             uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --reload"
     volumes:
       - ./backend:/app
       # Demo photos for seed_demo --real-photos (D-048), read-only.
