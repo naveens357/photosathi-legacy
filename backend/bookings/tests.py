@@ -149,6 +149,15 @@ class BookingFlowTests(APITestCase):
         response = self.request_booking(event_date=timezone.localdate().isoformat())
         self.assertEqual(response.status_code, 400)
 
+    def test_repeat_request_is_refused(self):
+        """A second identical request waits on the first (double-click guard)."""
+        self.assertEqual(self.request_booking().status_code, 201)
+        response = self.request_booking()
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("event_date", response.data)
+        later = (timezone.localdate() + timedelta(days=31)).isoformat()
+        self.assertEqual(self.request_booking(event_date=later).status_code, 201)
+
     def test_package_must_belong_to_creator(self):
         """A package from another creator can't be attached."""
         other_user = User.objects.create_user("o@example.com", role="creator")

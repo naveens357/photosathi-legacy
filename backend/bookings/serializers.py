@@ -109,8 +109,9 @@ class BookingCreateSerializer(serializers.ModelSerializer):
 
         Raises:
             ValidationError: booking yourself, someone else's package, a
-                client job that isn't yours, no package and no price, or
-                a day the creator isn't available (D-037).
+                client job that isn't yours, no package and no
+                price, a day the creator isn't available (D-037), or
+                a repeat of a request still waiting for an answer.
         """
         user = self.context["request"].user
         creator = attrs["creator"]
@@ -141,6 +142,21 @@ class BookingCreateSerializer(serializers.ModelSerializer):
         else:
             attrs["project_role"] = ""
         check_available(creator, attrs["event_date"])
+        # A double-click or a resend would otherwise leave the creator with
+        # two identical requests to answer (D-050).
+        if Booking.objects.filter(
+            client=user,
+            creator=creator,
+            event_date=attrs["event_date"],
+            project=project,
+            status__in=[Booking.Status.REQUESTED, Booking.Status.COUNTERED],
+        ).exists():
+            raise serializers.ValidationError(
+                {
+                    "event_date": "You already have a request with this creator "
+                    "for that day. Check your bookings."
+                }
+            )
         if "offered_price_npr" not in attrs:
             if not package:
                 raise serializers.ValidationError(
