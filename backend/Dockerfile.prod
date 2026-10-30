@@ -3,7 +3,7 @@
 # Differences from the development image:
 # - only runtime dependencies (no black/ruff);
 # - runs as a non-root user, so a bug can't change the system;
-# - served by Daphne (HTTP + WebSockets) instead of `runserver`;
+# - served by Uvicorn (HTTP + WebSockets, D-052) without live reload;
 # - static files collected at build time for Nginx to serve.
 
 FROM python:3.12-slim
@@ -15,7 +15,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt ./
-RUN pip install -r requirements.txt
+# A current pip first: older ones have published security fixes (D-052).
+RUN pip install --upgrade pip && pip install -r requirements.txt
 
 COPY . .
 
@@ -30,4 +31,7 @@ USER photosathi
 
 EXPOSE 8000
 # Apply migrations, then serve HTTP and WebSockets on port 8000.
-CMD ["sh", "-c", "python manage.py migrate --noinput && daphne -b 0.0.0.0 -p 8000 config.asgi:application"]
+# Only Nginx can reach this container, so trust its X-Forwarded-* headers.
+# Nginx keeps the access log; Uvicorn's copy would also store the app's
+# chat tokens (?token=) a second time.
+CMD ["sh", "-c", "python manage.py migrate --noinput && uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*' --no-access-log"]

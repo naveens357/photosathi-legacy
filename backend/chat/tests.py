@@ -13,6 +13,7 @@ from django.urls import reverse
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
+from accounts.authentication import ACCESS_COOKIE
 from accounts.models import User
 from creators.models import CreatorProfile
 
@@ -134,6 +135,26 @@ class ChatWebSocketTests(TransactionTestCase):
 
         await client_socket.disconnect()
         await creator_socket.disconnect()
+
+    async def test_cookie_sign_in_survives_other_cookies(self):
+        """
+        The website signs sockets in with its cookie, even next to Google
+        sign-in's JSON `g_state` cookie (which broke Python's SimpleCookie).
+        """
+        cookie = (
+            'g_state={"i_l":0,"i_ll":1793351670}; csrftoken=abc; '
+            f"{ACCESS_COOKIE}={AccessToken.for_user(self.client_user)}"
+        )
+        socket = WebsocketCommunicator(
+            application,
+            f"/ws/chat/{self.conversation.pk}/",
+            headers=[
+                (b"origin", b"http://localhost:3000"),
+                (b"cookie", cookie.encode("latin-1")),
+            ],
+        )
+        self.assertTrue((await socket.connect())[0])
+        await socket.disconnect()
 
     async def test_outsiders_are_refused(self):
         """SECURITY: no token, or a non-participant's token, can't connect."""

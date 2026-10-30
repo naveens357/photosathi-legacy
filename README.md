@@ -92,7 +92,7 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 | Mobile | React Native + Expo |
 | Auth | JWT (SimpleJWT) in httpOnly cookies + Google Sign-In (google-auth) |
 | Images | Pillow → WebP, stored on the server SSD |
-| Dev and deploy | Docker Compose (dev and production), Nginx, Daphne, GitHub Actions CI |
+| Dev and deploy | Docker Compose (dev and production), Nginx, Uvicorn (D-052), GitHub Actions CI |
 | Project management | GitHub + Trello (mandatory) |
 
 The reasons for each choice are in the decision log.
@@ -263,6 +263,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-051 · 2026-10-30 · Rate limits, revoked tokens, security headers and safe redirects.**
 *Why:* the same pass checked for common attacks. SQL injection was not possible (the ORM is used everywhere, never raw SQL), and access control held (other people's records give 404). Five gaps were closed. (1) Rate limits with DRF throttling: sign-in, sign-up, Google sign-in and app tokens 10 a minute per IP; messages 60 a minute; reports 10 an hour; new booking requests 30 an hour; plus 200 a minute for visitors and 600 for signed-in users. Over the limit gets a 429 reply. (2) Logging out revokes the refresh token (`token_blacklist`), and apps get a new refresh token on each refresh while the old one stops working. (3) The website sends security headers: no framing, no MIME sniffing, a strict referrer policy and a basic Content Security Policy. HSTS is on in production over HTTPS. (4) The login page's `?next=` only follows paths on this site, so a link can't bounce people to a fake site after login. (5) Pillow 13 and DRF 3.18 for published security fixes. *Alternatives:* a CAPTCHA on sign-in (bot checks hurt real users; limits come first); a full CSP with nonces (needs changes across Next.js; kept as future work).
 
+**D-052 · 2026-10-30 · Uvicorn replaces Daphne; dependency warnings cleared.**
+*Why:* Veen asked whether the dependency warnings would cause problems and to fix what can be fixed. `pip-audit` flagged Twisted, which Daphne uses to read every HTTP request. Its fixes exist only in a pre-release (26.10.0rc1), and a release candidate should not run a live site. Uvicorn is the other standard ASGI server for Django Channels (D-019): it serves HTTP and WebSockets, reloads on code edits, and needs no Twisted. Development and production now run Uvicorn. In development, `config/asgi.py` serves the admin's CSS itself; in production Nginx still does. Daphne stays only in `requirements-dev.txt`, because `channels.testing` imports it; it never serves traffic, and the production image has neither Daphne nor Twisted. Also: black upgraded to 26.10 and pip upgraded in both images (fixes in developer tools), and the website forces Next.js 15's bundled PostCSS up to 8.5.32 with an npm `overrides` entry, so `npm audit` is clean without the breaking move to Next.js 16. The phone app's remaining warnings (zod and deepmerge) are inside Expo's developer tools and ESLint, not in the app people install, and the only offered "fix" is a downgrade to Expo 51, so they wait for an Expo update. *Alternatives:* installing the Twisted release candidate (unreleased code on a live server); upgrading to Next.js 16 now (breaking changes late in the project for a build-time-only issue); `npm audit fix --force` on the app (downgrades Expo by seven versions and breaks it).
+
 ---
 
 ## 6. Code conventions
@@ -427,6 +430,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Real demo photos and Vibeshots films, Google Drive video links (D-048, D-049) (29 Oct 2026)
 - [x] Required profile setup with checklist, web addresses without https:// (D-045); one branch per task (D-046); 154 backend tests (29 Oct 2026)
 - [x] Security and QA pass: form limits (D-050), rate limits, token revocation, security headers, safe login redirect, dependency upgrades (D-051); 162 backend tests (30 Oct 2026)
+- [x] Dependency warnings cleared: Uvicorn instead of Daphne, black, pip, PostCSS (D-052) (30 Oct 2026)
 - [ ] Supervisor agrees the scope changes D-035 to D-045
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
