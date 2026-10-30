@@ -84,6 +84,11 @@ function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </Field>
+          <p className="type-body-sm -mt-2 text-right">
+            <Link href="/forgot-password" className="font-semibold text-brand-text hover:underline">
+              Forgot your password?
+            </Link>
+          </p>
           <ErrorText message={error} />
           <Button type="submit" size="lg" className="w-full" loading={busy}>
             Log in

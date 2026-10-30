@@ -91,6 +91,20 @@ export function mediaUrl(path: string | null | undefined): string | null {
   return path.startsWith("http") ? path : `${API_URL}${path}`;
 }
 
+// Sign-in and public auth calls: a 401 there is the answer, not an
+// expired session. Signed-in ones such as `me/` and the resend-link
+// button (D-053) do refresh and retry.
+const NO_REFRESH = [
+  "/api/v1/auth/login/",
+  "/api/v1/auth/register/",
+  "/api/v1/auth/refresh/",
+  "/api/v1/auth/logout/",
+  "/api/v1/auth/google/",
+  "/api/v1/auth/csrf/",
+  "/api/v1/auth/password-reset/",
+  "/api/v1/auth/verify-email/",
+];
+
 /** Swap the refresh cookie for a new access cookie. False if signed out. */
 async function refreshSession(): Promise<boolean> {
   await ensureCsrf();
@@ -134,7 +148,8 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   };
 
   let response = await send();
-  if (response.status === 401 && !path.startsWith("/api/v1/auth/") && (await refreshSession())) {
+  const refreshable = path.endsWith("/resend/") || !NO_REFRESH.some((p) => path.startsWith(p));
+  if (response.status === 401 && refreshable && (await refreshSession())) {
     response = await send();
   }
   if (response.status === 204) return undefined as T;
