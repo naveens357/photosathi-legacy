@@ -3,7 +3,7 @@
  * "confirm your email" banner (D-053) and footer.
  */
 import type { Metadata, Viewport } from "next";
-import { Fragment_Mono, Geist, Noto_Sans_Devanagari } from "next/font/google";
+import { Fragment_Mono, Geist, Noto_Sans_Devanagari, Playfair_Display } from "next/font/google";
 
 import { LazyExtras } from "@/components/LazyExtras";
 import { SetupGate } from "@/components/SetupGate";
@@ -25,6 +25,16 @@ const fragmentMono = Fragment_Mono({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-fragment-mono",
+  display: "swap",
+});
+// Headings (D-056): Playfair Display, an editorial serif, gives page and
+// section titles the feel of a photo magazine. Body text, buttons and
+// forms stay in Geist for the clean marketplace look (D-034).
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
   display: "swap",
 });
 const devanagari = Noto_Sans_Devanagari({
@@ -55,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geist.variable} ${fragmentMono.variable} ${devanagari.variable}`}
+      className={`${geist.variable} ${fragmentMono.variable} ${playfair.variable} ${devanagari.variable}`}
     >
       <head>
         {/* Runs before first paint so a dark-theme user never sees a white flash. */}

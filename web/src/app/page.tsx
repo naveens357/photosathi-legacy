@@ -17,6 +17,7 @@ import { ArrowRight, Building2, Images, Search } from "lucide-react";
 import Link from "next/link";
 
 import { CreatorCard } from "@/components/CreatorCard";
+import { Reveal } from "@/components/Reveal";
 import { ButtonLink, Container } from "@/components/ui";
 import { mediaUrl } from "@/lib/api";
 import { serverGet } from "@/lib/server-api";
@@ -77,7 +78,7 @@ export default async function HomePage() {
             Photographers · Cinematographers · Studios
           </p>
           <h1 id="hero-heading" className="type-display max-w-3xl text-white">
-            Find the photographer your day deserves.
+            Find the photographer your day <em className="type-accent">deserves</em>.
           </h1>
           <p className="type-body-lg mt-4 max-w-xl text-white/90">
             Compare portfolios and NPR prices from creators and studios across Nepal, message them
@@ -126,12 +127,14 @@ export default async function HomePage() {
 
       {categories.length > 0 && (
         <Container className="pt-14">
-          <p className="type-eyebrow mb-2 text-brand-text">Browse</p>
-          <h2 className="type-h2">Popular shoot types</h2>
-          <p className="type-body mt-1 text-muted">Real work from PhotoSathi creators.</p>
-          <div className="mt-6">
-            <ShootTypeCarousel categories={categories} />
-          </div>
+          <Reveal>
+            <p className="type-eyebrow mb-2 text-brand-text">Browse</p>
+            <h2 className="type-h2">Popular shoot types</h2>
+            <p className="type-body mt-1 text-muted">Real work from PhotoSathi creators.</p>
+            <div className="mt-6">
+              <ShootTypeCarousel categories={categories} />
+            </div>
+          </Reveal>
         </Container>
       )}
 
@@ -139,10 +142,14 @@ export default async function HomePage() {
 
       {videos && videos.length > 0 && (
         <Container className="pt-14">
-          <p className="type-eyebrow mb-2 text-brand-text">Showreels</p>
-          <h2 className="type-h2">Watch the work</h2>
-          <p className="type-body mt-1 text-muted">Recent films from creators&apos; portfolios.</p>
-          <ul className="mt-6 grid gap-5 md:grid-cols-2">
+          <Reveal>
+            <p className="type-eyebrow mb-2 text-brand-text">Showreels</p>
+            <h2 className="type-h2">Watch the work</h2>
+            <p className="type-body mt-1 text-muted">
+              Recent films from creators&apos; portfolios.
+            </p>
+          </Reveal>
+          <Reveal as="ul" className="mt-6 grid gap-5 md:grid-cols-2">
             {videos.slice(0, 2).map((video) => (
               <li key={video.id} className="space-y-2">
                 <div className="overflow-hidden rounded-md bg-black">
@@ -165,7 +172,7 @@ export default async function HomePage() {
                 </p>
               </li>
             ))}
-          </ul>
+          </Reveal>
         </Container>
       )}
 
@@ -181,11 +188,11 @@ export default async function HomePage() {
           </Link>
         </div>
         {creators.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Reveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {creators.slice(0, 6).map((creator) => (
               <CreatorCard key={creator.id} creator={creator} />
             ))}
-          </div>
+          </Reveal>
         ) : (
           <p className="type-body text-muted">
             No creators are listed yet. If you&apos;re a photographer or cinematographer, you can be

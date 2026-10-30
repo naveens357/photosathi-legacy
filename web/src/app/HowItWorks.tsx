@@ -23,6 +23,7 @@ import {
   Search,
   Star,
 } from "lucide-react";
+import Link from "next/link";
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 
 const STEPS = [
@@ -313,56 +314,68 @@ export function HowItWorks() {
         </p>
 
         <div className="mt-10 lg:grid lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-          <ol className="relative">
-            {/* Progress rail: fills as the story moves on. */}
-            <span
-              aria-hidden
-              className="absolute left-6 top-6 bottom-6 hidden w-0.5 bg-line lg:block"
-            >
+          <div>
+            <ol className="relative">
+              {/* Progress rail: fills as the story moves on. */}
               <span
-                className="story-rail block w-full rounded-full bg-brand"
-                style={{ height: `${(active / (STEPS.length - 1)) * 100}%` }}
-              />
-            </span>
-            {STEPS.map(({ icon: Icon, title, story, text }, index) => {
-              const reached = index <= active;
-              return (
-                <li
-                  key={title}
-                  ref={(el) => {
-                    steps.current[index] = el;
-                  }}
-                  data-step={index}
-                  aria-current={index === active ? "step" : undefined}
-                  className={`story-step relative py-6 lg:flex lg:min-h-[52vh] lg:flex-col lg:justify-center lg:pl-20 ${
-                    index === active ? "lg:opacity-100" : "lg:opacity-45"
-                  }`}
-                >
-                  <span className="flex items-center gap-3 lg:absolute lg:left-0 lg:top-1/2 lg:-translate-y-1/2">
-                    <span
-                      className={`relative z-10 grid h-12 w-12 place-items-center rounded-md shadow-sm transition-colors duration-300 ${
-                        reached ? "bg-brand text-on-brand" : "bg-surface text-brand-text"
-                      }`}
-                    >
-                      <Icon className="h-6 w-6" aria-hidden />
+                aria-hidden
+                className="absolute left-6 top-6 bottom-6 hidden w-0.5 bg-line lg:block"
+              >
+                <span
+                  className="story-rail block w-full rounded-full bg-brand"
+                  style={{ height: `${(active / (STEPS.length - 1)) * 100}%` }}
+                />
+              </span>
+              {STEPS.map(({ icon: Icon, title, story, text }, index) => {
+                const reached = index <= active;
+                return (
+                  <li
+                    key={title}
+                    ref={(el) => {
+                      steps.current[index] = el;
+                    }}
+                    data-step={index}
+                    aria-current={index === active ? "step" : undefined}
+                    className={`story-step relative py-6 lg:flex lg:min-h-[52vh] lg:flex-col lg:justify-center lg:pl-20 ${
+                      index === active ? "lg:opacity-100" : "lg:opacity-45"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3 lg:absolute lg:left-0 lg:top-1/2 lg:-translate-y-1/2">
+                      <span
+                        className={`relative z-10 grid h-12 w-12 place-items-center rounded-md shadow-sm transition-colors duration-300 ${
+                          reached ? "bg-brand text-on-brand" : "bg-surface text-brand-text"
+                        }`}
+                      >
+                        <Icon className="h-6 w-6" aria-hidden />
+                      </span>
+                      <span className="type-body-sm font-semibold text-muted lg:hidden">
+                        Step {index + 1}
+                      </span>
                     </span>
-                    <span className="type-body-sm font-semibold text-muted lg:hidden">
+                    <span className="type-body-sm hidden font-semibold text-muted lg:block">
                       Step {index + 1}
                     </span>
-                  </span>
-                  <span className="type-body-sm hidden font-semibold text-muted lg:block">
-                    Step {index + 1}
-                  </span>
-                  <h3 className="type-h3 mt-3 lg:mt-1">{title}</h3>
-                  <p className="type-body mt-2 font-medium text-ink">{story}</p>
-                  <p className="type-body mt-1 text-muted">{text}</p>
-                  <div aria-hidden className="story-stage mt-6 lg:hidden">
-                    <SceneFrame index={index} playing={seen[index]} className="h-[300px]" />
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+                    <h3 className="type-h3 mt-3 lg:mt-1">{title}</h3>
+                    <p className="type-body mt-2 font-medium text-ink">{story}</p>
+                    <p className="type-body mt-1 text-muted">{text}</p>
+                    <div aria-hidden className="story-stage mt-6 lg:hidden">
+                      <SceneFrame index={index} playing={seen[index]} className="h-[300px]" />
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            <div className="pt-4 lg:pl-20">
+              <p className="type-body text-muted">Your own story starts with step one.</p>
+              <Link
+                href="/creators"
+                className="type-body mt-3 inline-flex h-12 items-center gap-2 rounded-md bg-brand px-5 font-bold text-on-brand transition-colors hover:bg-brand-hover"
+              >
+                <Search className="h-5 w-5" aria-hidden />
+                Find your photographer
+              </Link>
+            </div>
+          </div>
 
           {/* The 3D screen, kept in view while the steps scroll past. */}
           <div aria-hidden className="hidden lg:block">
