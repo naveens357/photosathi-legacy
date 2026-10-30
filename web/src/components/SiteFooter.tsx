@@ -3,13 +3,13 @@
  * with the brand, link columns grouped by who they're for, and a bottom bar. Every link goes to a page that exists: no dead links
  * (playbook §14 "buttons that do nothing").
  */
-import { Camera } from "lucide-react";
 import Link from "next/link";
 
 import { serverGet } from "@/lib/server-api";
 import type { Category } from "@/lib/types";
 
 import { Container } from "./ui";
+import { Logo } from "./Logo";
 
 const COLUMNS = [
   {
@@ -51,13 +51,8 @@ export async function SiteFooter() {
       <div className="bg-deep text-on-deep">
         <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-2" aria-label="PhotoSathi home">
-              <span className="grid h-9 w-9 place-items-center rounded-md bg-highlight text-on-highlight">
-                <Camera className="h-[18px] w-[18px]" aria-hidden />
-              </span>
-              <span className="font-display text-xl font-semibold tracking-[-0.03em]">
-                PhotoSathi
-              </span>
+            <Link href="/" className="inline-block" aria-label="PhotoSathi home">
+              <Logo variant="full" onDark className="h-16" />
             </Link>
             <p className="type-body max-w-xs text-on-deep-muted">
               Find, compare and hire photographers, cinematographers and studios across Nepal.
