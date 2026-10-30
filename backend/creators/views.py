@@ -482,11 +482,17 @@ class CategoryShowcaseView(APIView):
     GET /api/v1/categories/showcase/ : shoot types with a cover photo and
     how many creators offer them, for the home page tiles (D-028).
 
-    The cover is the newest portfolio photo from an album of that shoot
-    type by a visible creator, so every tile shows real work. Only when no
-    album of that type exists does it fall back to work by a creator who
-    lists the shoot type; otherwise one creator who lists many types would
-    put their newest photo on every tile.
+    The cover is the first (oldest) portfolio photo from an album of that
+    shoot type by a visible creator, so every tile shows real work. Only
+    when no album of that type exists does it fall back to work by a
+    creator who lists the shoot type; otherwise one creator who lists many
+    types would put the same photo on every tile.
+
+    D-058: the next two photos of the same album come too, so the home
+    page can show a different photo in each place: `cover` on the tile,
+    `hero_image` (the 2nd) behind the hero, `story` (the 3rd) in the
+    "How it works" scenes. Creator cards show each creator's newest photo,
+    so with four or more photos in an album nothing repeats.
     """
 
     permission_classes = [AllowAny]
@@ -497,10 +503,15 @@ class CategoryShowcaseView(APIView):
         shown = listed_profiles().values("pk")
         # Prefer an album of that shoot type; otherwise any work by a creator
         # who lists it as a specialisation.
+        # A subquery, not a join: a join would repeat each photo once per
+        # shoot type its creator lists, so the 2nd and 3rd photos picked
+        # below could be the same one (D-058).
+        offers = CreatorProfile.specialisations.through.objects.filter(
+            category_id=OuterRef(OuterRef("pk"))
+        ).values("creatorprofile_id")
         cover = (
             Photo.objects.filter(
-                Q(album__category=OuterRef("pk"))
-                | Q(album__creator__specialisations=OuterRef("pk")),
+                Q(album__category=OuterRef("pk")) | Q(album__creator__in=offers),
                 album__creator__in=shown,
             )
             .annotate(
@@ -511,7 +522,7 @@ class CategoryShowcaseView(APIView):
                     output_field=IntegerField(),
                 )
             )
-            .order_by("fallback", "-created_at")
+            .order_by("fallback", "created_at")
         )
         categories = (
             Category.objects.filter(is_active=True)
@@ -523,6 +534,8 @@ class CategoryShowcaseView(APIView):
                 ),
                 cover=Subquery(cover.values("thumbnail")[:1]),
                 cover_image=Subquery(cover.values("image")[:1]),
+                hero_image=Subquery(cover.values("image")[1:2]),
+                story=Subquery(cover.values("thumbnail")[2:3]),
             )
             .order_by("-creator_count", "name")
         )
@@ -540,6 +553,12 @@ class CategoryShowcaseView(APIView):
                         if category.cover_image
                         else None
                     ),
+                    "hero_image": (
+                        storage.url(category.hero_image)
+                        if category.hero_image
+                        else None
+                    ),
+                    "story": storage.url(category.story) if category.story else None,
                 }
                 for category in categories
             ]

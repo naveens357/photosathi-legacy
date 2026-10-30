@@ -6,8 +6,10 @@ portfolios, and bookings in every status, so the prototype can be shown
 to the supervisor and tested by friends without typing everything in.
 
 All demo accounts use the `@photosathi.test` domain and the password in
-DEMO_PASSWORD. Portfolio photos are drawn with Pillow (simple landscape
-scenes), then passed through the real upload compression (D-006).
+DEMO_PASSWORD. Portfolio photos come from the repository's photos/
+folder (D-048, D-058), each used once; only when that folder is missing
+(for example in CI) are simple landscape scenes drawn with Pillow
+instead. All go through the real upload compression (D-006).
 
 Run again with `--reset` to delete the demo accounts and start fresh.
 """
@@ -348,24 +350,65 @@ def add_demo_avatars() -> int:
 
 # Where docker-compose.yml mounts the repository's photos/ folder (D-048).
 REAL_PHOTOS_DIR = Path("/demo-photos")
-# Most photos taken from one gallery, so seeding stays quick.
-MAX_PER_GALLERY = 12
-# Which real gallery folders become which demo creator's albums, and the
-# shoot type each album is filed under.
-REAL_GALLERIES = {
+# Which photos from photos/ go where (D-048, D-058). Every shoot type gets
+# its own album of at least four different photos, and no photo is used
+# twice anywhere, so the home page can show a different photo in every
+# place (see CategoryShowcaseView). Some albums are filed under a shoot
+# type the photos don't really show; Veen accepted that until there are
+# more real photos. Each entry: (gallery folder, first photo, last photo
+# + 1) in filename order, the album title and its shoot type (None: not
+# filed under one). Albums are added in this order, which also sets which
+# photo is "newest".
+REAL_PORTFOLIOS = {
     f"aarav@{DEMO_DOMAIN}": [
-        ("2021-11-03-pre-wedding", "pre-wedding"),
-        ("2024-10-11-pre-wedding", "pre-wedding"),
+        ("2021-11-03-pre-wedding", 0, 6, "Before the vows", "pre-wedding"),
+        ("2021-11-03-pre-wedding", 6, 12, "Engagement stories", "engagement"),
+        ("2024-10-11-pre-wedding", 0, 4, "Family ceremonies", "bratabandha"),
     ],
-    f"frames@{DEMO_DOMAIN}": [("2026-02-04-bridal-portraits", "wedding")],
+    f"frames@{DEMO_DOMAIN}": [
+        ("2026-02-04-bridal-portraits", 0, 5, "Bride in red", "wedding"),
+        ("2024-10-11-pre-wedding", 4, 9, "Old streets, two hearts", "fashion"),
+    ],
+    f"nisha@{DEMO_DOMAIN}": [
+        ("2025-12-19-maternity-studio", 0, 6, "Waiting for you", "portrait"),
+        ("2025-12-19-maternity-studio", 6, 11, "First rice, first smiles", "pasni"),
+    ],
+    f"asha@{DEMO_DOMAIN}": [
+        ("2026-09-28-lake-trek", 0, 4, "Celebrations outdoors", "birthday"),
+        ("2026-09-28-lake-trek", 4, 8, "Reels from the trail", "social-media-content"),
+    ],
+    f"kabita@{DEMO_DOMAIN}": [
+        ("2025-08-30-bike-race", 0, 6, "Race day, August", "event"),
+    ],
+    f"rohan@{DEMO_DOMAIN}": [
+        ("2026-04-19-bike-race", 0, 5, "Bike race, April", "music-video"),
+    ],
     f"pema@{DEMO_DOMAIN}": [
-        ("2026-09-28-lake-trek", "travel-and-landscape"),
-        ("2026-02-14-himalaya-trek", "travel-and-landscape"),
-        ("2025-06-09-mountain-lakes", "travel-and-landscape"),
+        # Photo 0 of this trek is photos/hero.jpg, already the home hero.
+        ("2026-02-14-himalaya-trek", 1, 3, "Himalaya, on foot", "travel-and-landscape"),
+        (
+            "2025-06-09-mountain-lakes",
+            0,
+            1,
+            "Lakes above the clouds",
+            "travel-and-landscape",
+        ),
+        (
+            "2026-09-28-lake-trek",
+            8,
+            16,
+            "Turquoise lake, thin air",
+            "travel-and-landscape",
+        ),
+        ("2026-09-28-lake-trek", 16, 21, "Lodges and villages", "real-estate"),
     ],
-    f"nisha@{DEMO_DOMAIN}": [("2025-12-19-maternity-studio", "portrait")],
-    f"kabita@{DEMO_DOMAIN}": [("2025-08-30-bike-race", "event")],
-    f"rohan@{DEMO_DOMAIN}": [("2026-04-19-bike-race", "event")],
+    f"suman@{DEMO_DOMAIN}": [
+        ("2026-09-28-lake-trek", 21, 26, "Gear and details", "product"),
+        ("2026-09-28-lake-trek", 26, 30, "Team days out", "corporate"),
+    ],
+    f"bimal@{DEMO_DOMAIN}": [
+        ("2026-09-28-lake-trek", 30, 34, "Edited stills", None),
+    ],
 }
 
 
@@ -390,72 +433,86 @@ def _shrunk_upload(path: Path) -> SimpleUploadedFile:
     return SimpleUploadedFile(path.stem + ".jpg", buffer.getvalue(), "image/jpeg")
 
 
-def _gallery(folder: Path) -> tuple[str, dict, list[Path]]:
+def _gallery(folder: Path) -> tuple[dict, list[Path]]:
     """
-    Read one gallery folder: its title, per-photo notes and photo files.
+    Read one gallery folder: its per-photo notes and photo files.
 
     Follows the folder's own README: gallery.json is optional, photos are
     used in filename order, and names starting with "_" or "." are
-    skipped. "*word*" emphasis in titles is dropped.
+    skipped, except Sony camera files, which are named "_DSC1234.jpg"
+    (D-058).
     """
     info = {}
     meta = folder / "gallery.json"
     if meta.exists():
         info = json.loads(meta.read_text(encoding="utf-8"))
-    title = info.get("title", folder.name).replace("*", "").strip()
-    title = title[:1].upper() + title[1:]
     photos = sorted(
         p
         for p in folder.iterdir()
         if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
-        and not p.name.startswith(("_", "."))
+        and (p.name.startswith("_DSC") or not p.name.startswith(("_", ".")))
     )
-    return title, info.get("photos", {}), photos
+    return info.get("photos", {}), photos
 
 
 def use_real_photos(directory: Path = REAL_PHOTOS_DIR) -> int:
     """
-    Swap demo creators' drawn portfolio photos for real ones (D-048).
+    Give every demo creator real portfolio photos and remove all drawn ones
+    (D-048, D-058).
 
-    Each mapped creator loses their generated photos (and albums left
-    empty, keeping albums with videos) and gets one album per real
-    gallery, compressed through the normal upload pipeline (D-006) with
-    the gallery's alt text as captions. Creators without a matching
-    gallery keep their drawn photos. Does nothing if the folder is absent
-    (for example in CI).
+    Each creator in REAL_PORTFOLIOS loses all their photos (drawn or real)
+    and empty albums (albums with videos stay), then gets the albums
+    listed there, compressed through the normal upload pipeline (D-006)
+    with the gallery's alt text as captions. Drawn photos left on any
+    other demo creator are removed too. Does nothing if the folder is
+    absent (for example in CI), so the drawn photos stay there.
+
+    Raises:
+        ValueError: a photo would be used twice (a mistake in the plan).
 
     Returns:
         How many real photos were added.
     """
     if not directory.is_dir():
         return 0
+    used: set[tuple[str, int]] = set()
+    for albums in REAL_PORTFOLIOS.values():
+        for folder, start, end, _title, _slug in albums:
+            for n in range(start, end):
+                if (folder, n) in used:
+                    raise ValueError(f"{folder} photo {n} is planned twice.")
+                used.add((folder, n))
     added = 0
-    for email, galleries in REAL_GALLERIES.items():
+    for email, albums in REAL_PORTFOLIOS.items():
         profile = CreatorProfile.objects.filter(user__email=email).first()
-        if profile is None:
-            continue
-        found = [(directory / name, slug) for name, slug in galleries]
-        found = [(folder, slug) for folder, slug in found if folder.is_dir()]
-        if not found:
-            continue
-        added += _replace_portfolio(profile, found)
+        if profile is not None:
+            added += _replace_portfolio(profile, directory, albums)
+    # Any other demo creator keeps only real uploads (there are none left
+    # to keep: every demo portfolio photo was drawn or is planned above).
+    for photo in Photo.objects.filter(
+        album__creator__user__email__endswith=f"@{DEMO_DOMAIN}"
+    ).exclude(album__creator__user__email__in=REAL_PORTFOLIOS):
+        photo.delete()
     return added
 
 
 @transaction.atomic
-def _replace_portfolio(profile: CreatorProfile, found: list[tuple[Path, str]]) -> int:
+def _replace_portfolio(profile: CreatorProfile, directory: Path, albums: list) -> int:
     """Swap one creator's photos in one transaction, so a failure leaves none half done."""
     added = 0
     for photo in Photo.objects.filter(album__creator=profile):
         photo.delete()  # Also removes the files from disk.
     profile.albums.filter(photos__isnull=True, videos__isnull=True).delete()
-    for folder, slug in found:
-        title, notes, files = _gallery(folder)
-        category = Category.objects.filter(slug=slug).first()
+    for folder_name, start, end, title, slug in albums:
+        folder = directory / folder_name
+        if not folder.is_dir():
+            continue
+        notes, files = _gallery(folder)
+        category = Category.objects.filter(slug=slug).first() if slug else None
         album = Album.objects.create(
             creator=profile, title=title[:100], category=category
         )
-        for path in files[:MAX_PER_GALLERY]:
+        for path in files[start:end]:
             upload = _shrunk_upload(path)
             caption = notes.get(path.name, {}).get("alt", "")[:200]
             Photo.objects.create(
@@ -463,6 +520,33 @@ def _replace_portfolio(profile: CreatorProfile, found: list[tuple[Path, str]]) -
             )
             added += 1
     return added
+
+
+def remove_drawn_avatars() -> int:
+    """
+    Remove the drawn initial pictures from demo accounts (D-058).
+
+    The site already shows a person's initials when there is no picture,
+    so the drawn copies only added placeholder images. Real pictures (the
+    studio's logo, Google photos) have thousands of colours; a drawn one
+    is a flat colour with a letter, a few hundred at most.
+
+    Returns:
+        How many pictures were removed.
+    """
+    removed = 0
+    for user in User.objects.filter(email__endswith=f"@{DEMO_DOMAIN}").exclude(
+        avatar=""
+    ):
+        try:
+            with Image.open(user.avatar.path) as image:
+                colours = len(set(image.convert("RGB").resize((64, 64)).getdata()))
+        except OSError:
+            continue
+        if colours < 1000:
+            user.avatar.delete(save=True)
+            removed += 1
+    return removed
 
 
 # Films from Veen's own studio, Vibeshots Nepal (D-048, D-049): titles and
@@ -748,10 +832,11 @@ class Command(BaseCommand):
         """Create everything in one transaction, so a failure leaves no half data."""
         demo_users = User.objects.filter(email__endswith=f"@{DEMO_DOMAIN}")
         if options["real_photos"]:
-            # Leaves all other demo data alone (D-048).
+            # Leaves all other demo data alone (D-048, D-058).
             self.stdout.write(
                 f"Added {use_real_photos()} real photos and "
-                f"{use_vibeshots_details()} Vibeshots films."
+                f"{use_vibeshots_details()} Vibeshots films; removed "
+                f"{remove_drawn_avatars()} drawn pictures."
             )
             return
         if options["content"]:
@@ -776,9 +861,13 @@ class Command(BaseCommand):
             self._seed()
             add_content_demo()
             add_content_portfolios()
-            use_real_photos()
+            # Real photos replace the drawn ones when photos/ is mounted;
+            # otherwise (CI) drawn photos and pictures keep the demo usable.
+            if use_real_photos():
+                remove_drawn_avatars()
+            else:
+                add_demo_avatars()
             use_vibeshots_details()
-            add_demo_avatars()
         self.stdout.write(
             self.style.SUCCESS(
                 f"Demo data created. Log in with any @{DEMO_DOMAIN} account "

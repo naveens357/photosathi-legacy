@@ -449,7 +449,7 @@ Without settings, verification and reset emails are printed in the backend log: 
 
 ---
 
-### 9.7 Demo photos (D-048)
+### 9.7 Demo photos (D-048, D-058)
 
 Put gallery folders in `photos/` at the project root (git-ignored; see `photos/README.txt` there for the layout). Docker mounts it into the backend at `/demo-photos`. Then:
 
@@ -458,7 +458,7 @@ docker compose up -d backend          # picks up the mount
 docker compose exec backend python manage.py seed_demo --real-photos
 ```
 
-This swaps the demo creators' drawn photos for real ones and adds Vibeshots Nepal's films, without touching any other data. Which folder goes to which creator is the `REAL_GALLERIES` table in `seed_demo.py`.
+This rebuilds every demo creator's portfolio from those photos, removes all drawn photos and drawn initial pictures, and adds Vibeshots Nepal's films, without touching any other data (about 3 minutes). Which photos go to which creator and shoot type is the `REAL_PORTFOLIOS` table in `seed_demo.py`: every shoot type gets its own album of at least four photos, and the command refuses a plan that uses a photo twice. Camera files named `_DSC…` are used even though other names starting with `_` are skipped. On the home page the tile, hero and story scenes take a shoot type's 1st, 2nd and 3rd photos and creator cards each creator's newest, so no photo repeats (`CategoryShowcaseView`).
 
 ### 9.8 Working on a task (branches, D-046)
 

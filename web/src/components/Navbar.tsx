@@ -36,6 +36,7 @@ import { useAuth } from "@/lib/auth";
 import type { Category } from "@/lib/types";
 
 import { Avatar } from "./Avatar";
+import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { ButtonLink, Container } from "./ui";
 
@@ -244,13 +245,8 @@ export function Navbar() {
   return (
     <header ref={headerRef} className="sticky top-0 z-30 border-b border-line bg-surface">
       <Container className="flex h-[72px] items-center gap-2 sm:gap-5">
-        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="PhotoSathi home">
-          <span className="grid h-9 w-9 place-items-center rounded-md bg-brand text-on-brand">
-            <Camera className="h-[18px] w-[18px]" aria-hidden />
-          </span>
-          <span className="font-display text-xl font-bold tracking-[-0.03em] text-brand-text max-[359px]:sr-only">
-            PhotoSathi
-          </span>
+        <Link href="/" className="flex shrink-0 items-center" aria-label="PhotoSathi home">
+          <Logo />
         </Link>
 
         <div className="hidden min-w-0 flex-1 lg:block">

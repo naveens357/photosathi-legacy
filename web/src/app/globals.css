@@ -452,23 +452,6 @@
   top: -22px;
   --z: 90px;
 }
-.story-float-ring {
-  left: -34px;
-  bottom: 40px;
-  width: 70px;
-  height: 70px;
-  border-radius: 9999px;
-  border: 6px solid var(--brand);
-  opacity: 0.35;
-  --z: 60px;
-  animation-delay: -2s;
-}
-.story-float-step {
-  left: 24px;
-  bottom: -16px;
-  --z: 70px;
-  animation-delay: -4s;
-}
 @keyframes story-float {
   0%,
   100% {

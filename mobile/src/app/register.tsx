@@ -2,6 +2,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button, Chips, ErrorText, Field, Screen, T } from "@/components/ui";
 import { fieldErrors } from "@/lib/api";
 import { type SignUpRole, useAuth } from "@/lib/auth";
@@ -47,6 +48,7 @@ export default function Register() {
 
   return (
     <Screen>
+      <BrandLogo />
       <T variant="h1">Create your account</T>
       <T variant="small" bold>
         I&apos;m joining as

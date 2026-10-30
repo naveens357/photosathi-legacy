@@ -50,22 +50,22 @@ export default async function HomePage() {
   const categories = showcase ?? [];
   const creators = topRated?.results ?? [];
 
-  // Hero background: a signature shot first (D-048), then full-size work
-  // from the shoot-type covers, credited.
-  // Several shoot types can share a cover photo, so keep each photo once.
+  // D-058: every place on this page shows a different photo. Tiles use
+  // each shoot type's first photo, the hero its second, the story scenes
+  // its third, and creator cards each creator's newest.
+  // Hero background: a signature shot first (D-048), then full-size work.
   const heroImages = [
     { src: "/hero.webp", credit: "a PhotoSathi photographer (Himalaya trek)" },
     ...categories
-      .filter(
-        (category, index) =>
-          category.cover_image &&
-          categories.findIndex((other) => other.cover_image === category.cover_image) === index,
-      )
+      .filter((category) => category.hero_image)
       .slice(0, 5)
       .map((category) => ({
-        src: mediaUrl(category.cover_image) ?? "",
+        src: mediaUrl(category.hero_image) ?? "",
         credit: `a PhotoSathi creator (${category.name})`,
       })),
+  ];
+  const storyPhotos = [
+    ...new Set(categories.map((c) => mediaUrl(c.story)).filter((src): src is string => !!src)),
   ];
   const quickLinks = categories.filter((c) => c.creator_count > 0).slice(0, 4);
 
@@ -138,7 +138,7 @@ export default async function HomePage() {
         </Container>
       )}
 
-      <HowItWorks />
+      <HowItWorks photos={storyPhotos} />
 
       {videos && videos.length > 0 && (
         <Container className="pt-14">

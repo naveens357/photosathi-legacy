@@ -19,6 +19,10 @@ export interface ShowcaseCategory {
   creator_count: number;
   cover: string | null;
   cover_image: string | null;
+  /** The album's 2nd photo, for the home hero (D-058). */
+  hero_image: string | null;
+  /** The album's 3rd photo, for the "How it works" scenes (D-058). */
+  story: string | null;
 }
 
 export function ShootTypeCarousel({ categories }: { categories: ShowcaseCategory[] }) {

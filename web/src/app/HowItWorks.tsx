@@ -8,6 +8,9 @@
  * step reaches the middle of the window the screen flips to that step's
  * scene and plays it. On phones each scene plays under its own step.
  *
+ * The scenes show real work from PhotoSathi creators (the shoot-type cover
+ * photos the home page already loads), so the story looks like the product.
+ *
  * Everything is CSS 3D (perspective, rotate, translateZ) in globals.css,
  * so no 3D library is downloaded. The scenes are decorative (aria-hidden):
  * the step text says everything they show. With "reduce motion" turned
@@ -24,6 +27,8 @@ import {
   Star,
 } from "lucide-react";
 import Link from "next/link";
+
+import { Photo } from "@/components/Photo";
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 
 const STEPS = [
@@ -60,11 +65,27 @@ function delay(seconds: number): CSSProperties {
 
 /* ---------- The four scenes ---------- */
 
-function CompareScene() {
+/** Photo number `i`, repeating when there are fewer; null if there are none. */
+function pick(photos: string[], i: number): string | null {
+  return photos.length ? photos[i % photos.length] : null;
+}
+
+/** A photo filling its box, or the soft gradient if there is no photo. */
+function ScenePhoto({ src, className = "" }: { src: string | null; className?: string }) {
+  return src ? (
+    <Photo src={src} alt="" className={`h-full w-full object-cover ${className}`} />
+  ) : (
+    <div className={`story-photo h-full w-full ${className}`} />
+  );
+}
+
+type SceneProps = { photos: string[] };
+
+function CompareScene({ photos }: SceneProps) {
   const cards = [
-    { side: "story-card-left", name: "Nisha", price: "NPR 60,000", d: 0.1 },
-    { side: "story-card-mid", name: "Aarav", price: "NPR 75,000", d: 0.25 },
-    { side: "story-card-right", name: "Pema", price: "NPR 90,000", d: 0.1 },
+    { side: "story-card-left", name: "Nisha", price: "NPR 60,000", d: 0.1, photo: 1 },
+    { side: "story-card-mid", name: "Aarav", price: "NPR 75,000", d: 0.25, photo: 0 },
+    { side: "story-card-right", name: "Pema", price: "NPR 90,000", d: 0.1, photo: 2 },
   ];
   return (
     <div className="flex h-full flex-col gap-4 p-5">
@@ -86,7 +107,9 @@ function CompareScene() {
             className={`story-card ${card.side} absolute inset-x-[22%] top-2 bottom-2 overflow-hidden rounded-md border border-line bg-surface shadow-md`}
             style={delay(card.d)}
           >
-            <div className="story-photo h-[55%]" />
+            <div className="h-[55%]">
+              <ScenePhoto src={pick(photos, card.photo)} />
+            </div>
             <div className="space-y-1 p-3">
               <p className="type-body-sm font-semibold text-ink">{card.name}</p>
               <p className="type-caption flex items-center gap-1 text-muted">
@@ -109,7 +132,7 @@ function CompareScene() {
   );
 }
 
-function MessageScene() {
+function MessageScene({ photos }: SceneProps) {
   return (
     <div className="flex h-full flex-col justify-end gap-2.5 p-5">
       <p
@@ -124,6 +147,12 @@ function MessageScene() {
       >
         Yes! A full wedding day is NPR 75,000.
       </p>
+      <div
+        className="story-pop h-24 w-40 overflow-hidden rounded-md rounded-bl-sm border border-line"
+        style={delay(0.85)}
+      >
+        <ScenePhoto src={pick(photos, 3)} />
+      </div>
       <div
         className="story-pop rounded-md border border-line bg-surface p-3 shadow-sm"
         style={delay(1.1)}
@@ -153,7 +182,7 @@ function MessageScene() {
   );
 }
 
-function TrackScene() {
+function TrackScene({ photos }: SceneProps) {
   const items = [
     { label: "Pre-wedding shoot", d: 0.2 },
     { label: "Wedding day", d: 0.6 },
@@ -182,9 +211,20 @@ function TrackScene() {
           <div className="story-bar h-full rounded-full bg-brand" style={delay(0.4)} />
         </div>
       </div>
+      <div className="mt-auto grid grid-cols-4 gap-1.5">
+        {[4, 5, 6, 7].map((n, i) => (
+          <div
+            key={n}
+            className="story-pop aspect-square overflow-hidden rounded-sm"
+            style={delay(1.5 + i * 0.12)}
+          >
+            <ScenePhoto src={pick(photos, n)} />
+          </div>
+        ))}
+      </div>
       <div
-        className="story-pop mt-auto flex items-center gap-3 rounded-md border border-line bg-surface p-3 shadow-md"
-        style={delay(1.8)}
+        className="story-pop flex items-center gap-3 rounded-md border border-line bg-surface p-3 shadow-md"
+        style={delay(2.1)}
       >
         <span className="grid h-9 w-9 place-items-center rounded-md bg-brand-soft text-brand-text">
           <Link2 className="h-4 w-4" aria-hidden />
@@ -200,9 +240,12 @@ function TrackScene() {
   );
 }
 
-function ReviewScene() {
+function ReviewScene({ photos }: SceneProps) {
   return (
     <div className="flex h-full flex-col justify-center gap-4 p-6">
+      <div className="story-pop h-36 overflow-hidden rounded-md" style={delay(0)}>
+        <ScenePhoto src={pick(photos, 8)} />
+      </div>
       <div className="flex gap-1.5">
         {[0, 1, 2, 3, 4].map((i) => (
           <Star
@@ -233,23 +276,26 @@ const SCENES = [CompareScene, MessageScene, TrackScene, ReviewScene];
 function SceneFrame({
   index,
   playing,
+  photos,
   className = "",
 }: {
   index: number;
   playing: boolean;
+  photos: string[];
   className?: string;
 }) {
   const Scene = SCENES[index];
   return (
     <div className={`story-frame ${playing ? "is-playing" : ""} ${className}`}>
-      <Scene />
+      <Scene photos={photos} />
     </div>
   );
 }
 
 /* ---------- The section ---------- */
 
-export function HowItWorks() {
+/** `photos`: image addresses of real work to show in the scenes. */
+export function HowItWorks({ photos }: { photos: string[] }) {
   const [active, setActive] = useState(0);
   const [seen, setSeen] = useState<boolean[]>(() => STEPS.map(() => false));
   const steps = useRef<(HTMLLIElement | null)[]>([]);
@@ -359,7 +405,12 @@ export function HowItWorks() {
                     <p className="type-body mt-2 font-medium text-ink">{story}</p>
                     <p className="type-body mt-1 text-muted">{text}</p>
                     <div aria-hidden className="story-stage mt-6 lg:hidden">
-                      <SceneFrame index={index} playing={seen[index]} className="h-[300px]" />
+                      <SceneFrame
+                        index={index}
+                        playing={seen[index]}
+                        photos={photos}
+                        className="h-[380px]"
+                      />
                     </div>
                   </li>
                 );
@@ -391,6 +442,7 @@ export function HowItWorks() {
                     key={step.title}
                     index={index}
                     playing={index === active}
+                    photos={photos}
                     className={`story-scene ${
                       index === active ? "is-current" : index < active ? "is-past" : ""
                     }`}
@@ -398,10 +450,6 @@ export function HowItWorks() {
                 ))}
                 <span className="story-float story-float-camera grid h-14 w-14 place-items-center rounded-full bg-brand text-on-brand shadow-lg">
                   <Camera className="h-7 w-7" aria-hidden />
-                </span>
-                <span className="story-float story-float-ring" />
-                <span className="type-caption story-float story-float-step rounded-full bg-surface px-3 py-1 font-semibold text-ink shadow-md">
-                  Step {active + 1} of {STEPS.length}
                 </span>
               </div>
             </div>

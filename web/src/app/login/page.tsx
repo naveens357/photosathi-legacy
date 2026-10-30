@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
 import { GoogleSignIn } from "@/components/GoogleSignIn";
+import { Logo } from "@/components/Logo";
 import { Button, Card, ErrorText, Field, Input, Loading } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -39,6 +40,7 @@ function LoginForm() {
   return (
     <div className="px-4 py-12">
       <Card className="mx-auto max-w-md space-y-6 p-6 sm:p-8">
+        <Logo variant="full" className="mx-auto h-14 w-fit" />
         <div>
           <h1 className="type-h2">Log in</h1>
           <p className="type-body mt-1 text-muted">
