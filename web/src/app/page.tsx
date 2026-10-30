@@ -67,6 +67,10 @@ export default async function HomePage() {
         credit: `a PhotoSathi creator (${category.name})`,
       })),
   ];
+  // Real work for the "How it works" scenes (D-055): each cover once.
+  const storyPhotos = [
+    ...new Set(categories.map((c) => mediaUrl(c.cover)).filter((src): src is string => !!src)),
+  ];
   const quickLinks = categories.filter((c) => c.creator_count > 0).slice(0, 4);
 
   return (
@@ -138,7 +142,7 @@ export default async function HomePage() {
         </Container>
       )}
 
-      <HowItWorks />
+      <HowItWorks photos={storyPhotos} />
 
       {videos && videos.length > 0 && (
         <Container className="pt-14">
