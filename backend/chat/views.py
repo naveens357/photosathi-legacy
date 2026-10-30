@@ -24,6 +24,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from accounts.models import User
+from accounts.permissions import require_verified_email
 from creators.models import CreatorProfile
 
 from .models import Conversation
@@ -62,6 +63,7 @@ class ConversationViewSet(
         # creators reply. This stops creators cold-messaging clients (D-019).
         if not request.user.can_hire:
             raise PermissionDenied("Only clients and studios can start a conversation.")
+        require_verified_email(request.user)
         profile = get_object_or_404(
             CreatorProfile,
             pk=request.data.get("creator"),

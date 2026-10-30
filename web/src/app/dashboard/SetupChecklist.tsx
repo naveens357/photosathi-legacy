@@ -10,11 +10,13 @@ import { CheckCircle2, Circle, PartyPopper } from "lucide-react";
 import Link from "next/link";
 
 import { Alert, ButtonLink } from "@/components/ui";
+import { ResendVerificationButton } from "@/components/VerifyEmailBanner";
 import type { SetupState, SetupStep } from "@/lib/setup";
 
 export type SetupTab = "Profile" | "Packages" | "Portfolio";
 
 const ALL_STEPS: SetupStep["key"][] = [
+  "email",
   "name",
   "bio",
   "district",
@@ -24,6 +26,7 @@ const ALL_STEPS: SetupStep["key"][] = [
 ];
 
 const STEP_TEXT: Record<SetupStep["key"], string> = {
+  email: "Confirm your email address",
   name: "Your name, or your studio's name",
   bio: "A short bio (at least 50 characters)",
   district: "The district you work from",
@@ -32,7 +35,8 @@ const STEP_TEXT: Record<SetupStep["key"], string> = {
   portfolio: "At least one portfolio photo or video",
 };
 
-const STEP_TAB: Record<SetupStep["key"], SetupTab> = {
+// The email step has no tab: it is done from the emailed link (D-053).
+const STEP_TAB: Record<Exclude<SetupStep["key"], "email">, SetupTab> = {
   name: "Profile",
   bio: "Profile",
   district: "Profile",
@@ -99,14 +103,16 @@ export function SetupChecklist({
                 <span className="sr-only">{ok ? ": done" : ": to do"}</span>
               </span>
               {!ok &&
-                (onAccount ? (
+                (key === "email" ? (
+                  <ResendVerificationButton className="type-body-sm shrink-0 text-brand-text" />
+                ) : onAccount ? (
                   <ButtonLink href="/account" size="sm" variant="outline">
                     Add
                   </ButtonLink>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => onOpen(STEP_TAB[key])}
+                    onClick={() => onOpen(STEP_TAB[key as keyof typeof STEP_TAB])}
                     className="type-body-sm h-9 shrink-0 rounded-md border border-brand-text px-3 font-bold text-brand-text hover:bg-brand-soft"
                   >
                     Add

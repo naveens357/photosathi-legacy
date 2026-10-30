@@ -28,7 +28,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import User
-from accounts.permissions import IsCreator, IsStudio
+from accounts.permissions import IsCreator, IsStudio, require_verified_email
 from reviews.models import Review
 
 from .choices import DISTRICTS_BY_PROVINCE, LANGUAGE_CHOICES
@@ -433,6 +433,9 @@ class MyTeamViewSet(
         studio = my_profile(self.request)
         if serializer.validated_data.get("creator") == studio:
             raise ValidationError({"creator": "A studio can't invite itself."})
+        if serializer.validated_data.get("creator") is not None:
+            # Inviting a creator contacts them, like a message (D-053).
+            require_verified_email(self.request.user)
         serializer.save(studio=studio)
 
 

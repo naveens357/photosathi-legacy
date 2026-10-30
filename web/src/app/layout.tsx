@@ -1,5 +1,6 @@
 /**
- * Root layout: fonts, theme, sign-in state, navbar, demo notice and footer.
+ * Root layout: fonts, theme, sign-in state, navbar, demo notice, the
+ * "confirm your email" banner (D-053) and footer.
  */
 import type { Metadata, Viewport } from "next";
 import { Fragment_Mono, Geist, Noto_Sans_Devanagari } from "next/font/google";
@@ -10,6 +11,7 @@ import { SetupGate } from "@/components/SetupGate";
 import { DemoNotice } from "@/components/DemoNotice";
 import { Navbar } from "@/components/Navbar";
 import { SiteFooter } from "@/components/SiteFooter";
+import { VerifyEmailBanner } from "@/components/VerifyEmailBanner";
 import { AuthProvider } from "@/lib/auth";
 import { THEME_SCRIPT } from "@/lib/theme";
 
@@ -70,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <DemoNotice />
           <Navbar />
+          <VerifyEmailBanner />
           <main id="main" className="flex-1">
             {children}
           </main>

@@ -32,8 +32,9 @@ class UserSerializer(serializers.ModelSerializer):
             "creator_kind",
             "avatar",
             "date_joined",
+            "email_verified",
         ]
-        read_only_fields = ["id", "email", "role", "date_joined"]
+        read_only_fields = ["id", "email", "role", "date_joined", "email_verified"]
 
     def get_avatar(self, user: User) -> str | None:
         """Picture path (front ends add the host), or None (D-041)."""
@@ -113,5 +114,40 @@ class RegisterSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data: dict) -> User:
-        """Create the user through the manager so the password is hashed."""
-        return User.objects.create_user(**validated_data)
+        """
+        Create the user through the manager so the password is hashed.
+
+        The account starts unverified until the emailed link is opened
+        (D-053).
+        """
+        return User.objects.create_user(**validated_data, email_verified=False)
+
+
+class NewPasswordSerializer(serializers.Serializer):
+    """
+    A password-reset link plus the new password (D-053).
+
+    Fields:
+        uid, token: from the emailed link.
+        password: checked with Django's password rules for this user.
+    """
+
+    uid = serializers.CharField(max_length=64)
+    token = serializers.CharField(max_length=128)
+    password = serializers.CharField(max_length=128, trim_whitespace=False)
+
+    def check_password_rules(self, user: User) -> str:
+        """
+        Run the same password rules as sign-up, for this user.
+
+        Raises:
+            ValidationError: the password fails a rule.
+        """
+        password = self.validated_data["password"]
+        try:
+            password_validation.validate_password(password, user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(
+                {"password": list(error.messages)}
+            ) from error
+        return password

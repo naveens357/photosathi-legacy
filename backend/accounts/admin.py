@@ -16,8 +16,15 @@ class UserAdmin(DjangoUserAdmin):
     """Admin list and edit pages for PhotoSathi users."""
 
     ordering = ["-date_joined"]
-    list_display = ["email", "first_name", "last_name", "role", "is_active"]
-    list_filter = ["role", "is_active", "is_staff"]
+    list_display = [
+        "email",
+        "first_name",
+        "last_name",
+        "role",
+        "email_verified",
+        "is_active",
+    ]
+    list_filter = ["role", "email_verified", "is_active", "is_staff"]
     search_fields = ["email", "first_name", "last_name"]
 
     fieldsets = (

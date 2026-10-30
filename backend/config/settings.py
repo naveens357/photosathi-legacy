@@ -176,6 +176,29 @@ if not DEBUG:
 # Empty means the feature is switched off.
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", "")
 
+# Email (D-053): verification and password-reset links. With no
+# EMAIL_HOST_USER the emails are printed in the backend log, so the links
+# work locally without an account. For Gmail, set EMAIL_HOST_USER to the
+# address and EMAIL_HOST_PASSWORD to a Google "app password".
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
+if EMAIL_HOST_USER:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = env("EMAIL_HOST", "smtp.gmail.com")
+    EMAIL_PORT = int(env("EMAIL_PORT", "587"))
+    EMAIL_USE_TLS = True
+    EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = env(
+    "DEFAULT_FROM_EMAIL", f"PhotoSathi <{EMAIL_HOST_USER or 'no-reply@localhost'}>"
+)
+EMAIL_TIMEOUT = 15  # Seconds; a stuck mail server must not hang sign-up.
+# Links in emails open the website, for app users too.
+FRONTEND_URL = env("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+# Verification and reset links stop working after a day. Each also stops
+# once used, because the token is tied to the state it changes.
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
+
 # Channels: Redis passes chat messages between server processes (D-019).
 # Without REDIS_URL (e.g. a quick local test) an in-memory layer is used,
 # which only works inside a single process.
@@ -218,13 +241,29 @@ REST_FRAMEWORK = {
         # The test suite sends hundreds of requests in seconds; its own
         # throttle test sets tight rates explicitly.
         dict.fromkeys(
-            ["anon", "user", "auth", "messages", "reports", "bookings"], "100000/min"
+            [
+                "anon",
+                "user",
+                "auth",
+                "email",
+                "signup",
+                "messages",
+                "reports",
+                "bookings",
+            ],
+            "100000/min",
         )
         if TESTING
         else {
             "anon": "200/min",
             "user": "600/min",
             "auth": "10/min",  # Log in, token, Google, register: per IP.
+            # Password-reset and verification emails (D-053): per IP or
+            # person, so nobody can flood an inbox or our sending limit.
+            "email": "5/hour",
+            # Each sign-up sends a confirmation email (D-053). Generous, so a
+            # class signing up on one college Wi-Fi isn't blocked.
+            "signup": "20/hour",
             "messages": "60/min",  # Chat and project chat: per person.
             "reports": "10/hour",
             "bookings": "30/hour",  # New booking requests: per person.

@@ -11,20 +11,23 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { Button, Card, ErrorText, Field, Loading, Screen, T } from "@/components/ui";
+import { VerifyEmailCard } from "@/components/VerifyEmailCard";
 import { api, fieldErrors } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { space, usePalette } from "@/lib/theme";
 import { markListed } from "@/lib/setup";
 import { useApi } from "@/lib/useApi";
 
-type StepKey = "name" | "bio" | "district" | "shoot_types" | "package" | "portfolio";
+type StepKey = "email" | "name" | "bio" | "district" | "shoot_types" | "package" | "portfolio";
 
 interface SetupState {
   listed: boolean;
   missing: { key: StepKey; label: string }[];
 }
 
+// The email step is done from the emailed link (D-053), so it has no screen.
 const STEPS: { key: StepKey; text: string; href: Href }[] = [
+  { key: "email", text: "Confirm your email address", href: "/studio/setup" },
   { key: "name", text: "Your name, or your studio's name", href: "/studio/profile" },
   { key: "bio", text: "A short bio (at least 50 characters)", href: "/studio/profile" },
   { key: "district", text: "The district you work from", href: "/studio/profile" },
@@ -99,10 +102,11 @@ export default function SetupScreen() {
         // Individuals add their own name here; studios set the studio name
         // on the profile screen.
         const nameHere = step.key === "name" && !done && !isStudio;
+        const emailHere = step.key === "email" && !done;
         return (
           <Card key={step.key}>
             <Pressable
-              disabled={done || nameHere}
+              disabled={done || nameHere || emailHere}
               onPress={() => router.push(step.href)}
               accessibilityRole="button"
               accessibilityLabel={`${step.text}: ${done ? "done" : "to do"}`}
@@ -120,9 +124,10 @@ export default function SetupScreen() {
               >
                 {step.text}
               </T>
-              {!done && !nameHere && <Feather name="chevron-right" size={18} color={c.brandText} />}
+              {!done && !nameHere && !emailHere && <Feather name="chevron-right" size={18} color={c.brandText} />}
             </Pressable>
             {nameHere && <NameForm onSaved={reload} />}
+            {emailHere && <VerifyEmailCard onConfirmed={reload} />}
           </Card>
         );
       })}

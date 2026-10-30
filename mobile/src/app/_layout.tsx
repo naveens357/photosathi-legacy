@@ -31,6 +31,7 @@ function Screens() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="sign-in" options={{ title: "Log in", presentation: "modal" }} />
       <Stack.Screen name="register" options={{ title: "Create account", presentation: "modal" }} />
+      <Stack.Screen name="forgot-password" options={{ title: "Reset password", presentation: "modal" }} />
       <Stack.Screen name="creator/[id]" options={{ title: "Creator" }} />
       <Stack.Screen name="booking/[id]" options={{ title: "Booking" }} />
       <Stack.Screen name="chat/[id]" options={{ title: "Chat" }} />

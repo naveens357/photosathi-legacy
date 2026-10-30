@@ -9,6 +9,7 @@ import { Pressable, View } from "react-native";
 
 import { AvatarEditor } from "@/components/AvatarEditor";
 import { SignInPrompt } from "@/components/SignInPrompt";
+import { VerifyEmailCard } from "@/components/VerifyEmailCard";
 import { Badge, Button, Card, type IconName, Loading, Screen, SectionTitle, T } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { space, usePalette } from "@/lib/theme";
@@ -67,6 +68,7 @@ export default function AccountTab() {
         <Badge label={user.creator_kind === "studio" ? "Studio" : user.role} tone="brand" />
         <AvatarEditor />
       </Card>
+      <VerifyEmailCard />
       <Row icon="heart" title="Saved creators" text="Your shortlist" href="/saved" />
       {/* Everyone can be on a project team; clients and studios start them (D-044). */}
       <Row icon="folder" title="Projects" text="Briefs, hired teams and group chats" href="/projects" />

@@ -10,6 +10,9 @@ agree:
   setup checklist on the website and in the app);
 - `listed()` is the same rule as a database filter, so search and
   every other public list hide incomplete profiles in one query.
+
+A confirmed email address is one of the steps (D-053), so nobody can list
+a business under someone else's email.
 """
 
 from django.db.models import Exists, OuterRef, Q
@@ -21,6 +24,7 @@ MIN_BIO_LENGTH = 50
 
 # Order matters: the checklist shows them in this order.
 STEPS = [
+    ("email", "Confirm your email address"),  # D-053
     ("name", "Your name, or your studio's name"),
     ("bio", f"A short bio (at least {MIN_BIO_LENGTH} characters)"),
     ("district", "The district you work from"),
@@ -38,6 +42,8 @@ def setup_missing(profile: CreatorProfile) -> list[str]:
     An empty list means the profile is complete and listed.
     """
     missing = []
+    if not profile.user.email_verified:
+        missing.append("email")
     is_studio = profile.kind == CreatorProfile.Kind.STUDIO
     if not (
         profile.business_name.strip() if is_studio else profile.user.first_name.strip()
@@ -76,6 +82,7 @@ def listed(queryset):
             _bio_length__gte=MIN_BIO_LENGTH,
         )
         .exclude(district="")
+        .filter(user__email_verified=True)
         .filter(
             Exists(through.objects.filter(creatorprofile_id=OuterRef("pk"))),
             Exists(Package.objects.filter(creator=OuterRef("pk"), is_active=True)),

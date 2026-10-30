@@ -176,8 +176,11 @@ const TOPICS: Topic[] = [
   {
     words: /\b(login|log in|password|account|forgot)/,
     reply: {
-      text: "Log in with your email and password or with Google. If you can't get in, ask a PhotoSathi admin for help.",
-      links: [{ label: "Log in", href: "/login" }],
+      text: "Log in with your email and password or with Google. Forgot your password? We'll email you a link to choose a new one.",
+      links: [
+        { label: "Log in", href: "/login" },
+        { label: "Forgot password", href: "/forgot-password" },
+      ],
     },
   },
 ];

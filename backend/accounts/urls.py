@@ -15,6 +15,12 @@ Apps and scripts (JSON tokens):
 Both:
     register/        POST  create account (cookies + JWT pair)
     me/              GET, PATCH  the signed-in user's account
+
+Email links (D-053):
+    verify-email/            POST  confirm an email (uid + token)
+    verify-email/resend/     POST  email a new link (signed in)
+    password-reset/          POST  email a reset link
+    password-reset/confirm/  POST  new password (uid + token + password)
 """
 
 from django.urls import path
@@ -28,8 +34,12 @@ from .views import (
     LoginView,
     LogoutView,
     MeView,
+    PasswordResetConfirmView,
+    PasswordResetView,
     RegisterView,
+    ResendVerificationView,
     ThrottledTokenObtainPairView,
+    VerifyEmailView,
 )
 
 urlpatterns = [
@@ -43,4 +53,16 @@ urlpatterns = [
     path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("me/", MeView.as_view(), name="me"),
     path("me/avatar/", AvatarView.as_view(), name="me-avatar"),
+    path("verify-email/", VerifyEmailView.as_view(), name="verify-email"),
+    path(
+        "verify-email/resend/",
+        ResendVerificationView.as_view(),
+        name="verify-email-resend",
+    ),
+    path("password-reset/", PasswordResetView.as_view(), name="password-reset"),
+    path(
+        "password-reset/confirm/",
+        PasswordResetConfirmView.as_view(),
+        name="password-reset-confirm",
+    ),
 ]

@@ -20,6 +20,7 @@ class User(AbstractUser):
     Fields beyond Django's defaults:
         email: unique login identifier (replaces `username`).
         role: Client, Creator or Admin.
+        email_verified: the person proved they own `email` (D-053).
     """
 
     class Role(models.TextChoices):
@@ -38,6 +39,12 @@ class User(AbstractUser):
         default=Role.CLIENT,
         db_index=True,  # Search lists creators, so filtering by role is common.
     )
+
+    # D-053: only password sign-ups start unverified (RegisterSerializer sets
+    # False until the emailed link is opened). Google has already checked
+    # its addresses, and admins, seeded demo accounts and test users are
+    # made by trusted code, so everyone else starts verified.
+    email_verified = models.BooleanField(default=True)
 
     # Profile picture, or a studio's logo (D-041). Always a 400 px square
     # WebP made by creators.media.compress_avatar, never the raw upload.

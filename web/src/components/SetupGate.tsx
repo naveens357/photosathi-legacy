@@ -14,8 +14,17 @@ import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { useSetup } from "@/lib/setup";
 
-// Pages an unfinished professional may still open.
-const ALLOWED = ["/dashboard", "/account", "/login", "/register"];
+// Pages an unfinished professional may still open, including the emailed
+// links (D-053), which must run before any redirect.
+const ALLOWED = [
+  "/dashboard",
+  "/account",
+  "/login",
+  "/register",
+  "/verify-email",
+  "/forgot-password",
+  "/reset-password",
+];
 
 export function SetupGate() {
   const { user } = useAuth();

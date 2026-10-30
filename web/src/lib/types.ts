@@ -18,6 +18,8 @@ export interface User {
   /** Profile picture or studio logo path (D-041); null if none. */
   avatar: string | null;
   date_joined: string;
+  /** False until a password sign-up opens the emailed link (D-053). */
+  email_verified: boolean;
 }
 
 export type CreatorKind = "individual" | "studio";

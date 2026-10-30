@@ -23,6 +23,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from accounts.permissions import require_verified_email
+
 from .models import Project
 from .serializers import ProjectSerializer
 from .services import (
@@ -71,6 +73,7 @@ class ProjectViewSet(
         """
         if not self.request.user.can_hire:
             raise PermissionDenied("Only clients and studios can start projects.")
+        require_verified_email(self.request.user)
         serializer.save(owner=self.request.user)
 
     def _owned(self) -> Project:
