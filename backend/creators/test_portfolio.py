@@ -303,6 +303,32 @@ class HomeShowcaseTests(APITestCase):
         # Shoot types without an album still fall back to the generalist.
         self.assertTrue(rows["portrait"]["cover_image"].endswith("g.webp"))
 
+    def test_tile_hero_and_story_get_different_photos(self):
+        """
+        D-058: the first three photos of a shoot type's album go to the tile,
+        the hero and the story, so the home page never repeats a photo.
+        """
+        events = Category.objects.get(slug="event")
+        profile = make_creator("e@example.com")
+        album = Album.objects.create(creator=profile, title="Events", category=events)
+        for n in range(4):
+            Photo.objects.create(
+                album=album,
+                image=f"e{n}.webp",
+                thumbnail=f"e{n}_t.webp",
+                width=10,
+                height=10,
+            )
+        make_listed(profile)
+        # Several shoot types listed: each photo must still count once.
+        profile.specialisations.add(*Category.objects.all()[:4])
+        row = {
+            r["slug"]: r for r in self.client.get(reverse("category-showcase")).data
+        }["event"]
+        self.assertTrue(row["cover"].endswith("e0_t.webp"))
+        self.assertTrue(row["hero_image"].endswith("e1.webp"))
+        self.assertTrue(row["story"].endswith("e2_t.webp"))
+
     def test_featured_videos_are_public(self):
         """Newest videos from visible creators, with creator name."""
         profile = make_creator("v@example.com")
