@@ -130,7 +130,11 @@ export function ProfileEditor({
             </Select>
           </Field>
           <Field label="City or area" hint="For example: Lakeside" error={errors.city}>
-            <Input value={form.city} onChange={(e) => set("city", e.target.value)} />
+            <Input
+              maxLength={100}
+              value={form.city}
+              onChange={(e) => set("city", e.target.value)}
+            />
           </Field>
         </div>
         <Field
@@ -152,7 +156,12 @@ export function ProfileEditor({
           hint="Cameras, lenses, drones and lights clients may ask about."
           error={errors.gear}
         >
-          <Textarea rows={3} value={form.gear} onChange={(e) => set("gear", e.target.value)} />
+          <Textarea
+            maxLength={1000}
+            rows={3}
+            value={form.gear}
+            onChange={(e) => set("gear", e.target.value)}
+          />
         </Field>
       </Card>
 

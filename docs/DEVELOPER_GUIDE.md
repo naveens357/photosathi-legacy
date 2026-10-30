@@ -243,7 +243,7 @@ Everything secret or machine-specific comes from environment variables (`.env`),
 - **moderation**: `Report` about exactly one creator or review (database constraint); admins work the queue in the Django admin (D-020).
 
 ### 5.6 Tests
-Every app has tests. Run them all with `docker compose exec backend python manage.py test` (154 tests). They create a temporary PostgreSQL database (`test_photosathi`) and delete it afterwards. Useful patterns:
+Every app has tests. Run them all with `docker compose exec backend python manage.py test` (162 tests). They create a temporary PostgreSQL database (`test_photosathi`) and delete it afterwards. Useful patterns:
 - `self.client.force_authenticate(user)`: act as a user without logging in.
 - `APIClient(enforce_csrf_checks=True)`: behave like a real browser (CSRF tests).
 - `mock.patch("accounts.google.verify_google_token")`: test Google sign-in without calling Google.
@@ -312,6 +312,13 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 | Listening to someone else's chat | Socket refused for non-participants; origin check | `chat/consumers.py`, `config/asgi.py` |
 | Secrets in Git | `.env` ignored; settings read from the environment | `.gitignore`, `settings.py` |
 | Banned creator still visible | Deactivated accounts hidden from all public queries | `public_profiles()` |
+| SQL injection | Only the Django ORM, which sends values separately from the query; no raw SQL anywhere | every `views.py` |
+| Password guessing, sign-up and message spam | Rate limits per IP or per person; 429 when exceeded (D-051) | `REST_FRAMEWORK` in `settings.py`, `throttle_scope` on views |
+| Stolen refresh token reused | Logout revokes it; app refreshes rotate it (D-051) | `LogoutView`, `SIMPLE_JWT`, `token_blacklist` |
+| Huge text, zero or negative prices, year-9999 dates | Length limits on every field; money NPR 1 to 10 crore; dates within two years (D-050) | `config/limits.py`, serializers, web `ui.tsx`, app `ui.tsx` |
+| Duplicate requests from a double-click | Refused while the first is still waiting | `BookingCreateSerializer.validate()` |
+| Clickjacking, MIME sniffing | `X-Frame-Options: DENY`, `nosniff`, CSP, Referrer-Policy (D-051) | `web/next.config.ts` |
+| Login link sends you to a fake site | `?next=` must stay on this site | `safeNext()` in `web/src/app/login/page.tsx` |
 
 ---
 

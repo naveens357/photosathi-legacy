@@ -20,6 +20,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from creators.media import compress_avatar
 
@@ -72,6 +73,7 @@ class CsrfView(APIView):
 
 
 class RegisterView(generics.CreateAPIView):
+    throttle_scope = "auth"  # D-051: stops sign-up spam.
     """
     POST /api/v1/auth/register/ : create a Client or Creator account and
     sign the person in straight away.
@@ -96,6 +98,7 @@ class RegisterView(generics.CreateAPIView):
 
 
 class LoginView(APIView):
+    throttle_scope = "auth"  # D-051: stops password guessing.
     """POST /api/v1/auth/login/ : email + password; sets auth cookies (D-029)."""
 
     permission_classes = [AllowAny]
@@ -160,10 +163,30 @@ class LogoutView(APIView):
     authentication_classes = []
 
     def post(self, request: Request) -> Response:
-        """Always succeeds; logging out twice is harmless."""
+        """
+        Always succeeds; logging out twice is harmless.
+
+        SECURITY (D-051): the refresh token (the website's cookie, or an
+        app's `refresh` in the body) is revoked, so a copy of it can't
+        be used to sign back in.
+        """
+        raw = request.COOKIES.get(REFRESH_COOKIE) or str(
+            request.data.get("refresh", "")
+        )
+        if raw:
+            try:
+                RefreshToken(raw).blacklist()
+            except TokenError:
+                pass  # Already expired or revoked.
         response = Response(status=status.HTTP_204_NO_CONTENT)
         clear_auth_cookies(response)
         return response
+
+
+class ThrottledTokenObtainPairView(TokenObtainPairView):
+    """App sign-in (POST /auth/token/), rate limited like the website's (D-051)."""
+
+    throttle_scope = "auth"
 
 
 class MeView(generics.RetrieveUpdateAPIView):
@@ -184,6 +207,7 @@ class MeView(generics.RetrieveUpdateAPIView):
 
 
 class GoogleSignInView(APIView):
+    throttle_scope = "auth"
     """
     POST /api/v1/auth/google/ : sign in or sign up with Google (D-030).
 

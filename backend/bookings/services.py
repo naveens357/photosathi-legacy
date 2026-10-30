@@ -13,6 +13,8 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from config.limits import check_npr
+
 from .availability import check_available
 from .models import Booking
 
@@ -200,6 +202,7 @@ def perform_action(booking_id: int, action: str, user, data: dict) -> Booking:
                 raise ValidationError(
                     {"counter_price_npr": "Give your price in whole NPR."}
                 )
+            check_npr(price, "counter_price_npr")  # D-050 cap.
             booking.counter_price_npr = price
             booking.counter_note = str(data.get("counter_note", ""))[:500]
         elif action == "accept":

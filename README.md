@@ -257,6 +257,12 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-049 · 2026-10-29 · Google Drive video links are accepted in portfolios.**
 *Why:* most of Vibeshots Nepal's films are shared from Google Drive, as is common in Nepal. `video_embed_url()` now turns `drive.google.com/file/d/<id>/...` into Drive's embeddable player (`/preview`), alongside YouTube and Vimeo (D-008). The file must be shared with "anyone with the link", which the upload screens say. *Alternatives:* asking creators to re-upload to YouTube (extra work for them); hosting video files ourselves (storage and bandwidth costs, Guardrail 4).
 
+**D-050 · 2026-10-30 · Every form has length, money and date limits.**
+*Why:* a QA and security pass (Veen asked that people can't type unlimited text, and that 0, negative or silly numbers are refused) found the API accepted offers, counters, packages, payments and budgets up to the database limit, and dates up to the year 9999. A huge number gave a server error instead of a message. `config/limits.py` now holds the bounds: NPR 1 to 10 crore (`MAX_NPR`), plans up to two years ahead, payments up to three years back. Every serializer that takes money or a date uses them, and search text is cut to 100 characters. On the website, the shared `Input` and `Textarea` components default to 200 and 2,000 characters, number fields to 0 to 10 crore in whole steps, and date fields to two years ahead; forms set tighter limits that match the API. The app's `Field` has the same text defaults. A client also can't send the same creator a second request for the same day while the first is waiting. The browser limits only help people; the API checks everything again. *Alternatives:* limits in the database only (people see a server error, not a message); browser limits only (easily bypassed).
+
+**D-051 · 2026-10-30 · Rate limits, revoked tokens, security headers and safe redirects.**
+*Why:* the same pass checked for common attacks. SQL injection was not possible (the ORM is used everywhere, never raw SQL), and access control held (other people's records give 404). Five gaps were closed. (1) Rate limits with DRF throttling: sign-in, sign-up, Google sign-in and app tokens 10 a minute per IP; messages 60 a minute; reports 10 an hour; new booking requests 30 an hour; plus 200 a minute for visitors and 600 for signed-in users. Over the limit gets a 429 reply. (2) Logging out revokes the refresh token (`token_blacklist`), and apps get a new refresh token on each refresh while the old one stops working. (3) The website sends security headers: no framing, no MIME sniffing, a strict referrer policy and a basic Content Security Policy. HSTS is on in production over HTTPS. (4) The login page's `?next=` only follows paths on this site, so a link can't bounce people to a fake site after login. (5) Pillow 13 and DRF 3.18 for published security fixes. *Alternatives:* a CAPTCHA on sign-in (bot checks hurt real users; limits come first); a full CSP with nonces (needs changes across Next.js; kept as future work).
+
 ---
 
 ## 6. Code conventions
@@ -420,6 +426,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Content creators, influencers and editors (D-043); projects with hired teams and a live group chat on API, website and app (D-044) (29 Oct 2026)
 - [x] Real demo photos and Vibeshots films, Google Drive video links (D-048, D-049) (29 Oct 2026)
 - [x] Required profile setup with checklist, web addresses without https:// (D-045); one branch per task (D-046); 154 backend tests (29 Oct 2026)
+- [x] Security and QA pass: form limits (D-050), rate limits, token revocation, security headers, safe login redirect, dependency upgrades (D-051); 162 backend tests (30 Oct 2026)
 - [ ] Supervisor agrees the scope changes D-035 to D-045
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features

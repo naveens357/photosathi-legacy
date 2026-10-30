@@ -9,10 +9,12 @@ PhotoSathi moves no money (D-010). Payments here are shared records, like
 a receipt book both sides can see: one side records, the other confirms.
 """
 
-from datetime import date
+from datetime import date, timedelta
 
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
+
+from config.limits import MAX_DAYS_BACK, MAX_NPR
 
 from .models import Booking, Deliverable, Payment
 from .services import CLIENT, CREATOR, role_in_booking
@@ -83,6 +85,8 @@ def record_payment(booking: Booking, user, data: dict) -> Payment:
         amount = 0
     if amount < 1:
         errors["amount_npr"] = "Enter the amount in whole NPR."
+    elif amount > MAX_NPR:  # D-050.
+        errors["amount_npr"] = f"Amounts can't be over NPR {MAX_NPR:,}."
     method = data.get("method")
     if method not in Payment.Method.values:
         errors["method"] = "Choose how it was paid."
@@ -91,6 +95,8 @@ def record_payment(booking: Booking, user, data: dict) -> Payment:
         paid_on = date.fromisoformat(str(data.get("paid_on")))
         if paid_on > timezone.localdate():
             errors["paid_on"] = "The payment date can't be in the future."
+        elif paid_on < timezone.localdate() - timedelta(days=MAX_DAYS_BACK):
+            errors["paid_on"] = "That date is too long ago. Check the year."
     except ValueError:
         errors["paid_on"] = "Enter the date it was paid."
     if errors:

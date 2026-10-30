@@ -123,6 +123,7 @@ function RegisterForm() {
             >
               <Input
                 required
+                maxLength={120}
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
               />

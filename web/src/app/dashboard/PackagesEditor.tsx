@@ -153,6 +153,7 @@ export function PackagesEditor({
           <Field label="Title" required hint="For example: Full-day wedding" error={errors.title}>
             <Input
               required
+              maxLength={100}
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />

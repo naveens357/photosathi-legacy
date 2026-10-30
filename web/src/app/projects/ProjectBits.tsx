@@ -145,7 +145,12 @@ export function BriefForm({
         hint="What you need, the style you like and where it will be posted. Everyone you hire can read it."
         error={errors.brief}
       >
-        <Textarea rows={4} value={brief} onChange={(e) => setBrief(e.target.value)} />
+        <Textarea
+          maxLength={3000}
+          rows={4}
+          value={brief}
+          onChange={(e) => setBrief(e.target.value)}
+        />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Shoot date" hint="Optional." error={errors.shoot_date}>
@@ -164,7 +169,7 @@ export function BriefForm({
           <Input
             type="number"
             inputMode="numeric"
-            min={0}
+            min={1}
             value={budget}
             onChange={(e) => setBudget(e.target.value)}
           />

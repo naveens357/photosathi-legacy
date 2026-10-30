@@ -295,7 +295,12 @@ export function PortfolioEditor({ categories }: { categories: Category[] }) {
               hint="For example: Weddings 2026"
               error={errors.title}
             >
-              <Input required value={title} onChange={(e) => setTitle(e.target.value)} />
+              <Input
+                maxLength={100}
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
             </Field>
           </div>
           <div className="min-w-48">

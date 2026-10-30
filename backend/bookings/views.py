@@ -80,6 +80,11 @@ class BookingViewSet(
 
     permission_classes = [IsAuthenticated]
 
+    def get_throttles(self):
+        """New booking requests are rate limited per person (D-051)."""
+        self.throttle_scope = "bookings" if self.action == "create" else None
+        return super().get_throttles()
+
     def get_queryset(self):
         """
         SECURITY: only bookings where the user is the client or the creator.

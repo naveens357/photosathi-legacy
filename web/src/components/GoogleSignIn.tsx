@@ -151,6 +151,7 @@ export function GoogleSignIn({ next }: { next?: string | null }) {
             <Field label="Studio name" required>
               <Input
                 required
+                maxLength={120}
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
               />

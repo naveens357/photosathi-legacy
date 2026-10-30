@@ -7,6 +7,7 @@ without edits and no secret is ever committed.
 """
 
 import os
+import sys
 from datetime import timedelta
 from pathlib import Path
 
@@ -37,6 +38,8 @@ def env(name: str, default: str | None = None) -> str:
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 DEBUG = env("DJANGO_DEBUG", "False").lower() == "true"
+# True while `manage.py test` runs (used to relax rate limits there).
+TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
 ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
 
 INSTALLED_APPS = [
@@ -52,6 +55,8 @@ INSTALLED_APPS = [
     # Postgres-only fields and lookups (array fields, full-text search).
     "django.contrib.postgres",
     "rest_framework",
+    # Lets a logged-out refresh token be revoked (D-051).
+    "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "channels",
     "accounts",
@@ -166,6 +171,9 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = AUTH_COOKIE_SECURE
     SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
     X_FRAME_OPTIONS = "SAMEORIGIN"
+    if AUTH_COOKIE_SECURE:
+        # D-051: browsers remember to use HTTPS only, for a year.
+        SECURE_HSTS_SECONDS = 31_536_000
 
 # Google Sign-In (D-030): the OAuth client ID from Google Cloud Console.
 # Empty means the feature is switched off.
@@ -202,6 +210,29 @@ REST_FRAMEWORK = {
     # mobile data.
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    # Rate limits (D-051): stop password guessing, sign-up and report spam,
+    # and message floods. Over the limit gets 429 "Too many requests".
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+        "rest_framework.throttling.ScopedRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": (
+        # The test suite sends hundreds of requests in seconds; its own
+        # throttle test sets tight rates explicitly.
+        dict.fromkeys(
+            ["anon", "user", "auth", "messages", "reports", "bookings"], "100000/min"
+        )
+        if TESTING
+        else {
+            "anon": "200/min",
+            "user": "600/min",
+            "auth": "10/min",  # Log in, token, Google, register: per IP.
+            "messages": "60/min",  # Chat and project chat: per person.
+            "reports": "10/hour",
+            "bookings": "30/hour",  # New booking requests: per person.
+        }
+    ),
 }
 
 # Short-lived access tokens limit the damage of a leaked token; the refresh
@@ -209,4 +240,8 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    # D-051: apps get a new refresh token each time and the old one stops
+    # working, so a stolen one is only useful until the next refresh.
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
 }

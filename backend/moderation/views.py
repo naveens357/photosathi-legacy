@@ -11,6 +11,7 @@ from .serializers import ReportSerializer
 
 
 class CreateReportView(generics.CreateAPIView):
+    throttle_scope = "reports"  # D-051: stops report spam.
     """Submit a report; it lands in the admin's queue as Open."""
 
     serializer_class = ReportSerializer

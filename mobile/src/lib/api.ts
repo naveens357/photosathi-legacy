@@ -45,6 +45,8 @@ export const tokens = {
     await store.set(ACCESS, access);
     if (refresh) await store.set(REFRESH, refresh);
   },
+  /** The stored refresh token, e.g. to revoke it on logout. */
+  refresh: () => store.get(REFRESH),
   async clear() {
     await store.remove(ACCESS);
     await store.remove(REFRESH);
@@ -113,8 +115,10 @@ async function refreshAccess(): Promise<boolean> {
     await tokens.clear();
     return false;
   }
-  const data = (await response.json()) as { access: string };
-  await tokens.save(data.access);
+  // The API rotates refresh tokens (D-051): keep the new one, as the old
+  // one no longer works.
+  const data = (await response.json()) as { access: string; refresh?: string };
+  await tokens.save(data.access, data.refresh);
   return true;
 }
 

@@ -1,10 +1,10 @@
 # Runtime dependencies for the PhotoSathi API.
 # Compatible-release pins (~=) take bug fixes but never a breaking minor bump.
 Django~=5.2.0                      # LTS release, supported past the FYP (D-002)
-djangorestframework~=3.16.0        # REST API layer (D-001)
+djangorestframework~=3.18.2        # REST API layer (D-001); 3.18.2+ has security fixes (D-051)
 djangorestframework-simplejwt~=5.5.0  # JWT auth for web and mobile clients
 psycopg[binary]~=3.2.0             # PostgreSQL driver (D-003)
-Pillow>=11.0,<12                   # Photo compression to WebP (D-006)
+Pillow>=13.0,<14                   # Photo compression to WebP (D-006); 13+ has security fixes (D-051)
 channels>=4.2,<5                   # WebSocket chat (D-019)
 channels-redis>=4.2,<5             # Redis channel layer for chat (D-019)
 daphne>=4.1,<5                     # ASGI server for HTTP + WebSockets (D-019)

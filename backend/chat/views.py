@@ -76,7 +76,10 @@ class ConversationViewSet(
         data = self.get_serializer(conversation).data
         return Response(data, status=status.HTTP_201_CREATED if created else 200)
 
-    @action(detail=True, methods=["get", "post"])
+    # Set per action below (D-051); none for the inbox itself.
+    throttle_scope = None
+
+    @action(detail=True, methods=["get", "post"], throttle_scope="messages")
     def messages(self, request: Request, pk=None) -> Response:
         """
         GET: the full history, oldest first; marks the other side's

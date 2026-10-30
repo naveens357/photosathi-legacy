@@ -74,6 +74,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    // Revoke the refresh token on the server first (D-051), so a copy of
+    // it can't sign back in; signing out locally works even if offline.
+    const refresh = await tokens.refresh();
+    if (refresh) {
+      await api("/api/v1/auth/logout/", { method: "POST", body: { refresh } }).catch(() => {});
+    }
     await tokens.clear();
     setUser(null);
   }, []);
