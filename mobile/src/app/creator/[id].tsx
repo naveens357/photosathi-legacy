@@ -389,7 +389,7 @@ export default function CreatorScreen() {
               accessibilityLabel={photo.caption || "Open portfolio photo"}
               style={{ width: "32%", aspectRatio: 1, borderRadius: radius.sm, overflow: "hidden", backgroundColor: c.sunken }}
             >
-              <Image source={mediaUrl(photo.thumbnail)} style={{ flex: 1 }} contentFit="cover" />
+              <Image source={mediaUrl(photo.thumbnail)} style={{ flex: 1 }} contentFit="cover" transition={250} />
             </Pressable>
           ))}
         </View>

@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRef } from "react";
 
 import { mediaUrl } from "@/lib/api";
+import { Photo } from "@/components/Photo";
 
 export interface ShowcaseCategory {
   id: number;
@@ -43,7 +44,7 @@ export function ShootTypeCarousel({ categories }: { categories: ShowcaseCategory
             >
               <div className="aspect-[4/5] overflow-hidden bg-sunken">
                 {category.cover ? (
-                  <img
+                  <Photo
                     src={mediaUrl(category.cover) ?? ""}
                     alt=""
                     loading="lazy"

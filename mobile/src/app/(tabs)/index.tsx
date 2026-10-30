@@ -12,8 +12,8 @@ import { FlatList, RefreshControl, ScrollView, View } from "react-native";
 
 import { CompareBar } from "@/components/Shortlist";
 
-import { CreatorCard } from "@/components/CreatorCard";
-import { Button, Chips, Empty, ErrorText, Field, Loading, T } from "@/components/ui";
+import { CreatorCard, CreatorCardSkeletons } from "@/components/CreatorCard";
+import { Button, Chips, Empty, ErrorText, Field, T } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatNPR } from "@/lib/format";
 import { space, usePalette } from "@/lib/theme";
@@ -160,7 +160,7 @@ export default function Discover() {
       ListHeaderComponent={header}
       ListEmptyComponent={
         loading ? (
-          <Loading label="Finding creators…" />
+          <CreatorCardSkeletons />
         ) : (
           <Empty icon="search" title="No creators match" text="Try another shoot type or fewer filters." />
         )

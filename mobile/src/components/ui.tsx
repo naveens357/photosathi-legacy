@@ -4,9 +4,12 @@
  * every field, errors next to the field, status shown with words).
  */
 import { Feather } from "@expo/vector-icons";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import {
-  ActivityIndicator,
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  type EasingFunction,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -23,6 +26,100 @@ import { fonts, radius, space, type, usePalette } from "@/lib/theme";
 import type { RateType } from "@/lib/types";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
+
+/* ---------- Loading animations (D-054) ---------- */
+
+/** True when the person asked their phone for less motion. */
+function useReduceMotion(): boolean {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(setReduce)
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduce);
+    return () => sub.remove();
+  }, []);
+  return reduce;
+}
+
+const SMOOTH = Easing.inOut(Easing.ease);
+
+/**
+ * A value that runs 0 -> 1 over `duration` and repeats while the component
+ * is on screen. Stays at 0 when motion is reduced. `easing` must be a
+ * module-level constant, or the loop would restart on every render.
+ */
+function useLoop(duration: number, easing: EasingFunction = Easing.linear) {
+  // One Animated.Value for the life of the component.
+  const [value] = useState(() => new Animated.Value(0));
+  const reduce = useReduceMotion();
+  useEffect(() => {
+    if (reduce) {
+      value.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.timing(value, { toValue: 1, duration, easing, useNativeDriver: true }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [reduce, value, duration, easing]);
+  return value;
+}
+
+/** The PhotoSathi loader: a camera that bobs and fires a small flash. */
+export function CameraLoader() {
+  const c = usePalette();
+  const t = useLoop(1600, SMOOTH);
+  const bob = t.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -3, 0] });
+  const flash = { inputRange: [0, 0.62, 0.72, 1] };
+  return (
+    <Animated.View
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{ transform: [{ translateY: bob }] }}
+    >
+      <Feather name="camera" size={32} color={c.brandText} />
+      <Animated.View
+        style={{
+          position: "absolute",
+          right: -4,
+          top: -4,
+          width: 10,
+          height: 10,
+          borderRadius: 5,
+          backgroundColor: c.brand,
+          opacity: t.interpolate({ ...flash, outputRange: [0, 0, 1, 0] }),
+          transform: [{ scale: t.interpolate({ ...flash, outputRange: [0.4, 0.4, 1.6, 0.4] }) }],
+        }}
+      />
+    </Animated.View>
+  );
+}
+
+/** Button spinner: a lens aperture turning. */
+function LensSpinner({ color }: { color: string }) {
+  const t = useLoop(1200);
+  const rotate = t.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] });
+  return (
+    <Animated.View style={{ transform: [{ rotate }] }}>
+      <Feather name="aperture" size={18} color={color} />
+    </Animated.View>
+  );
+}
+
+/** A softly pulsing placeholder where content is on its way. */
+export function Skeleton({ style }: { style?: ViewStyle }) {
+  const c = usePalette();
+  const t = useLoop(1400, SMOOTH);
+  const opacity = t.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.45, 1] });
+  return (
+    <Animated.View
+      importantForAccessibility="no-hide-descendants"
+      style={[{ backgroundColor: c.line, borderRadius: radius.sm }, style, { opacity }]}
+    />
+  );
+}
 
 /** A scrollable screen with page background and padding. */
 export function Screen({
@@ -126,7 +223,7 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={look.fg} />
+        <LensSpinner color={look.fg} />
       ) : (
         icon && <Feather name={icon} size={18} color={look.fg} />
       )}
@@ -293,10 +390,13 @@ export function Empty({ icon, title, text, action }: { icon: IconName; title: st
 
 /** Spinner with a label. */
 export function Loading({ label = "Loading…" }: { label?: string }) {
-  const c = usePalette();
   return (
-    <View style={{ alignItems: "center", padding: space.xxl, gap: space.sm }}>
-      <ActivityIndicator color={c.brand} />
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      style={{ alignItems: "center", padding: space.xxl, gap: space.md }}
+    >
+      <CameraLoader />
       <T tone="muted">{label}</T>
     </View>
   );

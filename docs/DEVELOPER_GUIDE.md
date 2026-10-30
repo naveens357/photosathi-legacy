@@ -271,8 +271,9 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 ### 6.4 Design system (D-023, D-033, D-034)
 - **`app/globals.css`**: colour tokens for light (`:root`) and dark (`[data-theme="dark"]`), mapped to Tailwind classes (`bg-surface`, `text-muted`, `border-line`, `bg-brand`...), the type scale (`.type-h1`, `.type-body`...), radius/shadow tokens, focus ring, reduced-motion rule.
 - **`lib/theme.ts` + `ThemeToggle`**: light / dark / device. A tiny script in `<head>` applies the saved theme before the first paint (no white flash).
-- **`components/ui.tsx`**: `Button`, `ButtonLink`, `Input`, `Select`, `Textarea`, `Field` (label + hint + error), `Checkbox`, `Card`, `Badge`, `Alert`, `EmptyState`, `Loading`, `VerifiedBadge`, `Rating`, `Stars`, `Price`, `Container`, `PageHeader`.
+- **`components/ui.tsx`**: `Button`, `ButtonLink`, `Input`, `Select`, `Textarea`, `Field` (label + hint + error), `Checkbox`, `Card`, `Badge`, `Alert`, `EmptyState`, `Loading` (with `CameraLoader`), `Skeleton`, `VerifiedBadge`, `Rating`, `Stars`, `Price`, `Container`, `PageHeader`.
 - **`components/Dialog.tsx`**: native `<dialog>` (focus trap, Escape) and `ConfirmDialog`.
+- **Loading and photos (D-054):** `Loading` shows a camera that bobs and flashes; buttons show a turning lens while busy; `CreatorCardSkeletons` shimmer while search or saved lists load; `app/loading.tsx` covers page changes. Use `components/Photo.tsx` instead of `<img>`: it loads lazily, shimmers until the picture arrives and then fades in. `LazyExtras` loads the chat box and compare bar after the page. The app has the same pieces in `mobile/src/components/ui.tsx` (`CameraLoader`, `Skeleton`) and fades photos in with expo-image's `transition`. All animations stop when the device asks for less motion.
 - **`npm run check:contrast`**: checks every colour pair against WCAG AA.
 - Rule of thumb: never write a hex colour in a component; use a token.
 

@@ -7,10 +7,11 @@
  */
 import {
   AlertTriangle,
+  Aperture,
   BadgeCheck,
+  Camera,
   CheckCircle2,
   Info,
-  Loader2,
   type LucideIcon,
   Star,
   XCircle,
@@ -122,7 +123,8 @@ export function Button({
       {...props}
     >
       {loading ? (
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+        // A turning lens aperture, in keeping with the photo theme (D-054).
+        <Aperture className="lens-turn h-4 w-4" aria-hidden />
       ) : (
         Icon && <Icon className="h-4 w-4" aria-hidden />
       )}
@@ -337,14 +339,35 @@ export function EmptyState({
   );
 }
 
-/** A short loading line with a spinner; keeps layout calm (no fake progress). */
+/**
+ * The PhotoSathi loader (D-054): a camera that bobs gently and fires a
+ * small flash. Decorative; the text next to it says what is happening.
+ */
+export function CameraLoader({ className = "" }: { className?: string }) {
+  return (
+    <span aria-hidden className={`camera-bob relative inline-grid place-items-center ${className}`}>
+      <Camera className="h-8 w-8 text-brand-text" strokeWidth={1.75} />
+      <span className="camera-flash absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-brand" />
+    </span>
+  );
+}
+
+/** A loading message with the camera loader; keeps layout calm (no fake progress). */
 export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
-    <p role="status" className="type-body flex items-center justify-center gap-2 py-16 text-muted">
-      <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-      {label}
-    </p>
+    <div role="status" className="flex flex-col items-center justify-center gap-3 py-16">
+      <CameraLoader />
+      <p className="type-body text-muted">{label}</p>
+    </div>
   );
+}
+
+/**
+ * A shimmering placeholder in the shape of content that is on its way
+ * (D-054). Size it with classes, e.g. `h-4 w-1/2`.
+ */
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <span aria-hidden className={`skeleton block rounded-sm ${className}`} />;
 }
 
 /* ---------- Marketplace pieces ---------- */

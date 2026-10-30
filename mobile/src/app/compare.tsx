@@ -156,7 +156,7 @@ export default function CompareScreen() {
           return (
             <View key={x.id} style={{ flex: 1, gap: space.sm }}>
               <View style={{ aspectRatio: 4 / 3, borderRadius: radius.sm, overflow: "hidden", backgroundColor: c.sunken }}>
-                {cover && <Image source={cover} style={{ flex: 1 }} contentFit="cover" />}
+                {cover && <Image source={cover} style={{ flex: 1 }} contentFit="cover" transition={250} />}
               </View>
               <T bold numberOfLines={2}>
                 {x.display_name}

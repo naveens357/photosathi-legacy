@@ -89,7 +89,7 @@ function AlbumCard({ album, onChange }: { album: Album; onChange: () => void }) 
             accessibilityLabel="Photo. Long-press to delete."
             style={{ width: "31%", aspectRatio: 1, borderRadius: radius.sm, overflow: "hidden", backgroundColor: c.sunken }}
           >
-            <Image source={mediaUrl(photo.thumbnail)} style={{ flex: 1 }} contentFit="cover" />
+            <Image source={mediaUrl(photo.thumbnail)} style={{ flex: 1 }} contentFit="cover" transition={250} />
           </Pressable>
         ))}
       </View>

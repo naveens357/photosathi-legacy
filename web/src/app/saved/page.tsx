@@ -6,9 +6,9 @@
 import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { CreatorCard } from "@/components/CreatorCard";
+import { CreatorCard, CreatorCardSkeletons } from "@/components/CreatorCard";
 import { RequireUser } from "@/components/RequireUser";
-import { ButtonLink, Container, EmptyState, ErrorText, Loading, PageHeader } from "@/components/ui";
+import { ButtonLink, Container, EmptyState, ErrorText, PageHeader } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useFavourites } from "@/lib/favourites";
 import type { CreatorProfile, User } from "@/lib/types";
@@ -37,7 +37,9 @@ function Saved({ user }: { user: User }) {
       <ErrorText
         message={failed ? "We couldn't load your saved creators. Refresh to try again." : null}
       />
-      {!failed && shown === null && <Loading />}
+      {!failed && shown === null && (
+        <CreatorCardSkeletons count={3} label="Loading your saved creators…" />
+      )}
       {shown?.length === 0 && (
         <EmptyState
           icon={Heart}
