@@ -217,7 +217,7 @@ function ActionPanel({ booking, onChange }: { booking: Booking; onChange: (b: Bo
             />
           </Field>
           <Field label="Why this price?" hint="For example: includes a second shooter and a drone.">
-            <Input value={note} onChange={(e) => setNote(e.target.value)} />
+            <Input maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
           <div className="flex gap-2">
             <Button type="submit" loading={busy === "counter"}>
@@ -249,7 +249,7 @@ function ActionPanel({ booking, onChange }: { booking: Booking; onChange: (b: Bo
             label="Note to the client"
             hint="For example: 420 edited photos and a 5-minute highlight film."
           >
-            <Input value={note} onChange={(e) => setNote(e.target.value)} />
+            <Input maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
           <div className="flex gap-2">
             <Button type="submit" loading={busy === "deliver"}>

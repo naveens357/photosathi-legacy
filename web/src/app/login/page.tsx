@@ -14,7 +14,17 @@ import { useAuth } from "@/lib/auth";
 
 /** Only follow site-relative `next` paths, never another website. */
 function safeNext(value: string | null): string | null {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : null;
+  if (!value || !value.startsWith("/")) return null;
+  // SECURITY (D-051): resolve it like a browser would. "//evil.com" and
+  // "/\evil.com" (a backslash counts as a slash) point to another site,
+  // so anything that leaves our own origin is refused.
+  const base = "https://photosathi.invalid";
+  try {
+    const url = new URL(value, base);
+    return url.origin === base ? url.pathname + url.search + url.hash : null;
+  } catch {
+    return null;
+  }
 }
 
 function LoginForm() {

@@ -156,14 +156,35 @@ const FIELD =
   "focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 " +
   "aria-[invalid=true]:border-danger-text disabled:opacity-60";
 
-/** Single-line text input (44 px tall). */
-export function Input({ className = "", ...props }: ComponentProps<"input">) {
-  return <input className={`${FIELD} h-11 ${className}`} {...props} />;
+// Safe defaults (D-050): text stops at 200 characters, numbers are whole,
+// non-negative and at most NPR 10 crore (the API's cap), and dates stop
+// two years ahead. Any field can pass its own tighter limits.
+const MAX_NPR = 100_000_000;
+const TEXT_TYPES = [undefined, "text", "search", "email", "url", "tel", "password"];
+
+/** The date two years from today, as YYYY-MM-DD. */
+function twoYearsAhead(): string {
+  const date = new Date();
+  date.setFullYear(date.getFullYear() + 2);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Single-line input (44 px tall) with safe length, number and date limits. */
+export function Input({ className = "", type, ...props }: ComponentProps<"input">) {
+  const limits: ComponentProps<"input"> = TEXT_TYPES.includes(type)
+    ? { maxLength: 200 }
+    : type === "number"
+      ? { min: 0, max: MAX_NPR, step: 1 }
+      : type === "date"
+        ? { max: twoYearsAhead() }
+        : {};
+  return <input className={`${FIELD} h-11 ${className}`} type={type} {...limits} {...props} />;
 }
 
 /** Multi-line text input. */
 export function Textarea({ className = "", ...props }: ComponentProps<"textarea">) {
-  return <textarea className={`${FIELD} py-2 ${className}`} {...props} />;
+  // Never unlimited (D-050); fields with a smaller API limit pass their own.
+  return <textarea className={`${FIELD} py-2 ${className}`} maxLength={2000} {...props} />;
 }
 
 /** Native dropdown: accessible and familiar on phones. */

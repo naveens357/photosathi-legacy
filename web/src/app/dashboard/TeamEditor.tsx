@@ -214,7 +214,12 @@ export function TeamEditor() {
             ) : (
               <>
                 <Field label="Name" required error={errors.name}>
-                  <Input required value={name} onChange={(e) => setName(e.target.value)} />
+                  <Input
+                    maxLength={120}
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
                 </Field>
                 <Field
                   label="Link to their work"
