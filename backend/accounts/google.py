@@ -20,6 +20,10 @@ from django.db import transaction
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from rest_framework.exceptions import AuthenticationFailed, ValidationError
+from rest_framework_simplejwt.token_blacklist.models import (
+    BlacklistedToken,
+    OutstandingToken,
+)
 
 from creators.media import compress_avatar
 from creators.models import CreatorProfile
@@ -58,6 +62,23 @@ def verify_google_token(credential: str) -> dict:
     return claims
 
 
+def claim_unverified_account(user: User) -> None:
+    """
+    SECURITY (D-053): the email's real owner takes over an unconfirmed account.
+
+    Someone may have signed up with this address and a password of their
+    own, without ever opening the confirmation email. Google has now
+    proved who owns the address, so that password is removed and every
+    session signed in with it is revoked; the owner can set a password
+    later with "Forgot your password?".
+    """
+    user.email_verified = True
+    user.set_unusable_password()
+    user.save(update_fields=["email_verified", "password"])
+    for outstanding in OutstandingToken.objects.filter(user=user):
+        BlacklistedToken.objects.get_or_create(token=outstanding)
+
+
 @transaction.atomic
 def user_from_google(claims: dict, role: str | None, business_name: str = "") -> User:
     """
@@ -81,6 +102,8 @@ def user_from_google(claims: dict, role: str | None, business_name: str = "") ->
         # the existing account with it is safe.
         if not user.is_active:
             raise AuthenticationFailed("This account has been deactivated.")
+        if not user.email_verified:
+            claim_unverified_account(user)
         return user
 
     if role not in SIGN_UP_ROLES:

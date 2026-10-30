@@ -6,7 +6,29 @@ package and only a Client may request a booking. Keeping the checks here
 means every rule lives in the backend, never in a front end (Guardrail 3).
 """
 
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import BasePermission
+
+UNVERIFIED = (
+    "Confirm your email first: open the link we emailed you. You can send "
+    "yourself a new link from your account."
+)
+
+
+def require_verified_email(user) -> None:
+    """
+    SECURITY (D-053): stop unconfirmed accounts from contacting people.
+
+    Called where someone reaches out to others: starting a chat, requesting
+    a booking and starting a project. Throwaway sign-ups with someone
+    else's email can still look around, but can't message or book anyone.
+
+    Raises:
+        PermissionDenied: the account's email isn't confirmed yet. The
+            reply has `code: "email_unverified"` so front ends can react.
+    """
+    if not user.email_verified:
+        raise PermissionDenied(UNVERIFIED, code="email_unverified")
 
 
 class IsClient(BasePermission):

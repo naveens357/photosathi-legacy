@@ -34,7 +34,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.permissions import CanHire, IsCreator
+from accounts.permissions import CanHire, IsCreator, require_verified_email
 from creators.views import my_profile, public_profiles
 
 from .availability import date_range, unavailable_dates
@@ -126,8 +126,10 @@ class BookingViewSet(
         Request a booking and return it in full (with actions).
 
         Returns:
-            201 with the booking; 400 on invalid input.
+            201 with the booking; 400 on invalid input; 403 until the
+            client's email is confirmed (D-053).
         """
+        require_verified_email(request.user)
         serializer = BookingCreateSerializer(
             data=request.data, context={"request": request}
         )
