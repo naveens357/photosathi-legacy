@@ -3,6 +3,8 @@
 from django.utils import timezone
 from rest_framework import serializers
 
+from config.limits import MAX_NPR, latest_date
+
 from .models import Project
 from .services import (
     HIRED,
@@ -125,4 +127,21 @@ class ProjectSerializer(serializers.ModelSerializer):
         if value is not None and value <= timezone.localdate():
             if self.instance is None or self.instance.shoot_date != value:
                 raise serializers.ValidationError("Choose a date after today.")
+        if value is not None and value > latest_date():  # D-050.
+            raise serializers.ValidationError(
+                "Choose a date within the next two years."
+            )
+        return value
+
+    def validate_budget_npr(self, value):
+        """
+        A budget, if given, is NPR 1 up to the cap (D-050).
+
+        Raises:
+            ValidationError: zero or over the cap.
+        """
+        if value is not None and not 1 <= value <= MAX_NPR:
+            raise serializers.ValidationError(
+                f"Enter a budget between NPR 1 and NPR {MAX_NPR:,}."
+            )
         return value

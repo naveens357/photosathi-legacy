@@ -6,6 +6,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from accounts.models import User
+from config.limits import MAX_NPR, latest_date
 from creators.models import CreatorProfile, Package
 from creators.setup import listed
 from projects.models import Project
@@ -62,7 +63,9 @@ class BookingCreateSerializer(serializers.ModelSerializer):
         required=False,
         allow_null=True,
     )
-    offered_price_npr = serializers.IntegerField(min_value=1, required=False)
+    offered_price_npr = serializers.IntegerField(
+        min_value=1, max_value=MAX_NPR, required=False
+    )
     project = serializers.PrimaryKeyRelatedField(
         queryset=Project.objects.filter(status=Project.Status.OPEN),
         required=False,
@@ -94,6 +97,10 @@ class BookingCreateSerializer(serializers.ModelSerializer):
         """
         if value <= timezone.localdate():
             raise serializers.ValidationError("Choose a date after today.")
+        if value > latest_date():  # D-050: no year-9999 bookings.
+            raise serializers.ValidationError(
+                "Choose a date within the next two years."
+            )
         return value
 
     def validate(self, attrs: dict) -> dict:
@@ -208,6 +215,19 @@ class DeliverableSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["status", "feedback", "updated_at"]
+
+    def validate_due_date(self, value):
+        """
+        No due dates more than two years ahead (D-050).
+
+        Raises:
+            ValidationError: the date is too far in the future.
+        """
+        if value is not None and value > latest_date():
+            raise serializers.ValidationError(
+                "Choose a date within the next two years."
+            )
+        return value
 
     def _viewer_is_provider(self, deliverable: Deliverable) -> bool:
         """True if the viewer is the creator doing this booking."""
@@ -386,11 +406,15 @@ class BusyDateSerializer(serializers.ModelSerializer):
 
     def validate_date(self, value):
         """
-        Only today or later can be marked.
+        Only today up to two years ahead can be marked (D-050).
 
         Raises:
-            ValidationError: the date is in the past.
+            ValidationError: the date is in the past or too far ahead.
         """
         if value < timezone.localdate():
             raise serializers.ValidationError("Choose today or a later date.")
+        if value > latest_date():
+            raise serializers.ValidationError(
+                "Choose a date within the next two years."
+            )
         return value

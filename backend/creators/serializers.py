@@ -7,6 +7,8 @@ from urllib.parse import urlparse
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
+from config.limits import MAX_NPR
+
 from .choices import LANGUAGE_CHOICES
 from .media import compress_portfolio_image, video_embed_url
 from .models import (
@@ -82,6 +84,8 @@ class PackageSerializer(serializers.ModelSerializer):
         """
         if value < 1:
             raise serializers.ValidationError("Price must be at least NPR 1.")
+        if value > MAX_NPR:  # D-050.
+            raise serializers.ValidationError(f"Prices can't be over NPR {MAX_NPR:,}.")
         return value
 
 

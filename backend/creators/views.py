@@ -203,7 +203,8 @@ class CreatorProfileListView(generics.ListAPIView):
         params = self.request.query_params
         queryset = public_profiles()
 
-        query = params.get("q", "").strip()
+        # Long pasted text only slows the search down (D-050).
+        query = params.get("q", "").strip()[:100]
         if query:
             # The text match runs in a subquery so the many-to-many join on
             # specialisations can't produce duplicate rows (D-017).
