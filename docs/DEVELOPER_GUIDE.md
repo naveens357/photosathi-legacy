@@ -214,6 +214,7 @@ Everything secret or machine-specific comes from environment variables (`.env`),
 - **`google.py`**: verify Google token; find/create user; studios get a studio profile (D-030).
 - **Pictures (D-041):** `User.avatar`; `POST/DELETE /auth/me/avatar/` (`AvatarView`) crops uploads to a 400 px square WebP with `creators.media.compress_avatar()`. `google.copy_google_picture()` copies a Google photo once, only from `*.googleusercontent.com` (SSRF guard), and never replaces an upload.
 - **`views.py`**: csrf, register, login, refresh, logout, google, me. `token/` and `token/refresh/` (SimpleJWT) stay for apps.
+- **Email links (D-053):** `emails.py` makes signed, expiring tokens (Django's password-reset tokens; a separate generator with its own salt for verification) and emails website links: `/verify-email?uid=&token=` and `/reset-password?uid=&token=`. Views: `verify-email/`, `verify-email/resend/` (signed in), `password-reset/` (same reply for every email), `password-reset/confirm/` (sets the password, marks the email verified, revokes every refresh token). `User.email_verified` starts False only for password sign-ups; `permissions.require_verified_email()` blocks starting chats, booking requests and projects until then, and `creators/setup.py` makes it a listing step. Templates: `accounts/templates/accounts/email/`.
 - **Security rule to remember:** sign-up can never choose Admin, and `/me/` can never change a role.
 
 ### 5.3 creators
@@ -319,6 +320,8 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 | Duplicate requests from a double-click | Refused while the first is still waiting | `BookingCreateSerializer.validate()` |
 | Clickjacking, MIME sniffing | `X-Frame-Options: DENY`, `nosniff`, CSP, Referrer-Policy (D-051) | `web/next.config.ts` |
 | Login link sends you to a fake site | `?next=` must stay on this site | `safeNext()` in `web/src/app/login/page.tsx` |
+| Fake sign-ups with someone else's email | Must open the emailed link before messaging, booking or being listed (D-053) | `accounts/emails.py`, `require_verified_email()`, `creators/setup.py` |
+| Forgotten password, or a reset link abused | Signed one-time links that expire in a day; same reply for unknown emails; 5 emails an hour; all sessions revoked after a reset (D-053) | `accounts/views.py` |
 | Libraries with known security holes | Check with `pip-audit` (backend) and `npm audit` (web, mobile) before each release; Uvicorn instead of Daphne/Twisted, PostCSS forced to 8.5.32 (D-052) | `requirements*.txt`, `web/package.json` `overrides` |
 
 ---
@@ -403,6 +406,9 @@ docker compose exec backend python manage.py migrate
 | `POSTGRES_*` | db, backend | Database name, user, password, host, port. |
 | `REDIS_URL` | backend | Set by Compose; empty = in-memory chat (single process only). |
 | `GOOGLE_CLIENT_ID` | backend, web | Google Sign-In; empty = off. |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | backend | Gmail address and app password for sending emails (D-053); empty = emails printed in the backend log. |
+| `DEFAULT_FROM_EMAIL` | backend | Sender shown on emails, e.g. `PhotoSathi <you@gmail.com>`. |
+| `FRONTEND_URL` | backend | Website address used in email links (`http://localhost:3000` in dev). |
 | `AUTH_COOKIE_SECURE` | backend | `True` in production (HTTPS-only cookies). |
 | `AUTH_COOKIE_DOMAIN` | backend | Only if the website and API are on different sub-domains. |
 | `NEXT_PUBLIC_API_URL` | web | Where the browser finds the API (`http://localhost:8000` in dev, empty in production). |
@@ -416,6 +422,14 @@ docker compose exec backend python manage.py migrate
 3. Copy the client ID into `.env` as `GOOGLE_CLIENT_ID=...`.
 4. Recreate the containers so both pick it up: `docker compose up -d --force-recreate backend web`.
 5. The Google button now appears on the login and sign-up pages.
+
+### 9.4b Sending real emails (D-053)
+Without settings, verification and reset emails are printed in the backend log: run `docker compose logs backend` and open the link shown there. To send real emails for free with Gmail (500 a day):
+1. Turn on 2-Step Verification on the Google account that will send the emails.
+2. Open https://myaccount.google.com/apppasswords, create an app password named "PhotoSathi" and copy the 16 letters.
+3. In `.env`: `EMAIL_HOST_USER=you@gmail.com`, `EMAIL_HOST_PASSWORD=<the 16 letters>`, `DEFAULT_FROM_EMAIL=PhotoSathi <you@gmail.com>`, and `FRONTEND_URL` set to the website's public address.
+4. Recreate the backend: `docker compose up -d --force-recreate backend`.
+5. Changing that Google account's password cancels the app password, and emails stop silently (failures are only logged). Make a new app password if that happens.
 
 ### 9.5 Production on a Linux server
 1. Install Docker on the server; copy the project (or `git clone`).
