@@ -54,6 +54,7 @@ export default function SignIn() {
         textContentType="password"
         onSubmitEditing={submit}
       />
+      <Button title="Forgot your password?" variant="ghost" onPress={() => router.push("/forgot-password")} />
       <ErrorText message={error} />
       <Button title="Log in" onPress={submit} loading={busy} disabled={!email || !password} />
       <Button title="New here? Create an account" variant="ghost" onPress={() => router.replace("/register")} />
