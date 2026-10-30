@@ -35,7 +35,7 @@ export function Avatar({
   if (url) {
     return (
       <View style={box} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <Image source={url} style={{ flex: 1 }} contentFit="cover" />
+        <Image source={url} style={{ flex: 1 }} contentFit="cover" transition={250} />
       </View>
     );
   }

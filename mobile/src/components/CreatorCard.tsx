@@ -15,7 +15,7 @@ import type { CreatorProfile } from "@/lib/types";
 
 import { Avatar } from "./Avatar";
 import { CompareButton, SaveButton } from "./Shortlist";
-import { Badge, Price, Rating, T } from "./ui";
+import { Badge, Price, Rating, Skeleton, T } from "./ui";
 
 /**
  * One creator in the search results.
@@ -55,7 +55,7 @@ export function CreatorCard({ creator, projectId }: { creator: CreatorProfile; p
               source={cover}
               style={{ flex: 1 }}
               contentFit="cover"
-              transition={150}
+              transition={250}
             />
           ) : (
             <View
@@ -132,6 +132,37 @@ export function CreatorCard({ creator, projectId }: { creator: CreatorProfile; p
       <View style={{ position: "absolute", top: space.sm, right: space.sm }}>
         <SaveButton creatorId={creator.id} name={creator.display_name} />
       </View>
+    </View>
+  );
+}
+
+/**
+ * Pulsing placeholders shaped like creator cards (D-054), shown while
+ * search results load so the list doesn't jump.
+ */
+export function CreatorCardSkeletons({ count = 3 }: { count?: number }) {
+  const c = usePalette();
+  return (
+    <View accessibilityRole="progressbar" accessibilityLabel="Finding creators…" style={{ gap: space.lg }}>
+      {Array.from({ length: count }, (_, i) => (
+        <View
+          key={i}
+          style={{
+            borderRadius: radius.md,
+            borderWidth: 1,
+            borderColor: c.line,
+            backgroundColor: c.surface,
+            overflow: "hidden",
+          }}
+        >
+          <Skeleton style={{ aspectRatio: 4 / 3, borderRadius: 0 }} />
+          <View style={{ padding: space.md, gap: space.sm }}>
+            <Skeleton style={{ height: 18, width: "65%" }} />
+            <Skeleton style={{ height: 14, width: "45%" }} />
+            <Skeleton style={{ height: 14, width: "30%" }} />
+          </View>
+        </View>
+      ))}
     </View>
   );
 }
