@@ -281,6 +281,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-057 · 2026-10-30 · The PhotoSathi logo on the website and in the app.**
 *Why:* Veen added the official logo (a camera with a handshake, "PhotoSathi" in navy and orange, and the tagline "Create · Connect · Capture"). `logo/make_logo.py` cuts it into every size needed, so the original stays the single source: the website header shows the mark with the "PhotoSathi" lettering but not the tagline, which would be unreadable at that size; the footer and the log-in and sign-up pages show the full logo; the browser tab and home-screen icons use the mark; and the app gets the mark as its icon, Android adaptive icon (kept inside the safe zone), splash image (on white instead of the old green) and a full logo on its log-in and sign-up screens. Because "Photo" is navy, a copy with white lettering is used on the navy footer and in dark mode. Logos are plain images, not the fading photo component, so the brand appears at once; web copies are WebP (about 20 to 70 KB each). This replaces the drawn camera icon and Expo's default app icons. *Alternatives:* the whole logo with tagline in the header (tagline too small to read); tracing it to SVG (the logo has gradients and shading that don't trace cleanly).
 
+**D-058 · 2026-10-30 · Only real photos in the demo, and no photo shown twice.**
+*Why:* Veen asked to remove the placeholder images from the website, use only the photos he provided, and never repeat a photo, even if a photo doesn't match its shoot type for now. Drawn landscapes were still on three creators, two creators had no photos (their camera files are named `_DSC…`, which the photo folder's "skip files starting with _" rule had dropped), eleven shoot types had no photo, and the same few photos repeated across the hero, tiles, story and cards. Now `seed_demo --real-photos` gives all 15 shoot types their own album of 4 to 11 photos from the 85 usable photos (the Himalaya shot that is already `hero.jpg` is left out), spread across the demo creators, refuses a plan that uses a photo twice, deletes every drawn photo, and removes the drawn initial pictures (people without a real picture show their initials, as designed in D-041). The shoot-type endpoint now picks a type's first photo for its tile and also returns its 2nd and 3rd for the hero and the story scenes, while creator cards keep each creator's newest photo, so on the home page all 38 photos are different. This also fixed a bug: matching creators by their listed shoot types joined each photo once per shoot type, so "2nd" and "3rd" could be the same photo. Some albums are filed under shoot types their photos don't show (for example bike races under music videos); they should be replaced as real work in those types arrives. *Alternatives:* keeping drawn photos for the gaps (Veen asked for none); repeating the same few photos (Veen asked for none); hiding shoot types without matching work (the home page would lose most of its tiles).
+
 ---
 
 ## 6. Code conventions
@@ -451,7 +454,8 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] "How it works" as a scroll story with 3D scenes (D-055) (30 Oct 2026)
 - [x] Serif headings on website and app, scroll reveals and story call to action on the home page (D-056) (30 Oct 2026)
 - [x] Official logo on the website, browser icon and app icons (D-057) (30 Oct 2026)
-- [ ] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-057
+- [x] Only real, never-repeated photos in the demo; every shoot type has photos (D-058) (30 Oct 2026)
+- [ ] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-058
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)
