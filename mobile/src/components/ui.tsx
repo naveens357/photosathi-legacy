@@ -151,6 +151,9 @@ export function Field({
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={c.muted}
+        // Never unlimited (D-050); screens pass tighter limits where the API
+        // allows less. The API checks every limit again.
+        maxLength={input.multiline ? 2000 : 200}
         style={[
           styles.input,
           type.body,

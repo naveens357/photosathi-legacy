@@ -72,7 +72,16 @@ export function CompareBar() {
                 className="type-body-sm flex h-10 max-w-[160px] shrink-0 items-center gap-2 rounded-md border border-line bg-sunken pl-1 pr-1 sm:max-w-[220px]"
               >
                 {pick.cover ? (
-                  <img src={pick.cover} alt="" className="h-8 w-8 rounded-sm object-cover" />
+                  <img
+                    src={pick.cover}
+                    alt=""
+                    className="h-8 w-8 rounded-sm bg-line object-cover"
+                    // A remembered photo may have been replaced since; show
+                    // the plain tile instead of a broken image.
+                    onError={(e) => {
+                      e.currentTarget.style.visibility = "hidden";
+                    }}
+                  />
                 ) : (
                   <span className="h-8 w-8 rounded-sm bg-line" aria-hidden />
                 )}
