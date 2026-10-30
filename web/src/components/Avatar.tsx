@@ -5,6 +5,7 @@
  */
 import { mediaUrl } from "@/lib/api";
 import { initials } from "@/lib/format";
+import { Photo } from "./Photo";
 
 const SIZE = {
   sm: "h-8 w-8 type-caption",
@@ -26,7 +27,7 @@ export function Avatar({
 }) {
   const url = mediaUrl(src);
   return url ? (
-    <img
+    <Photo
       src={url}
       alt=""
       className={`shrink-0 rounded-full bg-sunken object-cover ${SIZE[size]} ${className}`}

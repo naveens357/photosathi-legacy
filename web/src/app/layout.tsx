@@ -5,8 +5,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fragment_Mono, Geist, Noto_Sans_Devanagari } from "next/font/google";
 
-import { ChatDock } from "@/components/ChatDock";
-import { CompareBar } from "@/components/Compare";
+import { LazyExtras } from "@/components/LazyExtras";
 import { SetupGate } from "@/components/SetupGate";
 import { DemoNotice } from "@/components/DemoNotice";
 import { Navbar } from "@/components/Navbar";
@@ -77,8 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <SiteFooter />
-          <CompareBar />
-          <ChatDock />
+          <LazyExtras />
           <SetupGate />
         </AuthProvider>
       </body>

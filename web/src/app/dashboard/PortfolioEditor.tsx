@@ -20,6 +20,7 @@ import {
 } from "@/components/ui";
 import { api, ApiError, fieldErrors, mediaUrl } from "@/lib/api";
 import type { Album, Category, Paginated } from "@/lib/types";
+import { Photo } from "@/components/Photo";
 
 type Pending = { path: string; title: string; body: string; label: string } | null;
 
@@ -118,7 +119,7 @@ function AlbumEditor({
             key={photo.id}
             className="relative aspect-square overflow-hidden rounded-sm bg-sunken"
           >
-            <img
+            <Photo
               src={mediaUrl(photo.thumbnail) ?? ""}
               alt=""
               className="h-full w-full object-cover"

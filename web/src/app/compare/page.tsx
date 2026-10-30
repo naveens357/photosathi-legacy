@@ -36,6 +36,7 @@ import { mediaUrl } from "@/lib/api";
 import { formatCount, TEAM_ROLE_LABEL } from "@/lib/format";
 import { serverGet } from "@/lib/server-api";
 import type { CreatorDetail } from "@/lib/types";
+import { Photo } from "@/components/Photo";
 
 export const metadata: Metadata = { title: "Compare creators" };
 
@@ -261,7 +262,7 @@ export default async function ComparePage({ searchParams }: Props) {
                   >
                     <div className="aspect-[16/10] overflow-hidden rounded-sm bg-sunken">
                       {cover ? (
-                        <img src={cover} alt="" className="h-full w-full object-cover" />
+                        <Photo src={cover} alt="" className="h-full w-full object-cover" />
                       ) : (
                         <div className="grid h-full place-items-center text-muted">
                           <ImageOff className="h-6 w-6" aria-hidden />

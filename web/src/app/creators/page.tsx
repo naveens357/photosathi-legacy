@@ -16,7 +16,7 @@ import { RotateCcw, SearchX, SlidersHorizontal, WifiOff } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 
-import { CreatorCard } from "@/components/CreatorCard";
+import { CreatorCard, CreatorCardSkeletons } from "@/components/CreatorCard";
 import { Dialog } from "@/components/Dialog";
 import {
   Alert,
@@ -294,7 +294,7 @@ function SearchPage() {
             </div>
           </div>
 
-          {loading && <Loading label="Finding creators…" />}
+          {loading && <CreatorCardSkeletons label="Finding creators…" />}
           {!loading && failed && (
             <EmptyState
               icon={WifiOff}

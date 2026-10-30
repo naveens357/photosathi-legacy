@@ -62,6 +62,7 @@ export function HeroMedia({ images }: { images: { src: string; credit: string }[
               src={image.src}
               alt=""
               loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${
                 i === index ? "opacity-100" : "opacity-0"
               }`}

@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { type ComparePick, COMPARE_LIMIT, useCompare } from "@/lib/compare";
 
 import { ButtonLink } from "./ui";
+import { Photo } from "./Photo";
 
 /** Adds or removes one creator from the comparison. */
 export function CompareToggle({
@@ -72,7 +73,7 @@ export function CompareBar() {
                 className="type-body-sm flex h-10 max-w-[160px] shrink-0 items-center gap-2 rounded-md border border-line bg-sunken pl-1 pr-1 sm:max-w-[220px]"
               >
                 {pick.cover ? (
-                  <img
+                  <Photo
                     src={pick.cover}
                     alt=""
                     className="h-8 w-8 rounded-sm bg-line object-cover"

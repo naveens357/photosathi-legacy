@@ -15,7 +15,8 @@ import type { CreatorProfile } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { CompareToggle } from "./Compare";
 import { FavouriteToggle } from "./FavouriteToggle";
-import { Price, Rating, VerifiedBadge } from "./ui";
+import { Price, Rating, Skeleton, VerifiedBadge } from "./ui";
+import { Photo } from "./Photo";
 
 /**
  * @param linkSuffix - added to the profile link, e.g. "?project=4", so a
@@ -45,7 +46,7 @@ export function CreatorCard({
       >
         <div className="relative aspect-[4/3] overflow-hidden bg-sunken">
           {cover ? (
-            <img
+            <Photo
               src={cover}
               alt=""
               className="h-full w-full object-cover"
@@ -98,6 +99,32 @@ export function CreatorCard({
       <div className="absolute right-3 top-3">
         <FavouriteToggle creatorId={creator.id} name={creator.display_name} />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Shimmering placeholders shaped like creator cards (D-054), shown while
+ * search results or saved creators load, so the grid doesn't jump.
+ */
+export function CreatorCardSkeletons({ count = 6, label }: { count?: number; label: string }) {
+  return (
+    <div role="status" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="overflow-hidden rounded-md border border-line bg-surface">
+          <Skeleton className="aspect-[4/3] rounded-none" />
+          <div className="space-y-3 p-4">
+            <Skeleton className="h-5 w-2/3" />
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-4 w-1/3" />
+            <div className="flex justify-between border-t border-line pt-3">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-4 w-24" />
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

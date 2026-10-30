@@ -10,6 +10,7 @@ import { Dialog } from "@/components/Dialog";
 import { EmptyState } from "@/components/ui";
 import { mediaUrl } from "@/lib/api";
 import type { Album } from "@/lib/types";
+import { Photo } from "@/components/Photo";
 
 export function Portfolio({ albums, creatorName }: { albums: Album[]; creatorName: string }) {
   const [activeId, setActiveId] = useState(albums[0]?.id);
@@ -79,7 +80,7 @@ export function Portfolio({ albums, creatorName }: { albums: Album[]; creatorNam
                     className="group block aspect-[4/3] w-full overflow-hidden rounded-sm bg-sunken"
                     aria-label={`Open photo ${index + 1} of ${photos.length}${photo.caption ? `: ${photo.caption}` : ""}`}
                   >
-                    <img
+                    <Photo
                       src={mediaUrl(photo.thumbnail) ?? ""}
                       alt=""
                       loading="lazy"
@@ -114,7 +115,9 @@ export function Portfolio({ albums, creatorName }: { albums: Album[]; creatorNam
       >
         {viewing && (
           <figure>
-            <img
+            <Photo
+              loading="eager"
+              key={viewing.id}
               src={mediaUrl(viewing.image) ?? ""}
               alt={viewing.caption || `Photo by ${creatorName}`}
               width={viewing.width}
