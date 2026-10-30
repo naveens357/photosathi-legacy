@@ -276,6 +276,7 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 - **Loading and photos (D-054):** `Loading` shows a camera that bobs and flashes; buttons show a turning lens while busy; `CreatorCardSkeletons` shimmer while search or saved lists load; `app/loading.tsx` covers page changes. Use `components/Photo.tsx` instead of `<img>`: it loads lazily, shimmers until the picture arrives and then fades in. `LazyExtras` loads the chat box and compare bar after the page. The app has the same pieces in `mobile/src/components/ui.tsx` (`CameraLoader`, `Skeleton`) and fades photos in with expo-image's `transition`. All animations stop when the device asks for less motion.
 - **`npm run check:contrast`**: checks every colour pair against WCAG AA.
 - Rule of thumb: never write a hex colour in a component; use a token.
+- **Typography (D-056):** `.type-display`, `.type-h1` and `.type-h2` use Playfair Display (`--font-display`) and scale with `clamp()`; `.type-h3` and smaller use Geist; `.type-eyebrow` uses Fragment Mono; `.type-accent` sets an italic accent word. The app mirrors this in `mobile/src/lib/theme.ts` (`fonts.display`). `components/Reveal.tsx` eases home-page sections in as they scroll into view.
 
 ### 6.5 Main pages
 

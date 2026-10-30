@@ -10,6 +10,10 @@ import {
   Geist_700Bold,
   useFonts,
 } from "@expo-google-fonts/geist";
+import {
+  PlayfairDisplay_600SemiBold_Italic,
+  PlayfairDisplay_700Bold,
+} from "@expo-google-fonts/playfair-display";
 import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
@@ -63,6 +67,8 @@ export default function RootLayout() {
     Geist_600SemiBold,
     Geist_700Bold,
     FragmentMono_400Regular,
+    PlayfairDisplay_700Bold,
+    PlayfairDisplay_600SemiBold_Italic,
   });
   if (!fontsLoaded) return null;
   return (

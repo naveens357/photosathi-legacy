@@ -167,7 +167,9 @@
   /* Fonts are loaded by next/font in layout.tsx. Devanagari is in every
      stack so mixed Nepali/English text renders well (playbook §3). */
   --font-sans: var(--font-geist), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-geist), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  /* Editorial serif for display, h1 and h2 (D-056); Devanagari still
+     covers Nepali words. */
+  --font-display: var(--font-playfair), var(--font-devanagari), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-fragment-mono), ui-monospace, monospace;
 
   /* Radius scale (D-034): 8 px for small controls, 12 px for buttons,
@@ -183,42 +185,57 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Type scale (playbook §3): mobile size first, desktop from 768 px. */
+/*
+ * Type scale (playbook §3, D-056). Display, h1 and h2 use the serif and
+ * grow smoothly with the window (clamp) instead of jumping at one width;
+ * h3 and smaller stay in Geist, where reading speed matters more than mood.
+ * Headings wrap into balanced lines and paragraphs avoid a lonely last word.
+ */
 @layer components {
   .type-display {
     font-family: var(--font-display);
-    font-size: 40px;
-    line-height: 44px;
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+    line-height: 1.04;
     font-weight: 700;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
   .type-h1 {
     font-family: var(--font-display);
-    font-size: 32px;
-    line-height: 38px;
+    font-size: clamp(2rem, 1.55rem + 1.8vw, 2.75rem);
+    line-height: 1.12;
     font-weight: 700;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
   .type-h2 {
     font-family: var(--font-display);
-    font-size: 26px;
-    line-height: 32px;
+    font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem);
+    line-height: 1.18;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
   }
   .type-h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-size: 20px;
     line-height: 28px;
     font-weight: 600;
     letter-spacing: -0.015em;
+    text-wrap: balance;
   }
-  /* Small bold label above a heading. */
+  /* A word in a heading set in italic for emphasis (D-056). */
+  .type-accent {
+    font-style: italic;
+    font-weight: 600;
+  }
+  /* Small label above a heading, in the mono face like a photo caption. */
   .type-eyebrow {
+    font-family: var(--font-mono);
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 400;
     line-height: 16px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
   .type-h4 {
@@ -229,10 +246,12 @@
   .type-body-lg {
     font-size: 18px;
     line-height: 28px;
+    text-wrap: pretty;
   }
   .type-body {
     font-size: 16px;
     line-height: 24px;
+    text-wrap: pretty;
   }
   .type-body-sm {
     font-size: 14px;
@@ -244,18 +263,6 @@
     line-height: 16px;
   }
   @media (min-width: 768px) {
-    .type-display {
-      font-size: 64px;
-      line-height: 66px;
-    }
-    .type-h1 {
-      font-size: 40px;
-      line-height: 46px;
-    }
-    .type-h2 {
-      font-size: 32px;
-      line-height: 38px;
-    }
     .type-h3 {
       font-size: 22px;
       line-height: 30px;
@@ -270,6 +277,11 @@
 @layer base {
   html {
     background: var(--page);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
   body {
     background: var(--page);
@@ -373,6 +385,233 @@
 }
 .lens-turn {
   animation: ps-turn 1.2s linear infinite;
+}
+
+/*
+ * "How it works" story (D-055): CSS 3D scenes, no library.
+ * .story-stage gives depth; .story-device is the tilted screen, which
+ * leans towards the mouse through --rx/--ry; .story-scene flips each step
+ * in and out like pages of a book. Inside a scene, .is-playing starts the
+ * staggered pieces (.story-pop, .story-card, .story-bar, .story-star),
+ * each delayed by --d. With reduced motion (rule below) every piece
+ * jumps straight to its finished state.
+ */
+.story-stage {
+  perspective: 1400px;
+}
+.story-device {
+  transform-style: preserve-3d;
+  transform: rotateX(calc(6deg + var(--rx, 0deg))) rotateY(calc(-12deg + var(--ry, 0deg)));
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.story-frame {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow:
+    0 30px 60px -20px rgb(0 0 0 / 0.35),
+    0 0 0 8px color-mix(in srgb, var(--surface) 60%, transparent);
+  transform-style: preserve-3d;
+}
+.story-scene {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: rotateY(-75deg) translateZ(-160px);
+  transform-origin: left center;
+  transition:
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.45s ease;
+}
+.story-scene.is-past {
+  transform: rotateY(75deg) translateZ(-160px);
+  transform-origin: right center;
+}
+.story-scene.is-current {
+  opacity: 1;
+  transform: translateZ(0);
+}
+.story-glow {
+  position: absolute;
+  inset: 10% -8% -10% 8%;
+  border-radius: 40px;
+  background: radial-gradient(circle at 30% 30%, var(--brand) 0%, transparent 65%);
+  opacity: 0.18;
+  filter: blur(40px);
+  transform: translateZ(-120px);
+}
+.story-float {
+  position: absolute;
+  animation: story-float 6s ease-in-out infinite;
+}
+.story-float-camera {
+  right: -22px;
+  top: -22px;
+  --z: 90px;
+}
+.story-float-ring {
+  left: -34px;
+  bottom: 40px;
+  width: 70px;
+  height: 70px;
+  border-radius: 9999px;
+  border: 6px solid var(--brand);
+  opacity: 0.35;
+  --z: 60px;
+  animation-delay: -2s;
+}
+.story-float-step {
+  left: 24px;
+  bottom: -16px;
+  --z: 70px;
+  animation-delay: -4s;
+}
+@keyframes story-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, var(--z, 40px));
+  }
+  50% {
+    transform: translate3d(0, -10px, var(--z, 40px));
+  }
+}
+.story-rail {
+  transition: height 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.story-step {
+  transition: opacity 0.4s ease;
+}
+.story-3d {
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+.story-photo {
+  background:
+    radial-gradient(
+      circle at 70% 30%,
+      color-mix(in srgb, var(--brand) 45%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(135deg, var(--line), var(--surface-sunken));
+}
+.story-card {
+  transform: translateZ(0);
+  transition:
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s),
+    box-shadow 0.9s ease var(--d, 0s);
+}
+.is-playing .story-card-left {
+  transform: translateX(-62%) translateZ(-60px) rotateY(24deg);
+}
+.is-playing .story-card-right {
+  transform: translateX(62%) translateZ(-60px) rotateY(-24deg);
+}
+.is-playing .story-card-mid {
+  z-index: 1;
+  transform: translateY(-6px) translateZ(70px);
+  box-shadow: 0 24px 40px -16px rgb(0 0 0 / 0.45);
+}
+.story-pop {
+  opacity: 0;
+}
+.is-playing .story-pop {
+  animation: story-pop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1.15) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes story-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.story-tick {
+  transform: scale(0);
+}
+.is-playing .story-tick {
+  animation: story-tick 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes story-tick {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.story-bar {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.is-playing .story-bar {
+  animation: story-bar 1.6s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes story-bar {
+  to {
+    transform: scaleX(1);
+  }
+}
+.story-star {
+  opacity: 0.2;
+}
+.is-playing .story-star {
+  animation: story-star 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.5) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes story-star {
+  from {
+    opacity: 0.2;
+    transform: scale(0.4) rotate(-40deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Scroll reveal (D-056): blocks below the window ease in with their
+ * direct children staggered by 70 ms (see components/Reveal.tsx).
+ */
+[data-reveal="hidden"] > * {
+  opacity: 0;
+  transform: translateY(18px);
+}
+[data-reveal="shown"] > * {
+  animation: ps-reveal 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+[data-reveal="shown"] > :nth-child(2) {
+  animation-delay: 70ms;
+}
+[data-reveal="shown"] > :nth-child(3) {
+  animation-delay: 140ms;
+}
+[data-reveal="shown"] > :nth-child(4) {
+  animation-delay: 210ms;
+}
+[data-reveal="shown"] > :nth-child(5) {
+  animation-delay: 280ms;
+}
+[data-reveal="shown"] > :nth-child(n + 6) {
+  animation-delay: 350ms;
+}
+@keyframes ps-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Respect people who ask their device for less motion. */
