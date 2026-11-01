@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { ConfirmDialog } from "@/components/Dialog";
 import { RequireUser } from "@/components/RequireUser";
+import { BookingTimeline } from "@/components/BookingTimeline";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
   Alert,
@@ -42,8 +43,6 @@ import type { Booking, BookingAction, Conversation } from "@/lib/types";
 import { CrewPanel } from "./CrewPanel";
 import { DeliverablesPanel } from "./DeliverablesPanel";
 import { PaymentsPanel } from "./PaymentsPanel";
-
-const STEPS = ["requested", "confirmed", "delivered", "completed"] as const;
 
 /** Plain-language meaning of the current status for this viewer. */
 function statusExplanation(booking: Booking): { title: string; text: string } {
@@ -107,27 +106,6 @@ function statusExplanation(booking: Booking): { title: string; text: string } {
     case "cancelled":
       return { title: "Cancelled", text: "This booking was cancelled before delivery." };
   }
-}
-
-/** Progress bar: Requested, Confirmed, Delivered, Completed. */
-function Progress({ booking }: { booking: Booking }) {
-  if (booking.status === "declined" || booking.status === "cancelled") return null;
-  const current =
-    booking.status === "countered" ? 0 : STEPS.indexOf(booking.status as (typeof STEPS)[number]);
-  return (
-    <ol className="grid grid-cols-4 gap-2" aria-label="Booking progress">
-      {STEPS.map((step, index) => (
-        <li key={step} aria-current={index === current ? "step" : undefined}>
-          <div className={`h-1.5 rounded-full ${index <= current ? "bg-brand" : "bg-line"}`} />
-          <p
-            className={`type-body-sm mt-1.5 capitalize ${index <= current ? "font-semibold" : "text-muted"}`}
-          >
-            {step}
-          </p>
-        </li>
-      ))}
-    </ol>
-  );
 }
 
 /** Words for the confirmation dialog of each consequential action. */
@@ -485,7 +463,8 @@ function BookingDetail() {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-8">
-          <Progress booking={booking} />
+          {/* D-064: steps with ticks; shows where a declined or cancelled booking stopped. */}
+          <BookingTimeline status={booking.status} confirmedAt={booking.confirmed_at} />
           <section className="space-y-4" aria-labelledby="status-heading">
             <div>
               <h2 id="status-heading" className="type-h3">

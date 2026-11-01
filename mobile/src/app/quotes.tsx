@@ -34,7 +34,7 @@ function QuoteList() {
   }
 
   return (
-    <Screen>
+    <Screen onRefresh={reload} refreshing={loading && !!data}>
       <Stack.Screen options={{ title: "Price requests" }} />
       <Button title="Ask for prices" icon="plus" onPress={() => router.push("/ask-prices")} />
       <ErrorText message={error ?? actionError} />

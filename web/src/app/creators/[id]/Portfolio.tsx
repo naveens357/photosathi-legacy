@@ -2,9 +2,13 @@
 /**
  * Portfolio viewer: album tabs, a photo grid, a full-size viewer with
  * keyboard navigation, and embedded YouTube/Vimeo videos (D-006, D-008).
+ *
+ * D-064: the grid is a masonry layout that keeps each photo's own shape
+ * (portraits stay tall, landscapes wide) instead of cropping all to 4:3,
+ * and the viewer can be swiped left and right on touch screens.
  */
 import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Dialog } from "@/components/Dialog";
 import { EmptyState } from "@/components/ui";
@@ -18,6 +22,12 @@ export function Portfolio({ albums, creatorName }: { albums: Album[]; creatorNam
   const album = albums.find((item) => item.id === activeId);
   const photos = album?.photos ?? [];
   const viewing = viewingIndex === null ? null : photos[viewingIndex];
+  const touchStartX = useRef<number | null>(null);
+
+  /** Next (+1) or previous (-1) photo, wrapping around. */
+  function step(by: number) {
+    setViewingIndex((i) => (i === null ? i : (i + by + photos.length) % photos.length));
+  }
 
   // Arrow keys move between photos while the viewer is open.
   useEffect(() => {
@@ -72,20 +82,21 @@ export function Portfolio({ albums, creatorName }: { albums: Album[]; creatorNam
           </p>
           {album.description && <p className="type-body prose-width">{album.description}</p>}
           {photos.length > 0 && (
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <ul className="columns-2 gap-2 sm:columns-3">
               {photos.map((photo, index) => (
-                <li key={photo.id}>
+                <li key={photo.id} className="mb-2 break-inside-avoid">
                   <button
                     onClick={() => setViewingIndex(index)}
-                    className="group block aspect-[4/3] w-full overflow-hidden rounded-sm bg-sunken"
+                    style={{ aspectRatio: `${photo.width || 4} / ${photo.height || 3}` }}
+                    className="group block w-full overflow-hidden rounded-sm bg-sunken"
                     aria-label={`Open photo ${index + 1} of ${photos.length}${photo.caption ? `: ${photo.caption}` : ""}`}
                   >
                     <Photo
                       src={mediaUrl(photo.thumbnail) ?? ""}
                       alt=""
                       loading="lazy"
-                      width={400}
-                      height={300}
+                      width={photo.width || 400}
+                      height={photo.height || 300}
                       className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                     />
                   </button>
@@ -114,7 +125,16 @@ export function Portfolio({ albums, creatorName }: { albums: Album[]; creatorNam
         wide
       >
         {viewing && (
-          <figure>
+          <figure
+            onTouchStart={(e) => (touchStartX.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              const start = touchStartX.current;
+              touchStartX.current = null;
+              if (start === null || photos.length < 2) return;
+              const moved = e.changedTouches[0].clientX - start;
+              if (Math.abs(moved) > 50) step(moved < 0 ? 1 : -1);
+            }}
+          >
             <Photo
               loading="eager"
               key={viewing.id}

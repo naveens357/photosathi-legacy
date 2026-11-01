@@ -24,13 +24,13 @@ const FILTERS = [
 function BookingList() {
   const { user } = useAuth();
   const [status, setStatus] = useState("");
-  const { data, loading, error } = useApi<Paginated<Booking>>(
+  const { data, loading, error, reload } = useApi<Paginated<Booking>>(
     `/api/v1/bookings/${status ? `?status=${status}` : ""}`,
   );
   const bookings = data?.results ?? [];
 
   return (
-    <Screen>
+    <Screen onRefresh={reload} refreshing={loading && !!data}>
       {(user?.role === "client" || user?.creator_kind === "studio") && (
         <Button title="Price requests" icon="dollar-sign" variant="secondary" onPress={() => router.push("/quotes")} />
       )}

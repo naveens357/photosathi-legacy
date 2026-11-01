@@ -8,6 +8,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert as NativeAlert, Linking, Platform, Pressable, View } from "react-native";
 
+import { BookingTimeline } from "@/components/BookingTimeline";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
   Alert,
@@ -396,6 +397,7 @@ export default function BookingScreen() {
       <View style={{ gap: space.sm }}>
         <T variant="h1">Booking with {other}</T>
         <StatusBadge status={booking.status} />
+        <BookingTimeline status={booking.status} confirmedAt={booking.confirmed_at} />
         {booking.hired_by_studio && (
           <T tone="muted">{booking.my_role === "creator" ? `Freelance job for ${booking.client_name}.` : "Freelance booking."}</T>
         )}
