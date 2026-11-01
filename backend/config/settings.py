@@ -38,6 +38,11 @@ def env(name: str, default: str | None = None) -> str:
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 DEBUG = env("DJANGO_DEBUG", "False").lower() == "true"
+
+# D-059: the admin site asks for a code from an authenticator app as well
+# as the password. On by default outside development; set ADMIN_2FA=true
+# in .env to try it locally (set up with `manage.py admin_2fa <email>`).
+ADMIN_2FA = env("ADMIN_2FA", str(not DEBUG)).lower() == "true"
 # True while `manage.py test` runs (used to relax rate limits there).
 TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
 ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
@@ -56,6 +61,9 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "channels",
+    # Two-step sign-in for the admin site (D-059).
+    "django_otp",
+    "django_otp.plugins.otp_totp",
     "accounts",
     "creators",
     "bookings",
@@ -73,6 +81,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Marks whether the admin passed the authenticator-app step (D-059).
+    "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

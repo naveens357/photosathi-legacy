@@ -33,7 +33,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { Avatar } from "@/components/Avatar";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { useChatSocket } from "@/lib/chat";
+import { blockedNotice, useChatSocket } from "@/lib/chat";
 import { useCompare } from "@/lib/compare";
 import { formatTime } from "@/lib/format";
 import { GREETING, type HelperLink, helperReply, STARTERS } from "@/lib/helper";
@@ -395,7 +395,14 @@ function PersonChat({
         })}
         <div ref={bottomRef} />
       </div>
-      <Composer label={`Message ${name}`} onSend={sendMessage} disabled={messages === null} />
+      {/* Blocked (D-059): explain instead of offering a box that can't send. */}
+      {conversation.blocked ? (
+        <p className="type-body-sm border-t border-line p-3 text-center text-muted" role="status">
+          {blockedNotice(conversation.blocked, name)}
+        </p>
+      ) : (
+        <Composer label={`Message ${name}`} onSend={sendMessage} disabled={messages === null} />
+      )}
     </>
   );
 }

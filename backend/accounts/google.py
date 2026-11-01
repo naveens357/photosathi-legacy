@@ -20,15 +20,12 @@ from django.db import transaction
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from rest_framework.exceptions import AuthenticationFailed, ValidationError
-from rest_framework_simplejwt.token_blacklist.models import (
-    BlacklistedToken,
-    OutstandingToken,
-)
 
 from creators.media import compress_avatar
 from creators.models import CreatorProfile
 
 from .models import User
+from .sessions import end_all_sessions
 
 logger = logging.getLogger(__name__)
 
@@ -75,8 +72,7 @@ def claim_unverified_account(user: User) -> None:
     user.email_verified = True
     user.set_unusable_password()
     user.save(update_fields=["email_verified", "password"])
-    for outstanding in OutstandingToken.objects.filter(user=user):
-        BlacklistedToken.objects.get_or_create(token=outstanding)
+    end_all_sessions(user)  # D-059: also closes their chat sockets.
 
 
 @transaction.atomic

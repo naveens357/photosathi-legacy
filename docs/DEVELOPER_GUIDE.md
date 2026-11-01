@@ -324,6 +324,10 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 | Login link sends you to a fake site | `?next=` must stay on this site | `safeNext()` in `web/src/app/login/page.tsx` |
 | Fake sign-ups with someone else's email | Must open the emailed link before messaging, booking or being listed (D-053) | `accounts/emails.py`, `require_verified_email()`, `creators/setup.py` |
 | Forgotten password, or a reset link abused | Signed one-time links that expire in a day; same reply for unknown emails; 5 emails an hour; all sessions revoked after a reset (D-053) | `accounts/views.py` |
+| Admin password guessed or leaked | 5 failed logins per IP lock the admin for 15 minutes; outside development a code from an authenticator app is needed too (D-059) | `accounts/admin_site.py`, `ADMIN_2FA`, `manage.py admin_2fa` |
+| Chat keeps listening after logout or a password reset | Sockets close when their access token expires, on that device's logout, and everywhere after a reset (D-059) | `accounts/sessions.py`, both chat consumers |
+| Harassment in chat | Either person can block the other; nobody can send while blocked (D-059) | `chat/models.py` `Block`, `chat/services.py` |
+| Finding out who has an account | Password reset never tells; sign-up does (accepted risk, rate limited, D-059) | `accounts/views.py` |
 | Libraries with known security holes | Check with `pip-audit` (backend) and `npm audit` (web, mobile) before each release; Uvicorn instead of Daphne/Twisted, PostCSS forced to 8.5.32 (D-052) | `requirements*.txt`, `web/package.json` `overrides` |
 
 ---
@@ -441,7 +445,7 @@ Without settings, verification and reset emails are printed in the backend log: 
    docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
    ```
 4. Put HTTPS in front (the host's load balancer, or Caddy/Certbot on port 443 forwarding to port 80).
-5. Create an admin: `docker compose -f docker-compose.prod.yml exec backend python manage.py createsuperuser`.
+5. Create an admin: `docker compose -f docker-compose.prod.yml exec backend python manage.py createsuperuser`, then give them an authenticator app (D-059): `docker compose -f docker-compose.prod.yml exec backend python manage.py admin_2fa <their email>` prints a key to add to Google or Microsoft Authenticator. The admin login then asks for the 6-digit code too. To try this locally, add `ADMIN_2FA=true` to `.env` and restart the backend.
 6. Backups: dump the database regularly (`pg_dump`, see §10) and copy the `media` volume.
 
 ### 9.6 Continuous integration

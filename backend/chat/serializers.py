@@ -2,7 +2,7 @@
 
 from rest_framework import serializers
 
-from .models import Conversation, Message
+from .models import Block, Conversation, Message
 
 
 def short_name(user) -> str:
@@ -30,10 +30,18 @@ class ConversationSerializer(serializers.ModelSerializer):
     other_party = serializers.SerializerMethodField()
     last_message = serializers.SerializerMethodField()
     unread_count = serializers.SerializerMethodField()
+    blocked = serializers.SerializerMethodField()
 
     class Meta:
         model = Conversation
-        fields = ["id", "other_party", "last_message", "unread_count", "updated_at"]
+        fields = [
+            "id",
+            "other_party",
+            "last_message",
+            "unread_count",
+            "blocked",
+            "updated_at",
+        ]
 
     def _viewer(self):
         """The signed-in user from the request context."""
@@ -55,6 +63,20 @@ class ConversationSerializer(serializers.ModelSerializer):
         """The newest message, for the inbox preview line."""
         message = conversation.messages.order_by("-created_at").first()
         return MessageSerializer(message).data if message else None
+
+    def get_blocked(self, conversation: Conversation) -> str | None:
+        """
+        "by_me" if the viewer blocked the other person, "by_them" if the
+        other person blocked the viewer, else None (D-059). The chat window
+        uses it to replace the message box with an explanation.
+        """
+        viewer = self._viewer()
+        other = conversation.other_party(viewer)
+        if Block.objects.filter(blocker=viewer, blocked=other).exists():
+            return "by_me"
+        if Block.objects.filter(blocker=other, blocked=viewer).exists():
+            return "by_them"
+        return None
 
     def get_unread_count(self, conversation: Conversation) -> int:
         """Messages from the other person the viewer hasn't opened yet."""

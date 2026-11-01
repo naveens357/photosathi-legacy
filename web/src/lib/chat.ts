@@ -93,3 +93,10 @@ export function useProjectSocket(
 ) {
   return useLiveSocket<ProjectMessage>(projectId ? `/ws/projects/${projectId}/` : null, onMessage);
 }
+
+/** Why the message box is hidden in a blocked conversation (D-059). */
+export function blockedNotice(blocked: "by_me" | "by_them" | null, name: string): string | null {
+  if (blocked === "by_me") return `You blocked ${name}. Unblock them to send messages again.`;
+  if (blocked === "by_them") return "You can't send messages in this conversation.";
+  return null;
+}
