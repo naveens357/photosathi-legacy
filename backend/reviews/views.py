@@ -6,11 +6,13 @@ API views for reviews.
 """
 
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from bookings.models import Booking
 from notifications import events
@@ -69,3 +71,35 @@ class CreatorReviewListView(generics.ListAPIView):
         return Review.objects.filter(
             creator_id=self.kwargs["creator_id"]
         ).select_related("client", "booking__package")
+
+
+class ReviewReplyView(APIView):
+    """
+    POST /api/v1/reviews/<id>/reply/ {"reply": "..."}: the reviewed
+    creator answers a review in public, once, and may edit or (with an
+    empty reply) remove the answer later (D-062).
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request, review_id: int) -> Response:
+        """
+        Save the reply.
+
+        Raises:
+            PermissionDenied: not the reviewed creator.
+            ValidationError: longer than 1000 characters.
+        """
+        review = get_object_or_404(Review, pk=review_id)
+        # SECURITY: only the creator the review is about may answer it.
+        if review.creator.user_id != request.user.pk:
+            raise PermissionDenied("Only the reviewed creator can reply.")
+        reply = str(request.data.get("reply", "")).strip()
+        if len(reply) > 1000:
+            raise ValidationError({"reply": "Keep your reply under 1000 characters."})
+        review.reply = reply
+        review.replied_at = timezone.now() if reply else None
+        review.save(update_fields=["reply", "replied_at"])
+        if reply:
+            events.review_replied(review)  # D-060
+        return Response(ReviewSerializer(review).data)

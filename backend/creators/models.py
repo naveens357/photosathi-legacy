@@ -192,6 +192,17 @@ class StudioMember(models.Model):
         return f"{who} ({self.role}) at {self.studio.display_name}"
 
 
+# D-062: what each cancellation policy means, shown wherever a package is.
+CANCELLATION_TEXT = {
+    "flexible": "Free to cancel up to 7 days before the shoot.",
+    "moderate": (
+        "Free to cancel up to 30 days before the shoot; after that any "
+        "advance paid is kept."
+    ),
+    "strict": "Any advance paid is kept once the booking is confirmed.",
+}
+
+
 class Package(models.Model):
     """
     A priced service a creator offers, in Nepali rupees (README §3, MVP item 4).
@@ -208,6 +219,16 @@ class Package(models.Model):
         DAY = "day", "Per day"
         PACKAGE = "package", "Fixed package"
 
+    class Cancellation(models.TextChoices):
+        """
+        What happens if the client cancels (D-062). No money moves through
+        PhotoSathi (D-026); the policy tells both sides what they agreed.
+        """
+
+        FLEXIBLE = "flexible", "Flexible"
+        MODERATE = "moderate", "Moderate"
+        STRICT = "strict", "Strict"
+
     creator = models.ForeignKey(
         CreatorProfile, on_delete=models.CASCADE, related_name="packages"
     )
@@ -220,6 +241,9 @@ class Package(models.Model):
     price_npr = models.PositiveIntegerField()
     rate_type = models.CharField(
         max_length=10, choices=RateType.choices, default=RateType.PACKAGE
+    )
+    cancellation_policy = models.CharField(
+        max_length=10, choices=Cancellation.choices, default=Cancellation.MODERATE
     )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

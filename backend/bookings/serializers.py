@@ -7,7 +7,7 @@ from rest_framework import serializers
 
 from accounts.models import User
 from config.limits import MAX_NPR, latest_date
-from creators.models import CreatorProfile, Package
+from creators.models import CANCELLATION_TEXT, CreatorProfile, Package
 from creators.setup import listed
 from projects.models import Project
 
@@ -287,6 +287,8 @@ class BookingSerializer(serializers.ModelSerializer):
     hired_by_studio = serializers.SerializerMethodField()
     creator_name = serializers.SerializerMethodField()
     package_title = serializers.CharField(source="package.title", default=None)
+    # D-062: the cancellation terms the client agreed to with the package.
+    cancellation_text = serializers.SerializerMethodField()
     for_booking_label = serializers.SerializerMethodField()
     project_title = serializers.SerializerMethodField()
     my_role = serializers.SerializerMethodField()
@@ -307,6 +309,7 @@ class BookingSerializer(serializers.ModelSerializer):
             "creator_name",
             "package",
             "package_title",
+            "cancellation_text",
             "for_booking",
             "for_booking_label",
             "project",
@@ -334,6 +337,12 @@ class BookingSerializer(serializers.ModelSerializer):
             "crew",
         ]
         read_only_fields = fields
+
+    def get_cancellation_text(self, booking: Booking) -> str | None:
+        """The package's cancellation policy in words, or None without one."""
+        if booking.package is None:
+            return None
+        return CANCELLATION_TEXT[booking.package.cancellation_policy]
 
     def _viewer(self):
         """The signed-in user from the request context."""

@@ -59,6 +59,21 @@ services:
       redis:
         condition: service_healthy
 
+  # Hourly booking reminders as in-app notifications (D-062). Same image
+  # and settings as the backend; each reminder is only ever sent once.
+  scheduler:
+    build: ./backend
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/0
+    command: sh -c "while true; do python manage.py send_reminders; sleep 3600; done"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      backend:
+        condition: service_started
+
   web:
     image: node:22-alpine
     working_dir: /app

@@ -343,6 +343,7 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 |---|---|---|---|
 | `db` | `postgres:16-alpine` | The database | Data kept in volume `postgres_data`; health check so the backend waits for it. |
 | `redis` | `redis:7-alpine` | Chat message broker | Health check. |
+| `scheduler` | same image as `backend` | Runs `manage.py send_reminders` every hour: shoot-tomorrow and late-delivery reminders as notifications (D-062). Each is sent once, so restarting it is harmless. |
 | `backend` | built from `backend/Dockerfile` | Django on port 8000 | `./backend` is **mounted** into the container, so code edits reload instantly; runs `migrate` then Uvicorn with `--reload` (D-052); in development `config/asgi.py` also serves the admin's CSS. |
 | `web` | `node:22-alpine` | Next.js on port 3000 | `./web` mounted; `node_modules` and `.next` live in Docker volumes (faster, and avoids Windows/Linux clashes); `WATCHPACK_POLLING` makes file watching work on Windows. |
 

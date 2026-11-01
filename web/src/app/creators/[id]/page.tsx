@@ -38,7 +38,7 @@ import { formatCount, formatDate, initials, TEAM_ROLE_LABEL } from "@/lib/format
 import { serverGet } from "@/lib/server-api";
 import type { Choices, CreatorDetail, Paginated, Review } from "@/lib/types";
 
-import { CreatorActions, ReportReview } from "./CreatorActions";
+import { CreatorActions, ReportReview, ReviewReplyEditor } from "./CreatorActions";
 import { Portfolio } from "./Portfolio";
 
 type Props = { params: Promise<{ id: string }> };
@@ -319,6 +319,9 @@ export default async function CreatorPage({ params }: Props) {
                         <p className="type-body-sm text-muted">{pkg.category_name}</p>
                       )}
                       {pkg.description && <p className="type-body mt-1">{pkg.description}</p>}
+                      <p className="type-body-sm mt-1 text-muted">
+                        Cancellation: {pkg.cancellation_text}
+                      </p>
                     </div>
                     <Price amount={pkg.price_npr} rate={pkg.rate_type} />
                   </li>
@@ -395,6 +398,27 @@ export default async function CreatorPage({ params }: Props) {
               Only clients who completed a booking with {firstName} can review, and every review
               must explain its rating.
             </p>
+            {/* Part ratings (D-062), once at least one client gave them. */}
+            {Object.values(creator.rating_breakdown).some((v) => v !== null) && (
+              <dl className="type-body-sm mb-4 flex flex-wrap gap-x-6 gap-y-1">
+                {(
+                  [
+                    ["quality", "Quality of work"],
+                    ["communication", "Communication"],
+                    ["punctuality", "On time"],
+                  ] as const
+                ).map(([key, label]) =>
+                  creator.rating_breakdown[key] !== null ? (
+                    <div key={key} className="flex gap-1.5">
+                      <dt className="text-muted">{label}</dt>
+                      <dd className="font-semibold">
+                        {creator.rating_breakdown[key]?.toFixed(1)} / 5
+                      </dd>
+                    </div>
+                  ) : null,
+                )}
+              </dl>
+            )}
             {!reviews || reviews.results.length === 0 ? (
               <p className="type-body text-muted">No reviews yet.</p>
             ) : (
@@ -407,12 +431,25 @@ export default async function CreatorPage({ params }: Props) {
                       <Badge tone="success">Completed booking</Badge>
                     </div>
                     <p className="type-body prose-width">{review.comment}</p>
+                    {review.reply && (
+                      <div className="prose-width ml-4 border-l-2 border-line pl-4">
+                        <p className="type-body-sm font-semibold">Reply from {firstName}</p>
+                        <p className="type-body whitespace-pre-line">{review.reply}</p>
+                      </div>
+                    )}
                     <div className="type-body-sm flex flex-wrap items-center justify-between gap-2 text-muted">
                       <span>
                         {review.package_title ?? "Custom booking"} · shoot on{" "}
                         {formatDate(review.event_date)}
                       </span>
-                      <ReportReview reviewId={review.id} />
+                      <span className="flex flex-wrap items-center gap-3">
+                        <ReviewReplyEditor
+                          creatorId={creator.id}
+                          reviewId={review.id}
+                          reply={review.reply}
+                        />
+                        <ReportReview reviewId={review.id} />
+                      </span>
                     </div>
                   </li>
                 ))}

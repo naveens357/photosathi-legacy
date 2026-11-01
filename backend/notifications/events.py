@@ -182,3 +182,39 @@ def project_message(project, sender, members) -> None:
     for member in members:
         if member.pk != sender.pk:
             notify_messages(member, person_name(sender), Target.PROJECT, project.pk)
+
+
+def review_replied(review) -> None:
+    """The creator answered a client's review (D-062)."""
+    notify(
+        review.client,
+        f"{review.creator.display_name} replied to your review",
+        Target.REVIEWS,
+        review.creator_id,
+    )
+
+
+def shoot_tomorrow(booking: Booking) -> None:
+    """Reminder to both sides the day before a confirmed shoot (D-062)."""
+    place = booking.event_location or booking.event_district
+    for user, other in (
+        (booking.client, booking.creator.display_name),
+        (booking.creator.user, person_name(booking.client)),
+    ):
+        notify(
+            user,
+            f"Reminder: shoot with {other} tomorrow, {place}",
+            Target.BOOKING,
+            booking.pk,
+        )
+
+
+def delivery_overdue(booking: Booking, days: int) -> None:
+    """Nudge the creator when work is late, and tell the client (D-062)."""
+    notify(
+        booking.creator.user,
+        f"Delivery for {person_name(booking.client)} is {days} days past the "
+        "shoot. Share the files or message them about timing.",
+        Target.BOOKING,
+        booking.pk,
+    )
