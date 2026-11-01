@@ -29,13 +29,19 @@ class ReviewSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "rating",
+            "quality",
+            "communication",
+            "punctuality",
             "comment",
+            "reply",
+            "replied_at",
             "client_name",
             "package_title",
             "event_date",
             "created_at",
         ]
-        read_only_fields = ["created_at"]
+        # The reply is written by the creator through its own endpoint.
+        read_only_fields = ["reply", "replied_at", "created_at"]
 
     def get_client_name(self, review: Review) -> str:
         """

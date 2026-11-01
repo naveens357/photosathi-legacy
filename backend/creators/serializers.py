@@ -5,6 +5,7 @@ Serializers for categories, creator profiles, packages and portfolios.
 from urllib.parse import urlparse
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Avg
 from rest_framework import serializers
 
 from config.limits import MAX_NPR
@@ -12,6 +13,7 @@ from config.limits import MAX_NPR
 from .choices import LANGUAGE_CHOICES
 from .media import compress_portfolio_image, video_embed_url
 from .models import (
+    CANCELLATION_TEXT,
     Album,
     Category,
     CreatorProfile,
@@ -61,6 +63,7 @@ class PackageSerializer(serializers.ModelSerializer):
 
     category = active_category_field(required=False, allow_null=True)
     category_name = serializers.CharField(source="category.name", read_only=True)
+    cancellation_text = serializers.SerializerMethodField()
 
     class Meta:
         model = Package
@@ -72,8 +75,14 @@ class PackageSerializer(serializers.ModelSerializer):
             "category_name",
             "price_npr",
             "rate_type",
+            "cancellation_policy",
+            "cancellation_text",
             "is_active",
         ]
+
+    def get_cancellation_text(self, package: Package) -> str:
+        """What the package's cancellation policy means, in plain words (D-062)."""
+        return CANCELLATION_TEXT[package.cancellation_policy]
 
     def validate_price_npr(self, value: int) -> int:
         """
@@ -497,6 +506,7 @@ class CreatorProfileDetailSerializer(CreatorProfileSerializer):
     albums = AlbumSerializer(many=True, read_only=True)
     team = serializers.SerializerMethodField()
     studios = serializers.SerializerMethodField()
+    rating_breakdown = serializers.SerializerMethodField()
 
     class Meta(CreatorProfileSerializer.Meta):
         fields = CreatorProfileSerializer.Meta.fields + [
@@ -504,7 +514,23 @@ class CreatorProfileDetailSerializer(CreatorProfileSerializer):
             "albums",
             "team",
             "studios",
+            "rating_breakdown",
         ]
+
+    def get_rating_breakdown(self, profile: CreatorProfile) -> dict:
+        """
+        Average part ratings (D-062), each null until someone gave one, so
+        a profile shows e.g. "Quality 4.8 · Communication 4.5 · On time 4.0".
+        """
+        averages = profile.reviews.aggregate(
+            quality=Avg("quality"),
+            communication=Avg("communication"),
+            punctuality=Avg("punctuality"),
+        )
+        return {
+            part: round(value, 1) if value is not None else None
+            for part, value in averages.items()
+        }
 
     def get_packages(self, profile: CreatorProfile) -> list[dict]:
         """Only active packages are shown to clients."""

@@ -41,6 +41,20 @@ class Review(models.Model):
     comment = models.TextField(
         max_length=2000, validators=[MinLengthValidator(MIN_COMMENT_LENGTH)]
     )
+    # D-062: optional part ratings, so a client can say "great photos, late
+    # delivery" in numbers. Old reviews and quick reviewers leave them empty.
+    quality = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    communication = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    punctuality = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    # D-062: the creator's one public answer, shown under the review.
+    reply = models.TextField(max_length=1000, blank=True)
+    replied_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
