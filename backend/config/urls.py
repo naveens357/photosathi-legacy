@@ -10,6 +10,11 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from accounts.admin_site import admin_site_class
+
+# D-059: login limit, plus an authenticator-app code when ADMIN_2FA is on.
+# Swapping the class keeps every app's @admin.register on the same site.
+admin.site.__class__ = admin_site_class()
 admin.site.site_header = "PhotoSathi admin"
 admin.site.site_title = "PhotoSathi admin"
 
