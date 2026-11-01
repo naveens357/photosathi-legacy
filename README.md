@@ -302,6 +302,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-064 · 2026-11-01 · Look-and-feel pass: masonry portfolio, share previews, booking timeline, app touch feedback.**
 *Why:* Polish that marketplace users expect, from the improvement review Veen approved. Portfolios now keep each photo's shape in a masonry grid (a portrait wedding shot is no longer cropped to a 4:3 strip), and the website's photo viewer can be swiped on touch screens. Shared links show a proper preview on Facebook, Viber and WhatsApp (Open Graph): the site's logo by default, and on a creator's profile their first photo, name and starting price; set `NEXT_PUBLIC_SITE_URL` to the public address when deploying. A booking's progress is a timeline of ticked steps that also shows where a declined or cancelled booking stopped (the old bar simply disappeared). The app gets pull-to-refresh on Bookings, Messages, Saved and Price requests, the same timeline, and a light tap of vibration (expo-haptics) on main buttons and option chips. *Alternatives:* a JavaScript masonry library (CSS columns are enough and add nothing to download); generating a custom share image per creator (needs an image service; their own photo is better advertising); haptics on every button (feels noisy; native apps keep it for main actions).
 
+**D-065 · 2026-11-01 · A welcome for new clients, and drafts that survive a reload.**
+*Why:* Usability items from the improvement review. A new client used to land on a list of every creator in Nepal; now, after signing up on the website or app, they answer up to four skippable questions (shoot type, district, budget, date with its BS date) and the search opens already filtered. Creators and studios keep going to their setup checklist (D-045). On the website, booking requests, price requests and reviews keep an unsent draft in the browser (local storage only, never on the server) while being typed, so a reload, a lost connection or a sign-in doesn't lose a long message; sending clears it, and a browser that blocks storage simply doesn't remember. The app doesn't keep drafts yet: it would need a new storage package and real-phone testing. Forms already show the API's error next to each field (D-050), so no extra validation layer was added. *Alternatives:* a multi-step onboarding with accounts preferences saved on the server (more to build and maintain for answers that are only used once); saving drafts on the server (personal text stored before the person chose to send it).
+
 ---
 
 ## 6. Code conventions
@@ -479,6 +482,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Review replies and part ratings, cancellation policies, booking reports, hourly reminders on website and app (D-062) (1 Nov 2026)
 - [x] Price requests to two or three creators, compared side by side, on API, website and app (D-063) (1 Nov 2026)
 - [x] Look-and-feel pass: masonry portfolio, share previews, booking timeline, pull-to-refresh and haptics (D-064) (1 Nov 2026)
+- [x] Welcome questions for new clients on website and app, unsent drafts kept on the website (D-065) (1 Nov 2026)
 - [ ] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-058
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
