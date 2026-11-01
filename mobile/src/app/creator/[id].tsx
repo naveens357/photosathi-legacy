@@ -39,6 +39,7 @@ import {
   TEAM_ROLE_LABEL,
   tomorrowISO,
 } from "@/lib/format";
+import { formatBS } from "@/lib/nepaliDate";
 import { radius, space, usePalette } from "@/lib/theme";
 import type {
   Booking,
@@ -244,7 +245,13 @@ function BookingForm({
         value={packageId}
         onChange={setPackageId}
       />
-      <Field label="Shoot date" hint="YYYY-MM-DD, after today" value={date} onChangeText={setDate} error={errors.event_date} />
+      <Field
+        label="Shoot date"
+        hint={formatBS(date) || "YYYY-MM-DD, after today"}
+        value={date}
+        onChangeText={setDate}
+        error={errors.event_date}
+      />
       <Field label="District" hint="One of Nepal's 77 districts, e.g. Kaski" value={district} onChangeText={setDistrict} error={errors.event_district} />
       <Field label="Venue or address" value={location} onChangeText={setLocation} error={errors.event_location} />
       <Field label="Details" multiline value={details} onChangeText={setDetails} hint="Event type, hours, number of guests." />
