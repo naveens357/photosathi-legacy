@@ -5,8 +5,20 @@ import { View } from "react-native";
 import { Badge, Button, Card, Chips, Empty, ErrorText, Field, Loading, Price, Screen, SectionTitle, T } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
 import { space } from "@/lib/theme";
-import type { Package, Paginated, RateType } from "@/lib/types";
+import type { CancellationPolicy, Package, Paginated, RateType } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+
+/** Cancellation policies (D-062) and what each means, as the API words them. */
+const POLICIES: { value: CancellationPolicy; label: string }[] = [
+  { value: "flexible", label: "Flexible" },
+  { value: "moderate", label: "Moderate" },
+  { value: "strict", label: "Strict" },
+];
+const POLICY_TEXT: Record<CancellationPolicy, string> = {
+  flexible: "Free to cancel up to 7 days before the shoot.",
+  moderate: "Free to cancel up to 30 days before the shoot; after that any advance paid is kept.",
+  strict: "Any advance paid is kept once the booking is confirmed.",
+};
 
 const RATES: { value: RateType; label: string }[] = [
   { value: "package", label: "Fixed package" },
@@ -20,6 +32,7 @@ export default function Packages() {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [rate, setRate] = useState<RateType>("package");
+  const [policy, setPolicy] = useState<CancellationPolicy>("moderate");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   async function call(path: string, method: string, body?: object) {
@@ -50,6 +63,9 @@ export default function Packages() {
           </View>
           {pkg.description ? <T tone="muted">{pkg.description}</T> : null}
           <Price amount={pkg.price_npr} rate={pkg.rate_type} />
+          <T variant="small" tone="muted">
+            Cancellation: {pkg.cancellation_text}
+          </T>
           <Button
             title={pkg.is_active ? "Hide from clients" : "Show to clients"}
             variant="secondary"
@@ -64,6 +80,13 @@ export default function Packages() {
         <Field label="What's included" multiline value={description} onChangeText={setDescription} />
         <Field label="Price in NPR" keyboardType="number-pad" value={price} onChangeText={setPrice} error={errors.price_npr} />
         <Chips options={RATES} value={rate} onChange={setRate} />
+        <T variant="small" bold>
+          If the client cancels
+        </T>
+        <Chips options={POLICIES} value={policy} onChange={setPolicy} />
+        <T variant="small" tone="muted">
+          {POLICY_TEXT[policy]}
+        </T>
         <ErrorText message={errors.form} />
         <Button
           title="Add package"
@@ -76,6 +99,7 @@ export default function Packages() {
                 description,
                 price_npr: Number(price),
                 rate_type: rate,
+                cancellation_policy: policy,
               })
             ) {
               setTitle("");

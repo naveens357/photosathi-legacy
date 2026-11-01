@@ -273,6 +273,48 @@ function BookingForm({
   );
 }
 
+/** The reviewed creator's public answer to one review (D-062). */
+function ReplyEditor({ review, onSaved }: { review: Review; onSaved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(review.reply);
+  const [error, setError] = useState<string | null>(null);
+  if (!open) {
+    return (
+      <Button
+        title={review.reply ? "Edit your reply" : "Reply publicly"}
+        variant="ghost"
+        icon="corner-down-right"
+        onPress={() => setOpen(true)}
+      />
+    );
+  }
+  return (
+    <View style={{ gap: space.sm }}>
+      <Field
+        label="Your reply"
+        hint="Everyone can read it. Leave empty to remove it."
+        multiline
+        maxLength={1000}
+        value={text}
+        onChangeText={setText}
+        error={error}
+      />
+      <Button
+        title="Save reply"
+        onPress={async () => {
+          try {
+            await api(`/api/v1/reviews/${review.id}/reply/`, { method: "POST", body: { reply: text } });
+            setOpen(false);
+            onSaved();
+          } catch (err) {
+            setError(fieldErrors(err).reply ?? "We couldn't save your reply.");
+          }
+        }}
+      />
+    </View>
+  );
+}
+
 export default function CreatorScreen() {
   const { id, project } = useLocalSearchParams<{ id: string; project?: string }>();
   const { user } = useAuth();
@@ -283,6 +325,9 @@ export default function CreatorScreen() {
   const [booking, setBooking] = useState(Boolean(project));
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  // The creator looking at their own profile can reply to reviews (D-062).
+  const me = useApi<{ id: number }>(user?.role === "creator" ? "/api/v1/creators/me/" : null);
+  const isOwnProfile = me.data?.id === Number(id);
 
   if (loading && !creator) return <Loading />;
   if (!creator) return <Screen><ErrorText message={error ?? "Creator not found."} /></Screen>;
@@ -443,6 +488,9 @@ export default function CreatorScreen() {
             <T variant="h3">{pkg.title}</T>
             {pkg.description ? <T tone="muted">{pkg.description}</T> : null}
             <Price amount={pkg.price_npr} rate={pkg.rate_type} />
+            <T variant="small" tone="muted">
+              Cancellation: {pkg.cancellation_text}
+            </T>
           </Card>
         ))
       )}
@@ -466,6 +514,20 @@ export default function CreatorScreen() {
       <T variant="small" tone="muted">
         Only clients who completed a booking can review.
       </T>
+      {Object.values(creator.rating_breakdown).some((v) => v !== null) && (
+        <T variant="small">
+          {(
+            [
+              ["quality", "Quality"],
+              ["communication", "Communication"],
+              ["punctuality", "On time"],
+            ] as const
+          )
+            .filter(([key]) => creator.rating_breakdown[key] !== null)
+            .map(([key, label]) => `${label} ${creator.rating_breakdown[key]?.toFixed(1)}`)
+            .join(" · ")}
+        </T>
+      )}
       {(reviews.data?.results ?? []).length === 0 ? (
         <T tone="muted">No reviews yet.</T>
       ) : (
@@ -478,9 +540,18 @@ export default function CreatorScreen() {
               </T>
             </View>
             <T>{review.comment}</T>
+            {review.reply ? (
+              <View style={{ borderLeftWidth: 2, borderLeftColor: c.line, paddingLeft: space.md, gap: 2 }}>
+                <T variant="small" bold>
+                  Reply from {creator.display_name}
+                </T>
+                <T>{review.reply}</T>
+              </View>
+            ) : null}
             <T variant="small" tone="muted">
               {review.package_title ?? "Custom booking"} · shoot on {formatDate(review.event_date)}
             </T>
+            {isOwnProfile && <ReplyEditor review={review} onSaved={reviews.reload} />}
           </Card>
         ))
       )}

@@ -275,10 +275,27 @@ function ReviewForm({ booking, onDone }: { booking: Booking; onDone: () => void 
   const [rating, setRating] = useState("5");
   const [comment, setComment] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Optional part ratings (D-062); "" = not rated.
+  const [parts, setParts] = useState({ quality: "", communication: "", punctuality: "" });
+  const partOptions = [{ value: "", label: "Skip" }, ...["1", "2", "3", "4", "5"].map((v) => ({ value: v, label: `${v} ★` }))];
   return (
     <Card>
       <T variant="h3">Review {booking.creator_name}</T>
       <Chips options={["1", "2", "3", "4", "5"].map((v) => ({ value: v, label: `${v} ★` }))} value={rating} onChange={setRating} />
+      {(
+        [
+          ["quality", "Quality of work (optional)"],
+          ["communication", "Communication (optional)"],
+          ["punctuality", "On time (optional)"],
+        ] as const
+      ).map(([key, label]) => (
+        <View key={key} style={{ gap: space.xs }}>
+          <T variant="small" bold>
+            {label}
+          </T>
+          <Chips options={partOptions} value={parts[key]} onChange={(value) => setParts({ ...parts, [key]: value })} />
+        </View>
+      ))}
       <Field
         label="Why this rating?"
         multiline
@@ -293,13 +310,65 @@ function ReviewForm({ booking, onDone }: { booking: Booking; onDone: () => void 
         disabled={comment.trim().length < 30}
         onPress={async () => {
           try {
-            await api(`/api/v1/bookings/${booking.id}/review/`, { method: "POST", body: { rating: Number(rating), comment } });
+            await api(`/api/v1/bookings/${booking.id}/review/`, { method: "POST", body: {
+                rating: Number(rating),
+                comment,
+                ...Object.fromEntries(
+                  Object.entries(parts)
+                    .filter(([, value]) => value)
+                    .map(([key, value]) => [key, Number(value)]),
+                ),
+              },
+            });
             onDone();
           } catch (err) {
             setErrors(fieldErrors(err));
           }
         }}
       />
+    </Card>
+  );
+}
+
+const REPORT_REASONS = [
+  { value: "no_show", label: "No-show or not delivered" },
+  { value: "scam", label: "Payment problem" },
+  { value: "harassment", label: "Abuse" },
+  { value: "other", label: "Something else" },
+];
+
+/** "Report a problem with this booking" (D-062): goes to the admins. */
+function ReportProblem({ bookingId }: { bookingId: number }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("no_show");
+  const [details, setDetails] = useState("");
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (done) {
+    return <Alert tone="success">Thanks. A PhotoSathi admin will look at this report.</Alert>;
+  }
+  if (!open) {
+    return <Button title="Report a problem with this booking" variant="ghost" icon="flag" onPress={() => setOpen(true)} />;
+  }
+  return (
+    <Card>
+      <T variant="h3">Report a problem</T>
+      <Chips options={REPORT_REASONS} value={reason} onChange={setReason} />
+      <Field label="What happened? (optional)" multiline value={details} onChangeText={setDetails} />
+      <ErrorText message={error} />
+      <Button
+        title="Send report"
+        variant="danger"
+        onPress={async () => {
+          try {
+            await api("/api/v1/reports/", { method: "POST", body: { booking: bookingId, reason, details } });
+            setDone(true);
+          } catch (err) {
+            setError(fieldErrors(err).form ?? "We couldn't send the report. Please try again.");
+          }
+        }}
+      />
+      <Button title="Cancel" variant="secondary" onPress={() => setOpen(false)} />
     </Card>
   );
 }
@@ -359,6 +428,11 @@ export default function BookingScreen() {
           </Alert>
         )}
         {booking.details ? <T tone="muted">{booking.details}</T> : null}
+        {booking.cancellation_text ? (
+          <T variant="small" tone="muted">
+            If cancelled: {booking.cancellation_text}
+          </T>
+        ) : null}
       </Card>
       <Actions booking={booking} onChange={setData} />
       {booking.delivery_link ? (
@@ -394,6 +468,7 @@ export default function BookingScreen() {
       <T variant="small" tone="muted">
         Payments aren&apos;t handled by PhotoSathi; agree any advance in chat.
       </T>
+      <ReportProblem bookingId={booking.id} />
     </Screen>
   );
 }
