@@ -35,3 +35,6 @@ web/next-env.d.ts
 # Google OAuth download: contains the client secret. Never commit.
 oauth/
 client_secret*.json
+
+# Database backups (D-066): personal data, never committed.
+/backups/

@@ -448,7 +448,7 @@ Without settings, verification and reset emails are printed in the backend log: 
    ```
 4. Put HTTPS in front (the host's load balancer, or Caddy/Certbot on port 443 forwarding to port 80).
 5. Create an admin: `docker compose -f docker-compose.prod.yml exec backend python manage.py createsuperuser`, then give them an authenticator app (D-059): `docker compose -f docker-compose.prod.yml exec backend python manage.py admin_2fa <their email>` prints a key to add to Google or Microsoft Authenticator. The admin login then asks for the 6-digit code too. To try this locally, add `ADMIN_2FA=true` to `.env` and restart the backend.
-6. Backups: dump the database regularly (`pg_dump`, see §10) and copy the `media` volume.
+6. Backups: run `COMPOSE="docker compose -f docker-compose.prod.yml --env-file .env.prod" sh scripts/backup-db.sh` daily (cron), which keeps the newest 14 dumps in `backups/` (D-066; restore steps are at the top of the script), and copy the `media` volume. Set `NEXT_PUBLIC_SITE_URL` to the public address so share previews, the sitemap and robots.txt use it.
 
 ### 9.6 Continuous integration
 `.github/workflows/ci.yml` runs on every push once the project is on GitHub. A red ❌ on a commit means a check failed: open it on GitHub to see which step, fix it locally with the same command (§9.2), commit and push again.
