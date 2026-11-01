@@ -5,7 +5,7 @@ import { Pressable, View } from "react-native";
 
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Badge, Card, Chips, Empty, ErrorText, Loading, Screen, T } from "@/components/ui";
+import { Badge, Button, Card, Chips, Empty, ErrorText, Loading, Screen, T } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { formatNPR } from "@/lib/format";
 import { formatDateBoth } from "@/lib/nepaliDate";
@@ -22,6 +22,7 @@ const FILTERS = [
 ];
 
 function BookingList() {
+  const { user } = useAuth();
   const [status, setStatus] = useState("");
   const { data, loading, error } = useApi<Paginated<Booking>>(
     `/api/v1/bookings/${status ? `?status=${status}` : ""}`,
@@ -30,6 +31,9 @@ function BookingList() {
 
   return (
     <Screen>
+      {(user?.role === "client" || user?.creator_kind === "studio") && (
+        <Button title="Price requests" icon="dollar-sign" variant="secondary" onPress={() => router.push("/quotes")} />
+      )}
       <Chips options={FILTERS} value={status} onChange={setStatus} />
       <ErrorText message={error} />
       {loading && !data && <Loading />}
