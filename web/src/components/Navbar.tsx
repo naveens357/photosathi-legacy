@@ -37,6 +37,7 @@ import type { Category } from "@/lib/types";
 
 import { Avatar } from "./Avatar";
 import { Logo } from "./Logo";
+import { NotificationBell } from "./NotificationBell";
 import { ThemeToggle } from "./ThemeToggle";
 import { ButtonLink, Container } from "./ui";
 
@@ -256,11 +257,13 @@ export function Navbar() {
         <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex">
           {!user && <NavLink item={items[0]} />}
           <ThemeToggle />
+          {user && <NotificationBell />}
           {account}
         </div>
 
         {/* Phones: the main account action stays visible next to Menu. */}
         <div className="ml-auto flex shrink-0 items-center gap-1 lg:hidden">
+          {user && <NotificationBell />}
           {user ? (
             <Link href="/account" className="rounded-full" aria-label="Your account">
               <Avatar name={user.first_name || user.email} src={user.avatar} size="sm" />

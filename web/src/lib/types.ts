@@ -408,3 +408,19 @@ export interface Insights {
   }[];
   awaiting_confirmation: number;
 }
+
+/** One line in the notification bell (D-060). */
+export interface AppNotification {
+  id: number;
+  text: string;
+  target_type: "booking" | "conversation" | "project" | "invitation" | "team" | "reviews";
+  target_id: number | null;
+  is_read: boolean;
+  updated_at: string;
+}
+
+/** GET /api/v1/notifications/ */
+export interface NotificationList {
+  unread: number;
+  results: AppNotification[];
+}

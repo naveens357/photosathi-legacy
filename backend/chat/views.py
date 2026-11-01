@@ -28,6 +28,8 @@ from rest_framework.response import Response
 from accounts.models import User
 from accounts.permissions import require_verified_email
 from creators.models import CreatorProfile
+from notifications.models import Notification
+from notifications.services import mark_read
 
 from .models import Block, Conversation
 from .serializers import ConversationSerializer, MessageSerializer
@@ -108,6 +110,7 @@ class ConversationViewSet(
         conversation.messages.filter(is_read=False).exclude(sender=request.user).update(
             is_read=True
         )
+        mark_read(request.user, Notification.Target.CONVERSATION, conversation.pk)
         messages = conversation.messages.all()
         return Response(MessageSerializer(messages, many=True).data)
 

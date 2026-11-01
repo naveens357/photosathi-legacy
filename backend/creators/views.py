@@ -29,6 +29,7 @@ from rest_framework.views import APIView
 
 from accounts.models import User
 from accounts.permissions import IsCreator, IsStudio, require_verified_email
+from notifications import events
 from reviews.models import Review
 
 from .choices import DISTRICTS_BY_PROVINCE, LANGUAGE_CHOICES
@@ -436,7 +437,8 @@ class MyTeamViewSet(
         if serializer.validated_data.get("creator") is not None:
             # Inviting a creator contacts them, like a message (D-053).
             require_verified_email(self.request.user)
-        serializer.save(studio=studio)
+        member = serializer.save(studio=studio)
+        events.studio_invited(member)  # D-060
 
 
 class MyInvitationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
@@ -464,6 +466,7 @@ class MyInvitationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
             raise ValidationError("This isn't an invitation.")
         member.status = status
         member.save(update_fields=["status"])
+        events.studio_answered(member, status == StudioMember.Status.ACTIVE)
         return Response(InvitationSerializer(member).data)
 
     @action(detail=True, methods=["post"])

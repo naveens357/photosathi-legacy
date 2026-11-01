@@ -14,6 +14,7 @@ from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from config.limits import check_npr
+from notifications import events
 
 from .availability import check_available
 from .models import Booking
@@ -228,4 +229,5 @@ def perform_action(booking_id: int, action: str, user, data: dict) -> Booking:
             booking.confirmed_at = now
         booking.status = transition.to_status
         booking.save()
+    events.booking_action(booking, action, user)  # D-060
     return booking

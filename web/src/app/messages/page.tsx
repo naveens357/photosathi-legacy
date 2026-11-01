@@ -52,6 +52,13 @@ function Inbox({ user }: { user: User }) {
       current.some((m) => m.id === message.id) ? current : [...current, message],
     );
     loadInbox();
+    if (message.sender !== user.id) {
+      // Read on screen, so don't leave it in the bell either (D-060).
+      api("/api/v1/notifications/read/", {
+        method: "POST",
+        body: { target_type: "conversation", target_id: message.conversation },
+      }).catch(() => {});
+    }
   });
 
   useEffect(() => {

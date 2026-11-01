@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     "chat",
     "projects",
     "moderation",
+    "notifications",
 ]
 
 MIDDLEWARE = [

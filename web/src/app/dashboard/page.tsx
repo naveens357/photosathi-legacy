@@ -29,10 +29,16 @@ import { ProfileEditor } from "./ProfileEditor";
 import { SetupChecklist } from "./SetupChecklist";
 import { TeamEditor } from "./TeamEditor";
 
-type Tab = "Profile" | "Packages" | "Portfolio" | "Availability" | "Team" | "Studios";
+const TABS = ["Profile", "Packages", "Portfolio", "Availability", "Team", "Studios"] as const;
+type Tab = (typeof TABS)[number];
 
 function Studio() {
   const [tab, setTab] = useState<Tab>("Profile");
+  // Notifications link to a tab, e.g. ?tab=Studios for an invitation (D-060).
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("tab");
+    if (wanted && TABS.includes(wanted as Tab)) setTab(wanted as Tab);
+  }, []);
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [choices, setChoices] = useState<Choices | null>(null);

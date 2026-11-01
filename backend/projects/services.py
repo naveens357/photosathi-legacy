@@ -15,6 +15,9 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from bookings.models import Booking
+from notifications import events
+from notifications import services as notifications
+from notifications.models import Notification
 
 from .models import Project, ProjectMessage, ProjectReadMark
 
@@ -73,7 +76,14 @@ def save_project_message(project: Project, sender, body: str) -> ProjectMessage:
     project.save(update_fields=["updated_at"])
     # The sender has read everything up to their own message.
     mark_read(project, sender)
+    events.project_message(project, sender, team_members(project))  # D-060
     return message
+
+
+def team_members(project: Project) -> list:
+    """Everyone in the group chat: the owner and every hired creator."""
+    hired = project.bookings.filter(status__in=HIRED).select_related("creator__user")
+    return [project.owner, *{b.creator.user for b in hired}]
 
 
 def mark_read(project: Project, user) -> None:
@@ -81,6 +91,7 @@ def mark_read(project: Project, user) -> None:
     ProjectReadMark.objects.update_or_create(
         project=project, user=user, defaults={"last_read_at": timezone.now()}
     )
+    notifications.mark_read(user, Notification.Target.PROJECT, project.pk)
 
 
 def unread_count(project: Project, user) -> int:

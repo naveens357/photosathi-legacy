@@ -15,6 +15,7 @@ from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from config.limits import MAX_DAYS_BACK, MAX_NPR
+from notifications import events
 
 from .models import Booking, Deliverable, Payment
 from .services import CLIENT, CREATOR, role_in_booking
@@ -111,7 +112,7 @@ def record_payment(booking: Booking, user, data: dict) -> Payment:
                 )
             }
         )
-    return Payment.objects.create(
+    payment = Payment.objects.create(
         booking=booking,
         amount_npr=amount,
         method=method,
@@ -119,6 +120,8 @@ def record_payment(booking: Booking, user, data: dict) -> Payment:
         note=str(data.get("note", ""))[:200],
         recorded_by=user,
     )
+    events.payment_recorded(payment)  # D-060: the other side confirms it.
+    return payment
 
 
 def confirm_payment(payment: Payment, user) -> Payment:
@@ -138,6 +141,7 @@ def confirm_payment(payment: Payment, user) -> Payment:
         raise ValidationError("This payment is already confirmed.")
     payment.confirmed_at = timezone.now()
     payment.save(update_fields=["confirmed_at"])
+    events.payment_confirmed(payment, user)  # D-060
     return payment
 
 
@@ -250,4 +254,5 @@ def move_deliverable(
     if status == DeliverableStatus.CHANGES:
         deliverable.feedback = feedback.strip()[:500]
     deliverable.save(update_fields=["status", "feedback", "updated_at"])
+    events.deliverable_moved(deliverable, user)  # D-060
     return deliverable

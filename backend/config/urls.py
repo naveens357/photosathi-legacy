@@ -27,6 +27,7 @@ urlpatterns = [
     path("api/v1/", include("chat.urls")),
     path("api/v1/", include("projects.urls")),
     path("api/v1/", include("moderation.urls")),
+    path("api/v1/", include("notifications.urls")),
 ]
 
 # In development Django serves uploaded photos itself. In production the

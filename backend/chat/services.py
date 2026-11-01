@@ -5,6 +5,8 @@ paths save and check messages in exactly the same way.
 
 from rest_framework.exceptions import ValidationError
 
+from notifications import events
+
 from .models import Block, Conversation, Message
 
 MAX_MESSAGE_LENGTH = 2000
@@ -37,6 +39,7 @@ def save_message(conversation: Conversation, sender, body: str) -> Message:
         conversation=conversation, sender=sender, body=body
     )
     conversation.save(update_fields=["updated_at"])
+    events.chat_message(conversation, sender)  # D-060
     return message
 
 
