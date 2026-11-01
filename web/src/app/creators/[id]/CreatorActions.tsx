@@ -29,6 +29,7 @@ import {
 import { api, fieldErrors } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDate, formatNPR, PROJECT_ROLE_LABEL, RATE_LABEL, tomorrowISO } from "@/lib/format";
+import { formatBS } from "@/lib/nepaliDate";
 import type {
   Booking,
   Choices,
@@ -303,7 +304,12 @@ function BookingForm({
           <option value="">Custom request</option>
         </Select>
       </Field>
-      <Field label="Shoot date" required error={errors.event_date}>
+      <Field
+        label="Shoot date"
+        required
+        error={errors.event_date}
+        hint={eventDate ? formatBS(eventDate) : undefined}
+      >
         <Input
           type="date"
           required
