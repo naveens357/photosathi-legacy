@@ -299,6 +299,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-063 · 2026-11-01 · Price requests: one brief to two or three creators.**
 *Why:* Clients in Nepal usually ask a few photographers for a price before choosing, and doing that one profile at a time means retyping the same brief. A client or studio can now send one brief (date, place, budget, needs) to two or three creators picked from Compare or Saved. Each creator gets an ordinary booking request linked to a `QuoteRequest`, so chat, notifications, the booking page and every existing booking rule (listed creators only, free that day, no duplicate open request) apply unchanged; if any chosen creator can't take it, nothing is sent and that creator is named. Creators answer with their own price (the counter-offer step) or decline; "Accept" isn't offered on a price request, so the first creator to click can't take the job before the client has compared. The Price requests page shows the answers side by side and tags the lowest price; accepting one confirms it and cancels the other open answers, whose creators are told the client chose someone else. Creators see that a request is a price request. *Alternatives:* a separate quote object with its own messages and statuses (a second booking flow to build and test); letting creators accept the client's budget straight away (whoever clicks first wins, so there'd be nothing to compare); more than three creators (turns asking for a price into spam for creators).
 
+**D-064 · 2026-11-01 · Look-and-feel pass: masonry portfolio, share previews, booking timeline, app touch feedback.**
+*Why:* Polish that marketplace users expect, from the improvement review Veen approved. Portfolios now keep each photo's shape in a masonry grid (a portrait wedding shot is no longer cropped to a 4:3 strip), and the website's photo viewer can be swiped on touch screens. Shared links show a proper preview on Facebook, Viber and WhatsApp (Open Graph): the site's logo by default, and on a creator's profile their first photo, name and starting price; set `NEXT_PUBLIC_SITE_URL` to the public address when deploying. A booking's progress is a timeline of ticked steps that also shows where a declined or cancelled booking stopped (the old bar simply disappeared). The app gets pull-to-refresh on Bookings, Messages, Saved and Price requests, the same timeline, and a light tap of vibration (expo-haptics) on main buttons and option chips. *Alternatives:* a JavaScript masonry library (CSS columns are enough and add nothing to download); generating a custom share image per creator (needs an image service; their own photo is better advertising); haptics on every button (feels noisy; native apps keep it for main actions).
+
 ---
 
 ## 6. Code conventions
@@ -475,6 +478,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] "Free on" date search and Bikram Sambat dates on website and app (D-061) (1 Nov 2026)
 - [x] Review replies and part ratings, cancellation policies, booking reports, hourly reminders on website and app (D-062) (1 Nov 2026)
 - [x] Price requests to two or three creators, compared side by side, on API, website and app (D-063) (1 Nov 2026)
+- [x] Look-and-feel pass: masonry portfolio, share previews, booking timeline, pull-to-refresh and haptics (D-064) (1 Nov 2026)
 - [ ] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-058
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
