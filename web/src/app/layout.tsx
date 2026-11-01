@@ -44,11 +44,24 @@ const devanagari = Noto_Sans_Devanagari({
   display: "swap",
 });
 
+const DESCRIPTION =
+  "Find, compare, message and hire photographers and cinematographers in Nepal, " +
+  "with reviews only from real, completed bookings.";
+
 export const metadata: Metadata = {
+  // D-064: absolute links in share previews (Facebook, Viber, WhatsApp).
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: "PhotoSathi", template: "%s | PhotoSathi" },
-  description:
-    "Find, compare, message and hire photographers and cinematographers in Nepal, " +
-    "with reviews only from real, completed bookings.",
+  description: DESCRIPTION,
+  openGraph: {
+    siteName: "PhotoSathi",
+    type: "website",
+    locale: "en_NP",
+    title: "PhotoSathi",
+    description: DESCRIPTION,
+    images: [{ url: "/brand/logo-full.webp", alt: "PhotoSathi" }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

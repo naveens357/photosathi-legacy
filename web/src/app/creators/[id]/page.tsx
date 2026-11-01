@@ -47,9 +47,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const creator = await serverGet<CreatorDetail>(`/api/v1/creators/${id}/`);
   if (!creator) return { title: "Creator not found" };
+  const description = creator.bio.slice(0, 160) || `Creator in ${creator.district}, Nepal`;
+  // D-064: a shared profile link shows their work, name and starting price.
+  const cover = creator.albums.flatMap((album) => album.photos)[0];
+  const price = creator.starting_price_npr
+    ? ` · from NPR ${creator.starting_price_npr.toLocaleString("en-IN")}`
+    : "";
   return {
     title: creator.display_name,
-    description: creator.bio.slice(0, 160) || `Creator in ${creator.district}, Nepal`,
+    description,
+    openGraph: {
+      title: `${creator.display_name}${price}`,
+      description,
+      type: "profile",
+      images: cover
+        ? [{ url: mediaUrl(cover.image) ?? cover.image, width: cover.width, height: cover.height }]
+        : undefined,
+    },
   };
 }
 
