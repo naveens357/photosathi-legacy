@@ -78,9 +78,10 @@ function RegisterForm() {
                 });
                 await refresh();
               }
-              // Search first (D-047); a new professional is sent on to the
-              // setup checklist by SetupGate (D-045).
-              router.push("/creators");
+              // New clients answer a few questions first (D-065); a new
+              // professional goes to search and on to the setup checklist
+              // by SetupGate (D-045, D-047).
+              router.push(role === "client" ? "/welcome" : "/creators");
             } catch (err) {
               setErrors(fieldErrors(err));
               setBusy(false);

@@ -35,6 +35,7 @@ import {
 } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
 import { formatDate, formatNPR, PROJECT_ROLE_LABEL } from "@/lib/format";
+import { clearDraft, useDraft } from "@/lib/draft";
 import { formatDateBoth } from "@/lib/nepaliDate";
 
 import { ReportButton } from "../../creators/[id]/CreatorActions";
@@ -268,6 +269,9 @@ function ReviewForm({ booking, onDone }: { booking: Booking; onDone: () => void 
   const [comment, setComment] = useState("");
   // Optional part ratings (D-062); "" = not rated.
   const [parts, setParts] = useState({ quality: "", communication: "", punctuality: "" });
+  // D-065: a long review isn't lost if the tab closes before posting.
+  const draftKey = `review:${booking.id}`;
+  useDraft(draftKey, { comment }, (saved) => setComment(saved.comment ?? ""));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const length = comment.trim().length;
@@ -299,6 +303,7 @@ function ReviewForm({ booking, onDone }: { booking: Booking; onDone: () => void 
                 ),
               },
             });
+            clearDraft(draftKey);
             onDone();
           } catch (err) {
             setErrors(fieldErrors(err));

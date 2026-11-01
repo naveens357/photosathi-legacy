@@ -28,6 +28,7 @@ import {
 } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { clearDraft, useDraft } from "@/lib/draft";
 import { formatDate, formatNPR, PROJECT_ROLE_LABEL, RATE_LABEL, tomorrowISO } from "@/lib/format";
 import { formatBS } from "@/lib/nepaliDate";
 import type {
@@ -196,6 +197,14 @@ function BookingForm({
   const [offer, setOffer] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
+  // D-065: a half-written request survives a reload or a lost connection.
+  const draftKey = `booking:${creator.id}`;
+  useDraft(draftKey, { eventDate, location, details, offer }, (saved) => {
+    setEventDate(saved.eventDate ?? "");
+    setLocation(saved.location ?? "");
+    setDetails(saved.details ?? "");
+    setOffer(saved.offer ?? "");
+  });
 
   const chosen = creator.packages.find((pkg) => String(pkg.id) === packageId);
 
@@ -221,6 +230,7 @@ function BookingForm({
               ...(offer ? { offered_price_npr: Number(offer) } : {}),
             },
           });
+          clearDraft(draftKey);
           router.push(`/bookings/${booking.id}`);
         } catch (err) {
           // Keep everything typed so far; show each error by its field.
