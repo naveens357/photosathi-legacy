@@ -70,6 +70,9 @@ class Booking(models.Model):
         help_text="The studio's client booking this freelancer is hired for.",
     )
     # D-044: the project this hire is for, and their part in it.
+    # D-062: reminders already sent, so the daily job never repeats one.
+    reminded_shoot = models.BooleanField(default=False)
+    reminded_overdue = models.BooleanField(default=False)
     project = models.ForeignKey(
         "projects.Project",
         on_delete=models.SET_NULL,

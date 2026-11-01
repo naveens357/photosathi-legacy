@@ -49,6 +49,22 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Hourly booking reminders as in-app notifications (D-062).
+  scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    env_file: .env.prod
+    environment:
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/0
+      DJANGO_DEBUG: "False"
+    command: sh -c "while true; do python manage.py send_reminders; sleep 3600; done"
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
+
   web:
     build:
       context: ./web
