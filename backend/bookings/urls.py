@@ -3,6 +3,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
+from .quotes import QuoteViewSet
 from .views import (
     AvailabilityView,
     BookingViewSet,
@@ -14,6 +15,7 @@ from .views import (
 
 router = DefaultRouter()
 router.register("bookings", BookingViewSet, basename="booking")
+router.register("quotes", QuoteViewSet, basename="quote")
 router.register("payments", PaymentViewSet, basename="payment")
 router.register("deliverables", DeliverableViewSet, basename="deliverable")
 router.register("creators/me/busy-dates", MyBusyDateViewSet, basename="my-busy-date")

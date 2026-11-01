@@ -218,3 +218,14 @@ def delivery_overdue(booking: Booking, days: int) -> None:
         Target.BOOKING,
         booking.pk,
     )
+
+
+def quote_went_elsewhere(booking: Booking) -> None:
+    """The client of a quote request chose another creator (D-063)."""
+    notify(
+        booking.creator.user,
+        f"{person_name(booking.client)} chose another creator for {_date(booking)}. "
+        "Thanks for sending your price.",
+        Target.BOOKING,
+        booking.pk,
+    )

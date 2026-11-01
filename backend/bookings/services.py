@@ -123,6 +123,8 @@ def allowed_actions(booking: Booking, user) -> list[dict]:
             # Don't offer a button that perform_action would refuse.
             if name == "deliver" and booking.event_date > timezone.localdate():
                 continue
+            if name == "accept" and booking.quote_id:
+                continue  # D-063: quotes are answered with a price.
             actions.append({"action": name, "label": transition.label})
     return actions
 
@@ -192,6 +194,13 @@ def perform_action(booking_id: int, action: str, user, data: dict) -> Booking:
                 {"status": f"Not possible while the booking is {booking.status}."}
             )
 
+        if action == "accept" and booking.quote_id:
+            # D-063: the client is comparing prices, so a creator answers
+            # with their own price (which may equal the budget) instead.
+            raise ValidationError(
+                {"status": "Send your price for this quote instead of accepting."}
+            )
+
         now = timezone.now()
         if action == "counter":
             price = data.get("counter_price_npr")
@@ -230,4 +239,21 @@ def perform_action(booking_id: int, action: str, user, data: dict) -> Booking:
         booking.status = transition.to_status
         booking.save()
     events.booking_action(booking, action, user)  # D-060
+    if booking.status == Status.CONFIRMED and booking.quote_id:
+        close_other_quotes(booking)
     return booking
+
+
+def close_other_quotes(chosen: Booking) -> None:
+    """
+    D-063: once the client accepts one creator's price, cancel the other
+    open answers to the same quote and tell those creators, so nobody
+    keeps the day free for a job that went elsewhere.
+    """
+    others = Booking.objects.filter(
+        quote_id=chosen.quote_id, status__in=(Status.REQUESTED, Status.COUNTERED)
+    ).exclude(pk=chosen.pk)
+    for booking in others.select_related("creator__user", "client"):
+        booking.status = Status.CANCELLED
+        booking.save(update_fields=["status", "updated_at"])
+        events.quote_went_elsewhere(booking)

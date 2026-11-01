@@ -289,6 +289,8 @@ class BookingSerializer(serializers.ModelSerializer):
     package_title = serializers.CharField(source="package.title", default=None)
     # D-062: the cancellation terms the client agreed to with the package.
     cancellation_text = serializers.SerializerMethodField()
+    # D-063: tells a creator the client is comparing prices from several.
+    is_quote = serializers.SerializerMethodField()
     for_booking_label = serializers.SerializerMethodField()
     project_title = serializers.SerializerMethodField()
     my_role = serializers.SerializerMethodField()
@@ -310,6 +312,7 @@ class BookingSerializer(serializers.ModelSerializer):
             "package",
             "package_title",
             "cancellation_text",
+            "is_quote",
             "for_booking",
             "for_booking_label",
             "project",
@@ -337,6 +340,10 @@ class BookingSerializer(serializers.ModelSerializer):
             "crew",
         ]
         read_only_fields = fields
+
+    def get_is_quote(self, booking: Booking) -> bool:
+        """True if this request is one of several for the same brief (D-063)."""
+        return booking.quote_id is not None
 
     def get_cancellation_text(self, booking: Booking) -> str | None:
         """The package's cancellation policy in words, or None without one."""
