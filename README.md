@@ -71,7 +71,7 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 - [x] **Required profile setup**: professionals are hidden until their profile is complete, with a checklist on website and app (D-045).
 
 ### Should (Phase 2, if time allows)
-~~Availability calendar~~ (built, D-037) · push/email notifications · editing-services listings · creator dashboard.
+~~Availability calendar~~ (built, D-037) · ~~notifications~~ (built in-app, D-060; push/email later) · editing-services listings · creator dashboard.
 
 ### Could (Phase 2, documented, maybe a demo)
 ~~Favourites~~ (built, D-038) · ~~compare~~ (moved to the MVP, D-035) · Khalti/eSewa **sandbox** deposits · off-season deals.
@@ -287,6 +287,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-059 · 2026-11-01 · Safer admin sign-in, chat sockets that end with the session, and blocking in chat.**
 *Why:* Known gaps from the security pass (D-051, D-053). (1) The Django admin, which can verify creators and read reported chats, had no limit on wrong passwords and accepted a password alone: now 5 failed logins from one IP lock it for 15 minutes, and outside development (`ADMIN_2FA`) it also asks for a 6-digit code from an authenticator app (django-otp, set up with `manage.py admin_2fa <email>`). (2) A chat socket checked the sign-in only when it opened, so it stayed open after a logout or a password reset: now every socket closes when its access token expires (at most 30 minutes; the website and app reconnect with a fresh one while still signed in), logging out closes that device's sockets, and a password reset, or Google claiming an unconfirmed account, closes all of them. (3) Nobody could stop unwanted messages: now either person in a chat can block the other; while blocked, neither can send or restart the chat, the message box is replaced by an explanation, old messages stay (they may be evidence for a report), and only the blocker can unblock. Admins see blocks in the admin. (4) Sign-up still says when an email is already registered. Hiding it would mean no longer signing people in straight after sign-up (D-053) and an extra email for every sign-up on a limited free sending allowance; with the sign-up and login rate limits (D-051) the risk is accepted and recorded here. *Alternatives:* a separate login-limit package such as django-axes (one more dependency for one form); SMS codes for admins (cost, and SIM-swap risk); closing sockets only on logout (an expired or reset session would still listen).
 
+**D-060 · 2026-11-01 · In-app notifications only, no notification emails.**
+*Why:* "Push/email notifications" is a Phase 2 "Should" item and Veen approved it as in-app only: the free email allowance (D-053) is small and is kept for confirmation and password links. A `notifications` app stores one line per event: booking requests, answers, counter-offers, cancellations, delivery and completion (with a prompt to review), payments recorded (asking the other side to confirm) and confirmed, deliverables ready for review, approved or sent back, new reviews, studio invitations and answers, and missed messages in one-to-one and project chats. Messages merge into one line per chat while unread ("3 new messages, latest from Aarav") so a conversation doesn't flood the list. Each line names what it is about (`target_type` and `target_id`), not a web address, so the website and the app each open their own screen. Opening a booking or a chat marks its lines read; read lines older than 90 days are deleted. The website shows a bell with a badge in the header; the app shows the bell in the top bar and a Notifications screen. Both ask the API every 30 seconds while open and in front. *Alternatives:* email for each event (would use up the free allowance in days); phone push notifications (need a build on real phones and a push service account; left for after real-phone testing); a WebSocket for the badge (one more open connection per tab for a number that can be a few seconds late).
+
 ---
 
 ## 6. Code conventions
@@ -459,6 +462,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Official logo on the website, browser icon and app icons (D-057) (30 Oct 2026)
 - [x] Only real, never-repeated photos in the demo; every shoot type has photos (D-058) (30 Oct 2026)
 - [x] Admin login limit and two-step sign-in, chat sockets closed when the session ends, blocking in chat (D-059); 193 backend tests (1 Nov 2026)
+- [x] In-app notifications with a bell on website and app (D-060); 199 backend tests (1 Nov 2026)
 - [ ] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-058
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features

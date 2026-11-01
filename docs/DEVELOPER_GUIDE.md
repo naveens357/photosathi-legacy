@@ -241,6 +241,7 @@ Everything secret or machine-specific comes from environment variables (`.env`),
 - **reviews**: one review per booking (database `OneToOne`), rating 1–5 (validator + database `CheckConstraint`), reason ≥ 30 characters, only the booking's client, only after *completed* (D-009).
 - **chat**: `Conversation` (one per client–creator pair), `Message`, `services.save_message()` shared by REST and WebSocket, `ChatConsumer`, cookie/`?token=` middleware.
 - **projects** (D-044): `Project` (owner, brief, date, place, budget, status open/done/cancelled), `ProjectMessage`, `ProjectReadMark`. `services.py` holds every access rule: `role_in_project()` (owner / member / invited), `can_chat()`, `save_project_message()`, `unread_count()`. `ProjectViewSet` (list, create, edit, complete, cancel, messages) and `ProjectChatConsumer` both use them, and `config/asgi.py` routes `/ws/projects/<id>/` next to `/ws/chat/<id>/`.
+- **notifications** (D-060): `Notification` (recipient, text, what it is about as `target_type` + `target_id`, `count` for merged messages, `is_read`). Other apps never build rows themselves: they call one function per event in `notifications/events.py` (the wording lives there), which uses `notify()` / `notify_messages()` in `services.py`. Opening a booking or chat calls `mark_read()`. API: `GET /notifications/`, `POST /notifications/read/`, `POST /notifications/<id>/read/`.
 - **moderation**: `Report` about exactly one creator or review (database constraint); admins work the queue in the Django admin (D-020).
 
 ### 5.6 Tests
