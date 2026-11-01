@@ -9,9 +9,9 @@ import type { CreatorProfile } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
 function SavedList() {
-  const { data, loading, error } = useApi<CreatorProfile[]>("/api/v1/favourites/");
+  const { data, loading, error, reload } = useApi<CreatorProfile[]>("/api/v1/favourites/");
   return (
-    <Screen>
+    <Screen onRefresh={reload} refreshing={loading && !!data}>
       <ErrorText message={error} />
       {loading && !data && <Loading />}
       {data?.length === 0 && (

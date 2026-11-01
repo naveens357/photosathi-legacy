@@ -54,9 +54,9 @@ function ProjectChats() {
 
 function Inbox() {
   const { user } = useAuth();
-  const { data, loading, error } = useApi<Conversation[]>("/api/v1/conversations/");
+  const { data, loading, error, reload } = useApi<Conversation[]>("/api/v1/conversations/");
   return (
-    <Screen>
+    <Screen onRefresh={reload} refreshing={loading && !!data}>
       <Pressable onPress={() => router.push("/helper")} accessibilityRole="button">
         <Card>
           <T bold>PhotoSathi Helper</T>

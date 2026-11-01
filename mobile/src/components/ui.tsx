@@ -4,6 +4,7 @@
  * every field, errors next to the field, status shown with words).
  */
 import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import {
   AccessibilityInfo,
@@ -11,6 +12,7 @@ import {
   Easing,
   type EasingFunction,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -126,17 +128,26 @@ export function Screen({
   children,
   scroll = true,
   padded = true,
+  onRefresh,
+  refreshing = false,
 }: {
   children: ReactNode;
   scroll?: boolean;
   padded?: boolean;
+  /** D-064: pull down to reload the screen's data. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }) {
   const c = usePalette();
   const inner = { padding: padded ? space.lg : 0, gap: space.lg };
   return (
     <SafeAreaView edges={["bottom"]} style={{ flex: 1, backgroundColor: c.page }}>
       {scroll ? (
-        <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={inner}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined}
+        >
           {children}
         </ScrollView>
       ) : (
@@ -209,9 +220,16 @@ export function Button({
     dark: { bg: c.ink, fg: c.page, border: c.ink },
   }[variant];
   const off = disabled || loading;
+  /** D-064: a light tap on main and destructive actions, like native apps. */
+  function press() {
+    if (variant === "primary" || variant === "danger") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
+    onPress();
+  }
   return (
     <Pressable
-      onPress={onPress}
+      onPress={press}
       disabled={off}
       accessibilityRole="button"
       accessibilityLabel={title}
@@ -295,7 +313,10 @@ export function Chips<V extends string>({
         return (
           <Pressable
             key={option.value}
-            onPress={() => onChange(option.value)}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              onChange(option.value);
+            }}
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
             style={[
