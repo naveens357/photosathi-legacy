@@ -13,6 +13,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from bookings.models import Booking
+from notifications import events
 
 from .models import Review
 from .serializers import ReviewSerializer
@@ -50,7 +51,10 @@ class CreateReviewView(generics.CreateAPIView):
 
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save(booking=booking, creator=booking.creator, client=request.user)
+        review = serializer.save(
+            booking=booking, creator=booking.creator, client=request.user
+        )
+        events.review_received(review)  # D-060
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 

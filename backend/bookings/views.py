@@ -36,6 +36,9 @@ from rest_framework.views import APIView
 
 from accounts.permissions import CanHire, IsCreator, require_verified_email
 from creators.views import my_profile, public_profiles
+from notifications import events
+from notifications.models import Notification
+from notifications.services import mark_read
 
 from .availability import date_range, unavailable_dates
 from .insights import build_insights, ledger_csv
@@ -135,8 +138,15 @@ class BookingViewSet(
         )
         serializer.is_valid(raise_exception=True)
         booking = serializer.save(client=request.user)
+        events.booking_requested(booking)  # D-060
         output = BookingSerializer(booking, context={"request": request})
         return Response(output.data, status=status.HTTP_201_CREATED)
+
+    def retrieve(self, request: Request, *args, **kwargs) -> Response:
+        """One booking; opening it marks its notifications read (D-060)."""
+        response = super().retrieve(request, *args, **kwargs)
+        mark_read(request.user, Notification.Target.BOOKING, int(kwargs["pk"]))
+        return response
 
     def _act(self, request: Request, pk: str, name: str) -> Response:
         """Run one state-machine action and return the updated booking."""
