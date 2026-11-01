@@ -550,6 +550,14 @@ function BookingDetail() {
             <dl className="space-y-3">
               {[
                 ["Package", booking.package_title ?? "Custom request"],
+                ...(booking.is_quote
+                  ? [
+                      ["Request type", "Price request: the client asked a few creators"] as [
+                        string,
+                        string,
+                      ],
+                    ]
+                  : []),
                 ["Shoot date", formatDateBoth(booking.event_date)],
                 ...(booking.cancellation_text
                   ? [["If cancelled", booking.cancellation_text] as [string, string]]
