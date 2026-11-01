@@ -110,8 +110,45 @@ export default async function CreatorPage({ params }: Props) {
     { label: "YouTube", href: creator.youtube_url },
   ].filter((link) => link.href);
 
+  // D-066: structured data, so search results can show the rating and
+  // price range. "<" is escaped so profile text can never close the tag.
+  const cover = creator.albums.flatMap((album) => album.photos)[0];
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: creator.display_name,
+    description: creator.bio.slice(0, 300) || undefined,
+    image: cover ? (mediaUrl(cover.image) ?? undefined) : undefined,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: creator.city || undefined,
+      addressRegion: creator.district || undefined,
+      addressCountry: "NP",
+    },
+    priceRange: creator.starting_price_npr
+      ? `From NPR ${creator.starting_price_npr.toLocaleString("en-IN")}`
+      : undefined,
+    sameAs: socials.length ? socials.map((link) => link.href) : undefined,
+    aggregateRating:
+      creator.review_count > 0 && creator.average_rating !== null
+        ? {
+            "@type": "AggregateRating",
+            ratingValue: creator.average_rating,
+            reviewCount: creator.review_count,
+            bestRating: 5,
+            worstRating: 1,
+          }
+        : undefined,
+  };
+
   return (
     <Container className="py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structured).replace(/</g, "\\u003c"),
+        }}
+      />
       <header className="flex flex-col gap-4 border-b border-line pb-8">
         <div className="flex flex-wrap items-center gap-3">
           <Avatar name={creator.display_name} src={creator.avatar} size="lg" />
