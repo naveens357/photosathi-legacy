@@ -7,6 +7,8 @@ REST API for chat (D-019).
     GET  /api/v1/conversations/<id>/            one conversation
     GET  /api/v1/conversations/<id>/messages/   history (marks them read)
     POST /api/v1/conversations/<id>/messages/   send a message ({"body": ...})
+    POST /api/v1/conversations/<id>/block/      block the other person (D-059)
+    DELETE /api/v1/conversations/<id>/block/    unblock them
 
 Live delivery uses the WebSocket in consumers.py; these endpoints load
 history and work as a fallback when the socket is down.
@@ -27,7 +29,7 @@ from accounts.models import User
 from accounts.permissions import require_verified_email
 from creators.models import CreatorProfile
 
-from .models import Conversation
+from .models import Block, Conversation
 from .serializers import ConversationSerializer, MessageSerializer
 from .services import group_name, message_payload, save_message
 
@@ -72,6 +74,8 @@ class ConversationViewSet(
         )
         if profile.user_id == request.user.pk:
             raise PermissionDenied("You can't message yourself.")
+        if Block.between(request.user, profile.user):
+            raise PermissionDenied("You can't message this person.")
         conversation, created = Conversation.objects.get_or_create(
             client=request.user, creator=profile.user
         )
@@ -106,3 +110,22 @@ class ConversationViewSet(
         )
         messages = conversation.messages.all()
         return Response(MessageSerializer(messages, many=True).data)
+
+    @action(detail=True, methods=["post", "delete"])
+    def block(self, request: Request, pk=None) -> Response:
+        """
+        POST: block the other person in this conversation; DELETE: unblock.
+
+        Blocking works both ways (D-059): neither person can message the
+        other until the blocker unblocks. Only the blocker can undo it.
+
+        Returns:
+            The conversation, with `blocked` updated.
+        """
+        conversation = self.get_object()
+        other = conversation.other_party(request.user)
+        if request.method == "POST":
+            Block.objects.get_or_create(blocker=request.user, blocked=other)
+        else:
+            Block.objects.filter(blocker=request.user, blocked=other).delete()
+        return Response(self.get_serializer(conversation).data)

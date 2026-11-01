@@ -19,20 +19,22 @@ from accounts.authentication import ACCESS_COOKIE
 
 
 @database_sync_to_async
-def user_from_token(raw_token: str):
+def user_from_token(raw_token: str) -> tuple:
     """
     Turn a JWT access token into a user.
 
     Returns:
-        The active user, or AnonymousUser if the token is missing,
-        expired, forged, or belongs to a deactivated account.
+        (user, token claims). The user is AnonymousUser and the claims
+        empty if the token is missing, expired, forged, or belongs to a
+        deactivated account. The claims (`jti`, `exp`) let the socket
+        close when this sign-in ends (D-059).
     """
     authenticator = JWTAuthentication()
     try:
         validated = authenticator.get_validated_token(raw_token)
-        return authenticator.get_user(validated)
+        return authenticator.get_user(validated), dict(validated.payload)
     except (InvalidToken, TokenError, AuthenticationFailed):
-        return AnonymousUser()
+        return AnonymousUser(), {}
 
 
 def token_from_scope(scope) -> str:
@@ -59,5 +61,7 @@ class JWTAuthMiddleware:
     async def __call__(self, scope, receive, send):
         """Authenticate, then hand over to the wrapped application."""
         token = token_from_scope(scope)
-        scope["user"] = await user_from_token(token) if token else AnonymousUser()
+        user, claims = await user_from_token(token) if token else (AnonymousUser(), {})
+        scope["user"] = user
+        scope["token"] = claims
         return await self.inner(scope, receive, send)

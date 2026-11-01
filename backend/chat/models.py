@@ -68,3 +68,39 @@ class Message(models.Model):
     def __str__(self) -> str:
         """First words of the message, for the admin."""
         return f"{self.sender}: {self.body[:40]}"
+
+
+class Block(models.Model):
+    """
+    One person blocking another in chat (D-059).
+
+    While a block exists, in either direction, neither person can start a
+    conversation with the other or send them a message. Old messages stay
+    visible, so nothing either side may need as evidence disappears.
+    """
+
+    blocker = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="blocks_made"
+    )
+    blocked = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["blocker", "blocked"], name="one_block_per_pair"
+            )
+        ]
+
+    def __str__(self) -> str:
+        """Who blocked whom, for the admin."""
+        return f"{self.blocker} blocked {self.blocked}"
+
+    @staticmethod
+    def between(a, b) -> bool:
+        """True if either person has blocked the other."""
+        return Block.objects.filter(
+            models.Q(blocker=a, blocked=b) | models.Q(blocker=b, blocked=a)
+        ).exists()

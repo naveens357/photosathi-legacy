@@ -10,12 +10,18 @@ from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from rest_framework.exceptions import ValidationError
 
+from accounts.sessions import SessionSocketMixin
+
 from .models import Conversation
 from .services import group_name, message_payload, save_message
 
 
-class ChatConsumer(AsyncJsonWebsocketConsumer):
-    """One open chat window. Joins the conversation's group on connect."""
+class ChatConsumer(SessionSocketMixin, AsyncJsonWebsocketConsumer):
+    """
+    One open chat window. Joins the conversation's group on
+    connect, and closes when the sign-in that opened it ends or expires
+    (D-059).
+    """
 
     async def connect(self) -> None:
         """
@@ -39,11 +45,13 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
         self.group = group_name(self.conversation_id)
         await self.channel_layer.group_add(self.group, self.channel_name)
         await self.accept()
+        await self.watch_session()
 
     async def disconnect(self, code: int) -> None:
-        """Leave the group when the tab closes."""
+        """Leave the groups when the tab closes."""
         if hasattr(self, "group"):
             await self.channel_layer.group_discard(self.group, self.channel_name)
+        await self.unwatch_session()
 
     async def receive_json(self, content: dict, **kwargs) -> None:
         """

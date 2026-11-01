@@ -11,12 +11,18 @@ from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from rest_framework.exceptions import ValidationError
 
+from accounts.sessions import SessionSocketMixin
+
 from .models import Project
 from .services import can_chat, group_name, message_payload, save_project_message
 
 
-class ProjectChatConsumer(AsyncJsonWebsocketConsumer):
-    """One open project chat. Joins the project's group on connect."""
+class ProjectChatConsumer(SessionSocketMixin, AsyncJsonWebsocketConsumer):
+    """
+    One open project chat. Joins the project's group on
+    connect, and closes when the sign-in that opened it ends or expires
+    (D-059).
+    """
 
     async def connect(self) -> None:
         """
@@ -34,11 +40,13 @@ class ProjectChatConsumer(AsyncJsonWebsocketConsumer):
         self.group = group_name(self.project_id)
         await self.channel_layer.group_add(self.group, self.channel_name)
         await self.accept()
+        await self.watch_session()
 
     async def disconnect(self, code: int) -> None:
-        """Leave the group when the tab closes."""
+        """Leave the groups when the tab closes."""
         if hasattr(self, "group"):
             await self.channel_layer.group_discard(self.group, self.channel_name)
+        await self.unwatch_session()
 
     async def receive_json(self, content: dict, **kwargs) -> None:
         """Save and broadcast a message; errors go back to the sender only."""

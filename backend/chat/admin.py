@@ -5,7 +5,7 @@ harassment or scam report needs checking.
 
 from django.contrib import admin
 
-from .models import Conversation, Message
+from .models import Block, Conversation, Message
 
 
 class MessageInline(admin.TabularInline):
@@ -25,3 +25,12 @@ class ConversationAdmin(admin.ModelAdmin):
     search_fields = ["client__email", "creator__email"]
     readonly_fields = ["client", "creator", "created_at", "updated_at"]
     inlines = [MessageInline]
+
+
+@admin.register(Block)
+class BlockAdmin(admin.ModelAdmin):
+    """Who blocked whom (D-059), to spot harassment alongside reports."""
+
+    list_display = ["blocker", "blocked", "created_at"]
+    search_fields = ["blocker__email", "blocked__email"]
+    readonly_fields = ["blocker", "blocked", "created_at"]

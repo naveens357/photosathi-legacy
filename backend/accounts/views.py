@@ -21,17 +21,14 @@ from rest_framework.settings import api_settings
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework_simplejwt.token_blacklist.models import (
-    BlacklistedToken,
-    OutstandingToken,
-)
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from creators.media import compress_avatar
 
 from . import google
 from .authentication import (
+    ACCESS_COOKIE,
     REFRESH_COOKIE,
     clear_auth_cookies,
     enforce_csrf_for_browsers,
@@ -47,6 +44,7 @@ from .emails import (
 )
 from .models import User
 from .serializers import NewPasswordSerializer, RegisterSerializer, UserSerializer
+from .sessions import close_sockets, end_all_sessions
 
 BAD_LINK = "This link is invalid or has expired. Ask for a new one."
 
@@ -193,6 +191,25 @@ class CookieRefreshView(APIView):
         return response
 
 
+def close_this_devices_sockets(request: Request) -> None:
+    """
+    Close the chat sockets opened with this device's access token (D-059).
+
+    The token comes from the website's cookie or an app's Authorization
+    header. An invalid or expired one is ignored: its sockets have
+    already closed themselves at expiry.
+    """
+    header = request.headers.get("Authorization", "")
+    raw = request.COOKIES.get(ACCESS_COOKIE) or header.removeprefix("Bearer ").strip()
+    if not raw:
+        return
+    try:
+        token = AccessToken(raw)
+    except TokenError:
+        return
+    close_sockets(token["user_id"], token["jti"])
+
+
 class LogoutView(APIView):
     """POST /api/v1/auth/logout/ : clear the auth cookies."""
 
@@ -215,6 +232,7 @@ class LogoutView(APIView):
                 RefreshToken(raw).blacklist()
             except TokenError:
                 pass  # Already expired or revoked.
+        close_this_devices_sockets(request)
         response = Response(status=status.HTTP_204_NO_CONTENT)
         clear_auth_cookies(response)
         return response
@@ -447,8 +465,7 @@ class PasswordResetConfirmView(APIView):
         user.set_password(serializer.check_password_rules(user))
         user.email_verified = True
         user.save(update_fields=["password", "email_verified"])
-        for outstanding in OutstandingToken.objects.filter(user=user):
-            BlacklistedToken.objects.get_or_create(token=outstanding)
+        end_all_sessions(user)  # D-051, D-059: also closes chat sockets.
         return Response(
             {"detail": "Your password is changed. Log in with the new one."}
         )

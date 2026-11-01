@@ -5,7 +5,7 @@ paths save and check messages in exactly the same way.
 
 from rest_framework.exceptions import ValidationError
 
-from .models import Conversation, Message
+from .models import Block, Conversation, Message
 
 MAX_MESSAGE_LENGTH = 2000
 
@@ -23,8 +23,11 @@ def save_message(conversation: Conversation, sender, body: str) -> Message:
         The saved Message.
 
     Raises:
-        ValidationError: empty or longer than 2000 characters.
+        ValidationError: empty, longer than 2000 characters, or one of the
+            two people has blocked the other (D-059).
     """
+    if Block.between(conversation.client, conversation.creator):
+        raise ValidationError({"body": "You can't send messages in this conversation."})
     body = (body or "").strip()
     if not body:
         raise ValidationError({"body": "Message can't be empty."})
