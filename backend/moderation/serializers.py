@@ -6,7 +6,7 @@ from .models import Report
 
 
 class ReportSerializer(serializers.ModelSerializer):
-    """A user's report about one creator profile or one review."""
+    """A user's report about one creator profile, review or booking."""
 
     class Meta:
         model = Report
@@ -14,6 +14,7 @@ class ReportSerializer(serializers.ModelSerializer):
             "id",
             "creator",
             "review",
+            "booking",
             "reason",
             "details",
             "status",
@@ -24,13 +25,24 @@ class ReportSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs: dict) -> dict:
         """
-        Require exactly one target.
+        Require exactly one target, and only your own bookings.
 
         Raises:
-            ValidationError: both or neither of `creator` and `review` given.
+            ValidationError: not exactly one of `creator`, `review` and
+                `booking`, or a booking the reporter isn't part of.
         """
-        if bool(attrs.get("creator")) == bool(attrs.get("review")):
+        targets = [attrs.get(name) for name in ("creator", "review", "booking")]
+        if sum(1 for target in targets if target) != 1:
             raise serializers.ValidationError(
-                "Report either a creator or a review, not both."
+                "Report one thing: a creator, a review or a booking."
             )
+        booking = attrs.get("booking")
+        user = self.context["request"].user
+        # SECURITY (D-062): only the booking's two sides can report it, so a
+        # stranger can't learn about or flood someone else's booking.
+        if booking is not None and user.pk not in (
+            booking.client_id,
+            booking.creator.user_id,
+        ):
+            raise serializers.ValidationError({"booking": "Not your booking."})
         return attrs
