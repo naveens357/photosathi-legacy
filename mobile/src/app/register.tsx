@@ -36,8 +36,10 @@ export default function Register() {
         role,
         business_name: businessName,
       });
-      // Back to where they came from; opened directly (e.g. a link), go home.
-      if (router.canGoBack()) router.back();
+      // New clients answer a few questions first (D-065); others go back
+      // to where they came from, or home when opened directly.
+      if (role === "client") router.replace("/welcome");
+      else if (router.canGoBack()) router.back();
       else router.replace("/");
     } catch (err) {
       setErrors(fieldErrors(err));
