@@ -182,6 +182,11 @@ export default function CompareScreen() {
           </View>
         </View>
       ))}
+      <Button
+        title="Ask both for a price"
+        icon="send"
+        onPress={() => router.push(`/ask-prices?creators=${creators.map((x) => x.id).join(",")}`)}
+      />
     </Screen>
   );
 }

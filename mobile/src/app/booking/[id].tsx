@@ -419,6 +419,11 @@ export default function BookingScreen() {
         <T tone="muted">
           {booking.event_location}, {booking.event_district}
         </T>
+        {booking.is_quote ? (
+          <T variant="small" tone="muted">
+            Price request: the client asked a few creators.
+          </T>
+        ) : null}
         <T>Offer: {formatNPR(booking.offered_price_npr)}</T>
         {booking.agreed_price_npr !== null && <T bold>Agreed: {formatNPR(booking.agreed_price_npr)}</T>}
         {booking.status === "countered" && (

@@ -22,6 +22,9 @@ function SavedList() {
           action={<Button title="Find creators" onPress={() => router.push("/")} />}
         />
       )}
+      {data && data.length >= 2 && (
+        <Button title="Ask for prices" icon="send" variant="secondary" onPress={() => router.push("/ask-prices")} />
+      )}
       {data?.map((creator) => <CreatorCard key={creator.id} creator={creator} />)}
     </Screen>
   );

@@ -200,6 +200,8 @@ export interface Booking {
   package_title: string | null;
   /** The package's cancellation policy in words, if booked from a package (D-062). */
   cancellation_text: string | null;
+  /** One of several answers to the client's price request (D-063). */
+  is_quote: boolean;
   event_date: string;
   event_district: string;
   event_location: string;
@@ -443,4 +445,29 @@ export interface AppNotification {
 export interface NotificationList {
   unread: number;
   results: AppNotification[];
+}
+
+/** One creator's answer to a price request (D-063). */
+export interface QuoteAnswer {
+  booking: number;
+  creator: number;
+  creator_name: string;
+  avatar: string | null;
+  status: BookingStatus;
+  /** Their price (counter-offer), once sent. */
+  price_npr: number | null;
+  note: string;
+  agreed_price_npr: number | null;
+}
+
+/** A brief sent to two or three creators at once (D-063). */
+export interface Quote {
+  id: number;
+  event_date: string;
+  event_district: string;
+  event_location: string;
+  details: string;
+  budget_npr: number;
+  created_at: string;
+  answers: QuoteAnswer[];
 }

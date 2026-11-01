@@ -4,7 +4,7 @@
  * filterable by status. Bookings that need the user's response are
  * marked so they stand out.
  */
-import { CalendarX2, ChevronRight, Search, WifiOff } from "lucide-react";
+import { CalendarX2, ChevronRight, MessageSquareQuote, Search, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -57,10 +57,18 @@ function BookingList({ user }: { user: User }) {
             : "Your requests to creators and their progress."
         }
         actions={
-          user.role === "client" && (
-            <ButtonLink href="/creators" icon={Search}>
-              Find a creator
-            </ButtonLink>
+          (user.role === "client" || user.creator_kind === "studio") && (
+            <div className="flex flex-wrap gap-2">
+              {/* D-063: briefs sent to several creators at once. */}
+              <ButtonLink href="/quotes" variant="secondary" icon={MessageSquareQuote}>
+                Price requests
+              </ButtonLink>
+              {user.role === "client" && (
+                <ButtonLink href="/creators" icon={Search}>
+                  Find a creator
+                </ButtonLink>
+              )}
+            </div>
           )
         }
       />

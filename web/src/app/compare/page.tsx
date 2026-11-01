@@ -12,6 +12,7 @@
 import {
   ArrowLeft,
   BadgeCheck,
+  MessageSquareQuote,
   GitCompareArrows,
   ImageOff,
   type LucideIcon,
@@ -85,7 +86,17 @@ export default async function ComparePage({ searchParams }: Props) {
   if (creators.length < 2) {
     return (
       <Container className="py-10">
-        <PageHeader title="Compare creators" />
+        <PageHeader
+          title="Compare creators"
+          actions={
+            <ButtonLink
+              href={`/quotes/new?creators=${creators.map((c) => c.id).join(",")}`}
+              icon={MessageSquareQuote}
+            >
+              Ask both for a price
+            </ButtonLink>
+          }
+        />
         <EmptyState
           icon={GitCompareArrows}
           title="Pick two creators to compare"

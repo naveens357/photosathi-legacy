@@ -10,6 +10,35 @@ from creators.choices import DISTRICT_CHOICES
 from creators.models import CreatorProfile, Package
 
 
+class QuoteRequest(models.Model):
+    """
+    One brief sent to two or three creators at once to compare prices
+    (D-063).
+
+    Each creator gets an ordinary booking request linked here, with the
+    client's budget as the offer. Creators answer with their own price (a
+    counter-offer) or decline; the client accepts one price, and the
+    other open requests are then cancelled automatically.
+    """
+
+    client = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="quotes"
+    )
+    event_date = models.DateField()
+    event_district = models.CharField(max_length=40)
+    event_location = models.CharField(max_length=200)
+    details = models.TextField(max_length=2000, blank=True)
+    budget_npr = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        """Client and date, for the admin."""
+        return f"Quote by {self.client} for {self.event_date}"
+
+
 class Booking(models.Model):
     """
     A booking moving through the states in README §3 (D-018):
@@ -70,6 +99,14 @@ class Booking(models.Model):
         help_text="The studio's client booking this freelancer is hired for.",
     )
     # D-044: the project this hire is for, and their part in it.
+    # D-063: the quote request this booking is one answer to, if any.
+    quote = models.ForeignKey(
+        QuoteRequest,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="bookings",
+    )
     # D-062: reminders already sent, so the daily job never repeats one.
     reminded_shoot = models.BooleanField(default=False)
     reminded_overdue = models.BooleanField(default=False)

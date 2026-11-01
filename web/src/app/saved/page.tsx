@@ -3,7 +3,7 @@
  * Saved creators (D-038): the shortlist someone built with the heart
  * buttons, as normal search cards so they can compare or open them.
  */
-import { Heart } from "lucide-react";
+import { Heart, MessageSquareQuote } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { CreatorCard, CreatorCardSkeletons } from "@/components/CreatorCard";
@@ -33,6 +33,15 @@ function Saved({ user }: { user: User }) {
       <PageHeader
         title="Saved creators"
         description="Your shortlist. Press the heart on any creator to add or remove them."
+        actions={
+          shown &&
+          shown.length >= 2 &&
+          (user.role === "client" || user.creator_kind === "studio") ? (
+            <ButtonLink href="/quotes/new" icon={MessageSquareQuote}>
+              Ask for prices
+            </ButtonLink>
+          ) : undefined
+        }
       />
       <ErrorText
         message={failed ? "We couldn't load your saved creators. Refresh to try again." : null}
