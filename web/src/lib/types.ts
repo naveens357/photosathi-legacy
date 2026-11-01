@@ -46,8 +46,13 @@ export interface Package {
   category_name?: string | null;
   price_npr: number;
   rate_type: RateType;
+  /** What happens if the client cancels (D-062). */
+  cancellation_policy: CancellationPolicy;
+  cancellation_text: string;
   is_active: boolean;
 }
+
+export type CancellationPolicy = "flexible" | "moderate" | "strict";
 
 export interface Photo {
   id: number;
@@ -120,6 +125,12 @@ export interface CreatorDetail extends CreatorProfile {
   team: PublicTeamMember[];
   /** Studios an individual creator confirmed they work with. */
   studios: { id: number; name: string; role: string }[];
+  /** Average part ratings, null until someone rated that part (D-062). */
+  rating_breakdown: {
+    quality: number | null;
+    communication: number | null;
+    punctuality: number | null;
+  };
 }
 
 export type TeamRole = "photographer" | "cinematographer" | "editor" | "assistant" | "other";
@@ -157,7 +168,14 @@ export interface Invitation {
 export interface Review {
   id: number;
   rating: number;
+  /** Optional part ratings, 1-5 (D-062). */
+  quality: number | null;
+  communication: number | null;
+  punctuality: number | null;
   comment: string;
+  /** The creator's public answer ("" if none) (D-062). */
+  reply: string;
+  replied_at: string | null;
   client_name: string;
   package_title: string | null;
   event_date: string;
@@ -180,6 +198,8 @@ export interface Booking {
   creator_name: string;
   package: number | null;
   package_title: string | null;
+  /** The package's cancellation policy in words, if booked from a package (D-062). */
+  cancellation_text: string | null;
   event_date: string;
   event_district: string;
   event_location: string;

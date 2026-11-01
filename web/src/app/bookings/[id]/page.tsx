@@ -28,12 +28,15 @@ import {
   Input,
   Loading,
   Price,
+  Select,
   SuccessText,
   Textarea,
 } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
 import { formatDate, formatNPR, PROJECT_ROLE_LABEL } from "@/lib/format";
 import { formatDateBoth } from "@/lib/nepaliDate";
+
+import { ReportButton } from "../../creators/[id]/CreatorActions";
 import type { Booking, BookingAction, Conversation } from "@/lib/types";
 
 import { CrewPanel } from "./CrewPanel";
@@ -285,6 +288,8 @@ function ActionPanel({ booking, onChange }: { booking: Booking; onChange: (b: Bo
 function ReviewForm({ booking, onDone }: { booking: Booking; onDone: () => void }) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
+  // Optional part ratings (D-062); "" = not rated.
+  const [parts, setParts] = useState({ quality: "", communication: "", punctuality: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const length = comment.trim().length;
@@ -306,7 +311,15 @@ function ReviewForm({ booking, onDone }: { booking: Booking; onDone: () => void 
           try {
             await api(`/api/v1/bookings/${booking.id}/review/`, {
               method: "POST",
-              body: { rating, comment },
+              body: {
+                rating,
+                comment,
+                ...Object.fromEntries(
+                  Object.entries(parts)
+                    .filter(([, value]) => value)
+                    .map(([key, value]) => [key, Number(value)]),
+                ),
+              },
             });
             onDone();
           } catch (err) {
@@ -337,6 +350,32 @@ function ReviewForm({ booking, onDone }: { booking: Booking; onDone: () => void 
             ))}
           </div>
           {errors.rating && <p className="type-body-sm text-danger-text">{errors.rating}</p>}
+        </fieldset>
+        <fieldset className="space-y-2">
+          <legend className="type-body-sm font-medium">More detail (optional)</legend>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {(
+              [
+                ["quality", "Quality of work"],
+                ["communication", "Communication"],
+                ["punctuality", "On time"],
+              ] as const
+            ).map(([key, label]) => (
+              <Field key={key} label={label} error={errors[key]}>
+                <Select
+                  value={parts[key]}
+                  onChange={(e) => setParts({ ...parts, [key]: e.target.value })}
+                >
+                  <option value="">Not rated</option>
+                  {[5, 4, 3, 2, 1].map((n) => (
+                    <option key={n} value={n}>
+                      {n} star{n > 1 ? "s" : ""}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ))}
+          </div>
         </fieldset>
         <Field
           label="Why this rating?"
@@ -512,6 +551,9 @@ function BookingDetail() {
               {[
                 ["Package", booking.package_title ?? "Custom request"],
                 ["Shoot date", formatDateBoth(booking.event_date)],
+                ...(booking.cancellation_text
+                  ? [["If cancelled", booking.cancellation_text] as [string, string]]
+                  : []),
                 ["Where", `${booking.event_location}, ${booking.event_district}`],
               ].map(([label, value]) => (
                 <div key={label}>
@@ -558,6 +600,13 @@ function BookingDetail() {
               View creator profile
             </ButtonLink>
           )}
+          {/* D-062: a problem with this booking goes to the admins. */}
+          <div className="text-center">
+            <ReportButton
+              target={{ booking: booking.id }}
+              label="Report a problem with this booking"
+            />
+          </div>
         </aside>
       </div>
     </Container>

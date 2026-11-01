@@ -21,7 +21,21 @@ import {
   Textarea,
 } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
-import type { Category, Choices, Package, Paginated, RateType } from "@/lib/types";
+import type {
+  CancellationPolicy,
+  Category,
+  Choices,
+  Package,
+  Paginated,
+  RateType,
+} from "@/lib/types";
+
+/** The three cancellation policies (D-062), with what each means. */
+const POLICIES: { value: CancellationPolicy; label: string }[] = [
+  { value: "flexible", label: "Flexible: free to cancel up to 7 days before" },
+  { value: "moderate", label: "Moderate: free up to 30 days before, then the advance is kept" },
+  { value: "strict", label: "Strict: the advance is kept once confirmed" },
+];
 
 const EMPTY = {
   title: "",
@@ -29,6 +43,7 @@ const EMPTY = {
   category: "",
   price_npr: "",
   rate_type: "package" as RateType,
+  cancellation_policy: "moderate" as CancellationPolicy,
 };
 
 export function PackagesEditor({
@@ -126,6 +141,9 @@ export function PackagesEditor({
                     <p className="type-body-sm text-muted">{pkg.category_name}</p>
                   )}
                   {pkg.description && <p className="type-body mt-1">{pkg.description}</p>}
+                  <p className="type-body-sm mt-1 text-muted">
+                    Cancellation: {pkg.cancellation_text}
+                  </p>
                 </div>
                 <Price amount={pkg.price_npr} rate={pkg.rate_type} />
                 <div className="flex w-full gap-2 sm:w-auto">
@@ -206,6 +224,24 @@ export function PackagesEditor({
               </Select>
             </Field>
           </div>
+          <Field
+            label="If the client cancels"
+            hint="Shown on your profile and on every booking of this package."
+            error={errors.cancellation_policy}
+          >
+            <Select
+              value={form.cancellation_policy}
+              onChange={(e) =>
+                setForm({ ...form, cancellation_policy: e.target.value as CancellationPolicy })
+              }
+            >
+              {POLICIES.map((policy) => (
+                <option key={policy.value} value={policy.value}>
+                  {policy.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <ErrorText message={errors.form} />
           <Button type="submit" icon={PackagePlus} className="w-full" loading={busy}>
             Add package

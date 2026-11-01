@@ -45,20 +45,24 @@ const REASONS = [
   ["scam", "Scam or payment problem"],
   ["harassment", "Harassment or abuse"],
   ["inappropriate", "Inappropriate content"],
+  ["no_show", "Didn't show up or didn't deliver"],
   ["other", "Something else"],
 ];
 
-/** "Report" link that opens a short form in a dialog (D-020). */
-function ReportButton({
+/**
+ * "Report" link that opens a short form in a dialog (D-020): about a
+ * creator, a review, or (D-062) a problem with your own booking.
+ */
+export function ReportButton({
   target,
   label,
 }: {
-  target: { creator: number } | { review: number };
+  target: { creator: number } | { review: number } | { booking: number };
   label: string;
 }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("fake");
+  const [reason, setReason] = useState("booking" in target ? "no_show" : "fake");
   const [details, setDetails] = useState("");
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -499,4 +503,89 @@ export function CreatorActions({
 /** Report link under each review. */
 export function ReportReview({ reviewId }: { reviewId: number }) {
   return <ReportButton target={{ review: reviewId }} label="Report review" />;
+}
+
+/**
+ * The creator's answer to a review (D-062): shown to the reviewed creator
+ * only, as a "Reply" button or an "Edit reply" link under the review. The
+ * reply itself is shown to everyone by the page.
+ */
+export function ReviewReplyEditor({
+  creatorId,
+  reviewId,
+  reply,
+}: {
+  creatorId: number;
+  reviewId: number;
+  reply: string;
+}) {
+  const { user } = useAuth();
+  const router = useRouter();
+  const [mine, setMine] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(reply);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (user?.role !== "creator") return;
+    api<{ id: number }>("/api/v1/creators/me/")
+      .then((me) => setMine(me.id === creatorId))
+      .catch(() => {});
+  }, [user, creatorId]);
+
+  if (!mine) return null;
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="type-body-sm inline-flex min-h-8 items-center gap-1 font-semibold text-brand-text hover:underline"
+      >
+        {reply ? "Edit your reply" : "Reply publicly"}
+      </button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Reply to this review">
+        <form
+          className="space-y-4"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            setBusy(true);
+            setError(null);
+            try {
+              await api(`/api/v1/reviews/${reviewId}/reply/`, {
+                method: "POST",
+                body: { reply: text },
+              });
+              setOpen(false);
+              router.refresh();
+            } catch (err) {
+              setError(fieldErrors(err).reply ?? "We couldn't save your reply. Please try again.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <Field
+            label="Your reply"
+            hint="Everyone can read it under the review. Thank the client or explain calmly. Leave empty to remove it."
+          >
+            <Textarea
+              rows={4}
+              maxLength={1000}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+          </Field>
+          <ErrorText message={error} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={busy}>
+              Save reply
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </>
+  );
 }
