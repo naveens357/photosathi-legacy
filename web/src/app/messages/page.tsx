@@ -4,8 +4,10 @@
  *
  * History loads over REST; new messages arrive over a WebSocket. If the
  * socket is down, sending falls back to REST so no message is lost.
+ * Either person can block the other (D-059); the message box is then
+ * replaced by an explanation.
  */
-import { ArrowLeft, Send, Wifi, WifiOff } from "lucide-react";
+import { ArrowLeft, Ban, Send, Wifi, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -14,7 +16,7 @@ import { Avatar } from "@/components/Avatar";
 import { RequireUser } from "@/components/RequireUser";
 import { Button, Container, ErrorText, Input, Loading } from "@/components/ui";
 import { api } from "@/lib/api";
-import { useChatSocket } from "@/lib/chat";
+import { blockedNotice, useChatSocket } from "@/lib/chat";
 import { formatDate, formatTime } from "@/lib/format";
 import type { Conversation, Message, User } from "@/lib/types";
 
@@ -80,6 +82,31 @@ function Inbox({ user }: { user: User }) {
   }
 
   const active = conversations?.find((c) => c.id === selected);
+
+  /** Block or unblock the other person, after a confirmation for blocking. */
+  async function toggleBlock(conversation: Conversation) {
+    const blocking = conversation.blocked !== "by_me";
+    const name = conversation.other_party.name;
+    if (
+      blocking &&
+      !window.confirm(
+        `Block ${name}? Neither of you will be able to send messages until you unblock them.`,
+      )
+    ) {
+      return;
+    }
+    try {
+      const updated = await api<Conversation>(`/api/v1/conversations/${conversation.id}/block/`, {
+        method: blocking ? "POST" : "DELETE",
+      });
+      setConversations(
+        (current) => current?.map((c) => (c.id === updated.id ? updated : c)) ?? null,
+      );
+    } catch {
+      setSendError("That didn't work. Check your connection and try again.");
+    }
+  }
+  const notice = active ? blockedNotice(active.blocked, active.other_party.name) : null;
 
   return (
     <Container className="py-8">
@@ -175,6 +202,15 @@ function Inbox({ user }: { user: User }) {
                       ? "Connecting…"
                       : "Reconnecting…"}
                 </span>
+                {active.blocked !== "by_them" && (
+                  <button
+                    onClick={() => toggleBlock(active)}
+                    className="type-body-sm flex h-10 items-center gap-1.5 rounded-sm px-2 text-muted hover:bg-sunken hover:text-ink"
+                  >
+                    <Ban className="h-4 w-4" aria-hidden />
+                    {active.blocked === "by_me" ? "Unblock" : "Block"}
+                  </button>
+                )}
               </header>
               <div className="flex-1 space-y-2 overflow-y-auto bg-page p-4" aria-live="polite">
                 {messages.map((message, index) => {
@@ -211,25 +247,34 @@ function Inbox({ user }: { user: User }) {
                 })}
                 <div ref={bottomRef} />
               </div>
-              <form onSubmit={submit} className="space-y-2 border-t border-line p-3">
-                <ErrorText message={sendError} />
-                <div className="flex gap-2">
-                  <label htmlFor="chat-input" className="sr-only">
-                    Message {active.other_party.name}
-                  </label>
-                  <Input
-                    id="chat-input"
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    placeholder="Write a message"
-                    maxLength={2000}
-                    autoComplete="off"
-                  />
-                  <Button type="submit" icon={Send} disabled={!draft.trim()}>
-                    Send
-                  </Button>
-                </div>
-              </form>
+              {notice ? (
+                <p
+                  className="type-body-sm border-t border-line p-4 text-center text-muted"
+                  role="status"
+                >
+                  {notice}
+                </p>
+              ) : (
+                <form onSubmit={submit} className="space-y-2 border-t border-line p-3">
+                  <ErrorText message={sendError} />
+                  <div className="flex gap-2">
+                    <label htmlFor="chat-input" className="sr-only">
+                      Message {active.other_party.name}
+                    </label>
+                    <Input
+                      id="chat-input"
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      placeholder="Write a message"
+                      maxLength={2000}
+                      autoComplete="off"
+                    />
+                    <Button type="submit" icon={Send} disabled={!draft.trim()}>
+                      Send
+                    </Button>
+                  </div>
+                </form>
+              )}
             </>
           )}
         </section>

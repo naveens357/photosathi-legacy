@@ -333,6 +333,8 @@ export interface Conversation {
   };
   last_message: Message | null;
   unread_count: number;
+  /** Who blocked whom, if anyone (D-059); nobody can send while set. */
+  blocked: "by_me" | "by_them" | null;
   updated_at: string;
 }
 
