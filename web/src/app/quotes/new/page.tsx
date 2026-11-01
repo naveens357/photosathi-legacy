@@ -26,6 +26,7 @@ import {
   Textarea,
 } from "@/components/ui";
 import { api, ApiError, fieldErrors } from "@/lib/api";
+import { clearDraft, useDraft } from "@/lib/draft";
 import { tomorrowISO } from "@/lib/format";
 import { formatBS } from "@/lib/nepaliDate";
 import type { Choices, CreatorProfile, User } from "@/lib/types";
@@ -49,6 +50,14 @@ function QuoteForm({ user }: { user: User }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [creatorErrors, setCreatorErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  // D-065: keep the brief if the page is closed before sending.
+  useDraft("quote", { eventDate, district, location, details, budget }, (saved) => {
+    setEventDate(saved.eventDate ?? "");
+    setDistrict(saved.district || "Kathmandu");
+    setLocation(saved.location ?? "");
+    setDetails(saved.details ?? "");
+    setBudget(saved.budget ?? "");
+  });
 
   // The creators to choose from: the ones passed in, then the saved list.
   useEffect(() => {
@@ -96,6 +105,7 @@ function QuoteForm({ user }: { user: User }) {
           budget_npr: Number(budget),
         },
       });
+      clearDraft("quote");
       router.push("/quotes");
     } catch (err) {
       if (
