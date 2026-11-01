@@ -16,6 +16,7 @@ import { CreatorCard, CreatorCardSkeletons } from "@/components/CreatorCard";
 import { Button, Chips, Empty, ErrorText, Field, T } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatNPR } from "@/lib/format";
+import { formatBS } from "@/lib/nepaliDate";
 import { space, usePalette } from "@/lib/theme";
 import type { Category, CreatorProfile, Paginated } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -39,7 +40,7 @@ const SORTS = [
   { value: "price_low", label: "Lowest price" },
 ];
 
-type LinkParams = Partial<Record<"q" | "category" | "kind" | "service" | "ordering" | "district" | "max_price" | "project", string>>;
+type LinkParams = Partial<Record<"q" | "category" | "kind" | "service" | "ordering" | "district" | "max_price" | "available_on" | "project", string>>;
 
 export default function Discover() {
   const c = usePalette();
@@ -52,6 +53,9 @@ export default function Discover() {
   const [ordering, setOrdering] = useState(link.ordering ?? "");
   const [district, setDistrict] = useState(link.district ?? "");
   const [maxPrice, setMaxPrice] = useState(link.max_price ?? "");
+  // "Free on" (D-061): typed as YYYY-MM-DD, searched once it is a full date.
+  const [freeOnText, setFreeOnText] = useState(link.available_on ?? "");
+  const freeOn = /^\d{4}-\d{2}-\d{2}$/.test(freeOnText) && formatBS(freeOnText) ? freeOnText : "";
   // The project being hired for (D-044); not a search filter.
   const [project, setProject] = useState(link.project ?? "");
 
@@ -69,11 +73,21 @@ export default function Discover() {
     setOrdering(link.ordering ?? "");
     setDistrict(link.district ?? "");
     setMaxPrice(link.max_price ?? "");
+    setFreeOnText(link.available_on ?? "");
     setProject(link.project ?? "");
   }
   const [categories, setCategories] = useState<Category[]>([]);
   const params = new URLSearchParams(
-    Object.entries({ q: submitted, category, kind, service, ordering, district, max_price: maxPrice }).filter(([, v]) => v),
+    Object.entries({
+      q: submitted,
+      category,
+      kind,
+      service,
+      ordering,
+      district,
+      max_price: maxPrice,
+      available_on: freeOn,
+    }).filter(([, v]) => v),
   ).toString();
   const first = useApi<Paginated<CreatorProfile>>(`/api/v1/creators/?${params}`);
   // Later pages, remembered per search so a new search starts afresh.
@@ -116,6 +130,14 @@ export default function Discover() {
         onChangeText={setQuery}
         returnKeyType="search"
         onSubmitEditing={() => setSubmitted(query.trim())}
+      />
+      <Field
+        label="Free on"
+        placeholder="YYYY-MM-DD"
+        hint={freeOn ? `${formatBS(freeOn)}. Only creators free that day.` : "Your shoot date, to see who is free."}
+        value={freeOnText}
+        onChangeText={setFreeOnText}
+        keyboardType="numbers-and-punctuation"
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <Chips

@@ -7,7 +7,8 @@ import { SignInPrompt } from "@/components/SignInPrompt";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Badge, Card, Chips, Empty, ErrorText, Loading, Screen, T } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { formatDate, formatNPR } from "@/lib/format";
+import { formatNPR } from "@/lib/format";
+import { formatDateBoth } from "@/lib/nepaliDate";
 import { space } from "@/lib/theme";
 import type { Booking, Paginated } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -45,7 +46,7 @@ function BookingList() {
               <StatusBadge status={booking.status} />
             </View>
             <T variant="small" tone="muted">
-              {booking.package_title ?? "Custom request"} · {formatDate(booking.event_date)} · {booking.event_district}
+              {booking.package_title ?? "Custom request"} · {formatDateBoth(booking.event_date)} · {booking.event_district}
             </T>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <T bold>

@@ -4,9 +4,12 @@
  * calendar on profiles and the creator's own busy-day editor.
  *
  * Weeks start on Sunday, as on Nepali calendars. Past days are faded.
+ * Each day also shows its Bikram Sambat date, small, and the heading
+ * names the BS months the AD month spans (D-061).
  * Colour is never the only signal: unavailable days are also struck
  * through and named for screen readers (playbook §4).
  */
+import { bsDay, bsMonthSpan } from "@/lib/nepaliDate";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -48,10 +51,12 @@ export function MonthCalendar({
   const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const today = isoDay(new Date());
   const title = first.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  const bsTitle = bsMonthSpan(first, new Date(first.getFullYear(), first.getMonth(), daysInMonth));
 
   return (
     <div className="min-w-0">
-      <p className="type-body mb-2 font-bold">{title}</p>
+      <p className="type-body font-bold">{title}</p>
+      <p className="type-caption mb-2 text-muted">{bsTitle}</p>
       <div role="group" aria-label={title} className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAYS.map((day) => (
           <span key={day} aria-hidden className="type-caption py-1 font-semibold text-muted">
@@ -70,7 +75,18 @@ export function MonthCalendar({
             day: "numeric",
             month: "long",
           })}: ${past ? "past" : LABEL[state]}`;
-          const base = `type-body-sm grid h-9 place-items-center rounded-sm tabular-nums ${
+          const bs = bsDay(date);
+          const number = (
+            <>
+              <span>{i + 1}</span>
+              {bs !== null && (
+                <span aria-hidden className="text-[10px] leading-none opacity-70">
+                  {bs}
+                </span>
+              )}
+            </>
+          );
+          const base = `type-body-sm flex h-11 flex-col items-center justify-center gap-0.5 rounded-sm tabular-nums ${
             past ? "text-line-strong" : STYLE[state]
           }`;
           if (onPick && !past && state !== "booked") {
@@ -83,13 +99,13 @@ export function MonthCalendar({
                 onClick={() => onPick(iso, state)}
                 className={`${base} border border-line hover:border-brand-text`}
               >
-                {i + 1}
+                {number}
               </button>
             );
           }
           return (
             <span key={iso} role="img" aria-label={label} className={base}>
-              {i + 1}
+              {number}
             </span>
           );
         })}

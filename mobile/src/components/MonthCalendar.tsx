@@ -2,10 +2,12 @@
  * One month as a calendar grid (D-037), the phone version of the website's
  * MonthCalendar. Weeks start on Sunday, as on Nepali calendars. Taken days
  * are greyed and struck through, and each day reads its state aloud for
- * screen readers, so colour is never the only signal.
+ * screen readers, so colour is never the only signal. Each day also shows
+ * its Bikram Sambat date, and the heading names the BS months (D-061).
  */
 import { Pressable, Text, View } from "react-native";
 
+import { bsDay, bsMonthSpan } from "@/lib/nepaliDate";
 import { fonts, radius, usePalette } from "@/lib/theme";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
@@ -53,9 +55,14 @@ export function MonthCalendar({
 
   return (
     <View style={{ gap: 6 }}>
-      <Text style={{ fontFamily: fonts.bold, fontSize: 16, color: c.ink }}>
-        {first.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
-      </Text>
+      <View>
+        <Text style={{ fontFamily: fonts.bold, fontSize: 16, color: c.ink }}>
+          {first.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
+        </Text>
+        <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: c.muted }}>
+          {bsMonthSpan(first, new Date(first.getFullYear(), first.getMonth(), daysInMonth))}
+        </Text>
+      </View>
       <View style={{ flexDirection: "row" }}>
         {WEEKDAYS.map((day, i) => (
           <Text
@@ -69,7 +76,7 @@ export function MonthCalendar({
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
         {cells.map((day, index) => {
-          if (day === null) return <View key={`b${index}`} style={{ width: `${100 / 7}%`, height: 40 }} />;
+          if (day === null) return <View key={`b${index}`} style={{ width: `${100 / 7}%`, height: 46 }} />;
           const date = new Date(first.getFullYear(), first.getMonth(), day);
           const iso = isoDay(date);
           const past = iso < today;
@@ -80,7 +87,7 @@ export function MonthCalendar({
             past ? "past" : LABEL[state]
           }`;
           return (
-            <View key={iso} style={{ width: `${100 / 7}%`, height: 40, padding: 2 }}>
+            <View key={iso} style={{ width: `${100 / 7}%`, height: 46, padding: 2 }}>
               <Pressable
                 disabled={!tappable}
                 onPress={() => onPick?.(iso, state)}
@@ -106,6 +113,12 @@ export function MonthCalendar({
                   }}
                 >
                   {day}
+                </Text>
+                <Text
+                  importantForAccessibility="no"
+                  style={{ fontSize: 10, lineHeight: 12, color: past ? c.lineStrong : look[state].fg, opacity: 0.7 }}
+                >
+                  {bsDay(date) ?? ""}
                 </Text>
               </Pressable>
             </View>

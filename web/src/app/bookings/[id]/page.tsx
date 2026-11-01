@@ -33,6 +33,7 @@ import {
 } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
 import { formatDate, formatNPR, PROJECT_ROLE_LABEL } from "@/lib/format";
+import { formatDateBoth } from "@/lib/nepaliDate";
 import type { Booking, BookingAction, Conversation } from "@/lib/types";
 
 import { CrewPanel } from "./CrewPanel";
@@ -71,14 +72,14 @@ function statusExplanation(booking: Booking): { title: string; text: string } {
       if (client) {
         return {
           title: "Booking confirmed",
-          text: `${other} will shoot on ${formatDate(booking.event_date)} for ${formatNPR(booking.agreed_price_npr)}. After the shoot, they'll share your files here.`,
+          text: `${other} will shoot on ${formatDateBoth(booking.event_date)} for ${formatNPR(booking.agreed_price_npr)}. After the shoot, they'll share your files here.`,
         };
       }
       return {
         title: "Booking confirmed",
         text:
           booking.event_date > today
-            ? `Shoot on ${formatDate(booking.event_date)}. You can deliver the files here once the shoot date has passed.`
+            ? `Shoot on ${formatDateBoth(booking.event_date)}. You can deliver the files here once the shoot date has passed.`
             : "Share the finished files as a Google Drive, Dropbox or OneDrive link.",
       };
     case "delivered":
@@ -510,7 +511,7 @@ function BookingDetail() {
             <dl className="space-y-3">
               {[
                 ["Package", booking.package_title ?? "Custom request"],
-                ["Shoot date", formatDate(booking.event_date)],
+                ["Shoot date", formatDateBoth(booking.event_date)],
                 ["Where", `${booking.event_location}, ${booking.event_district}`],
               ].map(([label, value]) => (
                 <div key={label}>

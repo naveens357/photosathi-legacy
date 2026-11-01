@@ -30,6 +30,8 @@ import {
   Select,
 } from "@/components/ui";
 import { api } from "@/lib/api";
+import { todayISO } from "@/lib/format";
+import { formatBS } from "@/lib/nepaliDate";
 import type { Category, Choices, CreatorProfile, Paginated } from "@/lib/types";
 
 /** Query parameters the search API understands. */
@@ -42,6 +44,7 @@ type FilterKey =
   | "min_rating"
   | "verified"
   | "kind"
+  | "available_on"
   | "ordering";
 
 const BUDGETS = [10000, 25000, 50000, 100000, 200000];
@@ -74,6 +77,21 @@ function Filters({
           <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
         </Field>
       </form>
+      <Field
+        label="Free on"
+        hint={
+          params.get("available_on")
+            ? `${formatBS(params.get("available_on"))}. Only creators free that day.`
+            : "Pick your shoot date to see who is free."
+        }
+      >
+        <Input
+          type="date"
+          min={todayISO()}
+          value={params.get("available_on") ?? ""}
+          onChange={(e) => setFilter("available_on", e.target.value)}
+        />
+      </Field>
       <Field label="Shoot type">
         <Select
           value={params.get("category") ?? ""}
