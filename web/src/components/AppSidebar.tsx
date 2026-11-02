@@ -5,8 +5,10 @@
  * row per section with an icon, and a button to fold it down to icons
  * only (remembered in this browser).
  *
- * Shown on large screens only; phones keep the header's Menu. The home
- * page and the sign-in pages stay full width, so it isn't shown there.
+ * Shown on extra-large screens only, so pages laid out for the full width
+ * at the large breakpoint keep their room; smaller screens keep the
+ * header's links and Menu. The home page and the sign-in pages stay full
+ * width, so it isn't shown there.
  */
 import {
   CalendarDays,
@@ -95,12 +97,18 @@ export function AppSidebar() {
   ];
   const name = user.first_name ? `${user.first_name} ${user.last_name}`.trim() : user.email;
   const kind =
-    user.creator_kind === "studio" ? "Studio" : user.role === "creator" ? "Creator" : "Client";
+    user.role === "admin"
+      ? "Admin"
+      : user.creator_kind === "studio"
+        ? "Studio"
+        : user.role === "creator"
+          ? "Creator"
+          : "Client";
 
   return (
     <aside
       aria-label="Your sections"
-      className={`sticky top-[var(--header-h,72px)] hidden h-[calc(100dvh-var(--header-h,72px))] shrink-0 flex-col border-r border-line bg-sunken/60 py-4 transition-[width] duration-300 ease-standard lg:flex ${
+      className={`sticky top-[var(--header-h,72px)] hidden h-[calc(100dvh-var(--header-h,72px))] shrink-0 flex-col border-r border-line bg-sunken/60 py-4 transition-[width] duration-300 ease-standard xl:flex ${
         folded ? "w-[76px] px-2" : "w-64 px-3"
       }`}
     >

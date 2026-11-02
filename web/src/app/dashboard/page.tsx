@@ -142,7 +142,12 @@ function Studio() {
       </div>
       <div role="tabpanel">
         {tab === "Overview" && (
-          <ProfileOverview profile={profile} choices={choices} onOpen={setTab} />
+          <ProfileOverview
+            profile={profile}
+            choices={choices}
+            listed={Boolean(setup?.listed)}
+            onOpen={setTab}
+          />
         )}
         {tab === "Profile" && (
           <Card className="mb-6">

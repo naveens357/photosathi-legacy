@@ -26,6 +26,7 @@ import { Avatar } from "@/components/Avatar";
 import { Photo } from "@/components/Photo";
 import { ButtonLink } from "@/components/ui";
 import { api, mediaUrl } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { formatNPR, RATE_LABEL } from "@/lib/format";
 import type { Album, Choices, CreatorProfile, Package, Paginated } from "@/lib/types";
 
@@ -99,12 +100,18 @@ function Empty({
 export function ProfileOverview({
   profile,
   choices,
+  listed,
   onOpen,
 }: {
   profile: CreatorProfile;
   choices: Choices;
+  /** Finished setup (D-045): only then is there a public page to show. */
+  listed: boolean;
   onOpen: (tab: OverviewTab) => void;
 }) {
+  // The account's picture changes as soon as it is uploaded on the Profile tab.
+  const { user } = useAuth();
+  const avatar = user?.avatar ?? profile.avatar;
   const [packages, setPackages] = useState<Package[] | null>(null);
   const [albums, setAlbums] = useState<Album[] | null>(null);
   const [copied, setCopied] = useState(false);
@@ -154,7 +161,7 @@ export function ProfileOverview({
       {/* Header */}
       <div className="flex flex-wrap items-start gap-6 border-b border-line px-6 py-8 sm:px-8">
         <div className="relative">
-          <Avatar name={profile.display_name} src={profile.avatar} size="xl" />
+          <Avatar name={profile.display_name} src={avatar} size="xl" />
           <span className="absolute right-0 bottom-0">
             <RoundButton label="Change picture" onClick={() => onOpen("Profile")} />
           </span>
@@ -181,21 +188,27 @@ export function ProfileOverview({
         </div>
         <div className="flex w-full flex-wrap gap-3 sm:w-auto sm:flex-col sm:items-end">
           <div className="flex flex-wrap gap-3">
-            <ButtonLink href={`/creators/${profile.id}`} variant="secondary" icon={ExternalLink}>
-              See public view
-            </ButtonLink>
+            {listed && (
+              <ButtonLink href={`/creators/${profile.id}`} variant="secondary" icon={ExternalLink}>
+                See public view
+              </ButtonLink>
+            )}
             <ButtonLink href="/account" icon={Pencil}>
               Account settings
             </ButtonLink>
           </div>
-          <button
-            type="button"
-            onClick={share}
-            className="type-body inline-flex items-center gap-2 font-semibold text-brand-text hover:underline"
-          >
-            {copied ? "Link copied" : "Share"}
-            <Share2 className="h-4 w-4" aria-hidden />
-          </button>
+          {listed ? (
+            <button
+              type="button"
+              onClick={share}
+              className="type-body inline-flex items-center gap-2 font-semibold text-brand-text hover:underline"
+            >
+              {copied ? "Link copied" : "Share"}
+              <Share2 className="h-4 w-4" aria-hidden />
+            </button>
+          ) : (
+            <p className="type-body-sm text-muted">Finish the setup steps above to go live.</p>
+          )}
         </div>
       </div>
 

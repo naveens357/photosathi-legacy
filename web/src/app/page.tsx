@@ -54,7 +54,10 @@ export default async function HomePage() {
   // "Top-rated creators" then skips them, so no card (or photo) repeats.
   const weddingCreators = (weddingTop?.results ?? []).slice(0, 3);
   const weddingIds = new Set(weddingCreators.map((c) => c.id));
-  const creators = (topRated?.results ?? []).filter((c) => !weddingIds.has(c.id));
+  const others = (topRated?.results ?? []).filter((c) => !weddingIds.has(c.id));
+  // With only a few creators, all of them may be wedding creators; then
+  // show them again rather than "No creators are listed yet".
+  const creators = others.length ? others : (topRated?.results ?? []);
 
   // D-058: every place on this page shows a different photo. Tiles use
   // each shoot type's first photo, the hero its second, the story scenes

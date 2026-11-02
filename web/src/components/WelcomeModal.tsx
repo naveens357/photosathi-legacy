@@ -48,6 +48,9 @@ export function WelcomeModal() {
 
   useEffect(() => {
     if (loading || user || SKIP.some((p) => pathname.startsWith(p)) || alreadySeen()) return;
+    // A pending request must not open the popup after the visitor moved to
+    // a sign-in page or signed in meanwhile.
+    let cancelled = false;
     const timer = setTimeout(() => {
       // A real photo from a creator's portfolio for the left panel.
       api<{ slug: string; hero_image: string | null; cover_image: string | null }[]>(
@@ -58,12 +61,17 @@ export function WelcomeModal() {
           const pick =
             list.find((c) => c.slug === "wedding" && (c.hero_image || c.cover_image)) ??
             list.find((c) => c.hero_image || c.cover_image);
-          setPhoto(mediaUrl(pick?.hero_image ?? pick?.cover_image ?? null));
+          if (!cancelled) setPhoto(mediaUrl(pick?.hero_image ?? pick?.cover_image ?? null));
         })
         .catch(() => {})
-        .finally(() => setOpen(true));
+        .finally(() => {
+          if (!cancelled) setOpen(true);
+        });
     }, DELAY_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [loading, user, pathname]);
 
   useEffect(() => {
@@ -91,16 +99,22 @@ export function WelcomeModal() {
     <dialog
       ref={dialogRef}
       aria-labelledby="welcome-title"
-      onClose={dismiss}
-      onCancel={dismiss}
+      // Only this dialog's own close/cancel: React passes those events up
+      // from the Google role chooser inside it too.
+      onClose={(event) => {
+        if (event.target === event.currentTarget) dismiss();
+      }}
+      onCancel={(event) => {
+        if (event.target === event.currentTarget) dismiss();
+      }}
       // A click on the backdrop lands on the dialog element itself.
       onClick={(event) => {
         if (event.target === event.currentTarget) dismiss();
       }}
-      className="welcome-modal m-auto w-[min(960px,calc(100vw-2rem))] overflow-hidden rounded-lg bg-surface p-0 text-ink shadow-md backdrop:bg-black/55"
+      className="welcome-modal m-auto w-[min(960px,calc(100vw-2rem))] overflow-y-auto rounded-lg bg-surface p-0 text-ink shadow-md backdrop:bg-black/55"
     >
       <div className="grid md:grid-cols-[1fr_1.05fr]">
-        <div className="relative hidden min-h-[520px] overflow-hidden bg-deep text-white md:block">
+        <div className="relative hidden min-h-[min(520px,calc(100dvh-4rem))] overflow-hidden bg-deep text-white md:block">
           {photo && (
             <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
           )}
@@ -140,7 +154,9 @@ export function WelcomeModal() {
           </p>
 
           <div className="mt-10 space-y-4">
-            <GoogleSignIn divider={false} />
+            {/* Mounted only while open: Google's button setup is global, so a
+                hidden copy would take over the log-in page's own button. */}
+            {open && <GoogleSignIn divider={false} />}
             <p className="type-body text-center text-muted">
               Or{" "}
               <Link href="/register" onClick={dismiss} className="font-semibold text-ink underline">

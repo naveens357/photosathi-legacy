@@ -307,8 +307,11 @@ export function Navbar() {
 
       {/* Signed-in sections get their own row on large screens, except
           where the side navigation (D-069) already lists them. */}
-      {user && !sidebarShown && (
-        <nav aria-label="Main" className="hidden border-t border-line lg:block">
+      {user && (
+        <nav
+          aria-label="Main"
+          className={`hidden border-t border-line lg:block ${sidebarShown ? "xl:hidden" : ""}`}
+        >
           <Container className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
             {items.map((item) => (
               <NavLink key={item.href} item={item} />
