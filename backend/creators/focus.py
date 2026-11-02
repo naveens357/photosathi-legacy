@@ -57,8 +57,9 @@ def find_focus(image: Image.Image) -> tuple[float, float]:
 
     total = sum_x = sum_y = 0.0
     for y in range(height):
-        # Faces sit in the upper half more often than the lower.
-        position_bias = 1.25 - 0.6 * (y / max(height - 1, 1))
+        # Faces sit in the upper half more often than the lower, and hands
+        # (also skin) lower down shouldn't pull the crop below the head.
+        position_bias = 1.6 - 1.1 * (y / max(height - 1, 1))
         for x in range(width):
             r, g, b = pixels[x, y]
             high, low = max(r, g, b), min(r, g, b)
