@@ -90,7 +90,9 @@ const SIZE: Record<Size, string> = {
 function buttonClasses(variant: Variant, size: Size, className: string) {
   return (
     "inline-flex items-center justify-center gap-2 rounded-md font-bold whitespace-nowrap " +
-    "transition-[background-color,border-color,opacity] duration-150 ease-standard " +
+    // D-067: a slight press-in, like a physical button.
+    "transition-[background-color,border-color,opacity,transform] duration-150 ease-standard " +
+    "active:scale-[0.97] " +
     "disabled:cursor-not-allowed disabled:opacity-55 " +
     `${VARIANT[variant]} ${SIZE[size]} ${className}`
   );

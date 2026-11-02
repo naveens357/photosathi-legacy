@@ -47,19 +47,21 @@ export async function SiteFooter() {
 
   // A full-width navy band (D-034), like the dark footer on Upwork.
   return (
-    <footer className="mt-20">
+    <footer className="mt-16">
+      {/* D-067: a compact band with even spacing; links in a smaller size. */}
       <div className="bg-deep text-on-deep">
-        <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div className="space-y-4">
+        <Container className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:gap-10">
+          <div className="space-y-3">
             <Link href="/" className="inline-block" aria-label="PhotoSathi home">
-              <Logo variant="full" onDark className="h-16" />
+              <Logo variant="full" onDark className="h-12" />
             </Link>
-            <p className="type-body max-w-xs text-on-deep-muted">
-              Find, compare and hire photographers, cinematographers and studios across Nepal.
+            <p className="max-w-xs text-[13px] leading-5 text-on-deep-muted">
+              Find, compare and hire photographers, cinematographers, creators and studios across
+              Nepal.
             </p>
             <Link
               href="/register?role=creator"
-              className="type-body inline-flex h-11 items-center rounded-md bg-highlight px-4 font-bold text-on-highlight hover:bg-brand-soft"
+              className="inline-flex h-9 items-center rounded-md bg-highlight px-3.5 text-[13px] font-bold text-on-highlight transition-transform duration-150 hover:bg-brand-soft active:scale-[0.97]"
             >
               List your work
             </Link>
@@ -74,11 +76,13 @@ export async function SiteFooter() {
             ...COLUMNS.slice(0, 2),
           ].map((column) => (
             <nav key={column.title} aria-label={column.title}>
-              <h2 className="type-eyebrow text-on-deep-muted">{column.title}</h2>
-              <ul className="mt-4 space-y-2.5">
+              <h2 className="text-[11px] leading-4 font-medium tracking-[0.08em] text-on-deep-muted uppercase [font-family:var(--font-mono)]">
+                {column.title}
+              </h2>
+              <ul className="mt-3 space-y-1.5">
                 {column.links.map(([label, href]) => (
                   <li key={href}>
-                    <Link href={href} className="type-body-sm text-on-deep hover:underline">
+                    <Link href={href} className="link-draw text-[13px] leading-5 text-on-deep">
                       {label}
                     </Link>
                   </li>
@@ -88,13 +92,14 @@ export async function SiteFooter() {
           ))}
         </Container>
         <div className="border-t border-on-deep/15">
-          {/* Extra room at the end so the floating chat button (D-036) never
-              covers these links. */}
-          <Container className="type-body-sm flex flex-wrap items-center justify-between gap-3 pt-5 pb-24 text-on-deep-muted sm:pr-24 sm:pb-5 lg:pr-28">
+          {/* Centred, with the same space above and below on wide screens.
+              Below that the items stack and keep room at the end, so the
+              floating chat button (D-036) never covers them. */}
+          <Container className="flex flex-col items-center justify-center gap-x-8 gap-y-1.5 py-4 pb-20 text-center text-[12px] leading-5 text-on-deep-muted lg:flex-row lg:pb-4">
             <span>© 2026 PhotoSathi</span>
-            <nav aria-label="More" className="flex flex-wrap gap-x-5 gap-y-1">
+            <nav aria-label="More" className="flex flex-wrap justify-center gap-x-5 gap-y-1">
               {COLUMNS[2].links.map(([label, href]) => (
-                <Link key={href} href={href} className="hover:text-on-deep hover:underline">
+                <Link key={href} href={href} className="link-draw hover:text-on-deep">
                   {label}
                 </Link>
               ))}
