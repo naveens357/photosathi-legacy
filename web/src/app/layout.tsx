@@ -3,7 +3,7 @@
  * "confirm your email" banner (D-053) and footer.
  */
 import type { Metadata, Viewport } from "next";
-import { Fragment_Mono, Geist, Noto_Sans_Devanagari, Playfair_Display } from "next/font/google";
+import { Fragment_Mono, Instrument_Serif, Manrope, Noto_Sans_Devanagari } from "next/font/google";
 
 import { LazyExtras } from "@/components/LazyExtras";
 import { SetupGate } from "@/components/SetupGate";
@@ -16,25 +16,28 @@ import { THEME_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 
-// Typography (D-033): Geist for text and headings (a free neo-grotesk in
-// the same family of shapes as the Neue Montreal used by Upwork and
-// Lifted), Fragment Mono for small labels (as Lifted uses), and Noto Sans
-// Devanagari for Nepali text. All three are open-licence Google Fonts.
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+// Typography (D-033, D-067): Manrope for text, buttons and forms (a warm,
+// slightly rounded grotesk that reads as hand-drawn rather than default),
+// Fragment Mono for small labels (as Lifted uses), and Noto Sans
+// Devanagari for Nepali text. All are open-licence Google Fonts, free for
+// commercial use; most "free" fonts on sites like dafont are personal-use
+// only and can't be used on a public product.
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 const fragmentMono = Fragment_Mono({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-fragment-mono",
   display: "swap",
 });
-// Headings (D-056): Playfair Display, an editorial serif, gives page and
-// section titles the feel of a photo magazine. Body text, buttons and
-// forms stay in Geist for the clean marketplace look (D-034).
-const playfair = Playfair_Display({
+// Headings (D-056, D-067): Instrument Serif, a narrow editorial serif
+// used by design studios and photo magazines, in one regular weight with
+// an italic for the emphasised word. It replaces Playfair Display, whose
+// heavy bold looked like a template.
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: "400",
   style: ["normal", "italic"],
-  variable: "--font-playfair",
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 const devanagari = Noto_Sans_Devanagari({
@@ -78,7 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geist.variable} ${fragmentMono.variable} ${playfair.variable} ${devanagari.variable}`}
+      className={`${manrope.variable} ${fragmentMono.variable} ${instrumentSerif.variable} ${devanagari.variable}`}
     >
       <head>
         {/* Runs before first paint so a dark-theme user never sees a white flash. */}

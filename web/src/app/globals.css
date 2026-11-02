@@ -166,10 +166,11 @@
 
   /* Fonts are loaded by next/font in layout.tsx. Devanagari is in every
      stack so mixed Nepali/English text renders well (playbook §3). */
-  --font-sans: var(--font-geist), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
-  /* Editorial serif for display, h1 and h2 (D-056); Devanagari still
-     covers Nepali words. */
-  --font-display: var(--font-playfair), var(--font-devanagari), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  /* Editorial serif for display, h1 and h2 (D-056, D-067); Devanagari
+     still covers Nepali words. */
+  --font-display:
+    var(--font-instrument-serif), var(--font-devanagari), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-fragment-mono), ui-monospace, monospace;
 
   /* Radius scale (D-034): 8 px for small controls, 12 px for buttons,
@@ -188,32 +189,33 @@
 /*
  * Type scale (playbook §3, D-056). Display, h1 and h2 use the serif and
  * grow smoothly with the window (clamp) instead of jumping at one width;
- * h3 and smaller stay in Geist, where reading speed matters more than mood.
+ * h3 and smaller stay in the sans (Manrope since D-067), where reading
+ * speed matters more than mood.
  * Headings wrap into balanced lines and paragraphs avoid a lonely last word.
  */
 @layer components {
   .type-display {
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
-    line-height: 1.04;
-    font-weight: 700;
-    letter-spacing: -0.015em;
+    font-size: clamp(2.875rem, 1.8rem + 4.4vw, 5.5rem);
+    line-height: 0.98;
+    font-weight: 400;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   .type-h1 {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 1.55rem + 1.8vw, 2.75rem);
-    line-height: 1.12;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-size: clamp(2.25rem, 1.7rem + 2.2vw, 3.25rem);
+    line-height: 1.06;
+    font-weight: 400;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   .type-h2 {
     font-family: var(--font-display);
-    font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem);
-    line-height: 1.18;
-    font-weight: 700;
-    letter-spacing: -0.005em;
+    font-size: clamp(1.875rem, 1.5rem + 1.4vw, 2.625rem);
+    line-height: 1.1;
+    font-weight: 400;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   .type-h3 {
@@ -227,7 +229,7 @@
   /* A word in a heading set in italic for emphasis (D-056). */
   .type-accent {
     font-style: italic;
-    font-weight: 600;
+    font-weight: 400;
   }
   /* Small label above a heading, in the mono face like a photo caption. */
   .type-eyebrow {
@@ -598,6 +600,50 @@
 }
 
 /* Respect people who ask their device for less motion. */
+/* ---------- D-067: motion polish ---------- */
+
+/* The changing headline word slides up into place. */
+.rotating-word {
+  animation: word-in 620ms var(--ease-standard) both;
+}
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Links whose underline draws in from the left on hover and focus. */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 280ms var(--ease-standard);
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Cards lift a little under the pointer. */
+.card-lift {
+  transition:
+    transform 260ms var(--ease-standard),
+    box-shadow 260ms var(--ease-standard);
+}
+@media (hover: hover) {
+  .card-lift:hover {
+    transform: translateY(-3px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

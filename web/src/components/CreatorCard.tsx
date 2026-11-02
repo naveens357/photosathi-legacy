@@ -42,7 +42,7 @@ export function CreatorCard({
     <div className="relative">
       <Link
         href={`/creators/${creator.id}${linkSuffix}`}
-        className="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-shadow duration-150 hover:shadow-md"
+        className="card-lift group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface hover:shadow-md"
       >
         <div className="relative aspect-[4/3] overflow-hidden bg-sunken">
           {cover ? (
