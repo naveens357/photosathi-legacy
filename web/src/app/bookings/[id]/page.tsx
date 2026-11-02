@@ -36,7 +36,7 @@ import {
 import { api, fieldErrors } from "@/lib/api";
 import { formatDate, formatNPR, PROJECT_ROLE_LABEL } from "@/lib/format";
 import { clearDraft, useDraft } from "@/lib/draft";
-import { formatDateBoth } from "@/lib/nepaliDate";
+import { formatDateBoth, formatDays } from "@/lib/nepaliDate";
 
 import { ReportButton } from "../../creators/[id]/CreatorActions";
 import type { Booking, BookingAction, Conversation } from "@/lib/types";
@@ -75,14 +75,15 @@ function statusExplanation(booking: Booking): { title: string; text: string } {
       if (client) {
         return {
           title: "Booking confirmed",
-          text: `${other} will shoot on ${formatDateBoth(booking.event_date)} for ${formatNPR(booking.agreed_price_npr)}. After the shoot, they'll share your files here.`,
+          text: `${other} will shoot on ${formatDays(booking.event_dates, booking.event_date)} for ${formatNPR(booking.agreed_price_npr)}. After the shoot, they'll share your files here.`,
         };
       }
       return {
         title: "Booking confirmed",
         text:
-          booking.event_date > today
-            ? `Shoot on ${formatDateBoth(booking.event_date)}. You can deliver the files here once the shoot date has passed.`
+          // D-068: delivery opens after the last shoot day.
+          (booking.event_dates.at(-1) ?? booking.event_date) > today
+            ? `Shoot on ${formatDays(booking.event_dates, booking.event_date)}. You can deliver the files here once the shoot date has passed.`
             : "Share the finished files as a Google Drive, Dropbox or OneDrive link.",
       };
     case "delivered":
@@ -542,7 +543,13 @@ function BookingDetail() {
                       ],
                     ]
                   : []),
-                ["Shoot date", formatDateBoth(booking.event_date)],
+                // D-068: every day of a multi-day job, in AD and BS.
+                booking.event_dates.length > 1
+                  ? [
+                      "Shoot days",
+                      booking.event_dates.map((day) => formatDateBoth(day)).join(" · "),
+                    ]
+                  : ["Shoot date", formatDays(booking.event_dates, booking.event_date)],
                 ...(booking.cancellation_text
                   ? [["If cancelled", booking.cancellation_text] as [string, string]]
                   : []),

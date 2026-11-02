@@ -40,12 +40,18 @@ def send_reminders() -> tuple[int, int]:
         events.shoot_tomorrow(booking)
     shoot_count = shoots.update(reminded_shoot=True)
 
-    late = confirmed.filter(
-        event_date__lte=today - timedelta(days=OVERDUE_DAYS), reminded_overdue=False
-    )
+    # D-068: late counts from the last shoot day of a multi-day booking.
+    cutoff = today - timedelta(days=OVERDUE_DAYS)
+    late = [
+        booking
+        for booking in confirmed.filter(event_date__lte=cutoff, reminded_overdue=False)
+        if booking.last_date <= cutoff
+    ]
     for booking in late:
-        events.delivery_overdue(booking, (today - booking.event_date).days)
-    late_count = late.update(reminded_overdue=True)
+        events.delivery_overdue(booking, (today - booking.last_date).days)
+    late_count = Booking.objects.filter(pk__in=[b.pk for b in late]).update(
+        reminded_overdue=True
+    )
     return shoot_count, late_count
 
 

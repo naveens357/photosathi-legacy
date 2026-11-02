@@ -20,13 +20,16 @@ export function isoDay(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-export type DayState = "free" | "unavailable" | "busy" | "booked";
+export type DayState = "free" | "unavailable" | "busy" | "booked" | "selected";
 
 const STYLE: Record<DayState, string> = {
   free: "bg-surface text-ink",
   unavailable: "bg-sunken text-muted line-through",
   busy: "bg-brand text-on-brand",
   booked: "bg-neutral-button text-ink line-through",
+  // D-068: a day picked for a booking or a "Who's free" search.
+  selected:
+    "bg-brand text-on-brand font-semibold ring-2 ring-brand ring-offset-1 ring-offset-surface",
 };
 
 const LABEL: Record<DayState, string> = {
@@ -34,6 +37,7 @@ const LABEL: Record<DayState, string> = {
   unavailable: "unavailable",
   busy: "marked busy",
   booked: "confirmed booking",
+  selected: "picked",
 };
 
 export function MonthCalendar({
@@ -89,12 +93,12 @@ export function MonthCalendar({
           const base = `type-body-sm flex h-11 flex-col items-center justify-center gap-0.5 rounded-sm tabular-nums ${
             past ? "text-line-strong" : STYLE[state]
           }`;
-          if (onPick && !past && state !== "booked") {
+          if (onPick && !past && state !== "booked" && state !== "unavailable") {
             return (
               <button
                 key={iso}
                 type="button"
-                aria-pressed={state === "busy"}
+                aria-pressed={state === "busy" || state === "selected"}
                 aria-label={label}
                 onClick={() => onPick(iso, state)}
                 className={`${base} border border-line hover:border-brand-text`}

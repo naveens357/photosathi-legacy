@@ -78,6 +78,7 @@ def _provider_insights(user, today: date) -> dict:
                     "booking": booking.pk,
                     "client": _name(booking.client),
                     "event_date": booking.event_date,
+                    "event_dates": booking.event_dates,
                     "balance": totals["balance"],
                     "overdue": booking.status in (Status.DELIVERED, Status.COMPLETED),
                 }
@@ -97,6 +98,7 @@ def _provider_insights(user, today: date) -> dict:
                 "booking": booking.pk,
                 "client": _name(booking.client),
                 "event_date": booking.event_date,
+                "event_dates": booking.event_dates,
                 "income": income,
                 "crew_cost": crew_cost,
                 "margin": income - crew_cost,
@@ -129,11 +131,14 @@ def _provider_insights(user, today: date) -> dict:
             "booking": b.pk,
             "client": _name(b.client),
             "event_date": b.event_date,
+            "event_dates": b.event_dates,
             "location": f"{b.event_location}, {b.event_district}",
         }
         for b in sorted(won, key=lambda b: b.event_date)
+        # D-068: a multi-day job stays upcoming until its last day.
         if b.status == Status.CONFIRMED
-        and today <= b.event_date <= today + timedelta(days=60)
+        and b.last_date >= today
+        and b.event_date <= today + timedelta(days=60)
     ]
     due_soon = [
         {
@@ -198,6 +203,7 @@ def _hirer_insights(user) -> dict:
                     "booking": booking.pk,
                     "creator": booking.creator.display_name,
                     "event_date": booking.event_date,
+                    "event_dates": booking.event_dates,
                     "balance": totals["balance"],
                     "is_crew": booking.for_booking_id is not None,
                 }

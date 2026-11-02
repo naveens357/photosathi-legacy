@@ -70,8 +70,10 @@ class BookingFlowTests(APITestCase):
         self.assertEqual(response.data["agreed_price_npr"], 80000)
 
         # The shoot happens; move the date into the past to allow delivery.
+        yesterday = timezone.localdate() - timedelta(days=1)
+        # Both date fields (D-068): .update() skips Booking.save().
         Booking.objects.filter(pk=booking_id).update(
-            event_date=timezone.localdate() - timedelta(days=1)
+            event_date=yesterday, event_dates=[yesterday]
         )
         response = self.act(
             self.creator_user, booking_id, "deliver", delivery_link=DRIVE_LINK
@@ -131,8 +133,10 @@ class BookingFlowTests(APITestCase):
         """SECURITY: only Drive/Dropbox/OneDrive https links (D-007)."""
         booking_id = self.request_booking().data["id"]
         self.act(self.creator_user, booking_id, "accept")
+        yesterday = timezone.localdate() - timedelta(days=1)
+        # Both date fields (D-068): .update() skips Booking.save().
         Booking.objects.filter(pk=booking_id).update(
-            event_date=timezone.localdate() - timedelta(days=1)
+            event_date=yesterday, event_dates=[yesterday]
         )
         for bad in ["http://drive.google.com/x", "https://drive-google.com.evil.io/x"]:
             with self.subTest(link=bad):

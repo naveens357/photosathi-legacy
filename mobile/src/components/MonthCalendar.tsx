@@ -19,13 +19,14 @@ export function isoDay(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-export type DayState = "free" | "unavailable" | "busy" | "booked";
+export type DayState = "free" | "unavailable" | "busy" | "booked" | "selected";
 
 const LABEL: Record<DayState, string> = {
   free: "available",
   unavailable: "unavailable",
   busy: "marked busy",
   booked: "confirmed booking",
+  selected: "picked",
 };
 
 export function MonthCalendar({
@@ -51,6 +52,8 @@ export function MonthCalendar({
     unavailable: { bg: c.sunken, fg: c.muted },
     busy: { bg: c.brand, fg: c.onBrand },
     booked: { bg: c.line, fg: c.ink },
+    // D-068: a day picked for a booking or a "Who's free" search.
+    selected: { bg: c.brand, fg: c.onBrand },
   };
 
   return (
@@ -82,7 +85,7 @@ export function MonthCalendar({
           const past = iso < today;
           const state = past ? "free" : stateOf(iso);
           const taken = state === "unavailable" || state === "booked";
-          const tappable = !!onPick && !past && state !== "booked";
+          const tappable = !!onPick && !past && state !== "booked" && state !== "unavailable";
           const label = `${date.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}: ${
             past ? "past" : LABEL[state]
           }`;
@@ -93,7 +96,7 @@ export function MonthCalendar({
                 onPress={() => onPick?.(iso, state)}
                 accessibilityRole={tappable ? "button" : "text"}
                 accessibilityLabel={label}
-                accessibilityState={tappable ? { selected: state === "busy" } : undefined}
+                accessibilityState={tappable ? { selected: state === "busy" || state === "selected" } : undefined}
                 style={{
                   flex: 1,
                   alignItems: "center",

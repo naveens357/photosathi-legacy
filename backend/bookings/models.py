@@ -4,6 +4,7 @@ plus the payment records and deliverables attached to each booking.
 """
 
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
 from creators.choices import DISTRICT_CHOICES
@@ -120,7 +121,12 @@ class Booking(models.Model):
     project_role = models.CharField(
         max_length=15, choices=ProjectRole.choices, blank=True
     )
+    # The first shoot day. Kept so ordering, insights and old code that
+    # think in one date keep working; save() sets it from event_dates.
     event_date = models.DateField()
+    # D-068: every day of the job, sorted (one day for most bookings; a
+    # three-day wedding is one booking with three dates).
+    event_dates = ArrayField(models.DateField(), default=list, blank=True)
     event_district = models.CharField(max_length=30, choices=DISTRICT_CHOICES)
     event_location = models.CharField(max_length=200)
     details = models.TextField(max_length=2000, blank=True)
@@ -151,6 +157,22 @@ class Booking(models.Model):
         return (
             f"Booking #{self.pk}: {self.client} -> {self.creator.user} ({self.status})"
         )
+
+    def save(self, *args, **kwargs) -> None:
+        """
+        Keep the two date fields in step (D-068): `event_dates` sorted
+        without repeats, and `event_date` its first day. Code that only
+        sets `event_date` (older callers, quotes) gets a one-day list.
+        """
+        days = sorted(set(self.event_dates or [])) or [self.event_date]
+        self.event_dates = days
+        self.event_date = days[0]
+        super().save(*args, **kwargs)
+
+    @property
+    def last_date(self):
+        """The final shoot day; work can be delivered after it."""
+        return (self.event_dates or [self.event_date])[-1]
 
 
 class Payment(models.Model):

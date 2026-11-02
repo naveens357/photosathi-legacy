@@ -21,7 +21,7 @@ import {
 } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatNPR, STATUS_LABEL } from "@/lib/format";
-import { formatDateBoth } from "@/lib/nepaliDate";
+import { formatDays } from "@/lib/nepaliDate";
 import type { Booking, BookingStatus, Paginated, User } from "@/lib/types";
 
 const TABS: ("" | BookingStatus)[] = [
@@ -139,7 +139,8 @@ function BookingList({ user }: { user: User }) {
                     </p>
                     <p className="type-body-sm text-muted">
                       {booking.package_title ?? "Custom request"} ·{" "}
-                      {formatDateBoth(booking.event_date)} · {booking.event_district}
+                      {formatDays(booking.event_dates, booking.event_date)} ·{" "}
+                      {booking.event_district}
                     </p>
                   </div>
                   <span className="type-body font-semibold tabular-nums">

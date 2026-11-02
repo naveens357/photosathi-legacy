@@ -16,7 +16,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from config.limits import check_npr
 from notifications import events
 
-from .availability import check_available
+from .availability import check_all_available
 from .models import Booking
 
 Status = Booking.Status
@@ -121,7 +121,7 @@ def allowed_actions(booking: Booking, user) -> list[dict]:
             EITHER,
         ):
             # Don't offer a button that perform_action would refuse.
-            if name == "deliver" and booking.event_date > timezone.localdate():
+            if name == "deliver" and booking.last_date > timezone.localdate():
                 continue
             if name == "accept" and booking.quote_id:
                 continue  # D-063: quotes are answered with a price.
@@ -217,16 +217,17 @@ def perform_action(booking_id: int, action: str, user, data: dict) -> Booking:
             booking.counter_note = str(data.get("counter_note", ""))[:500]
         elif action == "accept":
             # No two confirmed jobs on one day (D-037).
-            check_available(booking.creator, booking.event_date, booking.pk)
+            # No two confirmed jobs on one day (D-037), on any of its days.
+            check_all_available(booking.creator, booking.event_dates, booking.pk)
             booking.agreed_price_npr = booking.offered_price_npr
         elif action == "accept_counter":
-            check_available(booking.creator, booking.event_date, booking.pk)
+            check_all_available(booking.creator, booking.event_dates, booking.pk)
             booking.agreed_price_npr = booking.counter_price_npr
         elif action == "deliver":
             # Work can't be delivered for a shoot that hasn't happened yet.
-            if booking.event_date > timezone.localdate():
+            if booking.last_date > timezone.localdate():
                 raise ValidationError(
-                    {"status": "You can deliver once the shoot date has passed."}
+                    {"status": "You can deliver once the last shoot day has passed."}
                 )
             booking.delivery_link = validate_delivery_link(data.get("delivery_link"))
             booking.delivery_note = str(data.get("delivery_note", ""))[:500]

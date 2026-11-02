@@ -6,12 +6,12 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from accounts.models import User
-from config.limits import MAX_NPR, latest_date
+from config.limits import MAX_NPR, check_npr, latest_date
 from creators.models import CANCELLATION_TEXT, CreatorProfile, Package
 from creators.setup import listed
 from projects.models import Project
 
-from .availability import check_available
+from .availability import check_all_available
 from .models import Booking, BusyDate, Deliverable, Payment
 from .progress import allowed_moves, payment_totals
 from .services import CREATOR, allowed_actions, role_in_booking
@@ -33,6 +33,10 @@ def person_name(user: User) -> str:
     if profile is not None:
         return profile.display_name
     return user.get_full_name() or user.email.split("@")[0]
+
+
+# D-068: the most days one booking can cover (a long wedding or a tour).
+MAX_BOOKING_DAYS = 14
 
 
 class BookingCreateSerializer(serializers.ModelSerializer):
@@ -82,11 +86,29 @@ class BookingCreateSerializer(serializers.ModelSerializer):
             "project",
             "project_role",
             "event_date",
+            "event_dates",
             "event_district",
             "event_location",
             "details",
             "offered_price_npr",
         ]
+        extra_kwargs = {"event_date": {"required": False}}
+
+    def validate_event_dates(self, value: list) -> list:
+        """
+        D-068: one to MAX_BOOKING_DAYS different days, each a valid date.
+
+        Raises:
+            ValidationError: too many days.
+        """
+        days = sorted(set(value))
+        if len(days) > MAX_BOOKING_DAYS:
+            raise serializers.ValidationError(
+                f"Choose at most {MAX_BOOKING_DAYS} days in one booking."
+            )
+        for day in days:
+            self.validate_event_date(day)
+        return days
 
     def validate_event_date(self, value):
         """
@@ -141,20 +163,30 @@ class BookingCreateSerializer(serializers.ModelSerializer):
                 )
         else:
             attrs["project_role"] = ""
-        check_available(creator, attrs["event_date"])
+        # D-068: one or more days; the old single `event_date` still works.
+        days = attrs.get("event_dates") or (
+            [attrs["event_date"]] if attrs.get("event_date") else []
+        )
+        if not days:
+            raise serializers.ValidationError(
+                {"event_dates": "Choose at least one shoot day."}
+            )
+        attrs["event_dates"] = days
+        attrs["event_date"] = days[0]
+        check_all_available(creator, days)
         # A double-click or a resend would otherwise leave the creator with
         # two identical requests to answer (D-050).
         if Booking.objects.filter(
             client=user,
             creator=creator,
-            event_date=attrs["event_date"],
+            event_dates__overlap=days,
             project=project,
             status__in=[Booking.Status.REQUESTED, Booking.Status.COUNTERED],
         ).exists():
             raise serializers.ValidationError(
                 {
                     "event_date": "You already have a request with this creator "
-                    "for that day. Check your bookings."
+                    "for one of these days. Check your bookings."
                 }
             )
         if "offered_price_npr" not in attrs:
@@ -162,7 +194,12 @@ class BookingCreateSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {"offered_price_npr": "Choose a package or offer a price."}
                 )
-            attrs["offered_price_npr"] = package.price_npr
+            # A day rate is charged for each day booked (D-068).
+            per_day = package.rate_type == Package.RateType.DAY
+            attrs["offered_price_npr"] = package.price_npr * (
+                len(days) if per_day else 1
+            )
+            check_npr(attrs["offered_price_npr"], "offered_price_npr")
         return attrs
 
 
@@ -319,6 +356,7 @@ class BookingSerializer(serializers.ModelSerializer):
             "project_title",
             "project_role",
             "event_date",
+            "event_dates",
             "event_district",
             "event_location",
             "details",

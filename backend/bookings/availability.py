@@ -31,13 +31,19 @@ def unavailable_dates(creator: CreatorProfile, start: date, end: date) -> list[d
     busy = BusyDate.objects.filter(
         creator=creator, date__gte=start, date__lte=end
     ).values_list("date", flat=True)
-    booked = Booking.objects.filter(
-        creator=creator,
-        status=Booking.Status.CONFIRMED,
-        event_date__gte=start,
-        event_date__lte=end,
-    ).values_list("event_date", flat=True)
-    return sorted(set(busy) | set(booked))
+    window = [start + timedelta(days=n) for n in range((end - start).days + 1)]
+    # D-068: a confirmed booking takes every one of its days.
+    booked = {
+        day
+        for days in Booking.objects.filter(
+            creator=creator,
+            status=Booking.Status.CONFIRMED,
+            event_dates__overlap=window,
+        ).values_list("event_dates", flat=True)
+        for day in days
+        if start <= day <= end
+    }
+    return sorted(set(busy) | booked)
 
 
 def check_available(
@@ -58,10 +64,16 @@ def check_available(
     """
     if BusyDate.objects.filter(creator=creator, date=day).exists():
         raise ValidationError(
-            {"event_date": f"{creator.display_name} isn't available on this date."}
+            {
+                "event_date": (
+                    f"{creator.display_name} isn't available on {day:%d %b %Y}."
+                )
+            }
         )
     confirmed = Booking.objects.filter(
-        creator=creator, status=Booking.Status.CONFIRMED, event_date=day
+        creator=creator,
+        status=Booking.Status.CONFIRMED,
+        event_dates__contains=[day],
     )
     if exclude_booking is not None:
         confirmed = confirmed.exclude(pk=exclude_booking)
@@ -70,10 +82,24 @@ def check_available(
             {
                 "event_date": (
                     f"{creator.display_name} already has a confirmed booking on "
-                    "this date."
+                    f"{day:%d %b %Y}."
                 )
             }
         )
+
+
+def check_all_available(
+    creator: CreatorProfile, days: list[date], exclude_booking: int | None = None
+) -> None:
+    """
+    D-068: refuse a booking unless the creator is free on every one of its
+    days. The first taken day is named in the error.
+
+    Raises:
+        ValidationError: from check_available, for the first taken day.
+    """
+    for day in days:
+        check_available(creator, day, exclude_booking)
 
 
 def date_range(start: date, days: int) -> tuple[date, date]:

@@ -203,6 +203,8 @@ export interface Booking {
   /** One of several answers to the client's price request (D-063). */
   is_quote: boolean;
   event_date: string;
+  /** Every shoot day, sorted; event_date is the first (D-068). */
+  event_dates: string[];
   event_district: string;
   event_location: string;
   details: string;
@@ -385,6 +387,8 @@ export interface Insights {
       booking: number;
       client: string;
       event_date: string;
+      /** Every shoot day (D-068). */
+      event_dates?: string[];
       balance: number;
       overdue: boolean;
     }[];
@@ -392,13 +396,22 @@ export interface Insights {
       booking: number;
       client: string;
       event_date: string;
+      /** Every shoot day (D-068). */
+      event_dates?: string[];
       income: number;
       crew_cost: number;
       margin: number;
       margin_percent: number | null;
     }[];
     top_packages: { title: string; bookings: number; value: number }[];
-    upcoming: { booking: number; client: string; event_date: string; location: string }[];
+    upcoming: {
+      booking: number;
+      client: string;
+      event_date: string;
+      /** Every shoot day (D-068). */
+      event_dates?: string[];
+      location: string;
+    }[];
     deliverables_due: {
       id: number;
       booking: number;
@@ -416,6 +429,8 @@ export interface Insights {
       booking: number;
       creator: string;
       event_date: string;
+      /** Every shoot day (D-068). */
+      event_dates?: string[];
       balance: number;
       is_crew: boolean;
     }[];

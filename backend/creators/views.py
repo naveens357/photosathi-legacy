@@ -153,12 +153,18 @@ def public_profiles():
     )
 
 
-def _date_param(params, name: str) -> date | None:
-    """A YYYY-MM-DD query parameter as a date, or None if absent or invalid."""
-    try:
-        return date.fromisoformat(params.get(name, ""))
-    except ValueError:
-        return None
+def _dates_param(params, name: str) -> list[date]:
+    """
+    Comma-separated YYYY-MM-DD dates from a query parameter (D-068).
+    Invalid parts are skipped; at most 31 days are used.
+    """
+    days = []
+    for part in params.get(name, "").split(",")[:31]:
+        try:
+            days.append(date.fromisoformat(part.strip()))
+        except ValueError:
+            continue
+    return days
 
 
 def _int_param(params, name: str) -> int | None:
@@ -203,8 +209,9 @@ class CreatorProfileListView(generics.ListAPIView):
         min_rating: 1-5.
         verified: `true` for verified creators only.
         kind: `individual` or `studio` (D-025).
-        available_on: YYYY-MM-DD; only creators free that day: not marked
-            busy and without a confirmed booking (D-037, D-061).
+        available_on: YYYY-MM-DD, or several separated by commas (D-068);
+            only creators free on every one of those days: not marked busy
+            and without a confirmed booking (D-037, D-061).
         ordering: newest (default), rating, price_low, price_high.
     """
 
@@ -279,15 +286,17 @@ class CreatorProfileListView(generics.ListAPIView):
         if kind in CreatorProfile.Kind.values:
             queryset = queryset.filter(kind=kind)
 
-        day = _date_param(params, "available_on")
-        if day is not None:
+        days = _dates_param(params, "available_on")
+        if days:
             # The same two rules as the booking check (bookings/availability.py).
             # A subquery, because exclude() with two conditions on one
             # relation may match them on two different bookings.
             booked = CreatorProfile.objects.filter(
-                bookings__status="confirmed", bookings__event_date=day
+                bookings__status="confirmed", bookings__event_dates__overlap=days
             ).values("pk")
-            queryset = queryset.exclude(busy_dates__date=day).exclude(pk__in=booked)
+            queryset = queryset.exclude(busy_dates__date__in=days).exclude(
+                pk__in=booked
+            )
 
         ordering = ORDERINGS.get(params.get("ordering", "newest"), ORDERINGS["newest"])
         return queryset.order_by(*ordering)

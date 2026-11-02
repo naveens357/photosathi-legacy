@@ -35,6 +35,7 @@ import {
 } from "@/components/ui";
 import { api, downloadFile } from "@/lib/api";
 import { formatDate, formatNPR, RATE_LABEL, todayISO } from "@/lib/format";
+import { formatDays } from "@/lib/nepaliDate";
 import type { Insights, User } from "@/lib/types";
 
 /** A headline number with a one-line explanation (playbook: hero number). */
@@ -227,7 +228,7 @@ function Dashboard({ user }: { user: User }) {
                         className="block py-3 hover:bg-sunken"
                       >
                         <span className="type-body font-semibold">
-                          {formatDate(row.event_date)}
+                          {formatDays(row.event_dates, row.event_date)}
                         </span>
                         <span className="type-body-sm block text-muted">
                           {row.client} · {row.location}
@@ -300,7 +301,9 @@ function Dashboard({ user }: { user: User }) {
                             >
                               {job.client}
                             </Link>
-                            <span className="block text-muted">{formatDate(job.event_date)}</span>
+                            <span className="block text-muted">
+                              {formatDays(job.event_dates, job.event_date)}
+                            </span>
                           </td>
                           <td className="py-2 pr-4">{formatNPR(job.income)}</td>
                           <td className="py-2 pr-4">{formatNPR(job.crew_cost)}</td>
@@ -416,7 +419,9 @@ function Dashboard({ user }: { user: User }) {
                 >
                   <span className="type-body min-w-0 flex-1 font-semibold">{row.creator}</span>
                   {row.is_crew && <Badge tone="info">Crew</Badge>}
-                  <span className="type-body-sm text-muted">{formatDate(row.event_date)}</span>
+                  <span className="type-body-sm text-muted">
+                    {formatDays(row.event_dates, row.event_date)}
+                  </span>
                   <span className="type-body font-semibold tabular-nums">
                     {formatNPR(row.balance)}
                   </span>
