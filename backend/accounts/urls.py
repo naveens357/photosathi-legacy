@@ -28,6 +28,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from .views import (
     AvatarView,
+    ChangePasswordView,
     CookieRefreshView,
     CsrfView,
     GoogleSignInView,
@@ -59,6 +60,7 @@ urlpatterns = [
         ResendVerificationView.as_view(),
         name="verify-email-resend",
     ),
+    path("password/", ChangePasswordView.as_view(), name="password-change"),
     path("password-reset/", PasswordResetView.as_view(), name="password-reset"),
     path(
         "password-reset/confirm/",
