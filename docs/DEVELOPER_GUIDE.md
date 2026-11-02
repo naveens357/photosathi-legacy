@@ -329,6 +329,7 @@ Every app has tests. Run them all with `docker compose exec backend python manag
 | Chat keeps listening after logout or a password reset | Sockets close when their access token expires, on that device's logout, and everywhere after a reset (D-059) | `accounts/sessions.py`, both chat consumers |
 | Harassment in chat | Either person can block the other; nobody can send while blocked (D-059) | `chat/models.py` `Block`, `chat/services.py` |
 | Finding out who has an account | Password reset never tells; sign-up does (accepted risk, rate limited, D-059) | `accounts/views.py` |
+| Passwords leaked from the database | Only Argon2id hashes are stored (older PBKDF2 ones upgrade at login); changing a password needs the current one and signs out other devices (D-071) | `PASSWORD_HASHERS` in `settings.py`, `ChangePasswordView` |
 | Libraries with known security holes | Check with `pip-audit` (backend) and `npm audit` (web, mobile) before each release; Uvicorn instead of Daphne/Twisted, PostCSS forced to 8.5.32 (D-052) | `requirements*.txt`, `web/package.json` `overrides` |
 
 ---
