@@ -11,9 +11,10 @@
 import { CalendarPlus, Flag, LogIn, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { openChat } from "@/components/ChatDock";
+import { DatePicker } from "@/components/DatePicker";
 import { Dialog } from "@/components/Dialog";
 import {
   Alert,
@@ -29,8 +30,8 @@ import {
 import { api, fieldErrors } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { clearDraft, useDraft } from "@/lib/draft";
-import { formatDate, formatNPR, PROJECT_ROLE_LABEL, RATE_LABEL, tomorrowISO } from "@/lib/format";
-import { formatBS } from "@/lib/nepaliDate";
+import { formatDate, formatNPR, PROJECT_ROLE_LABEL, RATE_LABEL } from "@/lib/format";
+import { MAX_BOOKING_DAYS, OPEN_BOOKING_EVENT, usePickedDates } from "@/lib/pickedDates";
 import type {
   Booking,
   Choices,
@@ -190,7 +191,9 @@ function BookingForm({
       .catch(() => setJobs([]));
   }, [asStudio]);
   const [packageId, setPackageId] = useState(String(creator.packages[0]?.id ?? ""));
-  const [eventDate, setEventDate] = useState("");
+  // D-068: one or several shoot days, shared with the profile calendar.
+  const [eventDates, setEventDates, toggleDate] = usePickedDates(creator.id);
+  const setEventDate = (iso: string) => setEventDates(iso ? [iso] : []);
   const [district, setDistrict] = useState(creator.district || "Kathmandu");
   const [location, setLocation] = useState("");
   const [details, setDetails] = useState("");
@@ -199,8 +202,9 @@ function BookingForm({
   const [sending, setSending] = useState(false);
   // D-065: a half-written request survives a reload or a lost connection.
   const draftKey = `booking:${creator.id}`;
-  useDraft(draftKey, { eventDate, location, details, offer }, (saved) => {
-    setEventDate(saved.eventDate ?? "");
+  useDraft(draftKey, { eventDates: eventDates.join(","), location, details, offer }, (saved) => {
+    // Days picked on the calendar just now win over an older draft.
+    if (saved.eventDates && eventDates.length === 0) setEventDates(saved.eventDates.split(","));
     setLocation(saved.location ?? "");
     setDetails(saved.details ?? "");
     setOffer(saved.offer ?? "");
@@ -223,7 +227,7 @@ function BookingForm({
               package: packageId ? Number(packageId) : null,
               for_booking: jobId ? Number(jobId) : null,
               ...(projectId ? { project: Number(projectId), project_role: projectRole } : {}),
-              event_date: eventDate,
+              event_dates: eventDates,
               event_district: district,
               event_location: location,
               details,
@@ -279,7 +283,8 @@ function BookingForm({
                 setProjectId(e.target.value);
                 // Fill in the project's date and place if not typed yet.
                 const project = projects.find((p) => String(p.id) === e.target.value);
-                if (project?.shoot_date && !eventDate) setEventDate(project.shoot_date);
+                if (project?.shoot_date && eventDates.length === 0)
+                  setEventDate(project.shoot_date);
                 if (project?.district) setDistrict(project.district);
                 if (project?.location && !location) setLocation(project.location);
               }}
@@ -318,20 +323,20 @@ function BookingForm({
           <option value="">Custom request</option>
         </Select>
       </Field>
-      <Field
-        label="Shoot date"
-        required
-        error={errors.event_date}
-        hint={eventDate ? formatBS(eventDate) : undefined}
-      >
-        <Input
-          type="date"
-          required
-          min={tomorrowISO()}
-          value={eventDate}
-          onChange={(e) => setEventDate(e.target.value)}
+      <div>
+        <DatePicker
+          creatorId={creator.id}
+          value={eventDates}
+          onToggle={toggleDate}
+          onClear={() => setEventDates([])}
+          max={MAX_BOOKING_DAYS}
         />
-      </Field>
+        {(errors.event_dates || errors.event_date) && (
+          <p className="type-body-sm mt-1 text-danger-text" role="alert">
+            {errors.event_dates ?? errors.event_date}
+          </p>
+        )}
+      </div>
       <Field label="District" required error={errors.event_district}>
         <Select value={district} onChange={(e) => setDistrict(e.target.value)}>
           {choices &&
@@ -364,7 +369,9 @@ function BookingForm({
         required={!chosen}
         hint={
           chosen
-            ? `Leave empty to offer the package price, ${formatNPR(chosen.price_npr)}.`
+            ? chosen.rate_type === "day" && eventDates.length > 1
+              ? `Leave empty to offer ${formatNPR(chosen.price_npr)} a day for ${eventDates.length} days: ${formatNPR(chosen.price_npr * eventDates.length)}.`
+              : `Leave empty to offer the package price, ${formatNPR(chosen.price_npr)}.`
             : "Enter the amount you'd like to offer."
         }
         error={errors.offered_price_npr}
@@ -379,7 +386,13 @@ function BookingForm({
         />
       </Field>
       <ErrorText message={errors.form ?? errors.creator} />
-      <Button type="submit" size="lg" className="w-full" loading={sending}>
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        loading={sending}
+        disabled={eventDates.length === 0}
+      >
         {asStudio ? "Send freelance request" : "Send booking request"}
       </Button>
       <Button type="button" variant="ghost" className="w-full" onClick={onCancel}>
@@ -405,6 +418,16 @@ export function CreatorActions({
   const projectParam = useSearchParams().get("project");
   const fromProject = Boolean(projectParam);
   const [booking, setBooking] = useState(fromProject);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  // D-068: "Request booking" under the profile calendar opens the form here.
+  useEffect(() => {
+    const open = () => {
+      setBooking(true);
+      actionsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    window.addEventListener(OPEN_BOOKING_EVENT, open);
+    return () => window.removeEventListener(OPEN_BOOKING_EVENT, open);
+  }, []);
   // Logging in from a "Hire for this project" link returns to the same
   // profile with the project still picked.
   const loginNext = encodeURIComponent(
@@ -478,7 +501,7 @@ export function CreatorActions({
   }
 
   return (
-    <div className="space-y-3">
+    <div ref={actionsRef} className="space-y-3">
       {booking ? (
         <BookingForm
           creator={creator}

@@ -4,13 +4,20 @@
  * with unavailable days struck through, so clients pick a free date before
  * requesting. The API also refuses unavailable dates, so this is a guide,
  * not the rule.
+ *
+ * D-068: clients and studios can tap free days here (one, or several for
+ * a longer job) and press "Request booking" to open the booking form with
+ * those days already picked.
  */
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { MAX_BOOKING_DAYS, OPEN_BOOKING_EVENT, usePickedDates } from "@/lib/pickedDates";
 
-import { MonthCalendar } from "./MonthCalendar";
+import { type DayState, isoDay, MonthCalendar } from "./MonthCalendar";
+import { Button } from "./ui";
 
 // The API shows up to 120 days ahead; that covers this month and three more.
 const MONTHS_AHEAD = 3;
@@ -18,6 +25,11 @@ const MONTHS_AHEAD = 3;
 export function AvailabilityCalendar({ creatorId }: { creatorId: number }) {
   const [unavailable, setUnavailable] = useState<Set<string> | null>(null);
   const [offset, setOffset] = useState(0);
+  const { user } = useAuth();
+  const [picked, setPicked, toggle] = usePickedDates(creatorId);
+  // Only people who can hire pick days (D-025); a creator viewing their own
+  // profile edits availability in My studio instead.
+  const canPick = user?.role === "client" || user?.creator_kind === "studio";
 
   useEffect(() => {
     api<{ unavailable: string[] }>(`/api/v1/creators/${creatorId}/availability/?days=120`)
@@ -27,7 +39,19 @@ export function AvailabilityCalendar({ creatorId }: { creatorId: number }) {
 
   const now = new Date();
   const month = (extra: number) => new Date(now.getFullYear(), now.getMonth() + offset + extra, 1);
-  const stateOf = (iso: string) => (unavailable?.has(iso) ? "unavailable" : "free");
+  const today = isoDay(new Date());
+  const stateOf = (iso: string): DayState =>
+    picked.includes(iso)
+      ? "selected"
+      : unavailable?.has(iso) || (canPick && iso <= today)
+        ? "unavailable"
+        : "free";
+  const onPick = canPick
+    ? (iso: string) => {
+        if (!picked.includes(iso) && picked.length >= MAX_BOOKING_DAYS) return;
+        toggle(iso);
+      }
+    : undefined;
 
   return (
     <div className="space-y-4">
@@ -67,10 +91,33 @@ export function AvailabilityCalendar({ creatorId }: { creatorId: number }) {
         <p className="type-body-sm text-muted">Loading availability…</p>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2">
-          <MonthCalendar month={month(0)} stateOf={stateOf} />
+          <MonthCalendar month={month(0)} stateOf={stateOf} onPick={onPick} />
           <div className="hidden sm:block">
-            <MonthCalendar month={month(1)} stateOf={stateOf} />
+            <MonthCalendar month={month(1)} stateOf={stateOf} onPick={onPick} />
           </div>
+        </div>
+      )}
+      {canPick && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-sunken px-4 py-3">
+          <p className="type-body-sm text-muted" aria-live="polite">
+            {picked.length === 0
+              ? "Tap a free day to book it, or several for a longer job."
+              : `${picked.length} day${picked.length === 1 ? "" : "s"} picked`}
+          </p>
+          {picked.length > 0 && (
+            <div className="flex gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setPicked([])}>
+                Clear
+              </Button>
+              <Button
+                size="sm"
+                icon={CalendarPlus}
+                onClick={() => window.dispatchEvent(new Event(OPEN_BOOKING_EVENT))}
+              >
+                Request booking
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>

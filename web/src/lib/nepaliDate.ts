@@ -54,3 +54,15 @@ export function bsMonthSpan(first: Date, last: Date): string {
     return "";
   }
 }
+
+/**
+ * One day as "12 Dec 2026 (26 Mangsir 2083)", or several as
+ * "12 Dec 2026 (26 Mangsir 2083) + 2 more days" (D-068).
+ */
+export function formatDays(days: string[] | null | undefined, fallback?: string): string {
+  const list = days && days.length ? days : fallback ? [fallback] : [];
+  if (list.length === 0) return "";
+  const first = formatDateBoth(list[0]);
+  const more = list.length - 1;
+  return more ? `${first} + ${more} more day${more > 1 ? "s" : ""}` : first;
+}
