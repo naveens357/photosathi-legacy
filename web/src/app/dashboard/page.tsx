@@ -24,16 +24,26 @@ import type { Category, Choices, CreatorProfile } from "@/lib/types";
 import { AvailabilityEditor } from "./AvailabilityEditor";
 import { InvitationsPanel } from "./InvitationsPanel";
 import { PackagesEditor } from "./PackagesEditor";
+import { ProfileOverview } from "./ProfileOverview";
 import { PortfolioEditor } from "./PortfolioEditor";
 import { ProfileEditor } from "./ProfileEditor";
 import { SetupChecklist } from "./SetupChecklist";
 import { TeamEditor } from "./TeamEditor";
 
-const TABS = ["Profile", "Packages", "Portfolio", "Availability", "Team", "Studios"] as const;
+const TABS = [
+  "Overview",
+  "Profile",
+  "Packages",
+  "Portfolio",
+  "Availability",
+  "Team",
+  "Studios",
+] as const;
 type Tab = (typeof TABS)[number];
 
 function Studio() {
-  const [tab, setTab] = useState<Tab>("Profile");
+  // D-069: the Upwork-style overview first; its buttons open the other tabs.
+  const [tab, setTab] = useState<Tab>("Overview");
   // Notifications link to a tab, e.g. ?tab=Studios for an invitation (D-060).
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("tab");
@@ -78,6 +88,7 @@ function Studio() {
 
   // Studios manage a team; individuals see the studios that invited them.
   const tabs: Tab[] = [
+    "Overview",
     "Profile",
     "Packages",
     "Portfolio",
@@ -130,6 +141,9 @@ function Studio() {
         ))}
       </div>
       <div role="tabpanel">
+        {tab === "Overview" && (
+          <ProfileOverview profile={profile} choices={choices} onOpen={setTab} />
+        )}
         {tab === "Profile" && (
           <Card className="mb-6">
             <AvatarEditor />
