@@ -22,6 +22,9 @@ class BookingAdmin(admin.ModelAdmin):
     search_fields = ["client__email", "creator__user__email", "event_location"]
     date_hierarchy = "event_date"
     raw_id_fields = ["client", "creator", "package"]
+    # D-068: days are edited in event_dates; event_date follows its first
+    # day on save, so editing it directly would be silently undone.
+    readonly_fields = ["event_date"]
 
 
 @admin.register(BusyDate)

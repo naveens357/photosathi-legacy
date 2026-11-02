@@ -165,3 +165,37 @@ class FreeOnSeveralDaysTests(APITestCase):
     def test_junk_dates_are_ignored(self):
         """Parts that aren't dates don't filter anything out."""
         self.assertEqual(self.ids("soon,later"), {self.free.pk, self.busy.pk})
+
+
+class InsightsMultiDayTests(MultiDateBookingTests):
+    """A confirmed multi-day job stays in "upcoming" until its last day."""
+
+    # Only this test here; the inherited ones already ran above.
+    test_one_booking_covers_every_day = None
+    test_day_rate_is_charged_per_day = None
+    test_a_busy_day_refuses_the_whole_request = None
+    test_confirmed_days_block_calendar_and_other_requests = None
+    test_old_single_date_requests_still_work = None
+    test_at_most_fourteen_days = None
+    test_delivery_waits_for_the_last_day = None
+
+    def test_job_in_progress_is_still_upcoming(self):
+        """Started yesterday, ends tomorrow: listed, with all its days."""
+        today = timezone.localdate()
+        days = [today - timedelta(days=1), today, today + timedelta(days=1)]
+        Booking.objects.create(
+            client=self.client_user,
+            creator=self.profile,
+            event_date=days[0],
+            event_dates=days,
+            event_district="Kaski",
+            event_location="Lakeside",
+            offered_price_npr=120000,
+            agreed_price_npr=120000,
+            status=Booking.Status.CONFIRMED,
+        )
+        self.client.force_authenticate(self.creator_user)
+        insights = self.client.get(reverse("insights")).data
+        upcoming = insights["provider"]["upcoming"]
+        self.assertEqual(len(upcoming), 1)
+        self.assertEqual(upcoming[0]["event_dates"], days)
