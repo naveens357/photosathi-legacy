@@ -20,6 +20,13 @@ class UserSerializer(serializers.ModelSerializer):
 
     creator_kind = serializers.SerializerMethodField()
     avatar = serializers.SerializerMethodField()
+    # D-071: False for accounts made with Google, so the change-password
+    # form doesn't ask for a current password they never had.
+    has_password = serializers.SerializerMethodField()
+
+    def get_has_password(self, user: User) -> bool:
+        """Whether the account has a password of its own."""
+        return user.has_usable_password()
 
     class Meta:
         model = User
@@ -31,6 +38,9 @@ class UserSerializer(serializers.ModelSerializer):
             "role",
             "creator_kind",
             "avatar",
+            "business_name",
+            "business_type",
+            "has_password",
             "date_joined",
             "email_verified",
         ]
@@ -151,3 +161,42 @@ class NewPasswordSerializer(serializers.Serializer):
                 {"password": list(error.messages)}
             ) from error
         return password
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    """
+    A signed-in person changing their password (D-071).
+
+    Fields:
+        current_password: required when the account has a password; an
+            account made with Google (no password yet) can set one
+            without it.
+        password: the new password, checked with the sign-up rules.
+    """
+
+    current_password = serializers.CharField(
+        max_length=128, trim_whitespace=False, required=False, allow_blank=True
+    )
+    password = serializers.CharField(max_length=128, trim_whitespace=False)
+
+    def validate(self, attrs: dict) -> dict:
+        """
+        Check the current password and the new one's strength.
+
+        Raises:
+            ValidationError: wrong current password, or a weak new one.
+        """
+        user = self.context["request"].user
+        if user.has_usable_password() and not user.check_password(
+            attrs.get("current_password", "")
+        ):
+            raise serializers.ValidationError(
+                {"current_password": "That isn't your current password."}
+            )
+        try:
+            password_validation.validate_password(attrs["password"], user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(
+                {"password": list(error.messages)}
+            ) from error
+        return attrs

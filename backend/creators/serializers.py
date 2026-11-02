@@ -10,8 +10,13 @@ from rest_framework import serializers
 
 from config.limits import MAX_NPR
 
-from .choices import LANGUAGE_CHOICES
-from .media import compress_portfolio_image, video_embed_url
+from .choices import LANGUAGE_CHOICES, NICHE_CHOICES
+from .media import (
+    check_map_location,
+    compress_portfolio_image,
+    map_urls,
+    video_embed_url,
+)
 from .models import (
     CANCELLATION_TEXT,
     Album,
@@ -264,6 +269,32 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
     review_count = serializers.SerializerMethodField()
     cover_thumbnail = serializers.SerializerMethodField()
     avatar = serializers.SerializerMethodField()
+    content_niches = serializers.ListField(
+        child=serializers.ChoiceField(choices=NICHE_CHOICES),
+        required=False,
+        max_length=len(NICHE_CHOICES),
+    )
+    map_embed_url = serializers.SerializerMethodField()
+    map_link = serializers.SerializerMethodField()
+
+    def get_map_embed_url(self, profile: CreatorProfile) -> str | None:
+        """A Google Maps embed for the studio's location (D-070), or None."""
+        return map_urls(profile.map_location)[0]
+
+    def get_map_link(self, profile: CreatorProfile) -> str | None:
+        """An "open in Google Maps" link (D-070), or None."""
+        return map_urls(profile.map_location)[1]
+
+    def validate_map_location(self, value: str) -> str:
+        """Only Google Maps links or plain addresses (D-070)."""
+        try:
+            return check_map_location(value)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(error.messages[0]) from error
+
+    def validate_content_niches(self, value: list) -> list:
+        """No repeats, kept in the order chosen."""
+        return list(dict.fromkeys(value))
 
     class Meta:
         model = CreatorProfile
@@ -283,6 +314,10 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
             "tiktok_url",
             "youtube_url",
             "followers",
+            "content_niches",
+            "map_location",
+            "map_embed_url",
+            "map_link",
             "gear",
             "languages",
             "is_verified",

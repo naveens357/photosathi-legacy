@@ -34,7 +34,12 @@ from accounts.permissions import IsCreator, IsStudio, require_verified_email
 from notifications import events
 from reviews.models import Review
 
-from .choices import DISTRICTS_BY_PROVINCE, LANGUAGE_CHOICES
+from .choices import (
+    BUSINESS_TYPE_CHOICES,
+    DISTRICTS_BY_PROVINCE,
+    LANGUAGE_CHOICES,
+    NICHE_CHOICES,
+)
 from .models import (
     Album,
     Category,
@@ -95,6 +100,14 @@ class ChoicesView(APIView):
                 "rate_types": [
                     {"value": value, "label": label}
                     for value, label in Package.RateType.choices
+                ],
+                # D-070: influencer niches and business types.
+                "niches": [
+                    {"value": value, "label": label} for value, label in NICHE_CHOICES
+                ],
+                "business_types": [
+                    {"value": value, "label": label}
+                    for value, label in BUSINESS_TYPE_CHOICES
                 ],
             }
         )
@@ -209,6 +222,7 @@ class CreatorProfileListView(generics.ListAPIView):
         min_rating: 1-5.
         verified: `true` for verified creators only.
         kind: `individual` or `studio` (D-025).
+        niche: an influencer niche, e.g. `food` (D-070).
         available_on: YYYY-MM-DD, or several separated by commas (D-068);
             only creators free on every one of those days: not marked busy
             and without a confirmed booking (D-037, D-061).
@@ -257,6 +271,10 @@ class CreatorProfileListView(generics.ListAPIView):
         district = params.get("district")
         if district:
             queryset = queryset.filter(district=district)
+
+        niche = params.get("niche")
+        if niche in dict(NICHE_CHOICES):  # D-070
+            queryset = queryset.filter(content_niches__contains=[niche])
 
         service = params.get("service")
         if service == "photo":

@@ -40,7 +40,7 @@ const SORTS = [
   { value: "price_low", label: "Lowest price" },
 ];
 
-type LinkParams = Partial<Record<"q" | "category" | "kind" | "service" | "ordering" | "district" | "max_price" | "available_on" | "project", string>>;
+type LinkParams = Partial<Record<"q" | "category" | "kind" | "service" | "ordering" | "district" | "max_price" | "available_on" | "niche" | "project", string>>;
 
 export default function Discover() {
   const c = usePalette();
@@ -50,6 +50,9 @@ export default function Discover() {
   const [category, setCategory] = useState(link.category ?? "");
   const [kind, setKind] = useState(link.kind ?? "");
   const [service, setService] = useState(link.service ?? "");
+  // D-070: influencer niche, used only with the Content service.
+  const [niche, setNiche] = useState(link.niche ?? "");
+  const [niches, setNiches] = useState<{ value: string; label: string }[]>([]);
   const [ordering, setOrdering] = useState(link.ordering ?? "");
   const [district, setDistrict] = useState(link.district ?? "");
   const [maxPrice, setMaxPrice] = useState(link.max_price ?? "");
@@ -70,6 +73,7 @@ export default function Discover() {
     setCategory(link.category ?? "");
     setKind(link.kind ?? "");
     setService(link.service ?? "");
+    setNiche(link.niche ?? "");
     setOrdering(link.ordering ?? "");
     setDistrict(link.district ?? "");
     setMaxPrice(link.max_price ?? "");
@@ -87,6 +91,7 @@ export default function Discover() {
       district,
       max_price: maxPrice,
       available_on: freeOn,
+      niche: service === "content" ? niche : "",
     }).filter(([, v]) => v),
   ).toString();
   const first = useApi<Paginated<CreatorProfile>>(`/api/v1/creators/?${params}`);
@@ -104,6 +109,9 @@ export default function Discover() {
 
   useEffect(() => {
     api<Category[]>("/api/v1/categories/").then(setCategories).catch(() => {});
+    api<{ niches: { value: string; label: string }[] }>("/api/v1/choices/")
+      .then((c) => setNiches(c.niches))
+      .catch(() => {});
   }, []);
 
   async function loadMore() {
@@ -150,6 +158,11 @@ export default function Discover() {
       </ScrollView>
       <Chips options={KINDS} value={kind} onChange={setKind} />
       <Chips options={SERVICES} value={service} onChange={setService} />
+      {service === "content" && niches.length > 0 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <Chips options={[{ value: "", label: "Any niche" }, ...niches]} value={niche} onChange={setNiche} />
+        </ScrollView>
+      )}
       <Chips options={SORTS} value={ordering} onChange={setOrdering} />
       {Boolean(district || maxPrice) && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" }}>

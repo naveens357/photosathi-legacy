@@ -1,4 +1,7 @@
-/** Sign up as a client, an individual creator, or a studio (D-013, D-025). */
+/**
+ * Sign up as a client, an individual creator, a studio (D-013, D-025), an
+ * influencer or a business (D-070).
+ */
 import { router } from "expo-router";
 import { useState } from "react";
 
@@ -6,17 +9,23 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { Button, Chips, ErrorText, Field, Screen, T } from "@/components/ui";
 import { fieldErrors } from "@/lib/api";
 import { type SignUpRole, useAuth } from "@/lib/auth";
+import type { Choices } from "@/lib/types";
+import { useApi } from "@/lib/useApi";
 
 const ROLES: { value: SignUpRole; label: string }[] = [
   { value: "client", label: "I want to hire" },
   { value: "creator", label: "I'm a creator" },
   { value: "studio", label: "We're a studio" },
+  { value: "influencer", label: "I'm an influencer" },
+  { value: "business", label: "We're a business" },
 ];
 
 export default function Register() {
   const { register } = useAuth();
   const [role, setRole] = useState<SignUpRole>("client");
   const [businessName, setBusinessName] = useState("");
+  const [businessType, setBusinessType] = useState("");
+  const choices = useApi<Choices>("/api/v1/choices/");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -35,10 +44,11 @@ export default function Register() {
         last_name: lastName,
         role,
         business_name: businessName,
+        business_type: businessType,
       });
       // New clients answer a few questions first (D-065); others go back
       // to where they came from, or home when opened directly.
-      if (role === "client") router.replace("/welcome");
+      if (role === "client" || role === "business") router.replace("/welcome");
       else if (router.canGoBack()) router.back();
       else router.replace("/");
     } catch (err) {
@@ -56,6 +66,15 @@ export default function Register() {
         I&apos;m joining as
       </T>
       <Chips options={ROLES} value={role} onChange={setRole} />
+      {role === "business" && (
+        <>
+          <Field label="Business name" value={businessName} onChangeText={setBusinessName} error={errors.business_name} />
+          <T variant="small" bold>
+            Type of business
+          </T>
+          <Chips options={choices.data?.business_types ?? []} value={businessType} onChange={setBusinessType} />
+        </>
+      )}
       {role === "studio" && (
         <Field
           label="Studio name"
@@ -96,7 +115,13 @@ export default function Register() {
         title="Create account"
         onPress={submit}
         loading={busy}
-        disabled={!email || !password || !firstName || (role === "studio" && !businessName)}
+        disabled={
+          !email ||
+          !password ||
+          !firstName ||
+          ((role === "studio" || role === "business") && !businessName) ||
+          (role === "business" && !businessType)
+        }
       />
       <Button title="Already registered? Log in" variant="ghost" onPress={() => router.replace("/sign-in")} />
     </Screen>

@@ -20,6 +20,11 @@ export interface User {
   date_joined: string;
   /** False until a password sign-up opens the emailed link (D-053). */
   email_verified: boolean;
+  /** A client hiring for a business (D-070); "" for people. */
+  business_name: string;
+  business_type: string;
+  /** False for accounts made with Google that never set a password (D-071). */
+  has_password: boolean;
 }
 
 export type CreatorKind = "individual" | "studio";
@@ -34,6 +39,9 @@ export interface Choices {
   districts: Record<string, string[]>;
   languages: { value: string; label: string }[];
   rate_types: { value: RateType; label: string }[];
+  /** Influencer niches and business types (D-070). */
+  niches: { value: string; label: string }[];
+  business_types: { value: string; label: string }[];
 }
 
 export type RateType = "hour" | "day" | "package";
@@ -103,6 +111,12 @@ export interface CreatorProfile {
   youtube_url: string;
   /** Total followers as the creator states them; never checked, so always shown as self-reported. */
   followers: number | null;
+  /** What an influencer makes content about, e.g. "food" (D-070). */
+  content_niches: string[];
+  /** A studio's address or Google Maps link, and the map built from it (D-070). */
+  map_location: string;
+  map_embed_url: string | null;
+  map_link: string | null;
   gear: string;
   languages: string[];
   is_verified: boolean;

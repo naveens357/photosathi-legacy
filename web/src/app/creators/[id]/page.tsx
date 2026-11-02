@@ -100,6 +100,9 @@ export default async function CreatorPage({ params }: Props) {
     (choices?.languages ?? []).map((language) => [language.value, language.label]),
   );
   const languages = creator.languages.map((code) => languageLabel[code] ?? code);
+  const nicheLabel = Object.fromEntries(
+    (choices?.niches ?? []).map((niche) => [niche.value, niche.label]),
+  );
   const place = [creator.city, creator.district].filter(Boolean).join(", ");
   const firstName = creator.display_name.split(" ")[0];
   // Social pages, in a fixed order; the API already checked each link
@@ -254,11 +257,6 @@ export default async function CreatorPage({ params }: Props) {
               </li>
             ))}
           </ul>
-        )}
-        {creator.is_verified && (
-          <p className="type-body-sm text-muted">
-            Verified means a PhotoSathi admin checked this creator&apos;s identity and portfolio.
-          </p>
         )}
       </header>
 
@@ -424,6 +422,55 @@ export default async function CreatorPage({ params }: Props) {
             </dl>
           </section>
 
+          {/* D-070: influencer niches and a studio's office on the map. */}
+          {creator.content_niches.length > 0 && (
+            <section aria-labelledby="niches-heading">
+              <h2 id="niches-heading" className="type-h2 mb-4">
+                Makes content about
+              </h2>
+              <ul className="flex flex-wrap gap-2">
+                {creator.content_niches.map((niche) => (
+                  <li key={niche}>
+                    <a
+                      href={`/creators?service=content&niche=${niche}`}
+                      className="type-body-sm inline-flex min-h-9 items-center rounded-full border border-line-strong px-3 hover:bg-sunken"
+                    >
+                      {nicheLabel[niche] ?? niche}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {(creator.map_embed_url || creator.map_link) && (
+            <section aria-labelledby="map-heading">
+              <h2 id="map-heading" className="type-h2 mb-4">
+                Where to find {creator.kind === "studio" ? "the studio" : firstName}
+              </h2>
+              {creator.map_embed_url && (
+                <div className="overflow-hidden rounded-md border border-line">
+                  <iframe
+                    src={creator.map_embed_url}
+                    title={`Map: ${creator.display_name}`}
+                    className="h-72 w-full"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
+              )}
+              {creator.map_link && (
+                <a
+                  href={creator.map_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="type-body-sm mt-3 inline-flex items-center gap-1.5 font-semibold text-brand-text hover:underline"
+                >
+                  <MapPin className="h-4 w-4" aria-hidden />
+                  Open in Google Maps
+                </a>
+              )}
+            </section>
+          )}
           <section aria-labelledby="terms-heading">
             <h2 id="terms-heading" className="type-h2 mb-4">
               How booking works

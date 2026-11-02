@@ -16,6 +16,11 @@ import { mediaUrl } from "@/lib/api";
 import type { Album } from "@/lib/types";
 import { Photo } from "@/components/Photo";
 
+/** Instagram and TikTok embeds are upright reels (D-070). */
+function isReel(url: string): boolean {
+  return url.startsWith("https://www.instagram.com/") || url.startsWith("https://www.tiktok.com/");
+}
+
 export function Portfolio({ albums, creatorName }: { albums: Album[]; creatorName: string }) {
   const [activeId, setActiveId] = useState(albums[0]?.id);
   const [viewingIndex, setViewingIndex] = useState<number | null>(null);
@@ -105,11 +110,15 @@ export function Portfolio({ albums, creatorName }: { albums: Album[]; creatorNam
             </ul>
           )}
           {album.videos.map((video) => (
-            <div key={video.id} className="overflow-hidden rounded-sm bg-black">
+            <div
+              key={video.id}
+              className={`overflow-hidden rounded-sm bg-black ${isReel(video.embed_url) ? "mx-auto max-w-sm" : ""}`}
+            >
               <iframe
                 src={video.embed_url}
                 title={video.title || `Video by ${creatorName}`}
-                className="aspect-video w-full"
+                // D-070: Instagram and TikTok reels are upright.
+                className={`w-full ${isReel(video.embed_url) ? "aspect-[9/16]" : "aspect-video"}`}
                 allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                 loading="lazy"
               />

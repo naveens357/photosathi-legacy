@@ -28,7 +28,8 @@ STEPS = [
     ("name", "Your name, or your studio's name"),
     ("bio", f"A short bio (at least {MIN_BIO_LENGTH} characters)"),
     ("district", "The district you work from"),
-    ("shoot_types", "At least one shoot type"),
+    # D-070: influencers may pick content niches instead of shoot types.
+    ("shoot_types", "At least one shoot type or content niche"),
     ("package", "At least one package with a price"),
     ("portfolio", "At least one portfolio photo or video"),
 ]
@@ -53,7 +54,7 @@ def setup_missing(profile: CreatorProfile) -> list[str]:
         missing.append("bio")
     if not profile.district:
         missing.append("district")
-    if not profile.specialisations.exists():
+    if not profile.specialisations.exists() and not profile.content_niches:
         missing.append("shoot_types")
     if not profile.packages.filter(is_active=True).exists():
         missing.append("package")
@@ -84,8 +85,12 @@ def listed(queryset):
         .exclude(district="")
         .filter(user__email_verified=True)
         .filter(
-            Exists(through.objects.filter(creatorprofile_id=OuterRef("pk"))),
             Exists(Package.objects.filter(creator=OuterRef("pk"), is_active=True)),
+        )
+        # A shoot type, or for influencers a content niche (D-070).
+        .filter(
+            Exists(through.objects.filter(creatorprofile_id=OuterRef("pk")))
+            | ~Q(content_niches=[])
         )
         .filter(
             Exists(Photo.objects.filter(album__creator=OuterRef("pk")))

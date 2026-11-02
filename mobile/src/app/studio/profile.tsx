@@ -70,6 +70,8 @@ export default function EditProfile() {
         followers: form.followers ?? null,
         specialisations: form.specialisations,
         languages: form.languages,
+        content_niches: form.content_niches,
+        map_location: form.map_location,
       };
       setProfile(await api<CreatorProfile>("/api/v1/creators/me/", { method: "PATCH", body }));
       setSaved(true);
@@ -117,6 +119,15 @@ export default function EditProfile() {
         onChangeText={(v) => set({ website: v })}
         error={errors.website}
       />
+      {profile.kind === "studio" ? (
+        <Field
+          label="Office location"
+          hint="Optional. Paste your Google Maps link, or type the address."
+          value={form.map_location ?? ""}
+          onChangeText={(v) => set({ map_location: v })}
+          error={errors.map_location}
+        />
+      ) : null}
       <T variant="small" bold>
         Services
       </T>
@@ -174,6 +185,18 @@ export default function EditProfile() {
         onChangeText={(v) => set({ youtube_url: v })}
         error={errors.youtube_url}
       />
+      {form.offers_content ? (
+        <>
+          <T variant="small" bold>
+            What you make content about
+          </T>
+          <Toggles
+            options={choices.niches}
+            selected={form.content_niches ?? []}
+            onChange={(values) => set({ content_niches: values })}
+          />
+        </>
+      ) : null}
       <Field
         label="Total followers"
         hint="Across your social pages. Shown as self-reported: PhotoSathi can't check it."

@@ -25,6 +25,7 @@ import {
   PanelLeftOpen,
   Search,
   Shield,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -84,6 +85,7 @@ export function AppSidebar() {
   const items: Item[] = [
     { href: "/creators", label: "Find creators", icon: Search },
     { href: "/available", label: "Who's free", icon: CalendarSearch },
+    { href: "/influencers", label: "Influencers", icon: Sparkles },
     { href: "/bookings", label: "Bookings", icon: CalendarDays },
     ...(hires ? [{ href: "/quotes", label: "Price requests", icon: MessageSquareQuote }] : []),
     { href: "/projects", label: "Projects", icon: FolderKanban },
@@ -114,7 +116,8 @@ export function AppSidebar() {
     >
       <div className={`flex items-center ${folded ? "flex-col gap-3" : "gap-2"}`}>
         <Link
-          href="/account"
+          // D-071: one page per person: creators manage everything in My studio.
+          href={user.role === "creator" ? "/dashboard" : "/account"}
           className={`flex min-w-0 flex-1 items-center gap-3 rounded-md p-2 hover:bg-surface ${
             folded ? "justify-center" : ""
           }`}

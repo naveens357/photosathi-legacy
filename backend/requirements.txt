@@ -10,5 +10,6 @@ channels-redis>=4.2,<5             # Redis channel layer for chat (D-019)
 uvicorn[standard]>=0.54,<1         # ASGI server for HTTP + WebSockets (D-019, D-052)
 django-cors-headers>=4.4,<5        # Lets the Next.js site call the API (D-021)
 google-auth>=2.30,<3              # Verifies Google Sign-In ID tokens (D-030)
+argon2-cffi>=23.1,<26               # Argon2id password hashing (D-071)
 django-otp>=1.6,<2                 # Authenticator-app codes for the admin site (D-059)
 requests>=2.32,<3                  # HTTP transport google-auth uses to fetch Google's keys

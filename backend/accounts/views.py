@@ -43,7 +43,12 @@ from .emails import (
     verification_tokens,
 )
 from .models import User
-from .serializers import NewPasswordSerializer, RegisterSerializer, UserSerializer
+from .serializers import (
+    ChangePasswordSerializer,
+    NewPasswordSerializer,
+    RegisterSerializer,
+    UserSerializer,
+)
 from .sessions import close_sockets, end_all_sessions
 
 BAD_LINK = "This link is invalid or has expired. Ask for a new one."
@@ -430,6 +435,38 @@ class PasswordResetView(APIView):
                 "to choose a new password. Check your inbox and spam folder."
             }
         )
+
+
+class ChangePasswordView(APIView):
+    """
+    POST /api/v1/auth/password/ {"current_password", "password"}: change
+    the signed-in person's password (D-071).
+
+    SECURITY: the current password is required (unless the account was
+    made with Google and has none), the new one must pass the sign-up
+    rules, attempts are rate limited like logins, and every other session
+    is signed out (refresh tokens revoked, chat sockets closed). This
+    device gets fresh tokens so it stays signed in.
+    """
+
+    throttle_scope = "auth"  # D-051: stops guessing the current password.
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request) -> Response:
+        """
+        Returns:
+            200 with the user and new tokens; 400 with field errors.
+        """
+        enforce_csrf_for_browsers(request)
+        serializer = ChangePasswordSerializer(
+            data=request.data, context={"request": request}
+        )
+        serializer.is_valid(raise_exception=True)
+        user = request.user
+        user.set_password(serializer.validated_data["password"])
+        user.save(update_fields=["password"])
+        end_all_sessions(user)
+        return signed_in_response(user)
 
 
 class PasswordResetConfirmView(APIView):

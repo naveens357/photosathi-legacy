@@ -1,16 +1,18 @@
 "use client";
 /**
- * Sign-up page. The person chooses Client or Creator here (README §3, D-013).
+ * Sign-up page. The person chooses how they join here (README §3, D-013):
+ * client, creator, studio (D-025), influencer or business (D-070).
  */
-import { Building2, Camera, Search } from "lucide-react";
+import { Building2, Camera, Search, Sparkles, Store } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { Logo } from "@/components/Logo";
-import { Button, Card, ErrorText, Field, Input, Loading } from "@/components/ui";
+import { Button, Card, ErrorText, Field, Input, Loading, Select } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
+import type { Choices } from "@/lib/types";
 import { useAuth } from "@/lib/auth";
 
 const ROLES = [
@@ -32,15 +34,39 @@ const ROLES = [
     title: "We're a studio",
     text: "A photo studio with a team. Show our work, list our people, hire freelancers.",
   },
+  // D-070: influencers and the businesses that hire them.
+  {
+    value: "influencer" as const,
+    icon: Sparkles,
+    title: "I'm an influencer or content creator",
+    text: "Food vlogger, reviewer, travel or lifestyle creator. Show your content and get hired by brands.",
+  },
+  {
+    value: "business" as const,
+    icon: Store,
+    title: "We're a business",
+    text: "Restaurant, hotel, shop or brand. Hire influencers, photographers and studios.",
+  },
 ];
+
+type JoinAs = (typeof ROLES)[number]["value"];
 
 function RegisterForm() {
   const { register, refresh } = useAuth();
   const router = useRouter();
   const requested = useSearchParams().get("role");
-  const initialRole = requested === "creator" || requested === "studio" ? requested : "client";
-  const [role, setRole] = useState<"client" | "creator" | "studio">(initialRole);
+  const initialRole: JoinAs = ROLES.some((r) => r.value === requested)
+    ? (requested as JoinAs)
+    : "client";
+  const [role, setRole] = useState<JoinAs>(initialRole);
   const [businessName, setBusinessName] = useState("");
+  const [businessType, setBusinessType] = useState("");
+  const [choices, setChoices] = useState<Choices | null>(null);
+  useEffect(() => {
+    api<Choices>("/api/v1/choices/")
+      .then(setChoices)
+      .catch(() => {});
+  }, []);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -54,7 +80,7 @@ function RegisterForm() {
         <Logo variant="full" className="mx-auto h-14 w-fit" />
         <div>
           <h1 className="type-h2">Create your account</h1>
-          <p className="type-body mt-1 text-muted">Free for clients and creators.</p>
+          <p className="type-body mt-1 text-muted">Free for clients, businesses and creators.</p>
         </div>
         <form
           className="space-y-5"
@@ -68,8 +94,15 @@ function RegisterForm() {
                 password,
                 first_name: firstName,
                 last_name: lastName,
-                // A studio is a creator account with kind "studio" (D-025).
-                role: role === "studio" ? "creator" : role,
+                // A studio is a creator account with kind "studio" (D-025);
+                // an influencer a creator who makes content (D-070); a
+                // business a client with a business name (D-070).
+                role:
+                  role === "studio" || role === "influencer"
+                    ? "creator"
+                    : role === "business"
+                      ? "client"
+                      : role,
               });
               if (role === "studio") {
                 await api("/api/v1/creators/me/", {
@@ -78,10 +111,24 @@ function RegisterForm() {
                 });
                 await refresh();
               }
+              if (role === "influencer") {
+                await api("/api/v1/creators/me/", {
+                  method: "PATCH",
+                  body: { offers_content: true, offers_photo: false },
+                });
+                await refresh();
+              }
+              if (role === "business") {
+                await api("/api/v1/auth/me/", {
+                  method: "PATCH",
+                  body: { business_name: businessName, business_type: businessType },
+                });
+                await refresh();
+              }
               // New clients answer a few questions first (D-065); a new
               // professional goes to search and on to the setup checklist
               // by SetupGate (D-045, D-047).
-              router.push(role === "client" ? "/welcome" : "/creators");
+              router.push(role === "client" || role === "business" ? "/welcome" : "/creators");
             } catch (err) {
               setErrors(fieldErrors(err));
               setBusy(false);
@@ -117,11 +164,15 @@ function RegisterForm() {
               ))}
             </div>
           </fieldset>
-          {role === "studio" && (
+          {(role === "studio" || role === "business") && (
             <Field
-              label="Studio name"
+              label={role === "studio" ? "Studio name" : "Business name"}
               required
-              hint="Shown to clients on your profile."
+              hint={
+                role === "studio"
+                  ? "Shown to clients on your profile."
+                  : "Creators see this on your requests."
+              }
               error={errors.business_name}
             >
               <Input
@@ -132,9 +183,25 @@ function RegisterForm() {
               />
             </Field>
           )}
+          {role === "business" && (
+            <Field label="Type of business" required error={errors.business_type}>
+              <Select
+                required
+                value={businessType}
+                onChange={(e) => setBusinessType(e.target.value)}
+              >
+                <option value="">Choose one</option>
+                {choices?.business_types.map((type) => (
+                  <option key={type.value} value={type.value}>
+                    {type.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label={role === "studio" ? "Owner's first name" : "First name"}
+              label={role === "studio" || role === "business" ? "Owner's first name" : "First name"}
               required
               error={errors.first_name}
             >

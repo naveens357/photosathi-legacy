@@ -126,3 +126,39 @@ LANGUAGE_CHOICES = [
     ("limbu", "Limbu"),
     ("doteli", "Doteli"),
 ]
+
+
+# D-070: what an influencer or content creator makes content about, so a
+# restaurant can find food creators and a hotel travel creators.
+NICHE_CHOICES: list[tuple[str, str]] = [
+    ("food", "Food and restaurants"),
+    ("travel", "Travel and hotels"),
+    ("reviews", "Product reviews"),
+    ("tech", "Tech and gadgets"),
+    ("fashion", "Fashion"),
+    ("beauty", "Beauty and skincare"),
+    ("fitness", "Fitness and health"),
+    ("lifestyle", "Lifestyle and vlogs"),
+    ("comedy", "Comedy and entertainment"),
+    ("music", "Music and dance"),
+    ("education", "Education"),
+    ("automotive", "Cars and bikes"),
+    ("real_estate", "Real estate and interiors"),
+    ("events", "Events and nightlife"),
+]
+
+# D-070: the kinds of business that hire creators, for client accounts.
+BUSINESS_TYPE_CHOICES: list[tuple[str, str]] = [
+    ("restaurant", "Restaurant or cafe"),
+    ("hotel", "Hotel, resort or homestay"),
+    ("retail", "Shop or brand"),
+    ("salon", "Salon, spa or beauty"),
+    ("fitness", "Gym or fitness"),
+    ("real_estate", "Real estate"),
+    ("events", "Events or venue"),
+    ("education", "School or institute"),
+    ("health", "Clinic or health"),
+    ("tech", "Tech or app"),
+    ("travel", "Travel or trekking agency"),
+    ("other", "Other business"),
+]

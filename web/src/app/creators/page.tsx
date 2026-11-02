@@ -45,6 +45,7 @@ type FilterKey =
   | "verified"
   | "kind"
   | "available_on"
+  | "niche"
   | "ordering";
 
 const BUDGETS = [10000, 25000, 50000, 100000, 200000];
@@ -143,6 +144,21 @@ function Filters({
           <option value="editing">Editors</option>
         </Select>
       </Field>
+      {params.get("service") === "content" && choices && (
+        <Field label="Niche" hint="What the influencer makes content about.">
+          <Select
+            value={params.get("niche") ?? ""}
+            onChange={(e) => setFilter("niche", e.target.value)}
+          >
+            <option value="">Any niche</option>
+            {choices.niches.map((niche) => (
+              <option key={niche.value} value={niche.value}>
+                {niche.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
       <Field label="Budget" hint="Compared with each creator's cheapest package.">
         <Select
           value={params.get("max_price") ?? ""}

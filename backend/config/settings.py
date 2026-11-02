@@ -125,6 +125,18 @@ DATABASES = {
 # first migration; Django cannot switch user models later without pain.
 AUTH_USER_MODEL = "accounts.User"
 
+# D-071: passwords are stored only as one-way hashes, never as typed.
+# Argon2id (winner of the Password Hashing Competition, Django's
+# recommendation) is used for new and changed passwords; the PBKDF2
+# hashes made before stay valid and are re-hashed with Argon2 the next
+# time each person logs in.
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+    "django.contrib.auth.hashers.ScryptPasswordHasher",
+]
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation."

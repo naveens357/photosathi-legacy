@@ -24,14 +24,14 @@ import { type ReactNode, useEffect, useState } from "react";
 
 import { Avatar } from "@/components/Avatar";
 import { Photo } from "@/components/Photo";
-import { ButtonLink } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui";
 import { api, mediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatNPR, RATE_LABEL } from "@/lib/format";
 import type { Album, Choices, CreatorProfile, Package, Paginated } from "@/lib/types";
 
 export type OverviewTab =
-  "Profile" | "Packages" | "Portfolio" | "Availability" | "Team" | "Studios";
+  "Profile" | "Packages" | "Portfolio" | "Availability" | "Team" | "Studios" | "Account";
 
 /** The round outline button beside each section heading. */
 function RoundButton({
@@ -193,9 +193,9 @@ export function ProfileOverview({
                 See public view
               </ButtonLink>
             )}
-            <ButtonLink href="/account" icon={Pencil}>
+            <Button icon={Pencil} onClick={() => onOpen("Account")}>
               Account settings
-            </ButtonLink>
+            </Button>
           </div>
           {listed ? (
             <button

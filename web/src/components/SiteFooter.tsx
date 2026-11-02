@@ -34,6 +34,7 @@ const COLUMNS: readonly Column[] = [
     links: [
       ["List your work", "/register?role=creator"],
       ["Register a studio", "/register?role=studio"],
+      ["Join as an influencer", "/register?role=influencer"],
       ["My studio", "/dashboard"],
       ["Bookings", "/bookings"],
       ["Business insights", "/insights"],
@@ -42,6 +43,7 @@ const COLUMNS: readonly Column[] = [
   {
     title: "For businesses",
     links: [
+      ["Hire influencers", "/influencers"],
       ["Product photography", "/creators?category=product"],
       ["Corporate events", "/creators?category=corporate"],
       ["Content creators and influencers", "/creators?service=content"],
