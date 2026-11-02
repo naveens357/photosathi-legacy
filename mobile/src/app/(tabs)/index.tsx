@@ -6,7 +6,7 @@
  * for this project" opens it with `?project=ID` (D-044); the cards then
  * pass that project on to the creator's booking form.
  */
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { FlatList, RefreshControl, ScrollView, View } from "react-native";
 
@@ -139,6 +139,8 @@ export default function Discover() {
         onChangeText={setFreeOnText}
         keyboardType="numbers-and-punctuation"
       />
+      {/* D-068: pick several days on a calendar instead of typing one. */}
+      <Button title="Who's free? Pick days on a calendar" variant="secondary" icon="calendar" onPress={() => router.push("/available")} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <Chips
           options={[{ value: "", label: "All shoot types" }, ...categories.map((x) => ({ value: x.slug, label: x.name }))]}

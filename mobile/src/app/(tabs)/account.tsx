@@ -72,6 +72,7 @@ export default function AccountTab() {
       <Row icon="heart" title="Saved creators" text="Your shortlist" href="/saved" />
       {/* Everyone can be on a project team; clients and studios start them (D-044). */}
       <Row icon="folder" title="Projects" text="Briefs, hired teams and group chats" href="/projects" />
+      <Row icon="calendar" title="Who's free?" text="Freelancers free on the days you pick" href="/available" />
       <Row icon="help-circle" title="PhotoSathi Helper" text="Find creators or ask how things work" href="/helper" />
       {user.role === "creator" && <CreatorTools />}
       {user.role === "admin" && (

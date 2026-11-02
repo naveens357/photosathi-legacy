@@ -12,7 +12,8 @@ import { useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 
 import { Avatar } from "@/components/Avatar";
-import { MonthCalendar } from "@/components/MonthCalendar";
+import { DatePicker } from "@/components/DatePicker";
+import { type DayState, isoDay, MonthCalendar } from "@/components/MonthCalendar";
 import { CompareButton, SaveButton } from "@/components/Shortlist";
 import {
   Alert,
@@ -37,9 +38,8 @@ import {
   formatNPR,
   PROJECT_ROLE_LABEL,
   TEAM_ROLE_LABEL,
-  tomorrowISO,
 } from "@/lib/format";
-import { formatBS } from "@/lib/nepaliDate";
+import { MAX_BOOKING_DAYS, usePickedDates } from "@/lib/pickedDates";
 import { radius, space, usePalette } from "@/lib/theme";
 import type {
   Booking,
@@ -52,26 +52,60 @@ import type {
 } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
-/** Next months with taken days crossed out (D-037), to pick a free date. */
-function Availability({ creatorId }: { creatorId: number }) {
+/**
+ * Next months with taken days crossed out (D-037). D-068: people who can
+ * hire tap free days (one or several) and press "Request booking" to open
+ * the booking form with those days picked.
+ */
+function Availability({
+  creatorId,
+  canPick,
+  onRequest,
+}: {
+  creatorId: number;
+  canPick: boolean;
+  onRequest: () => void;
+}) {
   const { data } = useApi<{ unavailable: string[] }>(`/api/v1/creators/${creatorId}/availability/?days=120`);
   const [offset, setOffset] = useState(0);
+  const [picked, setPicked, toggle] = usePickedDates(creatorId);
   if (!data) return <Loading label="Loading availability…" />;
   const taken = new Set(data.unavailable);
+  const today = isoDay(new Date());
   const now = new Date();
+  const stateOf = (iso: string): DayState =>
+    picked.includes(iso) ? "selected" : taken.has(iso) || (canPick && iso <= today) ? "unavailable" : "free";
   return (
     <Card>
       <MonthCalendar
         month={new Date(now.getFullYear(), now.getMonth() + offset, 1)}
-        stateOf={(iso) => (taken.has(iso) ? "unavailable" : "free")}
+        stateOf={stateOf}
+        onPick={
+          canPick
+            ? (iso) => {
+                if (!picked.includes(iso) && picked.length >= MAX_BOOKING_DAYS) return;
+                toggle(iso);
+              }
+            : undefined
+        }
       />
       <View style={{ flexDirection: "row", gap: space.sm }}>
         <Button title="Earlier" variant="secondary" icon="chevron-left" disabled={offset === 0} onPress={() => setOffset((o) => o - 1)} style={{ flex: 1 }} />
         <Button title="Later" variant="secondary" icon="chevron-right" disabled={offset >= 3} onPress={() => setOffset((o) => o + 1)} style={{ flex: 1 }} />
       </View>
       <T variant="small" tone="muted">
-        Crossed-out days are already taken.
+        {canPick
+          ? picked.length
+            ? `${picked.length} day${picked.length === 1 ? "" : "s"} picked. Crossed-out days are taken.`
+            : "Tap a free day to book it, or several for a longer job. Crossed-out days are taken."
+          : "Crossed-out days are already taken."}
       </T>
+      {canPick && picked.length > 0 && (
+        <View style={{ flexDirection: "row", gap: space.sm }}>
+          <Button title="Clear" variant="ghost" onPress={() => setPicked([])} />
+          <Button title="Request booking" icon="calendar" onPress={onRequest} style={{ flex: 1 }} />
+        </View>
+      )}
     </Card>
   );
 }
@@ -111,7 +145,9 @@ function BookingForm({
   onClose: () => void;
 }) {
   const [packageId, setPackageId] = useState(String(creator.packages[0]?.id ?? ""));
-  const [date, setDate] = useState(tomorrowISO());
+  // D-068: one or several shoot days, shared with the profile calendar.
+  const [dates, setDates, toggleDate] = usePickedDates(creator.id);
+  const setDate = (iso: string) => setDates(iso ? [iso] : []);
   const [district, setDistrict] = useState(creator.district || "Kathmandu");
   const [location, setLocation] = useState("");
   const [details, setDetails] = useState("");
@@ -162,7 +198,7 @@ function BookingForm({
           creator: creator.id,
           package: packageId ? Number(packageId) : null,
           for_booking: jobId ? Number(jobId) : null,
-          event_date: date,
+          event_dates: dates,
           event_district: district,
           event_location: location,
           details,
@@ -245,13 +281,17 @@ function BookingForm({
         value={packageId}
         onChange={setPackageId}
       />
-      <Field
-        label="Shoot date"
-        hint={formatBS(date) || "YYYY-MM-DD, after today"}
-        value={date}
-        onChangeText={setDate}
-        error={errors.event_date}
+      <T variant="small" bold>
+        Shoot days
+      </T>
+      <DatePicker
+        creatorId={creator.id}
+        value={dates}
+        onToggle={toggleDate}
+        onClear={() => setDates([])}
+        max={MAX_BOOKING_DAYS}
       />
+      <ErrorText message={errors.event_dates ?? errors.event_date} />
       <Field label="District" hint="One of Nepal's 77 districts, e.g. Kaski" value={district} onChangeText={setDistrict} error={errors.event_district} />
       <Field label="Venue or address" value={location} onChangeText={setLocation} error={errors.event_location} />
       <Field label="Details" multiline value={details} onChangeText={setDetails} hint="Event type, hours, number of guests." />
@@ -322,7 +362,9 @@ export default function CreatorScreen() {
   const { data: creator, loading, error } = useApi<CreatorDetail>(`/api/v1/creators/${id}/`);
   const reviews = useApi<Paginated<Review>>(`/api/v1/creators/${id}/reviews/`);
   // Opened from "Hire for this project": show the form straight away.
-  const [booking, setBooking] = useState(Boolean(project));
+  // Where the booking form is open: under the buttons, or (D-068) under
+  // the calendar after picking days there; null when closed.
+  const [booking, setBooking] = useState<"top" | "calendar" | null>(project ? "top" : null);
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   // The creator looking at their own profile can reply to reviews (D-062).
@@ -404,7 +446,7 @@ export default function CreatorScreen() {
         {!user && <Button title="Log in to book or message" onPress={() => router.push("/sign-in")} />}
         {user && canHire && !booking && (
           <>
-            <Button title={isStudio ? "Hire as freelancer" : "Request a booking"} icon="calendar" onPress={() => setBooking(true)} />
+            <Button title={isStudio ? "Hire as freelancer" : "Request a booking"} icon="calendar" onPress={() => setBooking("top")} />
             <Button title="Message" icon="message-square" variant="secondary" onPress={message} />
           </>
         )}
@@ -422,12 +464,15 @@ export default function CreatorScreen() {
           </View>
         </View>
       </Card>
-      {booking && user && canHire && (
-        <BookingForm creator={creator} asStudio={isStudio} projectParam={project} onClose={() => setBooking(false)} />
+      {booking === "top" && user && canHire && (
+        <BookingForm creator={creator} asStudio={isStudio} projectParam={project} onClose={() => setBooking(null)} />
       )}
 
       <SectionTitle title="Availability" />
-      <Availability creatorId={creator.id} />
+      <Availability creatorId={creator.id} canPick={Boolean(user && canHire)} onRequest={() => setBooking("calendar")} />
+      {booking === "calendar" && user && canHire && (
+        <BookingForm creator={creator} asStudio={isStudio} projectParam={project} onClose={() => setBooking(null)} />
+      )}
 
       <SectionTitle title="Portfolio" />
       {photos.length === 0 ? (

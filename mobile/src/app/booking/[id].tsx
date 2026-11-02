@@ -25,7 +25,7 @@ import {
 } from "@/components/ui";
 import { api, fieldErrors } from "@/lib/api";
 import { formatDate, formatNPR, PAYMENT_METHOD_LABEL, PROJECT_ROLE_LABEL, todayISO } from "@/lib/format";
-import { formatDateBoth } from "@/lib/nepaliDate";
+import { formatDays } from "@/lib/nepaliDate";
 import { space } from "@/lib/theme";
 import type { Booking, Conversation, Deliverable, MoneyTotals, Payment, PaymentMethod } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -416,7 +416,7 @@ export default function BookingScreen() {
       </View>
       <Card>
         <T>
-          {booking.package_title ?? "Custom request"} · {formatDateBoth(booking.event_date)}
+          {booking.package_title ?? "Custom request"} · {formatDays(booking.event_dates, booking.event_date)}
         </T>
         <T tone="muted">
           {booking.event_location}, {booking.event_district}

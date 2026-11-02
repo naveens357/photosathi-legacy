@@ -203,6 +203,8 @@ export interface Booking {
   /** One of several answers to the client's price request (D-063). */
   is_quote: boolean;
   event_date: string;
+  /** Every shoot day, sorted; event_date is the first (D-068). */
+  event_dates: string[];
   event_district: string;
   event_location: string;
   details: string;
