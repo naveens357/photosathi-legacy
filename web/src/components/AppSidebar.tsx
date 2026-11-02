@@ -25,6 +25,7 @@ import {
   PanelLeftOpen,
   Search,
   Shield,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -84,6 +85,7 @@ export function AppSidebar() {
   const items: Item[] = [
     { href: "/creators", label: "Find creators", icon: Search },
     { href: "/available", label: "Who's free", icon: CalendarSearch },
+    { href: "/influencers", label: "Influencers", icon: Sparkles },
     { href: "/bookings", label: "Bookings", icon: CalendarDays },
     ...(hires ? [{ href: "/quotes", label: "Price requests", icon: MessageSquareQuote }] : []),
     { href: "/projects", label: "Projects", icon: FolderKanban },

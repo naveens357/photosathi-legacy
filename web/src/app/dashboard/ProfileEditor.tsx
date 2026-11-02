@@ -55,6 +55,8 @@ export function ProfileEditor({
     followers: profile.followers === null ? "" : String(profile.followers),
     specialisations: profile.specialisations,
     languages: profile.languages,
+    content_niches: profile.content_niches,
+    map_location: profile.map_location,
   });
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -151,6 +153,19 @@ export function ProfileEditor({
             onChange={(e) => set("website", e.target.value)}
           />
         </Field>
+        {profile.kind === "studio" && (
+          <Field
+            label="Office location"
+            hint="Optional. Paste your Google Maps link, or type the address. Clients see a map on your profile."
+            error={errors.map_location}
+          >
+            <Input
+              maxLength={300}
+              value={form.map_location}
+              onChange={(e) => set("map_location", e.target.value)}
+            />
+          </Field>
+        )}
         <Field
           label="Gear"
           hint="Cameras, lenses, drones and lights clients may ask about."
@@ -233,6 +248,41 @@ export function ProfileEditor({
               onChange={(e) => set("youtube_url", e.target.value)}
             />
           </Field>
+          {form.offers_content && (
+            <fieldset>
+              <legend className="type-body-sm mb-2 font-medium">What you make content about</legend>
+              <div className="flex flex-wrap gap-2">
+                {choices.niches.map((niche) => {
+                  const on = form.content_niches.includes(niche.value);
+                  return (
+                    <button
+                      type="button"
+                      key={niche.value}
+                      aria-pressed={on}
+                      onClick={() =>
+                        set(
+                          "content_niches",
+                          on
+                            ? form.content_niches.filter((n) => n !== niche.value)
+                            : [...form.content_niches, niche.value],
+                        )
+                      }
+                      className={`type-body-sm min-h-9 rounded-full border px-3 ${
+                        on
+                          ? "border-brand bg-brand text-on-brand"
+                          : "border-line-strong hover:bg-sunken"
+                      }`}
+                    >
+                      {niche.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="type-body-sm mt-1 text-muted">
+                Businesses search by these, e.g. a restaurant looks for food creators.
+              </p>
+            </fieldset>
+          )}
           <Field
             label="Total followers"
             hint="Optional. Shown as self-reported: PhotoSathi doesn't check it."

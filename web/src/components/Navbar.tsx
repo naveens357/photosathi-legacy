@@ -27,6 +27,7 @@ import {
   Shield,
   X,
   CalendarSearch,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -193,6 +194,8 @@ export function Navbar() {
     { href: "/creators", label: "Find creators", icon: Search },
     // D-068: who can take a given day (or several).
     { href: "/available", label: "Who's free", icon: CalendarSearch },
+    // D-070: influencers for businesses.
+    { href: "/influencers", label: "Influencers", icon: Sparkles },
   ];
   if (user) {
     items.push({ href: "/bookings", label: "Bookings", icon: Calendar });
@@ -264,6 +267,7 @@ export function Navbar() {
         <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex">
           {!user && <NavLink item={items[0]} />}
           {!user && <NavLink item={items[1]} />}
+          {!user && <NavLink item={items[2]} />}
           <ThemeToggle />
           {user && <NotificationBell />}
           {account}
