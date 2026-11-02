@@ -605,6 +605,13 @@
 /* The changing headline word slides up into place. */
 .rotating-word {
   animation: word-in 620ms var(--ease-standard) both;
+  /* D-069: warm gold to peach, light enough to pop on the dark hero photo. */
+  background-image: linear-gradient(100deg, #ffe29a 0%, #ffc078 55%, #ff9f8a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Room for descenders and the italic's overhang inside the clip. */
+  padding: 0 0.04em 0.08em;
 }
 @keyframes word-in {
   from {
@@ -616,6 +623,32 @@
     opacity: 1;
     transform: none;
     filter: none;
+  }
+}
+
+/* D-069: the slim promo banner and the wedding band. */
+.promo-band {
+  background-image: linear-gradient(90deg, #eef7e2 0%, #d6f2dc 50%, #d9f5ec 100%);
+  transition: box-shadow 260ms var(--ease-standard);
+}
+.promo-band:hover {
+  box-shadow: var(--shadow-md);
+}
+.wedding-band {
+  background-image: linear-gradient(135deg, #fbf3ec 0%, #f7e8ee 100%);
+}
+:root[data-theme="dark"] .promo-band {
+  background-image: linear-gradient(90deg, #1d2a1f 0%, #18301f 50%, #173028 100%);
+}
+:root[data-theme="dark"] .wedding-band {
+  background-image: linear-gradient(135deg, #2a211c 0%, #2a1c22 100%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .promo-band {
+    background-image: linear-gradient(90deg, #1d2a1f 0%, #18301f 50%, #173028 100%);
+  }
+  :root:not([data-theme="light"]) .wedding-band {
+    background-image: linear-gradient(135deg, #2a211c 0%, #2a1c22 100%);
   }
 }
 

@@ -13,7 +13,7 @@
  * Rendered on the server so it loads fast and is indexed by search
  * engines (D-004).
  */
-import { ArrowRight, Building2, Images, Search } from "lucide-react";
+import { ArrowRight, Building2, ChevronRight, Heart, Images, Search } from "lucide-react";
 import Link from "next/link";
 
 import { CreatorCard } from "@/components/CreatorCard";
@@ -42,14 +42,19 @@ interface FeaturedVideo {
 }
 
 export default async function HomePage() {
-  const [showcase, topRated, studios, videos] = await Promise.all([
+  const [showcase, topRated, studios, videos, weddingTop] = await Promise.all([
     serverGet<ShowcaseCategory[]>("/api/v1/categories/showcase/"),
     serverGet<Paginated<CreatorProfile>>("/api/v1/creators/?ordering=rating"),
     serverGet<Paginated<CreatorProfile>>("/api/v1/creators/?kind=studio"),
     serverGet<FeaturedVideo[]>("/api/v1/videos/featured/"),
+    serverGet<Paginated<CreatorProfile>>("/api/v1/creators/?category=wedding&ordering=rating"),
   ]);
   const categories = showcase ?? [];
-  const creators = topRated?.results ?? [];
+  // D-069: the wedding section shows the three best-rated wedding creators;
+  // "Top-rated creators" then skips them, so no card (or photo) repeats.
+  const weddingCreators = (weddingTop?.results ?? []).slice(0, 3);
+  const weddingIds = new Set(weddingCreators.map((c) => c.id));
+  const creators = (topRated?.results ?? []).filter((c) => !weddingIds.has(c.id));
 
   // D-058: every place on this page shows a different photo. Tiles use
   // each shoot type's first photo, the hero its second, the story scenes
@@ -90,7 +95,7 @@ export default async function HomePage() {
               <br /> your story <em className="type-accent">deserves</em>.
             </span>
           </h1>
-          <p className="type-body-lg mt-4 max-w-xl text-white/90">
+          <p className="mt-5 max-w-xl text-[17px] leading-7 text-white/85 italic">
             Compare portfolios and NPR prices from creators and studios across Nepal, message them
             directly, and read reviews that only come from completed bookings.
           </p>
@@ -130,7 +135,7 @@ export default async function HomePage() {
           )}
           <p className="type-body-sm mt-10 text-white/85">
             {plural(topRated?.count ?? 0, "creator")} · {plural(studios?.count ?? 0, "studio")} ·{" "}
-            {plural(categories.length, "shoot type")} · prices in NPR
+            {plural(categories.length, "shoot type")}
           </p>
         </Container>
       </section>
@@ -148,7 +153,62 @@ export default async function HomePage() {
         </Container>
       )}
 
+      {/* D-069: a slim banner for businesses, after the shoot types. */}
+      <Container className="pt-10">
+        <Reveal>
+          <Link
+            href="/projects"
+            className="promo-band group flex flex-col gap-3 rounded-lg px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10"
+          >
+            <span className="text-[19px] leading-7 font-medium text-ink sm:text-[21px]">
+              Hire a whole crew for your brand shoot with one brief.
+            </span>
+            <span className="type-body-sm flex shrink-0 items-center gap-1 font-semibold text-ink">
+              <span className="underline underline-offset-4">Start a project</span>
+              <ChevronRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden
+              />
+            </span>
+          </Link>
+        </Reveal>
+      </Container>
+
       <HowItWorks photos={storyPhotos} />
+
+      {/* D-069: weddings, the biggest reason people in Nepal hire a photographer. */}
+      {weddingCreators.length > 0 && (
+        <section className="px-3 pt-14 sm:px-4" aria-labelledby="wedding-heading">
+          <Container className="wedding-band rounded-lg px-6 py-12 sm:px-10 lg:px-14">
+            <Reveal className="grid items-end gap-6 md:grid-cols-[1.3fr_1fr]">
+              <div>
+                <p className="type-eyebrow mb-3 text-brand-text">Weddings</p>
+                <h2 id="wedding-heading" className="type-h1">
+                  Looking for someone to capture your <em className="type-accent">big day</em>?
+                </h2>
+                <p className="type-body-lg mt-3 max-w-xl text-muted">
+                  From mehendi to bidaai, find wedding photographers, cinematographers and studios
+                  who have done it before, rated by couples who booked them.
+                </p>
+              </div>
+              <div className="md:text-right">
+                <ButtonLink
+                  href="/creators?category=wedding&ordering=rating"
+                  size="lg"
+                  icon={Heart}
+                >
+                  Browse wedding creators and studios
+                </ButtonLink>
+              </div>
+            </Reveal>
+            <Reveal className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {weddingCreators.map((creator) => (
+                <CreatorCard key={creator.id} creator={creator} />
+              ))}
+            </Reveal>
+          </Container>
+        </section>
+      )}
 
       {videos && videos.length > 0 && (
         <Container className="pt-14">
