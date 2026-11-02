@@ -8,7 +8,7 @@
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 
 import { Avatar } from "@/components/Avatar";
@@ -39,6 +39,7 @@ import {
   PROJECT_ROLE_LABEL,
   TEAM_ROLE_LABEL,
 } from "@/lib/format";
+import { formatDays } from "@/lib/nepaliDate";
 import { MAX_BOOKING_DAYS, usePickedDates } from "@/lib/pickedDates";
 import { radius, space, usePalette } from "@/lib/theme";
 import type {
@@ -60,10 +61,13 @@ import { useApi } from "@/lib/useApi";
 function Availability({
   creatorId,
   canPick,
+  formOpen,
   onRequest,
 }: {
   creatorId: number;
   canPick: boolean;
+  /** A booking form is already open; it shows the same picked days. */
+  formOpen: boolean;
   onRequest: () => void;
 }) {
   const { data } = useApi<{ unavailable: string[] }>(`/api/v1/creators/${creatorId}/availability/?days=120`);
@@ -73,8 +77,15 @@ function Availability({
   const taken = new Set(data.unavailable);
   const today = isoDay(new Date());
   const now = new Date();
+  const full = picked.length >= MAX_BOOKING_DAYS;
+  // Picks show only to people who can book; at the 14-day limit the other
+  // days stop being tappable rather than ignoring taps.
   const stateOf = (iso: string): DayState =>
-    picked.includes(iso) ? "selected" : taken.has(iso) || (canPick && iso <= today) ? "unavailable" : "free";
+    canPick && picked.includes(iso)
+      ? "selected"
+      : taken.has(iso) || (canPick && (iso <= today || full))
+        ? "unavailable"
+        : "free";
   return (
     <Card>
       <MonthCalendar
@@ -100,7 +111,7 @@ function Availability({
             : "Tap a free day to book it, or several for a longer job. Crossed-out days are taken."
           : "Crossed-out days are already taken."}
       </T>
-      {canPick && picked.length > 0 && (
+      {canPick && picked.length > 0 && !formOpen && (
         <View style={{ flexDirection: "row", gap: space.sm }}>
           <Button title="Clear" variant="ghost" onPress={() => setPicked([])} />
           <Button title="Request booking" icon="calendar" onPress={onRequest} style={{ flex: 1 }} />
@@ -168,21 +179,28 @@ function BookingForm({
   const projects = useApi<Project[]>("/api/v1/projects/");
   const openProjects = projects.data?.filter((p) => p.my_role === "owner" && p.status === "open") ?? [];
 
-  /** Copy a project's date and place into the form, so they match. */
+  /**
+   * Copy a project's place, and its date when no days are picked yet, into
+   * the form. Days picked on the calendar are kept (D-068).
+   */
   function applyProject(project: Project) {
-    if (project.shoot_date) setDate(project.shoot_date);
+    if (project.shoot_date && dates.length === 0) setDate(project.shoot_date);
     if (project.district) setDistrict(project.district);
     if (project.location) setLocation(project.location);
   }
 
-  // A project picked from the link is copied in once its data arrives
-  // (set during render, not in an effect, as React recommends).
-  const [linkApplied, setLinkApplied] = useState(false);
+  // A project picked from the link is copied in once its data arrives. In
+  // an effect, because the picked days live in a store shared with other
+  // components, which must not change while React is rendering.
+  const linkApplied = useRef(false);
   const linked = openProjects.find((p) => String(p.id) === projectParam);
-  if (!linkApplied && linked) {
-    setLinkApplied(true);
+  useEffect(() => {
+    if (linkApplied.current || !linked) return;
+    linkApplied.current = true;
     applyProject(linked);
-  }
+    // Once per opened form; applyProject reads the latest state anyway.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linked?.id]);
   // Only send a project the hirer still owns and is open: a stale
   // `?project=` link (closed, or someone else's) would otherwise fail with
   // an error under chips that aren't shown.
@@ -207,6 +225,7 @@ function BookingForm({
         },
       });
       // Back to the project when hiring into one, so the next hire is a tap away.
+      setDates([]); // Sent: the calendar shouldn't still show them picked.
       router.replace(projectChoice ? `/projects/${projectChoice}` : `/booking/${booking.id}`);
     } catch (err) {
       setErrors(fieldErrors(err));
@@ -226,14 +245,15 @@ function BookingForm({
           <Chips
             options={[
               { value: "", label: "Not linked" },
-              ...openJobs.map((j) => ({ value: String(j.id), label: `${j.client_name}, ${formatDate(j.event_date)}` })),
+              ...openJobs.map((j) => ({ value: String(j.id), label: `${j.client_name}, ${formatDays(j.event_dates, j.event_date)}` })),
             ]}
             value={jobId}
             onChange={(value) => {
               setJobId(value);
               const job = openJobs.find((j) => String(j.id) === value);
               if (job) {
-                setDate(job.event_date);
+                // D-068: the freelancer works every day of the client job.
+                setDates(job.event_dates?.length ? job.event_dates : [job.event_date]);
                 setDistrict(job.event_district);
                 setLocation(job.event_location);
               }
@@ -469,7 +489,12 @@ export default function CreatorScreen() {
       )}
 
       <SectionTitle title="Availability" />
-      <Availability creatorId={creator.id} canPick={Boolean(user && canHire)} onRequest={() => setBooking("calendar")} />
+      <Availability
+        creatorId={creator.id}
+        canPick={Boolean(user && canHire) && !isOwnProfile}
+        formOpen={booking !== null}
+        onRequest={() => setBooking("calendar")}
+      />
       {booking === "calendar" && user && canHire && (
         <BookingForm creator={creator} asStudio={isStudio} projectParam={project} onClose={() => setBooking(null)} />
       )}

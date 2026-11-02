@@ -9,7 +9,8 @@ import { Pressable, View } from "react-native";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { Alert, Badge, Card, ErrorText, Loading, Screen, SectionTitle, T } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { formatDate, formatNPR } from "@/lib/format";
+import { formatNPR } from "@/lib/format";
+import { formatDays } from "@/lib/nepaliDate";
 import { radius, space, usePalette } from "@/lib/theme";
 import type { Insights } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -105,7 +106,7 @@ function Dashboard() {
             ) : (
               p.upcoming.map((u) => (
                 <Pressable key={u.booking} onPress={() => router.push(`/booking/${u.booking}`)} style={{ paddingVertical: space.sm }}>
-                  <T bold>{formatDate(u.event_date)}</T>
+                  <T bold>{formatDays(u.event_dates, u.event_date)}</T>
                   <T variant="small" tone="muted">
                     {u.client} · {u.location}
                   </T>
@@ -151,7 +152,7 @@ function Dashboard() {
               {r.is_crew ? " (crew)" : ""}
             </T>
             <T variant="small" tone="muted">
-              {formatNPR(r.balance)} left · {formatDate(r.event_date)}
+              {formatNPR(r.balance)} left · {formatDays(r.event_dates, r.event_date)}
             </T>
           </Pressable>
         ))}
