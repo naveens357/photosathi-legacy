@@ -13,6 +13,8 @@ from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
 from django.core.management import CommandError, call_command
 from django.test import RequestFactory, TestCase
+from django_otp.admin import OTPAdminSite
+from django_otp.oath import totp
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from .admin_site import MAX_FAILED_LOGINS, TwoStepAdminSite
@@ -30,11 +32,21 @@ class AdminLoginLimitTests(TestCase):
         )
 
     def attempt(self, password):
-        """POST the admin login form; returns the response."""
-        return self.client.post(
-            "/admin/login/",
-            {"username": "boss@example.com", "password": password},
-        )
+        """
+        POST the admin login form; returns the response.
+
+        When the site asks for an authenticator code (ADMIN_2FA, on
+        whenever DEBUG is off, as in CI), a valid code is sent too, so
+        only the password decides whether the login works.
+        """
+        data = {"username": "boss@example.com", "password": password}
+        if isinstance(admin.site, OTPAdminSite):
+            device, _ = TOTPDevice.objects.get_or_create(
+                user=self.admin, defaults={"name": "Test app"}
+            )
+            data["otp_device"] = device.persistent_id
+            data["otp_token"] = f"{totp(device.bin_key):06d}"
+        return self.client.post("/admin/login/", data)
 
     def test_locks_after_too_many_failures(self):
         """After 5 failures even the right password is refused with 429."""
