@@ -107,7 +107,19 @@ export default function CompareScreen() {
       label: "Followers",
       cell: (x) => (
         <T variant="small" tone={x.followers !== null ? "ink" : "muted"}>
-          {x.followers !== null ? `${formatCount(x.followers)} (self-reported)` : "Not listed"}
+          {x.followers !== null
+            ? `${formatCount(x.followers)} ${x.followers_checked ? "(checked)" : "(self-reported)"}`
+            : "Not listed"}
+        </T>
+      ),
+    },
+    {
+      label: "Average views",
+      cell: (x) => (
+        <T variant="small" tone={x.avg_views !== null ? "ink" : "muted"}>
+          {x.avg_views !== null
+            ? `${formatCount(x.avg_views)} ${x.followers_checked ? "(checked)" : "(self-reported)"}`
+            : "Not listed"}
         </T>
       ),
     },

@@ -111,6 +111,14 @@ export interface CreatorProfile {
   youtube_url: string;
   /** Total followers as the creator typed it; always shown as self-reported (D-043). */
   followers: number | null;
+  /** Aerial photos and video with a drone (D-072). */
+  offers_drone: boolean;
+  /** Average views per reel or video, self-reported (D-073). */
+  avg_views: number | null;
+  /** An admin checked the follower and view numbers (D-073). */
+  followers_checked: boolean;
+  /** The influencer confirmed their account is public (D-073). */
+  account_public: boolean;
   /** What an influencer makes content about, e.g. "food" (D-070). */
   content_niches: string[];
   /** A studio's address or Google Maps link, and the map built from it (D-070). */

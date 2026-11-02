@@ -130,6 +130,7 @@ function Filters({
           <option value="">Individuals and studios</option>
           <option value="individual">Individual creators</option>
           <option value="studio">Photo studios</option>
+          <option value="influencer">Influencers and content creators</option>
         </Select>
       </Field>
       <Field label="Service">
@@ -142,9 +143,10 @@ function Filters({
           <option value="video">Videography</option>
           <option value="content">Content creators &amp; influencers</option>
           <option value="editing">Editors</option>
+          <option value="drone">Drone pilots</option>
         </Select>
       </Field>
-      {params.get("service") === "content" && choices && (
+      {(params.get("service") === "content" || params.get("kind") === "influencer") && choices && (
         <Field label="Niche" hint="What the influencer makes content about.">
           <Select
             value={params.get("niche") ?? ""}
@@ -324,6 +326,7 @@ function SearchPage() {
                 <option value="rating">Highest rated</option>
                 <option value="price_low">Price: low to high</option>
                 <option value="price_high">Price: high to low</option>
+                <option value="followers">Most followers (influencers)</option>
               </Select>
             </div>
           </div>

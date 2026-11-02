@@ -94,13 +94,16 @@ export const PROJECT_ROLE_LABEL: Record<ProjectRole, string> = {
  * One list so the card, profile and compare screens never disagree.
  */
 export function serviceNames(
-  creator: Pick<CreatorProfile, "offers_photo" | "offers_video" | "offers_content" | "offers_editing">,
+  creator: Pick<CreatorProfile, "offers_photo" | "offers_video" | "offers_content" | "offers_editing"> & {
+    offers_drone?: boolean;
+  },
 ): string[] {
   return [
     creator.offers_photo && "Photo",
     creator.offers_video && "Video",
     creator.offers_content && "Content creation",
     creator.offers_editing && "Editing",
+    creator.offers_drone && "Drone",
   ].filter((s): s is string => !!s);
 }
 

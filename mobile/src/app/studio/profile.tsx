@@ -64,6 +64,9 @@ export default function EditProfile() {
         offers_video: form.offers_video,
         offers_content: form.offers_content,
         offers_editing: form.offers_editing,
+        offers_drone: form.offers_drone,
+        avg_views: form.avg_views ?? null,
+        account_public: form.account_public,
         instagram_url: form.instagram_url,
         tiktok_url: form.tiktok_url,
         youtube_url: form.youtube_url,
@@ -137,6 +140,7 @@ export default function EditProfile() {
           { value: "video", label: "Videography" },
           { value: "content", label: "Content creation / influencer" },
           { value: "editing", label: "Photo & video editing" },
+          { value: "drone", label: "Drone (aerial)" },
         ]}
         selected={
           [
@@ -144,6 +148,7 @@ export default function EditProfile() {
             form.offers_video && "video",
             form.offers_content && "content",
             form.offers_editing && "editing",
+            form.offers_drone && "drone",
           ].filter(Boolean) as string[]
         }
         onChange={(values) =>
@@ -152,6 +157,7 @@ export default function EditProfile() {
             offers_video: values.includes("video"),
             offers_content: values.includes("content"),
             offers_editing: values.includes("editing"),
+            offers_drone: values.includes("drone"),
           })
         }
       />
@@ -198,8 +204,12 @@ export default function EditProfile() {
         </>
       ) : null}
       <Field
-        label="Total followers"
-        hint="Across your social pages. Shown as self-reported: PhotoSathi can't check it."
+        label="Followers on your biggest account"
+        hint={
+          form.offers_content
+            ? "Instagram, TikTok or YouTube. Influencers need 5,000 or more to be listed. Self-reported until PhotoSathi checks it."
+            : "Optional. Self-reported until PhotoSathi checks it."
+        }
         keyboardType="number-pad"
         value={form.followers === null || form.followers === undefined ? "" : String(form.followers)}
         onChangeText={(v) => {
@@ -209,6 +219,24 @@ export default function EditProfile() {
         }}
         error={errors.followers}
       />
+      <Field
+        label="Average views per reel or video"
+        hint="Optional, self-reported like followers."
+        keyboardType="number-pad"
+        value={form.avg_views === null || form.avg_views === undefined ? "" : String(form.avg_views)}
+        onChangeText={(v) => {
+          const digits = v.replace(/[^0-9]/g, "");
+          set({ avg_views: digits ? Number(digits) : null });
+        }}
+        error={errors.avg_views}
+      />
+      {form.offers_content ? (
+        <Toggles
+          options={[{ value: "public", label: "My account is public" }]}
+          selected={form.account_public ? ["public"] : []}
+          onChange={(values) => set({ account_public: values.includes("public") })}
+        />
+      ) : null}
       <T variant="small" bold>
         Specialisations
       </T>

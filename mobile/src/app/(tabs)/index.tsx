@@ -25,6 +25,7 @@ const KINDS = [
   { value: "", label: "All" },
   { value: "individual", label: "Creators" },
   { value: "studio", label: "Studios" },
+  { value: "influencer", label: "Influencers" },
 ];
 const SERVICES = [
   { value: "", label: "Any service" },
@@ -33,11 +34,13 @@ const SERVICES = [
   // Content creators / influencers and editors (D-043).
   { value: "content", label: "Content" },
   { value: "editing", label: "Editing" },
+  { value: "drone", label: "Drone" },
 ];
 const SORTS = [
   { value: "", label: "Newest" },
   { value: "rating", label: "Top rated" },
   { value: "price_low", label: "Lowest price" },
+  { value: "followers", label: "Most followers" },
 ];
 
 type LinkParams = Partial<Record<"q" | "category" | "kind" | "service" | "ordering" | "district" | "max_price" | "available_on" | "niche" | "project", string>>;
@@ -91,7 +94,7 @@ export default function Discover() {
       district,
       max_price: maxPrice,
       available_on: freeOn,
-      niche: service === "content" ? niche : "",
+      niche: service === "content" || kind === "influencer" ? niche : "",
     }).filter(([, v]) => v),
   ).toString();
   const first = useApi<Paginated<CreatorProfile>>(`/api/v1/creators/?${params}`);
@@ -158,7 +161,7 @@ export default function Discover() {
       </ScrollView>
       <Chips options={KINDS} value={kind} onChange={setKind} />
       <Chips options={SERVICES} value={service} onChange={setService} />
-      {service === "content" && niches.length > 0 && (
+      {(service === "content" || kind === "influencer") && niches.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <Chips options={[{ value: "", label: "Any niche" }, ...niches]} value={niche} onChange={setNiche} />
         </ScrollView>

@@ -132,6 +132,7 @@ export function ProfileOverview({
     profile.offers_video && "Videography",
     profile.offers_content && "Content creation",
     profile.offers_editing && "Editing",
+    profile.offers_drone && "Drone",
   ].filter(Boolean) as string[];
   const socials = [
     ["Instagram", profile.instagram_url],

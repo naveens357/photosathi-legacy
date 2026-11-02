@@ -33,12 +33,33 @@ class CategoryAdmin(admin.ModelAdmin):
 class CreatorProfileAdmin(admin.ModelAdmin):
     """Review creator profiles, verify them, or hide a creator from the site."""
 
-    list_display = ["user", "business_name", "kind", "district", "is_verified"]
-    list_filter = ["kind", "is_verified", "district", "offers_video"]
+    list_display = [
+        "user",
+        "business_name",
+        "kind",
+        "district",
+        "is_verified",
+        "followers",
+        "followers_checked",
+    ]
+    list_filter = [
+        "kind",
+        "is_verified",
+        "district",
+        "offers_video",
+        "offers_content",
+        "followers_checked",
+    ]
     search_fields = ["user__email", "user__first_name", "user__last_name", "city"]
     filter_horizontal = ["specialisations"]
     autocomplete_fields = ["user"]
-    actions = ["verify", "remove_verification", "deactivate_account"]
+    actions = [
+        "verify",
+        "remove_verification",
+        "check_followers",
+        "uncheck_followers",
+        "deactivate_account",
+    ]
 
     @admin.action(description="Mark selected creators as verified")
     def verify(self, request, queryset) -> None:
@@ -51,6 +72,21 @@ class CreatorProfileAdmin(admin.ModelAdmin):
         """Take the badge away, e.g. after a valid report."""
         updated = queryset.update(is_verified=False)
         self.message_user(request, f"{updated} creator(s) un-verified.")
+
+    @admin.action(description="Mark follower and view numbers as checked")
+    def check_followers(self, request, queryset) -> None:
+        """
+        D-073: after opening the creator's accounts (or their insights
+        screenshots) and seeing the numbers match.
+        """
+        updated = queryset.update(followers_checked=True)
+        self.message_user(request, f"{updated} profile(s) marked as checked.")
+
+    @admin.action(description="Remove the followers-checked mark")
+    def uncheck_followers(self, request, queryset) -> None:
+        """Undo the check, e.g. when the numbers look wrong."""
+        updated = queryset.update(followers_checked=False)
+        self.message_user(request, f"{updated} profile(s) unmarked.")
 
     @admin.action(description="Deactivate account (hide from site, block login)")
     def deactivate_account(self, request, queryset) -> None:

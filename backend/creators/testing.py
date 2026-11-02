@@ -40,6 +40,12 @@ def make_listed(profile: CreatorProfile, package: bool = True, work: bool = True
         profile.bio = f"{profile.bio.strip()} {FILLER}".strip()
     if not profile.district:
         profile.district = "Kathmandu"
+    if profile.offers_content:
+        # D-073: a public account with enough followers.
+        profile.account_public = True
+        profile.followers = max(profile.followers or 0, 5000)
+        if not (profile.instagram_url or profile.tiktok_url or profile.youtube_url):
+            profile.instagram_url = "https://www.instagram.com/photosathi.test"
     profile.save()
     if not profile.specialisations.exists():
         # TransactionTestCase empties the seeded shoot types, so make one.

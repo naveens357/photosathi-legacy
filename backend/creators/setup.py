@@ -21,6 +21,9 @@ from django.db.models.functions import Length, Trim
 from .models import CreatorProfile, Package, Photo, Video
 
 MIN_BIO_LENGTH = 50
+# D-073: an influencer's biggest single account must reach this many
+# followers before they are listed.
+MIN_INFLUENCER_FOLLOWERS = 5000
 
 # Order matters: the checklist shows them in this order.
 STEPS = [
@@ -32,6 +35,12 @@ STEPS = [
     ("shoot_types", "At least one shoot type or content niche"),
     ("package", "At least one package with a price"),
     ("portfolio", "At least one portfolio photo or video"),
+    # D-073: only for creators who make content (influencers).
+    (
+        "audience",
+        f"A public Instagram, TikTok or YouTube account with at least "
+        f"{MIN_INFLUENCER_FOLLOWERS:,} followers",
+    ),
 ]
 STEP_LABELS = dict(STEPS)
 
@@ -64,6 +73,12 @@ def setup_missing(profile: CreatorProfile) -> list[str]:
     )
     if not has_work:
         missing.append("portfolio")
+    if profile.offers_content and not (
+        profile.account_public
+        and (profile.followers or 0) >= MIN_INFLUENCER_FOLLOWERS
+        and (profile.instagram_url or profile.tiktok_url or profile.youtube_url)
+    ):
+        missing.append("audience")
     return missing
 
 
@@ -95,5 +110,13 @@ def listed(queryset):
         .filter(
             Exists(Photo.objects.filter(album__creator=OuterRef("pk")))
             | Exists(Video.objects.filter(album__creator=OuterRef("pk")))
+        )
+        # D-073: influencers need a public account with enough followers.
+        .filter(
+            Q(offers_content=False)
+            | (
+                Q(account_public=True, followers__gte=MIN_INFLUENCER_FOLLOWERS)
+                & (~Q(instagram_url="") | ~Q(tiktok_url="") | ~Q(youtube_url=""))
+            )
         )
     )

@@ -141,6 +141,7 @@ export default function WhoIsFreePage() {
               <option value="video">Cinematographers</option>
               <option value="content">Content creators and influencers</option>
               <option value="editing">Editors</option>
+              <option value="drone">Drone pilots</option>
             </Select>
           </Field>
           <Field label="Shoot type">

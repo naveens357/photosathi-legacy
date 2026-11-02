@@ -48,6 +48,9 @@ export function ProfileEditor({
     offers_video: profile.offers_video,
     offers_content: profile.offers_content,
     offers_editing: profile.offers_editing,
+    offers_drone: profile.offers_drone,
+    account_public: profile.account_public,
+    avg_views: profile.avg_views === null ? "" : String(profile.avg_views),
     instagram_url: profile.instagram_url,
     tiktok_url: profile.tiktok_url,
     youtube_url: profile.youtube_url,
@@ -78,7 +81,11 @@ export function ProfileEditor({
         try {
           const saved = await api<CreatorProfile>("/api/v1/creators/me/", {
             method: "PATCH",
-            body: { ...form, followers: form.followers ? Number(form.followers) : null },
+            body: {
+              ...form,
+              followers: form.followers ? Number(form.followers) : null,
+              avg_views: form.avg_views ? Number(form.avg_views) : null,
+            },
           });
           onSaved(saved);
           setMessage("Profile saved. Clients see the changes straight away.");
@@ -205,6 +212,11 @@ export function ProfileEditor({
               checked={form.offers_editing}
               onChange={(e) => set("offers_editing", e.target.checked)}
             />
+            <Checkbox
+              label="Drone (aerial photos and video)"
+              checked={form.offers_drone}
+              onChange={(e) => set("offers_drone", e.target.checked)}
+            />
           </div>
           <p className="type-body-sm mt-1 text-muted">
             Choose at least one. Content creation means you shoot and post for a business on your
@@ -284,8 +296,12 @@ export function ProfileEditor({
             </fieldset>
           )}
           <Field
-            label="Total followers"
-            hint="Optional. Shown as self-reported: PhotoSathi doesn't check it."
+            label="Followers on your biggest account"
+            hint={
+              form.offers_content
+                ? "Instagram, TikTok or YouTube. Influencers need 5,000 or more to be listed. Shown as self-reported until PhotoSathi checks it."
+                : "Optional. Shown as self-reported until PhotoSathi checks it."
+            }
             error={errors.followers}
           >
             <Input
@@ -296,6 +312,26 @@ export function ProfileEditor({
               onChange={(e) => set("followers", e.target.value)}
             />
           </Field>
+          <Field
+            label="Average views per reel or video"
+            hint="Optional. Businesses compare this; it's self-reported like followers."
+            error={errors.avg_views}
+          >
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              value={form.avg_views}
+              onChange={(e) => set("avg_views", e.target.value)}
+            />
+          </Field>
+          {form.offers_content && (
+            <Checkbox
+              label="My account is public, so businesses can see it"
+              checked={form.account_public}
+              onChange={(e) => set("account_public", e.target.checked)}
+            />
+          )}
         </fieldset>
         <fieldset>
           <legend className="type-body-sm mb-2 font-medium">Specialisations</legend>

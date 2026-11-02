@@ -25,6 +25,7 @@ const SERVICES = [
   { value: "video", label: "Video" },
   { value: "content", label: "Content" },
   { value: "editing", label: "Editing" },
+  { value: "drone", label: "Drone" },
 ];
 
 export default function WhoIsFreeScreen() {

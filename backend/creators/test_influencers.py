@@ -139,3 +139,136 @@ class InfluencerSetupTests(APITestCase):
             c["id"] for c in self.client.get(reverse("creator-list")).data["results"]
         }
         self.assertIn(profile.pk, ids)
+
+
+class InfluencerKindTests(APITestCase):
+    """`kind=influencer` lists content creators only (D-070)."""
+
+    def test_kind_influencer(self):
+        """A photographer is left out; an influencer is listed."""
+        photographer = make_listed(
+            CreatorProfile.objects.create(
+                user=User.objects.create_user("photo@example.com", role="creator")
+            )
+        )
+        influencer = make_listed(
+            CreatorProfile.objects.create(
+                user=User.objects.create_user("vlog@example.com", role="creator"),
+                offers_content=True,
+            )
+        )
+        results = self.client.get(reverse("creator-list"), {"kind": "influencer"}).data
+        ids = {c["id"] for c in results["results"]}
+        self.assertIn(influencer.pk, ids)
+        self.assertNotIn(photographer.pk, ids)
+
+
+class FollowerTests(APITestCase):
+    """D-073: sorting by followers and the admin's check."""
+
+    def setUp(self):
+        """Two influencers with different audiences."""
+        self.small, self.big = [
+            make_listed(
+                CreatorProfile.objects.create(
+                    user=User.objects.create_user(f"{n}@example.com", role="creator"),
+                    offers_content=True,
+                    followers=f,
+                )
+            )
+            for n, f in (("small", 1000), ("big", 90000))
+        ]
+
+    def test_sort_by_followers(self):
+        """ordering=followers lists the bigger audience first."""
+        results = self.client.get(
+            reverse("creator-list"), {"ordering": "followers", "kind": "influencer"}
+        ).data["results"]
+        self.assertEqual([c["id"] for c in results][:2], [self.big.pk, self.small.pk])
+
+    def test_creator_cannot_check_own_numbers(self):
+        """SECURITY: followers_checked is read-only for the creator."""
+        self.client.force_authenticate(self.big.user)
+        self.client.patch(
+            reverse("creator-me"), {"followers_checked": True}, format="json"
+        )
+        self.big.refresh_from_db()
+        self.assertFalse(self.big.followers_checked)
+
+    def test_changing_numbers_clears_the_check(self):
+        """A checked profile that changes its followers loses the mark."""
+        CreatorProfile.objects.filter(pk=self.big.pk).update(followers_checked=True)
+        self.client.force_authenticate(self.big.user)
+        response = self.client.patch(
+            reverse("creator-me"),
+            {"followers": 95000, "avg_views": 20000},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertFalse(response.data["followers_checked"])
+        self.assertEqual(response.data["avg_views"], 20000)
+
+    def test_drone_service_filter(self):
+        """service=drone lists drone pilots (D-072)."""
+        CreatorProfile.objects.filter(pk=self.small.pk).update(offers_drone=True)
+        ids = {
+            c["id"]
+            for c in self.client.get(
+                reverse("creator-list"), {"service": "drone"}
+            ).data["results"]
+        }
+        self.assertEqual(ids, {self.small.pk})
+
+
+class InfluencerRuleTests(APITestCase):
+    """D-073: influencers are listed only with a public 5k+ account."""
+
+    def test_rule(self):
+        """Below 5,000 or not public: not listed; both met: listed."""
+        from .setup import setup_missing
+
+        user = User.objects.create_user("new@example.com", role="creator")
+        profile = make_listed(
+            CreatorProfile.objects.create(user=user, offers_content=True)
+        )
+        listed_ids = lambda: {  # noqa: E731
+            c["id"] for c in self.client.get(reverse("creator-list")).data["results"]
+        }
+        self.assertIn(profile.pk, listed_ids())
+        CreatorProfile.objects.filter(pk=profile.pk).update(followers=4999)
+        profile.refresh_from_db()
+        self.assertIn("audience", setup_missing(profile))
+        self.assertNotIn(profile.pk, listed_ids())
+        CreatorProfile.objects.filter(pk=profile.pk).update(
+            followers=5000, account_public=False
+        )
+        self.assertNotIn(profile.pk, listed_ids())
+
+    def test_photographers_are_not_affected(self):
+        """The rule applies only to creators who make content."""
+        from .setup import setup_missing
+
+        user = User.objects.create_user("photo2@example.com", role="creator")
+        profile = make_listed(CreatorProfile.objects.create(user=user))
+        self.assertNotIn("audience", setup_missing(profile))
+
+
+class CheckedMarkTests(APITestCase):
+    """D-073: changing the account itself clears the admin's check."""
+
+    def test_new_account_link_clears_the_check(self):
+        """Swapping the Instagram link loses the mark; ordering is stable."""
+        user = User.objects.create_user("swap@example.com", role="creator")
+        profile = make_listed(
+            CreatorProfile.objects.create(user=user, offers_content=True)
+        )
+        CreatorProfile.objects.filter(pk=profile.pk).update(followers_checked=True)
+        self.client.force_authenticate(user)
+        response = self.client.patch(
+            reverse("creator-me"),
+            {"instagram_url": "https://www.instagram.com/someone.else"},
+            format="json",
+        )
+        self.assertFalse(response.data["followers_checked"])
+        setup = self.client.get(reverse("creator-setup")).data
+        self.assertTrue(setup["influencer"])

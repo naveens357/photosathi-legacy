@@ -129,7 +129,7 @@ function CategoryBar() {
   if (categories.length === 0) return null;
   return (
     <nav aria-label="Shoot types" className="border-t border-line">
-      <Container>
+      <Container wide>
         <ul className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
           {categories.map((category) => (
             <li key={category.id} className="shrink-0">
@@ -255,19 +255,24 @@ export function Navbar() {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-30 border-b border-line bg-surface">
-      <Container className="flex h-[72px] items-center gap-2 sm:gap-5">
+      <Container wide className="flex h-[72px] items-center gap-2 sm:gap-5">
         <Link href="/" className="flex shrink-0 items-center" aria-label="PhotoSathi home">
           <Logo />
         </Link>
 
-        <div className="hidden min-w-0 flex-1 lg:block">
+        <div className="hidden min-w-[240px] flex-1 lg:block">
           {showSearch && <HeaderSearch className="max-w-xl" />}
         </div>
 
         <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex">
           {!user && <NavLink item={items[0]} />}
-          {!user && <NavLink item={items[1]} />}
-          {!user && <NavLink item={items[2]} />}
+          {/* Room for search first (D-074): these two join from 1280 px. */}
+          {!user && (
+            <span className="hidden items-center gap-2 xl:flex">
+              <NavLink item={items[1]} />
+              <NavLink item={items[2]} />
+            </span>
+          )}
           <ThemeToggle />
           {user && <NotificationBell />}
           {account}
@@ -295,7 +300,9 @@ export function Navbar() {
         </div>
 
         <button
-          className="type-body-sm flex h-10 shrink-0 items-center gap-2 rounded-md px-2.5 font-semibold hover:bg-sunken lg:hidden"
+          // Signed out, Who's free and Influencers are header links only from
+          // 1280 px (D-074), so the Menu stays until then.
+          className={`type-body-sm flex h-10 shrink-0 items-center gap-2 rounded-md px-2.5 font-semibold hover:bg-sunken ${user ? "lg:hidden" : "xl:hidden"}`}
           aria-expanded={menuOpen}
           aria-controls="site-menu"
           onClick={() => setMenuOpen((open) => !open)}
@@ -316,7 +323,7 @@ export function Navbar() {
           aria-label="Main"
           className={`hidden border-t border-line lg:block ${sidebarShown ? "xl:hidden" : ""}`}
         >
-          <Container className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+          <Container wide className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
             {items.map((item) => (
               <NavLink key={item.href} item={item} />
             ))}
@@ -326,7 +333,7 @@ export function Navbar() {
 
       {menuOpen && (
         <div id="site-menu" className="border-t border-line bg-surface">
-          <Container className="space-y-4 py-4">
+          <Container wide className="space-y-4 py-4">
             <HeaderSearch className="lg:hidden" />
             <nav aria-label="Main" className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((item) => (

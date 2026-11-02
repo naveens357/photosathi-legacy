@@ -25,9 +25,23 @@ import type { RateType } from "@/lib/types";
 /* ---------- Layout ---------- */
 
 /** Centred page container: 1200 px max, 16/24/32 px gutters (playbook §5). */
-export function Container({ className = "", ...props }: ComponentProps<"div">) {
+/**
+ * Centred page width (D-074): content up to 1320 px, so lines stay easy to
+ * read on big screens; `wide` (header and footer) up to 1600 px, so they
+ * reach further across wide monitors.
+ */
+export function Container({
+  className = "",
+  wide = false,
+  ...props
+}: ComponentProps<"div"> & { wide?: boolean }) {
   return (
-    <div className={`mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8 ${className}`} {...props} />
+    <div
+      // A page that sets its own max width (e.g. a narrow form) gets only
+      // that one; two max-w classes would fight over CSS order.
+      className={`mx-auto w-full ${/(^|\s)max-w-/.test(className) ? "" : wide ? "max-w-[1600px]" : "max-w-[1320px]"} px-4 sm:px-6 lg:px-8 ${className}`}
+      {...props}
+    />
   );
 }
 

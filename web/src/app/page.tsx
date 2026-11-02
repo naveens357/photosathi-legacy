@@ -18,6 +18,7 @@ import Link from "next/link";
 
 import { CreatorCard } from "@/components/CreatorCard";
 import { Reveal } from "@/components/Reveal";
+import { Ribbons } from "@/components/Ribbons";
 import { ButtonLink, Container } from "@/components/ui";
 import { mediaUrl } from "@/lib/api";
 import { serverGet } from "@/lib/server-api";
@@ -249,30 +250,34 @@ export default async function HomePage() {
         </Container>
       )}
 
-      <Container className="py-14">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="type-h2">Top-rated creators</h2>
-          <Link
-            href="/creators?ordering=rating"
-            className="type-body-sm flex items-center gap-1 font-semibold text-brand-text hover:underline"
-          >
-            See all creators
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </div>
-        {creators.length > 0 ? (
-          <Reveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {creators.slice(0, 6).map((creator) => (
-              <CreatorCard key={creator.id} creator={creator} />
-            ))}
-          </Reveal>
-        ) : (
-          <p className="type-body text-muted">
-            No creators are listed yet. If you&apos;re a photographer or cinematographer, you can be
-            the first.
-          </p>
-        )}
-      </Container>
+      {/* D-074: ribbons sweep behind the cards, as on Upwork. */}
+      <section className="relative isolate overflow-hidden">
+        <Ribbons />
+        <Container className="py-14">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <h2 className="type-h2">Top-rated creators</h2>
+            <Link
+              href="/creators?ordering=rating"
+              className="type-body-sm flex items-center gap-1 font-semibold text-brand-text hover:underline"
+            >
+              See all creators
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+          {creators.length > 0 ? (
+            <Reveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {creators.slice(0, 6).map((creator) => (
+                <CreatorCard key={creator.id} creator={creator} />
+              ))}
+            </Reveal>
+          ) : (
+            <p className="type-body text-muted">
+              No creators are listed yet. If you&apos;re a photographer or cinematographer, you can
+              be the first.
+            </p>
+          )}
+        </Container>
+      </section>
 
       <section className="px-3 sm:px-4">
         <Container className="grid items-center gap-8 rounded-lg bg-deep px-6 py-16 text-on-deep sm:px-10 md:grid-cols-[1.2fr_1fr] lg:px-14">

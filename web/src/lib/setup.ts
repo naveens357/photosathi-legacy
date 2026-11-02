@@ -10,12 +10,14 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
 
 export interface SetupStep {
-  key: "email" | "name" | "bio" | "district" | "shoot_types" | "package" | "portfolio";
+  key: "email" | "name" | "bio" | "district" | "shoot_types" | "package" | "portfolio" | "audience";
   label: string;
 }
 
 export interface SetupState {
   listed: boolean;
+  /** Whether the influencer step applies (D-073). */
+  influencer?: boolean;
   missing: SetupStep[];
 }
 

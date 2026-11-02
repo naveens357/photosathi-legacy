@@ -18,10 +18,12 @@ import { space, usePalette } from "@/lib/theme";
 import { markListed } from "@/lib/setup";
 import { useApi } from "@/lib/useApi";
 
-type StepKey = "email" | "name" | "bio" | "district" | "shoot_types" | "package" | "portfolio";
+type StepKey = "email" | "name" | "bio" | "district" | "shoot_types" | "package" | "portfolio" | "audience";
 
 interface SetupState {
   listed: boolean;
+  /** Whether the influencer step applies (D-073). */
+  influencer?: boolean;
   missing: { key: StepKey; label: string }[];
 }
 
@@ -34,6 +36,8 @@ const STEPS: { key: StepKey; text: string; href: Href }[] = [
   { key: "shoot_types", text: "At least one shoot type or content niche", href: "/studio/profile" },
   { key: "package", text: "At least one package with a price", href: "/studio/packages" },
   { key: "portfolio", text: "At least one portfolio photo or video", href: "/studio/portfolio" },
+  // D-073: only shown to influencers who still need it.
+  { key: "audience", text: "A public Instagram, TikTok or YouTube account with 5,000+ followers", href: "/studio/profile" },
 ];
 
 /** First name for individuals who signed up without one. */
@@ -90,14 +94,17 @@ export default function SetupScreen() {
     );
   }
 
+  // D-073: the influencer step is part of the list only for influencers.
+  const steps = STEPS.filter((step) => step.key !== "audience" || data.influencer || missing.has("audience"));
+
   return (
     <Screen>
       <T variant="h2">Finish your profile</T>
       <T tone="muted">
-        Clients can&apos;t find or book you until these are done. {STEPS.length - missing.size} of{" "}
-        {STEPS.length} complete.
+        Clients can&apos;t find or book you until these are done. {steps.length - missing.size} of{" "}
+        {steps.length} complete.
       </T>
-      {STEPS.map((step) => {
+      {steps.map((step) => {
         const done = !missing.has(step.key);
         // Individuals add their own name here; studios set the studio name
         // on the profile screen.
