@@ -36,6 +36,7 @@ import { api, API_URL } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { Category } from "@/lib/types";
 
+import { useSidebarShown } from "./AppSidebar";
 import { Avatar } from "./Avatar";
 import { Logo } from "./Logo";
 import { NotificationBell } from "./NotificationBell";
@@ -147,6 +148,7 @@ function CategoryBar() {
 
 export function Navbar() {
   const { user, loading, logout } = useAuth();
+  const sidebarShown = useSidebarShown();
   const router = useRouter();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -303,9 +305,13 @@ export function Navbar() {
         </button>
       </Container>
 
-      {/* Signed-in sections get their own row on large screens. */}
+      {/* Signed-in sections get their own row on large screens, except
+          where the side navigation (D-069) already lists them. */}
       {user && (
-        <nav aria-label="Main" className="hidden border-t border-line lg:block">
+        <nav
+          aria-label="Main"
+          className={`hidden border-t border-line lg:block ${sidebarShown ? "xl:hidden" : ""}`}
+        >
           <Container className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
             {items.map((item) => (
               <NavLink key={item.href} item={item} />

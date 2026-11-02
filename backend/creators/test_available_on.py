@@ -64,3 +64,38 @@ class AvailableOnSearchTests(APITestCase):
         other_day = (self.day + timedelta(days=1)).isoformat()
         self.assertEqual(self.ids(available_on=other_day), everyone)
         self.assertEqual(self.ids(available_on="next friday"), everyone)
+
+
+class OwnProfileFiguresTests(APITestCase):
+    """My studio's overview (D-069) gets the same figures as public cards."""
+
+    def test_own_profile_has_rating_count_and_price(self):
+        """GET creators/me/ includes reviews and starting price, listed or not."""
+        from reviews.models import Review
+
+        from .models import Package
+
+        user = User.objects.create_user("own@example.com", role="creator")
+        profile = make_listed(CreatorProfile.objects.create(user=user))
+        Package.objects.filter(creator=profile).update(price_npr=30000)
+        client = User.objects.create_user("c@example.com")
+        booking = Booking.objects.create(
+            client=client,
+            creator=profile,
+            event_date=timezone.localdate() - timedelta(days=5),
+            event_district="Kaski",
+            offered_price_npr=30000,
+            status=Booking.Status.COMPLETED,
+        )
+        Review.objects.create(
+            booking=booking,
+            creator=profile,
+            client=client,
+            rating=4,
+            comment="Lovely work, on time and very kind to our whole family.",
+        )
+        self.client.force_authenticate(user)
+        me = self.client.get(reverse("creator-me")).data
+        self.assertEqual(me["review_count"], 1)
+        self.assertEqual(me["average_rating"], 4.0)
+        self.assertEqual(me["starting_price_npr"], 30000)
