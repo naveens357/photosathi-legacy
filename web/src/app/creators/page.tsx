@@ -143,6 +143,7 @@ function Filters({
           <option value="video">Videography</option>
           <option value="content">Content creators &amp; influencers</option>
           <option value="editing">Editors</option>
+          <option value="drone">Drone pilots</option>
         </Select>
       </Field>
       {(params.get("service") === "content" || params.get("kind") === "influencer") && choices && (
@@ -325,6 +326,7 @@ function SearchPage() {
                 <option value="rating">Highest rated</option>
                 <option value="price_low">Price: low to high</option>
                 <option value="price_high">Price: high to low</option>
+                <option value="followers">Most followers (influencers)</option>
               </Select>
             </div>
           </div>

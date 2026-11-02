@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
 
 export interface SetupStep {
-  key: "email" | "name" | "bio" | "district" | "shoot_types" | "package" | "portfolio";
+  key: "email" | "name" | "bio" | "district" | "shoot_types" | "package" | "portfolio" | "audience";
   label: string;
 }
 

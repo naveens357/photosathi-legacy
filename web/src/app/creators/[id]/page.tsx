@@ -11,14 +11,16 @@
 import {
   Building2,
   CalendarCheck,
-  ExternalLink,
-  Globe,
   Camera,
+  ExternalLink,
+  Eye,
+  Globe,
   Languages,
   MapPin,
   Megaphone,
   MessageSquareText,
   PackageCheck,
+  Plane,
   Scissors,
   Undo2,
   Users,
@@ -186,6 +188,12 @@ export default async function CreatorPage({ params }: Props) {
               Content creation
             </span>
           )}
+          {creator.offers_drone && (
+            <span className="flex items-center gap-1.5">
+              <Plane className="h-4 w-4" aria-hidden />
+              Drone
+            </span>
+          )}
           {creator.offers_editing && (
             <span className="flex items-center gap-1.5">
               <Scissors className="h-4 w-4" aria-hidden />
@@ -211,10 +219,20 @@ export default async function CreatorPage({ params }: Props) {
             {creator.followers !== null && (
               <span className="flex items-center gap-1.5 text-muted">
                 <Users className="h-4 w-4" aria-hidden />
-                {/* Never checked by PhotoSathi, so it always says so (D-043). */}
+                {/* Self-reported unless an admin checked it (D-043, D-073). */}
                 <span>
                   <span className="font-semibold text-ink">{formatCount(creator.followers)}</span>{" "}
-                  follower{creator.followers === 1 ? "" : "s"} (self-reported)
+                  follower{creator.followers === 1 ? "" : "s"}{" "}
+                  {creator.followers_checked ? "(checked by PhotoSathi)" : "(self-reported)"}
+                </span>
+              </span>
+            )}
+            {creator.avg_views !== null && (
+              <span className="flex items-center gap-1.5 text-muted">
+                <Eye className="h-4 w-4" aria-hidden />
+                <span>
+                  <span className="font-semibold text-ink">{formatCount(creator.avg_views)}</span>{" "}
+                  average views {creator.followers_checked ? "(checked)" : "(self-reported)"}
                 </span>
               </span>
             )}

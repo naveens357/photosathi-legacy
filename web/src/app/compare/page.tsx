@@ -162,6 +162,7 @@ export default async function ComparePage({ searchParams }: Props) {
             c.offers_video && "Video",
             c.offers_content && "Content creation",
             c.offers_editing && "Editing",
+            c.offers_drone && "Drone",
           ].filter((s): s is string => Boolean(s))}
           empty="Not set"
         />
@@ -212,19 +213,48 @@ export default async function ComparePage({ searchParams }: Props) {
       cell: (c) => c.gear || <span className="text-muted">Not listed</span>,
     },
   ];
-  // Only when it means something for at least one of the two (D-043).
+  // Only when it means something for at least one of the two (D-043);
+  // D-073: the bigger audience and the higher views get a tag, and each
+  // number says whether PhotoSathi checked it.
+  const moreFollowers = best(
+    creators.map((c) => c.followers),
+    "high",
+  );
+  const moreViews = best(
+    creators.map((c) => c.avg_views),
+    "high",
+  );
+  const audience = (value: number | null, checked: boolean) =>
+    value === null ? (
+      <span className="text-muted">Not stated</span>
+    ) : (
+      <span className="tabular-nums">
+        {formatCount(value)}{" "}
+        <span className="text-muted">
+          {checked ? "(checked by PhotoSathi)" : "(self-reported)"}
+        </span>
+      </span>
+    );
   if (creators.some((c) => c.followers !== null)) {
     rows.push({
-      label: "Followers (self-reported)",
-      cell: (c) =>
-        c.followers === null ? (
-          <span className="text-muted">Not stated</span>
-        ) : (
-          <span className="tabular-nums">
-            {formatCount(c.followers)}{" "}
-            <span className="text-muted">(self-reported, not checked by PhotoSathi)</span>
-          </span>
-        ),
+      label: "Followers",
+      cell: (c, i) => (
+        <>
+          {audience(c.followers, c.followers_checked)}
+          {moreFollowers === i && <WinnerTag>More followers</WinnerTag>}
+        </>
+      ),
+    });
+  }
+  if (creators.some((c) => c.avg_views !== null)) {
+    rows.push({
+      label: "Average views",
+      cell: (c, i) => (
+        <>
+          {audience(c.avg_views, c.followers_checked)}
+          {moreViews === i && <WinnerTag>More views</WinnerTag>}
+        </>
+      ),
     });
   }
   if (creators.some((c) => c.kind === "studio")) {

@@ -34,11 +34,13 @@ const SERVICES = [
   // Content creators / influencers and editors (D-043).
   { value: "content", label: "Content" },
   { value: "editing", label: "Editing" },
+  { value: "drone", label: "Drone" },
 ];
 const SORTS = [
   { value: "", label: "Newest" },
   { value: "rating", label: "Top rated" },
   { value: "price_low", label: "Lowest price" },
+  { value: "followers", label: "Most followers" },
 ];
 
 type LinkParams = Partial<Record<"q" | "category" | "kind" | "service" | "ordering" | "district" | "max_price" | "available_on" | "niche" | "project", string>>;

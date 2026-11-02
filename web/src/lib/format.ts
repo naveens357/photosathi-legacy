@@ -92,12 +92,14 @@ export function serviceNames(creator: {
   offers_video: boolean;
   offers_content: boolean;
   offers_editing: boolean;
+  offers_drone?: boolean;
 }): string[] {
   return [
     creator.offers_photo && "Photo",
     creator.offers_video && "Video",
     creator.offers_content && "Content",
     creator.offers_editing && "Editing",
+    creator.offers_drone && "Drone",
   ].filter((name): name is string => Boolean(name));
 }
 

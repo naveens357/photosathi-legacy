@@ -438,13 +438,20 @@ export default function CreatorScreen() {
           {creator.offers_video && <Badge label="Videography" />}
           {creator.offers_content && <Badge label="Content creation" icon="instagram" />}
           {creator.offers_editing && <Badge label="Editing" icon="scissors" />}
+          {creator.offers_drone && <Badge label="Drone" icon="navigation" />}
         </View>
         <T tone="muted">{[creator.city, creator.district].filter(Boolean).join(", ") || "Nepal"}</T>
         <Rating rating={creator.average_rating} count={creator.review_count} />
         {creator.followers !== null && (
           // The number is the creator's own; PhotoSathi can't check it (D-043).
           <T variant="small" tone="muted">
-            {formatCount(creator.followers)} followers (self-reported)
+            {formatCount(creator.followers)} followers{" "}
+            {creator.followers_checked ? "(checked by PhotoSathi)" : "(self-reported)"}
+          </T>
+        )}
+        {creator.avg_views !== null && (
+          <T variant="small" tone="muted">
+            {formatCount(creator.avg_views)} average views {creator.followers_checked ? "(checked)" : "(self-reported)"}
           </T>
         )}
 

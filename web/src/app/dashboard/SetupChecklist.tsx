@@ -33,6 +33,7 @@ const STEP_TEXT: Record<SetupStep["key"], string> = {
   shoot_types: "At least one shoot type or content niche",
   package: "At least one package with a price",
   portfolio: "At least one portfolio photo or video",
+  audience: "A public Instagram, TikTok or YouTube account with 5,000+ followers",
 };
 
 // The email step has no tab: it is done from the emailed link (D-053).
@@ -43,6 +44,7 @@ const STEP_TAB: Record<Exclude<SetupStep["key"], "email">, SetupTab> = {
   shoot_types: "Profile",
   package: "Packages",
   portfolio: "Portfolio",
+  audience: "Profile",
 };
 
 export function SetupChecklist({
@@ -67,7 +69,10 @@ export function SetupChecklist({
     );
   }
   const missing = new Set(setup.missing.map((step) => step.key));
-  const done = ALL_STEPS.length - missing.size;
+  // D-073: the influencer step is listed only for influencers who still
+  // need it; for everyone else it doesn't apply.
+  const steps = missing.has("audience") ? [...ALL_STEPS, "audience" as const] : ALL_STEPS;
+  const done = steps.length - missing.size;
 
   return (
     <section
@@ -78,11 +83,10 @@ export function SetupChecklist({
         Finish your profile to appear on PhotoSathi
       </h2>
       <p className="type-body-sm mt-1 text-ink">
-        Clients can&apos;t find or book you until these are done. {done} of {ALL_STEPS.length}{" "}
-        complete.
+        Clients can&apos;t find or book you until these are done. {done} of {steps.length} complete.
       </p>
       <ol className="mt-4 grid gap-2 sm:grid-cols-2">
-        {ALL_STEPS.map((key) => {
+        {steps.map((key) => {
           const ok = !missing.has(key);
           // Individuals change their own name on the Account page.
           const onAccount = key === "name" && !isStudio;
@@ -122,7 +126,7 @@ export function SetupChecklist({
           );
         })}
       </ol>
-      {done === ALL_STEPS.length - 1 && (
+      {done === steps.length - 1 && (
         <p className="type-body-sm mt-3 flex items-center gap-1.5 text-ink">
           <PartyPopper className="h-4 w-4" aria-hidden />
           One step to go.
