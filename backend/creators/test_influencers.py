@@ -119,3 +119,23 @@ class BusinessClientTests(APITestCase):
         self.assertEqual(response.status_code, 200, response.data)
         user.refresh_from_db()
         self.assertEqual(person_name(user), "Himalayan Java")
+
+
+class InfluencerSetupTests(APITestCase):
+    """An influencer can go live with niches instead of shoot types."""
+
+    def test_niches_count_as_shoot_types(self):
+        """No shoot types but a niche: listed in search."""
+        from .setup import setup_missing
+
+        user = User.objects.create_user("vlog@example.com", role="creator")
+        profile = make_listed(CreatorProfile.objects.create(user=user))
+        profile.specialisations.clear()
+        self.assertIn("shoot_types", setup_missing(profile))
+        profile.content_niches = ["food"]
+        profile.save()
+        self.assertNotIn("shoot_types", setup_missing(profile))
+        ids = {
+            c["id"] for c in self.client.get(reverse("creator-list")).data["results"]
+        }
+        self.assertIn(profile.pk, ids)
