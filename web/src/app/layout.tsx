@@ -5,6 +5,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fragment_Mono, Instrument_Serif, Manrope, Noto_Sans_Devanagari } from "next/font/google";
 
+import { AppSidebar } from "@/components/AppSidebar";
 import { LazyExtras } from "@/components/LazyExtras";
 import { SetupGate } from "@/components/SetupGate";
 import { DemoNotice } from "@/components/DemoNotice";
@@ -98,9 +99,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <DemoNotice />
           <Navbar />
           <VerifyEmailBanner />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
+          {/* D-069: signed-in pages get a side navigation on large screens. */}
+          <div className="flex flex-1">
+            <AppSidebar />
+            <main id="main" className="min-w-0 flex-1">
+              {children}
+            </main>
+          </div>
           <SiteFooter />
           <LazyExtras />
           <SetupGate />
