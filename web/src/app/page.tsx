@@ -25,6 +25,7 @@ import type { CreatorProfile, Paginated } from "@/lib/types";
 
 import { HeroMedia } from "./HeroMedia";
 import { HowItWorks } from "./HowItWorks";
+import { RotatingWord } from "./RotatingWord";
 import { type ShowcaseCategory, ShootTypeCarousel } from "./ShootTypeCarousel";
 
 /** "1 studio" / "3 studios". */
@@ -75,10 +76,19 @@ export default async function HomePage() {
         <HeroMedia images={heroImages} />
         <Container className="relative py-24 md:py-32">
           <p className="type-eyebrow mb-5 text-white/85">
-            Photographers · Cinematographers · Studios
+            Photographers · Cinematographers · Creators · Studios
           </p>
-          <h1 id="hero-heading" className="type-display max-w-3xl text-white">
-            Find the photographer your day <em className="type-accent">deserves</em>.
+          {/* D-067: the word changes (photographer, cinematographer, creator,
+              influencer); "your story" fits brands as well as weddings. */}
+          <h1 id="hero-heading" className="type-display max-w-4xl text-white">
+            <span className="sr-only">
+              Find the photographer, cinematographer, creator or influencer your story deserves.
+            </span>
+            <span aria-hidden>
+              Find the{" "}
+              <RotatingWord words={["photographer", "cinematographer", "creator", "influencer"]} />
+              <br /> your story <em className="type-accent">deserves</em>.
+            </span>
           </h1>
           <p className="type-body-lg mt-4 max-w-xl text-white/90">
             Compare portfolios and NPR prices from creators and studios across Nepal, message them
@@ -205,7 +215,7 @@ export default async function HomePage() {
         <Container className="grid items-center gap-8 rounded-lg bg-deep px-6 py-16 text-on-deep sm:px-10 md:grid-cols-[1.2fr_1fr] lg:px-14">
           <div>
             <p className="type-eyebrow mb-3 text-on-deep-muted">For creators and studios</p>
-            <h2 className="type-h1">Grow your photography business</h2>
+            <h2 className="type-h1">Grow your business</h2>
             <p className="type-body-lg mt-4 text-on-deep-muted">
               Freelancers and studios get a portfolio page, booking requests, payment records,
               deliverable tracking and insights into their earnings. Studios can list their team and
