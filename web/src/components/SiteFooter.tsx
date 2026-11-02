@@ -75,7 +75,10 @@ export async function SiteFooter() {
 
   return (
     <footer className="mt-16 border-t border-line bg-surface text-ink">
-      <Container className="grid gap-x-8 gap-y-10 py-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      <Container
+        wide
+        className="grid gap-x-8 gap-y-10 py-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
+      >
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
             <h2 className="text-[16px] leading-6 font-bold">{column.title}</h2>
@@ -98,7 +101,10 @@ export async function SiteFooter() {
           keep room at the end, so the floating chat button (D-036) never
           covers them. */}
       <div className="border-t border-line">
-        <Container className="flex flex-col items-center gap-x-8 gap-y-3 py-5 pb-20 text-center text-[13px] leading-5 text-muted lg:flex-row lg:justify-between lg:pb-5 lg:text-left">
+        <Container
+          wide
+          className="flex flex-col items-center gap-x-8 gap-y-3 py-5 pb-20 text-center text-[13px] leading-5 text-muted lg:flex-row lg:justify-between lg:pb-5 lg:text-left"
+        >
           <div className="flex items-center gap-4">
             <Link href="/" aria-label="PhotoSathi home">
               <Logo />

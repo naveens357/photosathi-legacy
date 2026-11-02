@@ -13,6 +13,7 @@ import Link from "next/link";
 
 import { CreatorCard } from "@/components/CreatorCard";
 import { Reveal } from "@/components/Reveal";
+import { Ribbons } from "@/components/Ribbons";
 import { ButtonLink, Container } from "@/components/ui";
 import { serverGet } from "@/lib/server-api";
 import type { Choices, CreatorProfile, Paginated } from "@/lib/types";
@@ -121,36 +122,39 @@ export default async function InfluencersPage() {
         </Container>
       )}
 
-      <Container className="pb-14">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="type-h2">Top-rated influencers</h2>
-          <Link
-            href="/creators?kind=influencer&ordering=rating"
-            className="type-body-sm flex items-center gap-1 font-semibold text-brand-text hover:underline"
-          >
-            See all
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </div>
-        {influencers.length > 0 ? (
-          <Reveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {influencers.slice(0, 6).map((creator) => (
-              <CreatorCard key={creator.id} creator={creator} />
-            ))}
-          </Reveal>
-        ) : (
-          <p className="type-body text-muted">
-            No influencers are listed yet. If you create content,{" "}
+      <section className="relative isolate overflow-hidden">
+        <Ribbons />
+        <Container className="pb-14">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <h2 className="type-h2">Top-rated influencers</h2>
             <Link
-              href="/register?role=influencer"
-              className="font-semibold text-brand-text underline"
+              href="/creators?kind=influencer&ordering=rating"
+              className="type-body-sm flex items-center gap-1 font-semibold text-brand-text hover:underline"
             >
-              be the first
+              See all
+              <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
-            .
-          </p>
-        )}
-      </Container>
+          </div>
+          {influencers.length > 0 ? (
+            <Reveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {influencers.slice(0, 6).map((creator) => (
+                <CreatorCard key={creator.id} creator={creator} />
+              ))}
+            </Reveal>
+          ) : (
+            <p className="type-body text-muted">
+              No influencers are listed yet. If you create content,{" "}
+              <Link
+                href="/register?role=influencer"
+                className="font-semibold text-brand-text underline"
+              >
+                be the first
+              </Link>
+              .
+            </p>
+          )}
+        </Container>
+      </section>
     </>
   );
 }
