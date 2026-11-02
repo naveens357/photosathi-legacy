@@ -44,7 +44,19 @@ const ROLES = [
   { value: "studio" as const, icon: Building2, title: "We're a studio" },
 ];
 
-export function GoogleSignIn({ next }: { next?: string | null }) {
+/**
+ * @param next where to go after signing in.
+ * @param divider the "or" line above the button, for pages where it sits
+ *   under an email form; the sign-up popup (D-069) puts it first, so it
+ *   turns the line off.
+ */
+export function GoogleSignIn({
+  next,
+  divider = true,
+}: {
+  next?: string | null;
+  divider?: boolean;
+}) {
   const { googleSignIn } = useAuth();
   const router = useRouter();
   const holder = useRef<HTMLDivElement>(null);
@@ -108,11 +120,13 @@ export function GoogleSignIn({ next }: { next?: string | null }) {
 
   return (
     <div className="space-y-3">
-      <div className="type-body-sm flex items-center gap-3 text-muted">
-        <span className="h-px flex-1 bg-line" />
-        or
-        <span className="h-px flex-1 bg-line" />
-      </div>
+      {divider && (
+        <div className="type-body-sm flex items-center gap-3 text-muted">
+          <span className="h-px flex-1 bg-line" />
+          or
+          <span className="h-px flex-1 bg-line" />
+        </div>
+      )}
       <div ref={holder} className="flex justify-center" />
       {!choosing && <ErrorText message={error} />}
 
