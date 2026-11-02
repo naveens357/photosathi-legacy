@@ -345,8 +345,20 @@ class MyCreatorProfileView(generics.RetrieveUpdateAPIView):
     http_method_names = ["get", "patch", "head", "options"]
 
     def get_object(self) -> CreatorProfile:
-        """Return the requesting creator's own profile."""
-        return my_profile(self.request)
+        """
+        Return the requesting creator's own profile, with the same figures
+        public cards get from public_profiles() (starting price, rating,
+        review count), so My studio's overview (D-069) shows real numbers
+        even before the profile is listed.
+        """
+        profile = my_profile(self.request)
+        stats = profile.reviews.aggregate(average=Avg("rating"), count=Count("pk"))
+        profile.average_rating = stats["average"]
+        profile.review_count = stats["count"]
+        profile.starting_price_npr = profile.packages.filter(is_active=True).aggregate(
+            value=Min("price_npr")
+        )["value"]
+        return profile
 
 
 class MyPackageViewSet(viewsets.ModelViewSet):
