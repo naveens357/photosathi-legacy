@@ -30,7 +30,7 @@ const STEP_TEXT: Record<SetupStep["key"], string> = {
   name: "Your name, or your studio's name",
   bio: "A short bio (at least 50 characters)",
   district: "The district you work from",
-  shoot_types: "At least one shoot type",
+  shoot_types: "At least one shoot type or content niche",
   package: "At least one package with a price",
   portfolio: "At least one portfolio photo or video",
 };

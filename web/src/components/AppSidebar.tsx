@@ -116,7 +116,8 @@ export function AppSidebar() {
     >
       <div className={`flex items-center ${folded ? "flex-col gap-3" : "gap-2"}`}>
         <Link
-          href="/account"
+          // D-071: one page per person: creators manage everything in My studio.
+          href={user.role === "creator" ? "/dashboard" : "/account"}
           className={`flex min-w-0 flex-1 items-center gap-3 rounded-md p-2 hover:bg-surface ${
             folded ? "justify-center" : ""
           }`}

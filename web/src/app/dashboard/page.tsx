@@ -6,6 +6,7 @@
 import { ExternalLink, WifiOff } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { AccountSettings } from "@/components/AccountSettings";
 import { AvatarEditor } from "@/components/AvatarEditor";
 import { RequireUser } from "@/components/RequireUser";
 import {
@@ -19,7 +20,7 @@ import {
 } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSetup } from "@/lib/setup";
-import type { Category, Choices, CreatorProfile } from "@/lib/types";
+import type { Category, Choices, CreatorProfile, User } from "@/lib/types";
 
 import { AvailabilityEditor } from "./AvailabilityEditor";
 import { InvitationsPanel } from "./InvitationsPanel";
@@ -38,10 +39,11 @@ const TABS = [
   "Availability",
   "Team",
   "Studios",
+  "Account",
 ] as const;
 type Tab = (typeof TABS)[number];
 
-function Studio() {
+function Studio({ user }: { user: User }) {
   // D-069: the Upwork-style overview first; its buttons open the other tabs.
   const [tab, setTab] = useState<Tab>("Overview");
   // Notifications link to a tab, e.g. ?tab=Studios for an invitation (D-060).
@@ -94,6 +96,8 @@ function Studio() {
     "Portfolio",
     "Availability",
     profile.kind === "studio" ? "Team" : "Studios",
+    // D-071: picture, name and password live here too: one page for creators.
+    "Account",
   ];
 
   return (
@@ -167,11 +171,12 @@ function Studio() {
         {tab === "Availability" && <AvailabilityEditor creatorId={profile.id} />}
         {tab === "Team" && <TeamEditor />}
         {tab === "Studios" && <InvitationsPanel />}
+        {tab === "Account" && <AccountSettings user={user} />}
       </div>
     </Container>
   );
 }
 
 export default function DashboardPage() {
-  return <RequireUser role="creator">{() => <Studio />}</RequireUser>;
+  return <RequireUser role="creator">{(user) => <Studio user={user} />}</RequireUser>;
 }
