@@ -48,7 +48,11 @@ export default async function HomePage() {
     serverGet<Paginated<CreatorProfile>>("/api/v1/creators/?ordering=rating"),
     serverGet<Paginated<CreatorProfile>>("/api/v1/creators/?kind=studio"),
     serverGet<FeaturedVideo[]>("/api/v1/videos/featured/"),
-    serverGet<Paginated<CreatorProfile>>("/api/v1/creators/?category=wedding&ordering=rating"),
+    // D-075: only creators with wedding, pre-wedding or engagement photos,
+    // each shown with one of those couple photos.
+    serverGet<Paginated<CreatorProfile>>(
+      "/api/v1/creators/?work_in=wedding,pre-wedding,engagement&ordering=rating",
+    ),
   ]);
   const categories = showcase ?? [];
   // D-069: the wedding section shows the three best-rated wedding creators;
@@ -72,11 +76,16 @@ export default async function HomePage() {
       .map((category) => ({
         src: mediaUrl(category.hero_image) ?? "",
         credit: `a PhotoSathi creator (${category.name})`,
+        focus: category.hero_focus,
       })),
   ];
   const storyPhotos = [
     ...new Set(categories.map((c) => mediaUrl(c.story)).filter((src): src is string => !!src)),
   ];
+  // D-075: where each story photo's subject is, by address.
+  const storyFocus = Object.fromEntries(
+    categories.filter((c) => c.story).map((c) => [mediaUrl(c.story) ?? "", c.story_focus] as const),
+  );
   const quickLinks = categories.filter((c) => c.creator_count > 0).slice(0, 4);
 
   return (
@@ -178,7 +187,7 @@ export default async function HomePage() {
         </Reveal>
       </Container>
 
-      <HowItWorks photos={storyPhotos} />
+      <HowItWorks photos={storyPhotos} focus={storyFocus} />
 
       {/* D-069: weddings, the biggest reason people in Nepal hire a photographer. */}
       {weddingCreators.length > 0 && (

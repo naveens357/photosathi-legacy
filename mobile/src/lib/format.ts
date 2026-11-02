@@ -132,3 +132,12 @@ export function timeAgo(value: string): string {
   if (days < 7) return days === 1 ? "yesterday" : `${days} days ago`;
   return formatDate(value);
 }
+
+/**
+ * expo-image contentPosition for a cropped photo, from where its subject
+ * is ([x%, y%], found at upload: D-075), so people stay in the frame.
+ */
+export function focusPosition(focus: number[] | null | undefined): { left: `${number}%`; top: `${number}%` } {
+  const [x, y] = focus && focus.length === 2 ? focus : [50, 40];
+  return { left: `${x}%`, top: `${y}%` };
+}

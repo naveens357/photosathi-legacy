@@ -362,7 +362,6 @@ REAL_PHOTOS_DIR = Path("/demo-photos")
 REAL_PORTFOLIOS = {
     f"aarav@{DEMO_DOMAIN}": [
         ("2021-11-03-pre-wedding", 0, 6, "Before the vows", "pre-wedding"),
-        ("2021-11-03-pre-wedding", 6, 12, "Engagement stories", "engagement"),
         ("2024-10-11-pre-wedding", 0, 4, "Family ceremonies", "bratabandha"),
     ],
     f"frames@{DEMO_DOMAIN}": [
@@ -387,6 +386,9 @@ REAL_PORTFOLIOS = {
         ("2025-08-30-bike-race", 0, 6, "Race day, August", "event"),
     ],
     f"rohan@{DEMO_DOMAIN}": [
+        # D-075: Rohan films weddings, so the couple shoot is his; the home
+        # page wedding section then shows a couple on his card.
+        ("2021-11-03-pre-wedding", 6, 12, "Engagement stories", "engagement"),
         ("2026-04-19-bike-race", 0, 5, "Bike race, April", "music-video"),
     ],
     f"pema@{DEMO_DOMAIN}": [

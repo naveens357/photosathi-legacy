@@ -19,6 +19,7 @@ import {
   Select,
 } from "@/components/ui";
 import { api, ApiError, fieldErrors, mediaUrl } from "@/lib/api";
+import { focusStyle } from "@/lib/format";
 import type { Album, Category, Paginated } from "@/lib/types";
 import { Photo } from "@/components/Photo";
 
@@ -122,6 +123,7 @@ function AlbumEditor({
             <Photo
               src={mediaUrl(photo.thumbnail) ?? ""}
               alt=""
+              style={focusStyle([photo.focus_x, photo.focus_y])}
               className="h-full w-full object-cover"
             />
             {/* Always visible, not hover-only, so it works on touch screens. */}

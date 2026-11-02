@@ -128,3 +128,14 @@ export function timeAgo(value: string): string {
   if (days < 7) return days === 1 ? "yesterday" : `${days} days ago`;
   return formatDate(value);
 }
+
+/**
+ * CSS object-position for a cropped photo, from where its subject is
+ * ([x%, y%], found at upload: D-075), so people stay in the frame.
+ */
+export function focusStyle(focus: [number, number] | number[] | null | undefined): {
+  objectPosition: string;
+} {
+  const [x, y] = focus && focus.length === 2 ? focus : [50, 40];
+  return { objectPosition: `${x}% ${y}%` };
+}

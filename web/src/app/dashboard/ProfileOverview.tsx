@@ -27,7 +27,7 @@ import { Photo } from "@/components/Photo";
 import { Button, ButtonLink } from "@/components/ui";
 import { api, mediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatNPR, RATE_LABEL } from "@/lib/format";
+import { formatNPR, RATE_LABEL, focusStyle } from "@/lib/format";
 import type { Album, Choices, CreatorProfile, Package, Paginated } from "@/lib/types";
 
 export type OverviewTab =
@@ -338,6 +338,7 @@ export function ProfileOverview({
                       alt=""
                       width={240}
                       height={240}
+                      style={focusStyle([photo.focus_x, photo.focus_y])}
                       className="h-full w-full object-cover"
                     />
                   </li>

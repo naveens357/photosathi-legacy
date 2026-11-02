@@ -327,6 +327,10 @@ class Photo(models.Model):
     width = models.PositiveIntegerField()
     height = models.PositiveIntegerField()
     caption = models.CharField(max_length=200, blank=True)
+    # D-075: where the subject is, in % from the left and top, so cropped
+    # previews centre on people (see creators/focus.py).
+    focus_x = models.FloatField(default=50)
+    focus_y = models.FloatField(default=40)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

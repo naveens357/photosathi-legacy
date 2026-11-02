@@ -70,6 +70,9 @@ export interface Photo {
   width: number;
   height: number;
   caption: string;
+  /** Where the subject is, in % from left and top (D-075). */
+  focus_x: number;
+  focus_y: number;
 }
 
 export interface Video {
@@ -135,6 +138,8 @@ export interface CreatorProfile {
   average_rating: number | null;
   review_count: number;
   cover_thumbnail: string | null;
+  /** Where the card image's subject is, [x%, y%] (D-075). */
+  cover_focus: [number, number];
   /** The creator's photo or studio logo (D-041). */
   avatar: string | null;
   updated_at: string;

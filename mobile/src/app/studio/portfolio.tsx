@@ -9,6 +9,7 @@ import { Platform, Pressable, View } from "react-native";
 
 import { Alert, Button, Card, Empty, ErrorText, Field, Loading, Screen, SectionTitle, T } from "@/components/ui";
 import { api, fieldErrors, mediaUrl } from "@/lib/api";
+import { focusPosition } from "@/lib/format";
 import { radius, space, usePalette } from "@/lib/theme";
 import type { Album, Paginated } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -89,7 +90,13 @@ function AlbumCard({ album, onChange }: { album: Album; onChange: () => void }) 
             accessibilityLabel="Photo. Long-press to delete."
             style={{ width: "31%", aspectRatio: 1, borderRadius: radius.sm, overflow: "hidden", backgroundColor: c.sunken }}
           >
-            <Image source={mediaUrl(photo.thumbnail)} style={{ flex: 1 }} contentFit="cover" transition={250} />
+            <Image
+              source={mediaUrl(photo.thumbnail)}
+              style={{ flex: 1 }}
+              contentFit="cover"
+              contentPosition={focusPosition([photo.focus_x, photo.focus_y])}
+              transition={250}
+            />
           </Pressable>
         ))}
       </View>
