@@ -130,6 +130,7 @@ function Filters({
           <option value="">Individuals and studios</option>
           <option value="individual">Individual creators</option>
           <option value="studio">Photo studios</option>
+          <option value="influencer">Influencers and content creators</option>
         </Select>
       </Field>
       <Field label="Service">
@@ -144,7 +145,7 @@ function Filters({
           <option value="editing">Editors</option>
         </Select>
       </Field>
-      {params.get("service") === "content" && choices && (
+      {(params.get("service") === "content" || params.get("kind") === "influencer") && choices && (
         <Field label="Niche" hint="What the influencer makes content about.">
           <Select
             value={params.get("niche") ?? ""}

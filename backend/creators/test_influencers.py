@@ -139,3 +139,25 @@ class InfluencerSetupTests(APITestCase):
             c["id"] for c in self.client.get(reverse("creator-list")).data["results"]
         }
         self.assertIn(profile.pk, ids)
+
+
+class InfluencerKindTests(APITestCase):
+    """`kind=influencer` lists content creators only (D-070)."""
+
+    def test_kind_influencer(self):
+        """A photographer is left out; an influencer is listed."""
+        photographer = make_listed(
+            CreatorProfile.objects.create(
+                user=User.objects.create_user("photo@example.com", role="creator")
+            )
+        )
+        influencer = make_listed(
+            CreatorProfile.objects.create(
+                user=User.objects.create_user("vlog@example.com", role="creator"),
+                offers_content=True,
+            )
+        )
+        results = self.client.get(reverse("creator-list"), {"kind": "influencer"}).data
+        ids = {c["id"] for c in results["results"]}
+        self.assertIn(influencer.pk, ids)
+        self.assertNotIn(photographer.pk, ids)

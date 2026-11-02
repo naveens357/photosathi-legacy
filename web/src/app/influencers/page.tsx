@@ -46,7 +46,7 @@ export default async function InfluencersPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3 md:justify-end">
-            <ButtonLink href="/creators?service=content&ordering=rating" size="lg" icon={Store}>
+            <ButtonLink href="/creators?kind=influencer&ordering=rating" size="lg" icon={Store}>
               Find an influencer
             </ButtonLink>
             <ButtonLink
@@ -75,7 +75,7 @@ export default async function InfluencersPage() {
               creator: send a request with your dates and budget.
             </p>
             <Link
-              href="/creators?service=content&ordering=rating"
+              href="/creators?kind=influencer&ordering=rating"
               className="type-body mt-5 inline-flex items-center gap-1.5 font-semibold text-brand-text hover:underline"
             >
               Browse influencers
@@ -109,7 +109,7 @@ export default async function InfluencersPage() {
             {niches.map((niche) => (
               <li key={niche.value}>
                 <Link
-                  href={`/creators?service=content&niche=${niche.value}`}
+                  href={`/creators?kind=influencer&niche=${niche.value}`}
                   className="card-lift flex items-center justify-between rounded-md border border-line bg-surface px-5 py-4 hover:shadow-md"
                 >
                   <span className="type-body font-semibold">{niche.label}</span>
@@ -125,7 +125,7 @@ export default async function InfluencersPage() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <h2 className="type-h2">Top-rated influencers</h2>
           <Link
-            href="/creators?service=content&ordering=rating"
+            href="/creators?kind=influencer&ordering=rating"
             className="type-body-sm flex items-center gap-1 font-semibold text-brand-text hover:underline"
           >
             See all

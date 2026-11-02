@@ -221,7 +221,8 @@ class CreatorProfileListView(generics.ListAPIView):
         min_price / max_price: budget in NPR, matched on starting price.
         min_rating: 1-5.
         verified: `true` for verified creators only.
-        kind: `individual` or `studio` (D-025).
+        kind: `individual` or `studio` (D-025), or `influencer` for
+            content creators and influencers (D-070).
         niche: an influencer niche, e.g. `food` (D-070).
         available_on: YYYY-MM-DD, or several separated by commas (D-068);
             only creators free on every one of those days: not marked busy
@@ -303,6 +304,9 @@ class CreatorProfileListView(generics.ListAPIView):
         kind = params.get("kind")
         if kind in CreatorProfile.Kind.values:
             queryset = queryset.filter(kind=kind)
+        elif kind == "influencer":
+            # D-070: influencers are creators who make content.
+            queryset = queryset.filter(offers_content=True)
 
         days = _dates_param(params, "available_on")
         if days:
