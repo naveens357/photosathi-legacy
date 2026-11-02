@@ -9,7 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { api, tokens } from "./api";
 import type { User } from "./types";
 
-export type SignUpRole = "client" | "creator" | "studio";
+export type SignUpRole = "client" | "creator" | "studio" | "influencer" | "business";
 
 interface RegisterInput {
   email: string;
@@ -18,6 +18,8 @@ interface RegisterInput {
   last_name: string;
   role: SignUpRole;
   business_name?: string;
+  /** For a business sign-up (D-070). */
+  business_type?: string;
 }
 
 interface AuthState {
@@ -55,18 +57,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return me;
   }, []);
 
-  const register = useCallback(async ({ role, business_name, ...input }: RegisterInput) => {
-    const result = await api<{ user: User; access: string; refresh: string }>(
-      "/api/v1/auth/register/",
-      // A studio is a creator account with kind "studio" (D-025).
-      { method: "POST", body: { ...input, role: role === "studio" ? "creator" : role } },
-    );
+  const register = useCallback(async ({ role, business_name, business_type, ...input }: RegisterInput) => {
+    // A studio is a creator account with kind "studio" (D-025); an
+    // influencer a creator who makes content, and a business a client
+    // with a business name (D-070).
+    const apiRole = role === "studio" || role === "influencer" ? "creator" : role === "business" ? "client" : role;
+    const result = await api<{ user: User; access: string; refresh: string }>("/api/v1/auth/register/", {
+      method: "POST",
+      body: { ...input, role: apiRole },
+    });
     await tokens.save(result.access, result.refresh);
     if (role === "studio") {
       await api("/api/v1/creators/me/", {
         method: "PATCH",
         body: { kind: "studio", business_name },
       });
+    }
+    if (role === "influencer") {
+      await api("/api/v1/creators/me/", {
+        method: "PATCH",
+        body: { offers_content: true, offers_photo: false },
+      });
+    }
+    if (role === "business") {
+      await api("/api/v1/auth/me/", { method: "PATCH", body: { business_name, business_type } });
     }
     const me = await api<User>("/api/v1/auth/me/");
     setUser(me);

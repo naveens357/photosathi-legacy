@@ -44,6 +44,7 @@ import { MAX_BOOKING_DAYS, usePickedDates } from "@/lib/pickedDates";
 import { radius, space, usePalette } from "@/lib/theme";
 import type {
   Booking,
+  Choices,
   Conversation,
   CreatorDetail,
   Paginated,
@@ -390,6 +391,8 @@ export default function CreatorScreen() {
   // The creator looking at their own profile can reply to reviews (D-062).
   const me = useApi<{ id: number }>(user?.role === "creator" ? "/api/v1/creators/me/" : null);
   const isOwnProfile = me.data?.id === Number(id);
+  const choices = useApi<Choices>("/api/v1/choices/");
+  const nicheLabel = Object.fromEntries((choices.data?.niches ?? []).map((n) => [n.value, n.label]));
 
   if (loading && !creator) return <Loading />;
   if (!creator) return <Screen><ErrorText message={error ?? "Creator not found."} /></Screen>;
@@ -444,11 +447,7 @@ export default function CreatorScreen() {
             {formatCount(creator.followers)} followers (self-reported)
           </T>
         )}
-        {creator.is_verified && (
-          <T variant="small" tone="muted">
-            Verified means a PhotoSathi admin checked this creator&apos;s identity and portfolio.
-          </T>
-        )}
+
         {creator.studios.length > 0 && (
           <T variant="small" tone="muted">
             Works with {creator.studios.map((s) => s.name).join(", ")}
@@ -564,6 +563,25 @@ export default function CreatorScreen() {
           </Card>
         ))
       )}
+
+      {/* D-070: influencer niches and a studio's office. */}
+      {creator.content_niches.length > 0 && (
+        <>
+          <SectionTitle title="Makes content about" />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+            {creator.content_niches.map((niche) => (
+              <Badge key={niche} label={nicheLabel[niche] ?? niche} />
+            ))}
+          </View>
+        </>
+      )}
+      {creator.map_link ? (
+        <>
+          <SectionTitle title={creator.kind === "studio" ? "Where to find the studio" : "Location"} />
+          {!creator.map_location.startsWith("http") ? <T tone="muted">{creator.map_location}</T> : null}
+          <Button title="Open in Google Maps" variant="secondary" icon="map-pin" onPress={() => Linking.openURL(creator.map_link!)} />
+        </>
+      ) : null}
 
       <SectionTitle title="About" />
       <T>{creator.bio || "No introduction yet."}</T>
