@@ -74,6 +74,7 @@ export default function AccountTab() {
       <Row icon="folder" title="Projects" text="Briefs, hired teams and group chats" href="/projects" />
       <Row icon="calendar" title="Who's free?" text="Freelancers free on the days you pick" href="/available" />
       <Row icon="help-circle" title="PhotoSathi Helper" text="Find creators or ask how things work" href="/helper" />
+      <Row icon="lock" title="Password" text="Change your password" href="/password" />
       {user.role === "creator" && <CreatorTools />}
       {user.role === "admin" && (
         <T tone="muted">Admin tools (verification, reports, categories) are in the Django admin on the website.</T>

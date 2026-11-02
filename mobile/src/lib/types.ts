@@ -23,6 +23,8 @@ export interface User {
   /** A client hiring for a business (D-070); "" for people. */
   business_name: string;
   business_type: string;
+  /** False for accounts made with Google that never set a password (D-071). */
+  has_password: boolean;
 }
 
 export type CreatorKind = "individual" | "studio";

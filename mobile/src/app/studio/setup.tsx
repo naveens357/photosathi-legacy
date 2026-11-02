@@ -31,7 +31,7 @@ const STEPS: { key: StepKey; text: string; href: Href }[] = [
   { key: "name", text: "Your name, or your studio's name", href: "/studio/profile" },
   { key: "bio", text: "A short bio (at least 50 characters)", href: "/studio/profile" },
   { key: "district", text: "The district you work from", href: "/studio/profile" },
-  { key: "shoot_types", text: "At least one shoot type", href: "/studio/profile" },
+  { key: "shoot_types", text: "At least one shoot type or content niche", href: "/studio/profile" },
   { key: "package", text: "At least one package with a price", href: "/studio/packages" },
   { key: "portfolio", text: "At least one portfolio photo or video", href: "/studio/portfolio" },
 ];
