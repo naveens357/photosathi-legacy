@@ -367,15 +367,21 @@ REAL_PORTFOLIOS = {
     ],
     f"frames@{DEMO_DOMAIN}": [
         ("2026-02-04-bridal-portraits", 0, 5, "Bride in red", "wedding"),
-        ("2024-10-11-pre-wedding", 4, 9, "Old streets, two hearts", "fashion"),
+    ],
+    # D-072: demo influencers, each with an album moved from another
+    # creator, so photos still never repeat.
+    f"anusha@{DEMO_DOMAIN}": [
+        ("2024-10-11-pre-wedding", 4, 9, "Old streets, new looks", "fashion"),
     ],
     f"nisha@{DEMO_DOMAIN}": [
         ("2025-12-19-maternity-studio", 0, 6, "Waiting for you", "portrait"),
         ("2025-12-19-maternity-studio", 6, 11, "First rice, first smiles", "pasni"),
     ],
     f"asha@{DEMO_DOMAIN}": [
-        ("2026-09-28-lake-trek", 0, 4, "Celebrations outdoors", "birthday"),
         ("2026-09-28-lake-trek", 4, 8, "Reels from the trail", "social-media-content"),
+    ],
+    f"rabin@{DEMO_DOMAIN}": [
+        ("2026-09-28-lake-trek", 0, 4, "Picnic and party spots", "birthday"),
     ],
     f"kabita@{DEMO_DOMAIN}": [
         ("2025-08-30-bike-race", 0, 6, "Race day, August", "event"),
@@ -400,11 +406,15 @@ REAL_PORTFOLIOS = {
             "Turquoise lake, thin air",
             "travel-and-landscape",
         ),
-        ("2026-09-28-lake-trek", 16, 21, "Lodges and villages", "real-estate"),
+    ],
+    f"sajana@{DEMO_DOMAIN}": [
+        ("2026-09-28-lake-trek", 16, 21, "Homestays I stayed in", "real-estate"),
     ],
     f"suman@{DEMO_DOMAIN}": [
-        ("2026-09-28-lake-trek", 21, 26, "Gear and details", "product"),
         ("2026-09-28-lake-trek", 26, 30, "Team days out", "corporate"),
+    ],
+    f"kiran@{DEMO_DOMAIN}": [
+        ("2026-09-28-lake-trek", 21, 26, "Gear I tested", "product"),
     ],
     f"bimal@{DEMO_DOMAIN}": [
         ("2026-09-28-lake-trek", 30, 34, "Edited stills", None),
@@ -453,6 +463,170 @@ def _gallery(folder: Path) -> tuple[dict, list[Path]]:
         and (p.name.startswith("_DSC") or not p.name.startswith(("_", ".")))
     )
     return info.get("photos", {}), photos
+
+
+# D-072: demo influencers for businesses to hire (D-070). No social
+# links: made-up handles could belong to real people.
+INFLUENCERS = [
+    {
+        "first": "Rabin",
+        "last": "Karki",
+        "district": "Lalitpur",
+        "city": "Jhamsikhel",
+        "bio": (
+            "Food vlogger. I try momo, thakali sets and new cafés across the "
+            "valley and post honest 60-second reviews with prices on screen."
+        ),
+        "niches": ["food", "reviews"],
+        "followers": 72000,
+        "package": (
+            "Restaurant review reel",
+            12000,
+            "One visit, one honest reel and three stories",
+        ),
+        "verified": True,
+    },
+    {
+        "first": "Kiran",
+        "last": "Maharjan",
+        "district": "Kathmandu",
+        "city": "New Road",
+        "bio": (
+            "Tech and gadget reviewer. Phones, cameras and laptops unboxed, "
+            "tested for a week and explained in Nepali."
+        ),
+        "niches": ["tech", "reviews"],
+        "followers": 135000,
+        "package": (
+            "Product review video",
+            25000,
+            "Unboxing and a week-long test, 3-5 minute video",
+        ),
+        "verified": False,
+    },
+    {
+        "first": "Sajana",
+        "last": "Rai",
+        "district": "Kaski",
+        "city": "Lakeside, Pokhara",
+        "bio": (
+            "Travel creator. Hotels, homestays and treks around Pokhara and the "
+            "Annapurnas, filmed on my phone and a small drone."
+        ),
+        "niches": ["travel", "lifestyle"],
+        "followers": 58000,
+        "package": (
+            "Hotel stay feature",
+            30000,
+            "Two-night stay, one reel, a story set and photos you can reuse",
+        ),
+        "verified": True,
+        "drone": True,
+    },
+    {
+        "first": "Anusha",
+        "last": "Tamang",
+        "district": "Kathmandu",
+        "city": "Durbarmarg",
+        "bio": (
+            "Fashion and beauty creator. Lookbooks, try-on hauls and salon "
+            "visits for Nepali brands, styled and shot in a day."
+        ),
+        "niches": ["fashion", "beauty"],
+        "followers": 91000,
+        "package": (
+            "Brand try-on reel",
+            18000,
+            "Styling, one reel and five photos for your page",
+        ),
+        "verified": False,
+    },
+]
+
+
+def add_influencer_demo() -> int:
+    """
+    Create the demo influencers (D-072) and give Asha her niches.
+
+    Safe to run again: existing accounts are left alone. Their portfolios
+    come from REAL_PORTFOLIOS (run use_real_photos() afterwards); without
+    the photos folder they get a sample video so they are still listed.
+
+    Returns:
+        How many accounts were created.
+    """
+    social = Category.objects.filter(slug="social-media-content").first()
+    created = 0
+    for spec in INFLUENCERS:
+        email = f"{spec['first'].lower()}@{DEMO_DOMAIN}"
+        if User.objects.filter(email=email).exists():
+            continue
+        user = User.objects.create_user(
+            email,
+            DEMO_PASSWORD,
+            first_name=spec["first"],
+            last_name=spec["last"],
+            role=User.Role.CREATOR,
+        )
+        profile = CreatorProfile.objects.create(
+            user=user,
+            bio=spec["bio"],
+            district=spec["district"],
+            city=spec["city"],
+            languages=["nepali", "english"],
+            offers_photo=False,
+            offers_video=True,
+            offers_content=True,
+            offers_drone=spec.get("drone", False),
+            content_niches=spec["niches"],
+            followers=spec["followers"],
+            # D-073: public account; a placeholder page, since a made-up
+            # handle could belong to a real person.
+            account_public=True,
+            youtube_url="https://www.youtube.com/@photosathi-demo",
+            is_verified=spec["verified"],
+        )
+        if social:
+            profile.specialisations.add(social)
+        title, price, description = spec["package"]
+        Package.objects.create(
+            creator=profile,
+            title=title,
+            description=description,
+            category=social,
+            price_npr=price,
+            rate_type="package",
+        )
+        if not REAL_PHOTOS_DIR.is_dir():
+            album = Album.objects.create(
+                creator=profile, title="Recent reels", category=social
+            )
+            Video.objects.create(
+                album=album,
+                url=SAMPLE_VIDEOS[0],
+                embed_url=video_embed_url(SAMPLE_VIDEOS[0]),
+                title="Sample reel",
+            )
+        created += 1
+    CreatorProfile.objects.filter(
+        user__email=f"asha@{DEMO_DOMAIN}", content_niches=[]
+    ).update(content_niches=["food", "lifestyle"])
+    # D-073: demo influencers meet the public-account rule.
+    CreatorProfile.objects.filter(
+        user__email__endswith=f"@{DEMO_DOMAIN}", offers_content=True
+    ).update(account_public=True)
+    CreatorProfile.objects.filter(
+        user__email__endswith=f"@{DEMO_DOMAIN}",
+        offers_content=True,
+        instagram_url="",
+        tiktok_url="",
+        youtube_url="",
+    ).update(youtube_url="https://www.youtube.com/@photosathi-demo")
+    # Creators whose gear lists a drone offer drone work (D-072).
+    CreatorProfile.objects.filter(
+        user__email__endswith=f"@{DEMO_DOMAIN}", gear__icontains="DJI"
+    ).update(offers_drone=True)
+    return created
 
 
 def use_real_photos(directory: Path = REAL_PHOTOS_DIR) -> int:
@@ -823,6 +997,11 @@ class Command(BaseCommand):
             help="Only add the demo influencer, editor and project.",
         )
         parser.add_argument(
+            "--influencers",
+            action="store_true",
+            help="Only add the demo influencers (then run --real-photos).",
+        )
+        parser.add_argument(
             "--avatars",
             action="store_true",
             help="Only add pictures to existing demo accounts that have none.",
@@ -848,6 +1027,13 @@ class Command(BaseCommand):
                 f"portfolios added for {portfolios} creator(s)."
             )
             return
+        if options["influencers"]:
+            # Leaves all other demo data alone (D-072).
+            self.stdout.write(
+                f"Added {add_influencer_demo()} demo influencers. Run with "
+                "--real-photos to give them their albums."
+            )
+            return
         if options["avatars"]:
             # Leaves all other demo data alone (D-041).
             self.stdout.write(f"Added {add_demo_avatars()} demo pictures.")
@@ -861,6 +1047,7 @@ class Command(BaseCommand):
             self._seed()
             add_content_demo()
             add_content_portfolios()
+            add_influencer_demo()
             # Real photos replace the drawn ones when photos/ is mounted;
             # otherwise (CI) drawn photos and pictures keep the demo usable.
             if use_real_photos():

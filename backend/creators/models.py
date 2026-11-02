@@ -81,6 +81,9 @@ class CreatorProfile(models.Model):
     # editors cut photos and videos others shot.
     offers_content = models.BooleanField(default=False)
     offers_editing = models.BooleanField(default=False)
+    # D-072: aerial photos and video with a drone, a skill clients ask for
+    # (weddings, real estate, hotels, treks).
+    offers_drone = models.BooleanField(default=False)
     # Public social pages, mainly for influencers (D-043).
     instagram_url = models.URLField(blank=True)
     tiktok_url = models.URLField(blank=True)
@@ -88,6 +91,17 @@ class CreatorProfile(models.Model):
     # Self-reported total followers; shown with that label because
     # PhotoSathi can't check it.
     followers = models.PositiveIntegerField(null=True, blank=True)
+    # D-073: average views per reel or video, also self-reported:
+    # Instagram and TikTok only share real numbers with apps the
+    # influencer connects, and reading them off their pages breaks those
+    # sites' terms.
+    avg_views = models.PositiveIntegerField(null=True, blank=True)
+    # D-073: an admin looked at the accounts (or screenshots of their
+    # insights) and the numbers match. Cleared when the numbers change.
+    followers_checked = models.BooleanField(default=False)
+    # D-073: an influencer confirms their account is public, so businesses
+    # (and the admin checking the numbers) can see it.
+    account_public = models.BooleanField(default=False)
     # D-070: what an influencer makes content about (see NICHE_CHOICES).
     content_niches = ArrayField(
         models.CharField(max_length=20, choices=NICHE_CHOICES),

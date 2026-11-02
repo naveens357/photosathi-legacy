@@ -292,6 +292,18 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
         except DjangoValidationError as error:
             raise serializers.ValidationError(error.messages[0]) from error
 
+    def update(self, instance: CreatorProfile, validated_data: dict) -> CreatorProfile:
+        """
+        Save changes; new follower or view numbers lose the admin's check
+        (D-073), since what was checked is no longer what is shown.
+        """
+        for field in ("followers", "avg_views"):
+            if field in validated_data and validated_data[field] != getattr(
+                instance, field
+            ):
+                instance.followers_checked = False
+        return super().update(instance, validated_data)
+
     def validate_content_niches(self, value: list) -> list:
         """No repeats, kept in the order chosen."""
         return list(dict.fromkeys(value))
@@ -310,10 +322,14 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
             "offers_video",
             "offers_content",
             "offers_editing",
+            "offers_drone",
             "instagram_url",
             "tiktok_url",
             "youtube_url",
             "followers",
+            "avg_views",
+            "followers_checked",
+            "account_public",
             "content_niches",
             "map_location",
             "map_embed_url",
@@ -331,8 +347,9 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
             "avatar",
             "updated_at",
         ]
-        # SECURITY: only an admin can verify a creator (README §3, Admin).
-        read_only_fields = ["id", "is_verified", "updated_at"]
+        # SECURITY: only an admin can verify a creator or mark their follower
+        # numbers as checked (README §3, Admin; D-073).
+        read_only_fields = ["id", "is_verified", "followers_checked", "updated_at"]
 
     def get_avatar(self, profile: CreatorProfile) -> str | None:
         """The owner's profile picture or studio logo (D-041), if set."""
@@ -396,6 +413,7 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
             "offers_video": False,
             "offers_content": False,
             "offers_editing": False,
+            "offers_drone": False,
         }
         offered = [
             attrs.get(field, getattr(instance, field, default))
@@ -403,8 +421,8 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
         ]
         if not any(offered):
             raise serializers.ValidationError(
-                "Offer at least one service: photo, video, content creation or "
-                "editing."
+                "Offer at least one service: photo, video, content creation, "
+                "editing or drone."
             )
         return attrs
 

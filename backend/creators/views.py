@@ -204,6 +204,8 @@ ORDERINGS = {
     "rating": [F("average_rating").desc(nulls_last=True), "-review_count"],
     "price_low": [F("starting_price_npr").asc(nulls_last=True)],
     "price_high": [F("starting_price_npr").desc(nulls_last=True)],
+    # D-073: influencers by audience; checked numbers first among equals.
+    "followers": [F("followers").desc(nulls_last=True), "-followers_checked"],
 }
 
 
@@ -217,7 +219,7 @@ class CreatorProfileListView(generics.ListAPIView):
         category: category slug, e.g. `wedding`.
         district: district name, e.g. `Kaski`.
         service: `photo`, `video`, `content` (content creators and
-            influencers) or `editing` (D-043).
+            influencers) or `editing` (D-043), or `drone` (D-072), or `drone` (D-072).
         min_price / max_price: budget in NPR, matched on starting price.
         min_rating: 1-5.
         verified: `true` for verified creators only.
@@ -227,7 +229,8 @@ class CreatorProfileListView(generics.ListAPIView):
         available_on: YYYY-MM-DD, or several separated by commas (D-068);
             only creators free on every one of those days: not marked busy
             and without a confirmed booking (D-037, D-061).
-        ordering: newest (default), rating, price_low, price_high.
+        ordering: newest (default), rating, price_low, price_high, followers
+            (D-073).
     """
 
     serializer_class = CreatorProfileSerializer
@@ -286,6 +289,8 @@ class CreatorProfileListView(generics.ListAPIView):
             queryset = queryset.filter(offers_content=True)
         elif service == "editing":
             queryset = queryset.filter(offers_editing=True)
+        elif service == "drone":  # D-072
+            queryset = queryset.filter(offers_drone=True)
 
         min_price = _int_param(params, "min_price")
         if min_price is not None:
