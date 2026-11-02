@@ -81,7 +81,8 @@ function statusExplanation(booking: Booking): { title: string; text: string } {
       return {
         title: "Booking confirmed",
         text:
-          booking.event_date > today
+          // D-068: delivery opens after the last shoot day.
+          (booking.event_dates.at(-1) ?? booking.event_date) > today
             ? `Shoot on ${formatDays(booking.event_dates, booking.event_date)}. You can deliver the files here once the shoot date has passed.`
             : "Share the finished files as a Google Drive, Dropbox or OneDrive link.",
       };

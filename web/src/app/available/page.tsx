@@ -14,7 +14,16 @@ import { useEffect, useState } from "react";
 
 import { CreatorCard, CreatorCardSkeletons } from "@/components/CreatorCard";
 import { DatePicker } from "@/components/DatePicker";
-import { Card, Container, EmptyState, ErrorText, Field, PageHeader, Select } from "@/components/ui";
+import {
+  Button,
+  Card,
+  Container,
+  EmptyState,
+  ErrorText,
+  Field,
+  PageHeader,
+  Select,
+} from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatDays } from "@/lib/nepaliDate";
 import { MAX_BOOKING_DAYS, setPickedDates } from "@/lib/pickedDates";
@@ -28,9 +37,6 @@ export default function WhoIsFreePage() {
   const [service, setService] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [choices, setChoices] = useState<Choices | null>(null);
-  const [results, setResults] = useState<Paginated<CreatorProfile> | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     api<Category[]>("/api/v1/categories/")
@@ -40,33 +46,65 @@ export default function WhoIsFreePage() {
       .then(setChoices)
       .catch(() => {});
   }, []);
+  // Results are kept with the search they answer, so a changed day or
+  // filter shows "checking" instead of an old list under new days.
+  const key = days.length
+    ? new URLSearchParams(
+        Object.entries({ available_on: days.join(","), kind, category, district, service }).filter(
+          ([, value]) => value,
+        ),
+      ).toString()
+    : "";
+  const [answer, setAnswer] = useState<{
+    key: string;
+    creators?: CreatorProfile[];
+    count?: number;
+    next?: string | null;
+    failed?: boolean;
+  } | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  /** Remember the creators and give them these days to book. */
+  function keep(creators: CreatorProfile[], forKey: string) {
+    const picked = new URLSearchParams(forKey).get("available_on")?.split(",") ?? [];
+    creators.forEach((creator) => setPickedDates(creator.id, picked));
+  }
 
   useEffect(() => {
-    if (days.length === 0) {
-      setResults(null);
-      return;
-    }
-    const params = new URLSearchParams(
-      Object.entries({ available_on: days.join(","), kind, category, district, service }).filter(
-        ([, value]) => value,
-      ),
-    );
+    if (!key) return;
     let stale = false;
-    setLoading(true);
-    setFailed(false);
-    api<Paginated<CreatorProfile>>(`/api/v1/creators/?${params}`)
+    api<Paginated<CreatorProfile>>(`/api/v1/creators/?${key}`)
       .then((data) => {
         if (stale) return;
-        setResults(data);
-        // Their booking forms open with these days already picked.
-        data.results.forEach((creator) => setPickedDates(creator.id, days));
+        setAnswer({ key, creators: data.results, count: data.count, next: data.next });
+        keep(data.results, key);
       })
-      .catch(() => !stale && setFailed(true))
-      .finally(() => !stale && setLoading(false));
+      .catch(() => !stale && setAnswer({ key, failed: true }));
     return () => {
       stale = true;
     };
-  }, [days, kind, category, district, service]);
+  }, [key]);
+
+  const current = answer?.key === key ? answer : null;
+  const loading = Boolean(key) && !current;
+
+  /** Next page of results (the API sends 20 at a time). */
+  async function loadMore() {
+    if (!current?.next) return;
+    setLoadingMore(true);
+    try {
+      const url = new URL(current.next);
+      const page = await api<Paginated<CreatorProfile>>(url.pathname + url.search);
+      keep(page.results, current.key);
+      setAnswer((a) =>
+        a && a.key === current.key
+          ? { ...a, creators: [...(a.creators ?? []), ...page.results], next: page.next }
+          : a,
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   function toggle(iso: string) {
     setDays((current) =>
@@ -130,9 +168,11 @@ export default function WhoIsFreePage() {
           </Field>
         </Card>
 
-        <section aria-live="polite" aria-busy={loading} className="min-w-0">
+        <section aria-live="polite" aria-busy={loading || loadingMore} className="min-w-0">
           <ErrorText
-            message={failed ? "We couldn't check who's free. Try again in a moment." : null}
+            message={
+              current?.failed ? "We couldn't check who's free. Try again in a moment." : null
+            }
           />
           {days.length === 0 ? (
             <EmptyState
@@ -140,24 +180,31 @@ export default function WhoIsFreePage() {
               title="Pick your shoot days"
               text="Tap one day, or several for a longer job, and the people free on all of them appear here."
             />
-          ) : loading && !results ? (
+          ) : loading ? (
             <CreatorCardSkeletons count={3} label="Checking who's free…" />
-          ) : results && results.count === 0 ? (
+          ) : current?.creators && current.count === 0 ? (
             <EmptyState
               icon={CalendarSearch}
               title="Nobody matching is free on all those days"
               text="Try fewer days, another district or any service."
             />
-          ) : results ? (
+          ) : current?.creators ? (
             <>
               <p className="type-body mb-4">
-                <strong>{results.count}</strong> free on {formatDays(days)}
+                <strong>{current.count}</strong> free on {formatDays(days)}
               </p>
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {results.results.map((creator) => (
+                {current.creators.map((creator) => (
                   <CreatorCard key={creator.id} creator={creator} />
                 ))}
               </div>
+              {current.next && (
+                <div className="mt-6 text-center">
+                  <Button variant="secondary" loading={loadingMore} onClick={loadMore}>
+                    Show more
+                  </Button>
+                </div>
+              )}
             </>
           ) : null}
         </section>

@@ -30,7 +30,8 @@ import {
 import { api, fieldErrors } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { clearDraft, useDraft } from "@/lib/draft";
-import { formatDate, formatNPR, PROJECT_ROLE_LABEL, RATE_LABEL } from "@/lib/format";
+import { formatNPR, PROJECT_ROLE_LABEL, RATE_LABEL } from "@/lib/format";
+import { formatDays } from "@/lib/nepaliDate";
 import { MAX_BOOKING_DAYS, OPEN_BOOKING_EVENT, usePickedDates } from "@/lib/pickedDates";
 import type {
   Booking,
@@ -235,6 +236,7 @@ function BookingForm({
             },
           });
           clearDraft(draftKey);
+          setEventDates([]); // Sent: the profile calendar shouldn't still show them picked.
           router.push(`/bookings/${booking.id}`);
         } catch (err) {
           // Keep everything typed so far; show each error by its field.
@@ -255,7 +257,8 @@ function BookingForm({
               setJobId(e.target.value);
               const job = jobs.find((b) => String(b.id) === e.target.value);
               if (job) {
-                setEventDate(job.event_date);
+                // D-068: the freelancer works every day of the client job.
+                setEventDates(job.event_dates?.length ? job.event_dates : [job.event_date]);
                 setDistrict(job.event_district);
                 setLocation(job.event_location);
               }
@@ -264,7 +267,7 @@ function BookingForm({
             <option value="">Not linked to a client job</option>
             {jobs.map((job) => (
               <option key={job.id} value={job.id}>
-                {job.client_name}, {formatDate(job.event_date)}
+                {job.client_name}, {formatDays(job.event_dates, job.event_date)}
               </option>
             ))}
           </Select>

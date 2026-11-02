@@ -29,7 +29,16 @@ export function AvailabilityCalendar({ creatorId }: { creatorId: number }) {
   const [picked, setPicked, toggle] = usePickedDates(creatorId);
   // Only people who can hire pick days (D-025); a creator viewing their own
   // profile edits availability in My studio instead.
-  const canPick = user?.role === "client" || user?.creator_kind === "studio";
+  const [ownProfileId, setOwnProfileId] = useState<number | null>(null);
+  useEffect(() => {
+    if (user?.role !== "creator") return;
+    api<{ id: number }>("/api/v1/creators/me/")
+      .then((me) => setOwnProfileId(me.id))
+      .catch(() => {});
+  }, [user]);
+  const canPick =
+    (user?.role === "client" || user?.creator_kind === "studio") && ownProfileId !== creatorId;
+  const full = picked.length >= MAX_BOOKING_DAYS;
 
   useEffect(() => {
     api<{ unavailable: string[] }>(`/api/v1/creators/${creatorId}/availability/?days=120`)
@@ -40,10 +49,12 @@ export function AvailabilityCalendar({ creatorId }: { creatorId: number }) {
   const now = new Date();
   const month = (extra: number) => new Date(now.getFullYear(), now.getMonth() + offset + extra, 1);
   const today = isoDay(new Date());
+  // Picks show only to people who can book; at the 14-day limit the other
+  // days stop being tappable rather than ignoring taps.
   const stateOf = (iso: string): DayState =>
-    picked.includes(iso)
+    canPick && picked.includes(iso)
       ? "selected"
-      : unavailable?.has(iso) || (canPick && iso <= today)
+      : unavailable?.has(iso) || (canPick && (iso <= today || full))
         ? "unavailable"
         : "free";
   const onPick = canPick
@@ -102,7 +113,7 @@ export function AvailabilityCalendar({ creatorId }: { creatorId: number }) {
           <p className="type-body-sm text-muted" aria-live="polite">
             {picked.length === 0
               ? "Tap a free day to book it, or several for a longer job."
-              : `${picked.length} day${picked.length === 1 ? "" : "s"} picked`}
+              : `${picked.length} day${picked.length === 1 ? "" : "s"} picked${full ? ` (the most for one booking)` : ""}`}
           </p>
           {picked.length > 0 && (
             <div className="flex gap-2">

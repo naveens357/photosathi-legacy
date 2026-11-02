@@ -57,9 +57,10 @@ export function DatePicker({
   };
 
   return (
-    <fieldset className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <legend className="type-body-sm font-medium">{label}</legend>
+    <fieldset className="relative space-y-3">
+      {/* The legend is the fieldset's first child so it names the group. */}
+      <legend className="type-body-sm float-left pt-1.5 font-medium">{label}</legend>
+      <div className="flex items-center justify-end gap-2">
         <div className="flex gap-1">
           <button
             type="button"
@@ -81,7 +82,9 @@ export function DatePicker({
           </button>
         </div>
       </div>
-      <MonthCalendar month={month} stateOf={stateOf} onPick={(iso) => onToggle(iso)} />
+      <div className="clear-left">
+        <MonthCalendar month={month} stateOf={stateOf} onPick={(iso) => onToggle(iso)} />
+      </div>
       {value.length === 0 ? (
         <p className="type-body-sm text-muted">
           Tap one day, or several for a longer job{max ? ` (up to ${max})` : ""}.
