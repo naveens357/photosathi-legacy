@@ -65,29 +65,31 @@ export function usePalette(): Palette {
 export const darkPalette = dark;
 
 /**
- * Font families (D-033): Geist like the website, loaded in app/_layout.tsx.
+ * Font families (D-033, D-067): Manrope and Instrument Serif like the
+ * website, loaded in app/_layout.tsx.
  * React Native picks weight by family name for custom fonts, so each weight
  * is its own family.
  */
 export const fonts = {
-  regular: "Geist_400Regular",
-  medium: "Geist_500Medium",
-  semibold: "Geist_600SemiBold",
-  bold: "Geist_700Bold",
+  regular: "Manrope_400Regular",
+  medium: "Manrope_500Medium",
+  semibold: "Manrope_600SemiBold",
+  bold: "Manrope_700Bold",
   mono: "FragmentMono_400Regular",
-  // Editorial serif for h1 and h2, as on the website (D-056).
-  display: "PlayfairDisplay_700Bold",
-  displayItalic: "PlayfairDisplay_600SemiBold_Italic",
+  // Editorial serif for h1 and h2, as on the website (D-056, D-067). It
+  // has one weight, so headings get size rather than boldness.
+  display: "InstrumentSerif_400Regular",
+  displayItalic: "InstrumentSerif_400Regular_Italic",
 };
 
 /**
- * Type scale (playbook §3, D-033, D-056), sizes in points. h1 and h2 use
- * the Playfair serif with a little extra line height for its tall letters;
- * h3 and smaller stay in Geist for quick reading.
+ * Type scale (playbook §3, D-033, D-056, D-067), sizes in points. h1 and
+ * h2 use the Instrument Serif, set larger because it is light and narrow;
+ * h3 and smaller stay in Manrope for quick reading.
  */
 export const type = {
-  h1: { fontSize: 32, lineHeight: 38, fontFamily: fonts.display, letterSpacing: -0.3 },
-  h2: { fontSize: 24, lineHeight: 30, fontFamily: fonts.display, letterSpacing: -0.2 },
+  h1: { fontSize: 36, lineHeight: 40, fontFamily: fonts.display, letterSpacing: -0.5 },
+  h2: { fontSize: 28, lineHeight: 32, fontFamily: fonts.display, letterSpacing: -0.3 },
   h3: { fontSize: 18, lineHeight: 24, fontFamily: fonts.semibold, letterSpacing: -0.3 },
   body: { fontSize: 16, lineHeight: 24, fontFamily: fonts.regular },
   small: { fontSize: 14, lineHeight: 20, fontFamily: fonts.regular },

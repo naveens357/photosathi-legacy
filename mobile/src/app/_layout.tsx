@@ -4,16 +4,16 @@
  */
 import { FragmentMono_400Regular } from "@expo-google-fonts/fragment-mono";
 import {
-  Geist_400Regular,
-  Geist_500Medium,
-  Geist_600SemiBold,
-  Geist_700Bold,
-  useFonts,
-} from "@expo-google-fonts/geist";
+  InstrumentSerif_400Regular,
+  InstrumentSerif_400Regular_Italic,
+} from "@expo-google-fonts/instrument-serif";
 import {
-  PlayfairDisplay_600SemiBold_Italic,
-  PlayfairDisplay_700Bold,
-} from "@expo-google-fonts/playfair-display";
+  Manrope_400Regular,
+  Manrope_500Medium,
+  Manrope_600SemiBold,
+  Manrope_700Bold,
+  useFonts,
+} from "@expo-google-fonts/manrope";
 import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
@@ -62,13 +62,13 @@ export default function RootLayout() {
   // Same typefaces as the website (D-033); wait for them so text doesn't
   // jump from the system font.
   const [fontsLoaded] = useFonts({
-    Geist_400Regular,
-    Geist_500Medium,
-    Geist_600SemiBold,
-    Geist_700Bold,
+    Manrope_400Regular,
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
     FragmentMono_400Regular,
-    PlayfairDisplay_700Bold,
-    PlayfairDisplay_600SemiBold_Italic,
+    InstrumentSerif_400Regular,
+    InstrumentSerif_400Regular_Italic,
   });
   if (!fontsLoaded) return null;
   return (
