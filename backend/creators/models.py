@@ -10,7 +10,7 @@ from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
-from .choices import DISTRICT_CHOICES, LANGUAGE_CHOICES
+from .choices import DISTRICT_CHOICES, LANGUAGE_CHOICES, NICHE_CHOICES
 
 
 class Category(models.Model):
@@ -88,6 +88,15 @@ class CreatorProfile(models.Model):
     # Self-reported total followers; shown with that label because
     # PhotoSathi can't check it.
     followers = models.PositiveIntegerField(null=True, blank=True)
+    # D-070: what an influencer makes content about (see NICHE_CHOICES).
+    content_niches = ArrayField(
+        models.CharField(max_length=20, choices=NICHE_CHOICES),
+        default=list,
+        blank=True,
+    )
+    # D-070: where a studio's office is: a Google Maps link or an address,
+    # shown as a map on the profile so clients can visit.
+    map_location = models.CharField(max_length=300, blank=True)
     gear = models.TextField(max_length=1000, blank=True)
     # A Postgres array keeps the list in one column; fine because languages
     # are only filtered, never joined on (D-003, D-015).

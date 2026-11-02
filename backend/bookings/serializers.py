@@ -27,11 +27,14 @@ OPEN_STATUSES = (
 def person_name(user: User) -> str:
     """
     How a person is named on a booking: a studio by its business name
-    (D-025), anyone else by full name or the first part of their email.
+    (D-025), a client hiring for a business by that business (D-070),
+    anyone else by full name or the first part of their email.
     """
     profile = getattr(user, "creator_profile", None) if user.is_creator else None
     if profile is not None:
         return profile.display_name
+    if user.business_name:
+        return user.business_name
     return user.get_full_name() or user.email.split("@")[0]
 
 

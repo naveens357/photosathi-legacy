@@ -5,9 +5,10 @@ Kept apart from views and serializers so the rules can be tested directly
 and explained on their own in the viva.
 """
 
+import re
 import uuid
 from io import BytesIO
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
@@ -93,8 +94,8 @@ def compress_portfolio_image(upload) -> dict:
 
 def video_embed_url(url: str) -> str:
     """
-    Convert a YouTube, Vimeo or Google Drive video link into its
-    embeddable player link.
+    Convert a YouTube, Vimeo, Google Drive, Instagram or TikTok (D-070)
+    video link into its embeddable player link.
 
     Accepts the common shapes creators paste: youtube.com/watch?v=ID,
     youtu.be/ID, youtube.com/shorts/ID, vimeo.com/ID and
@@ -124,6 +125,19 @@ def video_embed_url(url: str) -> str:
             video_id = parse_qs(parsed.query).get("v", [""])[0]
         elif len(path_parts) == 2 and path_parts[0] in ("shorts", "embed", "live"):
             video_id = path_parts[1]
+    elif (
+        host == "instagram.com"
+        and len(path_parts) >= 2
+        and path_parts[0] in ("p", "reel", "tv")
+    ):
+        # D-070: influencers' reels and posts.
+        code = path_parts[1]
+        if 5 <= len(code) <= 40 and all(c.isalnum() or c in "-_" for c in code):
+            return f"https://www.instagram.com/{path_parts[0]}/{code}/embed"
+    elif host == "tiktok.com" and len(path_parts) >= 3 and path_parts[1] == "video":
+        # D-070: https://www.tiktok.com/@name/video/1234567890123456789
+        if path_parts[2].isdigit() and len(path_parts[2]) <= 25:
+            return f"https://www.tiktok.com/embed/v2/{path_parts[2]}"
     elif host == "vimeo.com" and path_parts and path_parts[0].isdigit():
         return f"https://player.vimeo.com/video/{path_parts[0]}"
     elif (
@@ -140,7 +154,9 @@ def video_embed_url(url: str) -> str:
     if len(video_id) == 11 and all(c.isalnum() or c in "-_" for c in video_id):
         # The no-cookie domain avoids tracking visitors until they press play.
         return f"https://www.youtube-nocookie.com/embed/{video_id}"
-    raise ValidationError("Paste a YouTube, Vimeo or Google Drive video link.")
+    raise ValidationError(
+        "Paste a YouTube, Vimeo, Google Drive, Instagram or TikTok video link."
+    )
 
 
 AVATAR_SIZE = 400  # Square profile pictures and studio logos, in pixels.
@@ -188,3 +204,60 @@ def compress_avatar(upload) -> ContentFile:
     picture = ContentFile(buffer.getvalue())
     picture.name = f"{uuid.uuid4().hex}.webp"
     return picture
+
+
+# D-070: hosts a pasted map link may come from.
+MAP_HOSTS = ("google.com", "maps.google.com", "goo.gl", "maps.app.goo.gl")
+
+
+def check_map_location(value: str) -> str:
+    """
+    Accept a studio's location as an address or a Google Maps link.
+
+    SECURITY: links must point at Google Maps, so a profile can't send
+    clients to a look-alike page.
+
+    Raises:
+        ValidationError: a link to anywhere else.
+    """
+    value = value.strip()
+    if value.lower().startswith(("http://", "https://")):
+        host = (urlparse(value).hostname or "").lower().removeprefix("www.")
+        path = urlparse(value).path
+        is_maps = host in ("maps.google.com", "maps.app.goo.gl") or (
+            host in ("google.com", "goo.gl") and path.startswith("/maps")
+        )
+        if not is_maps:
+            raise ValidationError("Paste a Google Maps link, or type the address.")
+    return value
+
+
+def map_urls(value: str) -> tuple[str | None, str | None]:
+    """
+    The embeddable map and the "open in Google Maps" link for a location.
+
+    Full Google Maps links give their coordinates (`@27.71,85.32`) or
+    search (`?q=`) to the embed; an address is searched as typed. Short
+    share links (maps.app.goo.gl) can't be read without visiting them, so
+    they get only the open link.
+
+    Returns:
+        (embed URL or None, link URL or None); both None when empty.
+    """
+    value = value.strip()
+    if not value:
+        return None, None
+    if value.lower().startswith(("http://", "https://")):
+        parsed = urlparse(value)
+        coords = re.search(r"@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)", parsed.path)
+        query = parse_qs(parsed.query).get("q", [""])[0]
+        place = f"{coords.group(1)},{coords.group(2)}" if coords else query
+        embed = (
+            f"https://maps.google.com/maps?q={quote(place)}&z=15&output=embed"
+            if place
+            else None
+        )
+        return embed, value
+    embed = f"https://maps.google.com/maps?q={quote(value)}&z=15&output=embed"
+    link = f"https://www.google.com/maps/search/?api=1&query={quote(value)}"
+    return embed, link

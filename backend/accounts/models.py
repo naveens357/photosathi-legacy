@@ -10,6 +10,8 @@ in a later sprint, so this table stays small.
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+from creators.choices import BUSINESS_TYPE_CHOICES
+
 from .managers import UserManager
 
 
@@ -49,6 +51,12 @@ class User(AbstractUser):
     # Profile picture, or a studio's logo (D-041). Always a 400 px square
     # WebP made by creators.media.compress_avatar, never the raw upload.
     avatar = models.ImageField(upload_to="avatars/", blank=True)
+    # D-070: a client hiring for a business (restaurant, hotel...); shown
+    # to creators on bookings instead of the person's name.
+    business_name = models.CharField(max_length=120, blank=True)
+    business_type = models.CharField(
+        max_length=20, choices=BUSINESS_TYPE_CHOICES, blank=True
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: list[str] = []  # createsuperuser asks only for email.

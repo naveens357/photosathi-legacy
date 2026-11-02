@@ -31,6 +31,8 @@ class UserSerializer(serializers.ModelSerializer):
             "role",
             "creator_kind",
             "avatar",
+            "business_name",
+            "business_type",
             "date_joined",
             "email_verified",
         ]

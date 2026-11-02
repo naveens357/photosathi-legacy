@@ -6,7 +6,9 @@ from .models import Block, Conversation, Message
 
 
 def short_name(user) -> str:
-    """A user's full name, or the first part of their email."""
+    """A client's business name (D-070), full name, or first part of their email."""
+    if user.business_name:
+        return user.business_name
     return user.get_full_name() or user.email.split("@")[0]
 
 

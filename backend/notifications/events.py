@@ -37,6 +37,8 @@ def person_name(user) -> str:
     profile = getattr(user, "creator_profile", None) if user.is_creator else None
     if profile is not None:
         return profile.display_name
+    if user.business_name:  # D-070
+        return user.business_name
     return user.get_full_name() or user.email.split("@")[0]
 
 
