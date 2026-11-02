@@ -42,8 +42,13 @@ def person_name(user) -> str:
 
 def _date(booking: Booking) -> str:
     """The shoot date as people say it, e.g. "12 Dec 2026"."""
-    day = booking.event_date
-    return f"{day.day} {day:%b %Y}"
+    days = booking.event_dates or [booking.event_date]
+    first = days[0]
+    if len(days) == 1:
+        return f"{first.day} {first:%b %Y}"
+    # D-068: several days read as a span, e.g. "12 Dec 2026 + 2 more days".
+    more = len(days) - 1
+    return f"{first.day} {first:%b %Y} + {more} more day{'s' if more > 1 else ''}"
 
 
 def _other_side(booking: Booking, user):
