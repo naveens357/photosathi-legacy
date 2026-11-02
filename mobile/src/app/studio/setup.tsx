@@ -22,6 +22,8 @@ type StepKey = "email" | "name" | "bio" | "district" | "shoot_types" | "package"
 
 interface SetupState {
   listed: boolean;
+  /** Whether the influencer step applies (D-073). */
+  influencer?: boolean;
   missing: { key: StepKey; label: string }[];
 }
 
@@ -92,7 +94,8 @@ export default function SetupScreen() {
     );
   }
 
-  const steps = STEPS.filter((step) => step.key !== "audience" || missing.has("audience"));
+  // D-073: the influencer step is part of the list only for influencers.
+  const steps = STEPS.filter((step) => step.key !== "audience" || data.influencer || missing.has("audience"));
 
   return (
     <Screen>

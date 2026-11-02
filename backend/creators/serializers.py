@@ -294,10 +294,19 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
 
     def update(self, instance: CreatorProfile, validated_data: dict) -> CreatorProfile:
         """
-        Save changes; new follower or view numbers lose the admin's check
-        (D-073), since what was checked is no longer what is shown.
+        Save changes; new follower or view numbers, other account links, or
+        an account no longer public lose the admin's check (D-073), since
+        what was checked is no longer what is shown.
         """
-        for field in ("followers", "avg_views"):
+        watched = (
+            "followers",
+            "avg_views",
+            "instagram_url",
+            "tiktok_url",
+            "youtube_url",
+            "account_public",
+        )
+        for field in watched:
             if field in validated_data and validated_data[field] != getattr(
                 instance, field
             ):

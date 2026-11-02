@@ -16,6 +16,8 @@ export interface SetupStep {
 
 export interface SetupState {
   listed: boolean;
+  /** Whether the influencer step applies (D-073). */
+  influencer?: boolean;
   missing: SetupStep[];
 }
 

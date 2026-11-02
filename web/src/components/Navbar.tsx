@@ -300,7 +300,9 @@ export function Navbar() {
         </div>
 
         <button
-          className="type-body-sm flex h-10 shrink-0 items-center gap-2 rounded-md px-2.5 font-semibold hover:bg-sunken lg:hidden"
+          // Signed out, Who's free and Influencers are header links only from
+          // 1280 px (D-074), so the Menu stays until then.
+          className={`type-body-sm flex h-10 shrink-0 items-center gap-2 rounded-md px-2.5 font-semibold hover:bg-sunken ${user ? "lg:hidden" : "xl:hidden"}`}
           aria-expanded={menuOpen}
           aria-controls="site-menu"
           onClick={() => setMenuOpen((open) => !open)}

@@ -214,7 +214,7 @@ export default async function CreatorPage({ params }: Props) {
             </a>
           )}
         </div>
-        {(socials.length > 0 || creator.followers !== null) && (
+        {(socials.length > 0 || creator.followers !== null || creator.avg_views !== null) && (
           <div className="type-body flex flex-wrap items-center gap-x-5 gap-y-2">
             {creator.followers !== null && (
               <span className="flex items-center gap-1.5 text-muted">

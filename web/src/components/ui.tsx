@@ -37,7 +37,9 @@ export function Container({
 }: ComponentProps<"div"> & { wide?: boolean }) {
   return (
     <div
-      className={`mx-auto w-full ${wide ? "max-w-[1600px]" : "max-w-[1320px]"} px-4 sm:px-6 lg:px-8 ${className}`}
+      // A page that sets its own max width (e.g. a narrow form) gets only
+      // that one; two max-w classes would fight over CSS order.
+      className={`mx-auto w-full ${/(^|\s)max-w-/.test(className) ? "" : wide ? "max-w-[1600px]" : "max-w-[1320px]"} px-4 sm:px-6 lg:px-8 ${className}`}
       {...props}
     />
   );

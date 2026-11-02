@@ -251,3 +251,24 @@ class InfluencerRuleTests(APITestCase):
         user = User.objects.create_user("photo2@example.com", role="creator")
         profile = make_listed(CreatorProfile.objects.create(user=user))
         self.assertNotIn("audience", setup_missing(profile))
+
+
+class CheckedMarkTests(APITestCase):
+    """D-073: changing the account itself clears the admin's check."""
+
+    def test_new_account_link_clears_the_check(self):
+        """Swapping the Instagram link loses the mark; ordering is stable."""
+        user = User.objects.create_user("swap@example.com", role="creator")
+        profile = make_listed(
+            CreatorProfile.objects.create(user=user, offers_content=True)
+        )
+        CreatorProfile.objects.filter(pk=profile.pk).update(followers_checked=True)
+        self.client.force_authenticate(user)
+        response = self.client.patch(
+            reverse("creator-me"),
+            {"instagram_url": "https://www.instagram.com/someone.else"},
+            format="json",
+        )
+        self.assertFalse(response.data["followers_checked"])
+        setup = self.client.get(reverse("creator-setup")).data
+        self.assertTrue(setup["influencer"])

@@ -893,6 +893,7 @@ def add_content_demo() -> bool:
         tiktok_url="https://www.tiktok.com/@asha.eats.ktm",
         followers=48000,
         is_verified=True,
+        account_public=True,  # D-073
     )
     bimal = person(
         "Bimal",

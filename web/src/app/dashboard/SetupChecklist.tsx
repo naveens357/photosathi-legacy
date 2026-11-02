@@ -69,9 +69,9 @@ export function SetupChecklist({
     );
   }
   const missing = new Set(setup.missing.map((step) => step.key));
-  // D-073: the influencer step is listed only for influencers who still
-  // need it; for everyone else it doesn't apply.
-  const steps = missing.has("audience") ? [...ALL_STEPS, "audience" as const] : ALL_STEPS;
+  // D-073: the influencer step is part of the list only for influencers.
+  const steps =
+    setup.influencer || missing.has("audience") ? [...ALL_STEPS, "audience" as const] : ALL_STEPS;
   const done = steps.length - missing.size;
 
   return (

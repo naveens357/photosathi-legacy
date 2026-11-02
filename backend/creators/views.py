@@ -326,7 +326,9 @@ class CreatorProfileListView(generics.ListAPIView):
             )
 
         ordering = ORDERINGS.get(params.get("ordering", "newest"), ORDERINGS["newest"])
-        return queryset.order_by(*ordering)
+        # The id last: creators tied on every key (e.g. no followers) keep
+        # one fixed order, so page 2 never repeats or skips anyone.
+        return queryset.order_by(*ordering, "-pk")
 
 
 class CreatorProfileDetailView(generics.RetrieveAPIView):
@@ -746,10 +748,13 @@ class MySetupView(APIView):
 
     def get(self, request) -> Response:
         """The checklist for the requesting creator's own profile."""
-        missing = setup_missing(my_profile(request))
+        profile = my_profile(request)
+        missing = setup_missing(profile)
         return Response(
             {
                 "listed": not missing,
+                # D-073: whether the influencer step is part of the list.
+                "influencer": profile.offers_content,
                 "missing": [{"key": key, "label": STEP_LABELS[key]} for key in missing],
             }
         )
