@@ -272,3 +272,30 @@ class CheckedMarkTests(APITestCase):
         self.assertFalse(response.data["followers_checked"])
         setup = self.client.get(reverse("creator-setup")).data
         self.assertTrue(setup["influencer"])
+
+
+class ShortMapLinkTests(SimpleTestCase):
+    """Short share links are turned into full Maps addresses (D-075)."""
+
+    def test_short_link_resolves_to_coordinates(self):
+        """A Google redirect to a place gives a map with its coordinates."""
+        from unittest import mock
+
+        place = "https://www.google.com/maps/place/Studio/@27.6752,85.4202,17z"
+        reply = mock.Mock(status_code=302, headers={"Location": place})
+        with mock.patch("creators.media.requests.get", return_value=reply) as get:
+            value = check_map_location("https://maps.app.goo.gl/AbC123")
+        get.assert_called_once()
+        self.assertEqual(value, place)
+        self.assertIn("q=27.6752%2C85.4202", map_urls(value)[0])
+
+    def test_redirect_elsewhere_is_not_trusted(self):
+        """SECURITY: a redirect off Google keeps the short link."""
+        from unittest import mock
+
+        reply = mock.Mock(
+            status_code=302, headers={"Location": "https://evil.example/x"}
+        )
+        with mock.patch("creators.media.requests.get", return_value=reply):
+            value = check_map_location("https://maps.app.goo.gl/AbC123")
+        self.assertEqual(value, "https://maps.app.goo.gl/AbC123")

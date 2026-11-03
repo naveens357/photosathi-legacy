@@ -10,6 +10,7 @@ import uuid
 from io import BytesIO
 from urllib.parse import parse_qs, quote, urlparse
 
+import requests
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -239,7 +240,37 @@ def check_map_location(value: str) -> str:
         )
         if not is_maps:
             raise ValidationError("Paste a Google Maps link, or type the address.")
+        if host in ("maps.app.goo.gl", "goo.gl"):
+            value = resolve_short_map_link(value)
     return value
+
+
+def resolve_short_map_link(link: str) -> str:
+    """
+    Turn a short Google Maps share link into the full one it points to.
+
+    Share links (maps.app.goo.gl/...) hide the place, so no map can be
+    drawn from them (D-075 follow-up). One request to Google, without
+    following the redirect, reads the full address with its coordinates.
+
+    SECURITY: only Google's short-link hosts are ever asked, the answer
+    is used only if it is itself a Google Maps address, and a slow or
+    failing request just keeps the short link (the profile then shows
+    the "Open in Google Maps" button instead of a map).
+    """
+    try:
+        response = requests.get(link, allow_redirects=False, timeout=5)
+    except requests.RequestException:
+        return link
+    target = response.headers.get("Location", "")
+    parsed = urlparse(target)
+    host = (parsed.hostname or "").lower().removeprefix("www.")
+    if response.status_code in (301, 302, 303, 307, 308) and (
+        host == "maps.google.com"
+        or (host == "google.com" and parsed.path.startswith("/maps"))
+    ):
+        return target[:300]
+    return link
 
 
 def map_urls(value: str) -> tuple[str | None, str | None]:
