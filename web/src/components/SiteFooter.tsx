@@ -75,9 +75,11 @@ export async function SiteFooter() {
 
   return (
     <footer className="mt-16 border-t border-line bg-surface text-ink">
+      {/* Columns as wide as their links and spread evenly, so the first
+          and last sit the same distance from the edges (D-074). */}
       <Container
         wide
-        className="grid gap-x-8 gap-y-10 py-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
+        className="grid gap-x-8 gap-y-10 py-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(5,auto)] lg:justify-between"
       >
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
@@ -103,7 +105,7 @@ export async function SiteFooter() {
       <div className="border-t border-line">
         <Container
           wide
-          className="flex flex-col items-center gap-x-8 gap-y-3 py-5 pb-20 text-center text-[13px] leading-5 text-muted lg:flex-row lg:justify-between lg:pb-5 lg:text-left"
+          className="flex flex-col items-center gap-x-8 gap-y-3 py-5 pb-20 text-center text-[13px] leading-5 text-muted lg:flex-row lg:justify-center lg:gap-x-10 lg:pb-5"
         >
           <div className="flex items-center gap-4">
             <Link href="/" aria-label="PhotoSathi home">
@@ -111,7 +113,7 @@ export async function SiteFooter() {
             </Link>
             <span>© 2026 PhotoSathi</span>
           </div>
-          <span className="lg:pr-20">Prices in NPR · Reviews only from completed bookings</span>
+          <span>Prices in NPR · Reviews only from completed bookings</span>
         </Container>
       </div>
     </footer>
