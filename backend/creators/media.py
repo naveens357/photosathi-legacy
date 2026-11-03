@@ -14,6 +14,8 @@ from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from .focus import find_focus
+
 # D-006 limits.
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
@@ -82,6 +84,7 @@ def compress_portfolio_image(upload) -> dict:
     if image.mode not in ("RGB", "RGBA"):
         image = image.convert("RGBA" if "transparency" in image.info else "RGB")
 
+    focus_x, focus_y = find_focus(image)  # D-075
     display, width, height = _to_webp(image, DISPLAY_LONG_EDGE)
     thumbnail, _, _ = _to_webp(image, THUMBNAIL_LONG_EDGE)
     # Random names: the creator's original file name can contain personal
@@ -89,7 +92,14 @@ def compress_portfolio_image(upload) -> dict:
     stem = uuid.uuid4().hex
     display.name = f"{stem}.webp"
     thumbnail.name = f"{stem}_thumb.webp"
-    return {"image": display, "thumbnail": thumbnail, "width": width, "height": height}
+    return {
+        "image": display,
+        "thumbnail": thumbnail,
+        "width": width,
+        "height": height,
+        "focus_x": focus_x,
+        "focus_y": focus_y,
+    }
 
 
 def video_embed_url(url: str) -> str:

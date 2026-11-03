@@ -9,7 +9,7 @@ import { ImageOff, MapPin } from "lucide-react";
 import Link from "next/link";
 
 import { mediaUrl } from "@/lib/api";
-import { serviceNames } from "@/lib/format";
+import { serviceNames, focusStyle } from "@/lib/format";
 import type { CreatorProfile } from "@/lib/types";
 
 import { Avatar } from "./Avatar";
@@ -49,6 +49,7 @@ export function CreatorCard({
             <Photo
               src={cover}
               alt=""
+              style={focusStyle(creator.cover_focus)}
               className="h-full w-full object-cover"
               loading="lazy"
               width={400}

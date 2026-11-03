@@ -15,7 +15,11 @@ import { useEffect, useState } from "react";
 
 const SLIDE_MS = 6000;
 
-export function HeroMedia({ images }: { images: { src: string; credit: string }[] }) {
+export function HeroMedia({
+  images,
+}: {
+  images: { src: string; credit: string; focus?: [number, number] }[];
+}) {
   const video = process.env.NEXT_PUBLIC_HERO_VIDEO_URL;
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -63,6 +67,12 @@ export function HeroMedia({ images }: { images: { src: string; credit: string }[
               alt=""
               loading={i === 0 ? "eager" : "lazy"}
               decoding="async"
+              // D-075: wide crops keep the subject in view.
+              style={
+                image.focus
+                  ? { objectPosition: `${image.focus[0]}% ${image.focus[1]}%` }
+                  : undefined
+              }
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${
                 i === index ? "opacity-100" : "opacity-0"
               }`}

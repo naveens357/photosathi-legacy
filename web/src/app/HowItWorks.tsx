@@ -29,7 +29,16 @@ import {
 import Link from "next/link";
 
 import { Photo } from "@/components/Photo";
-import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
+import { focusStyle } from "@/lib/format";
+import {
+  createContext,
+  type CSSProperties,
+  type PointerEvent,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 const STEPS = [
   {
@@ -71,9 +80,18 @@ function pick(photos: string[], i: number): string | null {
 }
 
 /** A photo filling its box, or the soft gradient if there is no photo. */
+/** Where each story photo's subject is (D-075), shared with every scene. */
+const FocusContext = createContext<Record<string, [number, number]>>({});
+
 function ScenePhoto({ src, className = "" }: { src: string | null; className?: string }) {
+  const focus = useContext(FocusContext);
   return src ? (
-    <Photo src={src} alt="" className={`h-full w-full object-cover ${className}`} />
+    <Photo
+      src={src}
+      alt=""
+      style={focusStyle(focus[src])}
+      className={`h-full w-full object-cover ${className}`}
+    />
   ) : (
     <div className={`story-photo h-full w-full ${className}`} />
   );
@@ -295,7 +313,13 @@ function SceneFrame({
 /* ---------- The section ---------- */
 
 /** `photos`: image addresses of real work to show in the scenes. */
-export function HowItWorks({ photos }: { photos: string[] }) {
+export function HowItWorks({
+  photos,
+  focus = {},
+}: {
+  photos: string[];
+  focus?: Record<string, [number, number]>;
+}) {
   const [active, setActive] = useState(0);
   const [seen, setSeen] = useState<boolean[]>(() => STEPS.map(() => false));
   const steps = useRef<(HTMLLIElement | null)[]>([]);
@@ -351,111 +375,113 @@ export function HowItWorks({ photos }: { photos: string[] }) {
   }
 
   return (
-    <section id="how-it-works" className="mt-14 overflow-x-clip bg-sunken">
-      <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8">
-        <p className="type-eyebrow mb-2 text-brand-text">How it works</p>
-        <h2 className="type-h2">Booking, start to finish</h2>
-        <p className="type-body mt-2 max-w-xl text-muted">
-          Follow Asha as she books a photographer for her sister&apos;s wedding.
-        </p>
+    <FocusContext.Provider value={focus}>
+      <section id="how-it-works" className="mt-14 overflow-x-clip bg-sunken">
+        <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8">
+          <p className="type-eyebrow mb-2 text-brand-text">How it works</p>
+          <h2 className="type-h2">Booking, start to finish</h2>
+          <p className="type-body mt-2 max-w-xl text-muted">
+            Follow Asha as she books a photographer for her sister&apos;s wedding.
+          </p>
 
-        <div className="mt-10 lg:grid lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-          <div>
-            <ol className="relative">
-              {/* Progress rail: fills as the story moves on. */}
-              <span
-                aria-hidden
-                className="absolute left-6 top-6 bottom-6 hidden w-0.5 bg-line lg:block"
-              >
+          <div className="mt-10 lg:grid lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+            <div>
+              <ol className="relative">
+                {/* Progress rail: fills as the story moves on. */}
                 <span
-                  className="story-rail block w-full rounded-full bg-brand"
-                  style={{ height: `${(active / (STEPS.length - 1)) * 100}%` }}
-                />
-              </span>
-              {STEPS.map(({ icon: Icon, title, story, text }, index) => {
-                const reached = index <= active;
-                return (
-                  <li
-                    key={title}
-                    ref={(el) => {
-                      steps.current[index] = el;
-                    }}
-                    data-step={index}
-                    aria-current={index === active ? "step" : undefined}
-                    className={`story-step relative py-6 lg:flex lg:min-h-[52vh] lg:flex-col lg:justify-center lg:pl-20 ${
-                      index === active ? "lg:opacity-100" : "lg:opacity-45"
-                    }`}
-                  >
-                    <span className="flex items-center gap-3 lg:absolute lg:left-0 lg:top-1/2 lg:-translate-y-1/2">
-                      <span
-                        className={`relative z-10 grid h-12 w-12 place-items-center rounded-md shadow-sm transition-colors duration-300 ${
-                          reached ? "bg-brand text-on-brand" : "bg-surface text-brand-text"
-                        }`}
-                      >
-                        <Icon className="h-6 w-6" aria-hidden />
+                  aria-hidden
+                  className="absolute left-6 top-6 bottom-6 hidden w-0.5 bg-line lg:block"
+                >
+                  <span
+                    className="story-rail block w-full rounded-full bg-brand"
+                    style={{ height: `${(active / (STEPS.length - 1)) * 100}%` }}
+                  />
+                </span>
+                {STEPS.map(({ icon: Icon, title, story, text }, index) => {
+                  const reached = index <= active;
+                  return (
+                    <li
+                      key={title}
+                      ref={(el) => {
+                        steps.current[index] = el;
+                      }}
+                      data-step={index}
+                      aria-current={index === active ? "step" : undefined}
+                      className={`story-step relative py-6 lg:flex lg:min-h-[52vh] lg:flex-col lg:justify-center lg:pl-20 ${
+                        index === active ? "lg:opacity-100" : "lg:opacity-45"
+                      }`}
+                    >
+                      <span className="flex items-center gap-3 lg:absolute lg:left-0 lg:top-1/2 lg:-translate-y-1/2">
+                        <span
+                          className={`relative z-10 grid h-12 w-12 place-items-center rounded-md shadow-sm transition-colors duration-300 ${
+                            reached ? "bg-brand text-on-brand" : "bg-surface text-brand-text"
+                          }`}
+                        >
+                          <Icon className="h-6 w-6" aria-hidden />
+                        </span>
+                        <span className="type-body-sm font-semibold text-muted lg:hidden">
+                          Step {index + 1}
+                        </span>
                       </span>
-                      <span className="type-body-sm font-semibold text-muted lg:hidden">
+                      <span className="type-body-sm hidden font-semibold text-muted lg:block">
                         Step {index + 1}
                       </span>
-                    </span>
-                    <span className="type-body-sm hidden font-semibold text-muted lg:block">
-                      Step {index + 1}
-                    </span>
-                    <h3 className="type-h3 mt-3 lg:mt-1">{title}</h3>
-                    <p className="type-body mt-2 font-medium text-ink">{story}</p>
-                    <p className="type-body mt-1 text-muted">{text}</p>
-                    <div aria-hidden className="story-stage mt-6 lg:hidden">
-                      <SceneFrame
-                        index={index}
-                        playing={seen[index]}
-                        photos={photos}
-                        className="h-[380px]"
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-            <div className="pt-4 lg:pl-20">
-              <p className="type-body text-muted">Your own story starts with step one.</p>
-              <Link
-                href="/creators"
-                className="type-body mt-3 inline-flex h-12 items-center gap-2 rounded-md bg-brand px-5 font-bold text-on-brand transition-colors hover:bg-brand-hover"
-              >
-                <Search className="h-5 w-5" aria-hidden />
-                Find your photographer
-              </Link>
+                      <h3 className="type-h3 mt-3 lg:mt-1">{title}</h3>
+                      <p className="type-body mt-2 font-medium text-ink">{story}</p>
+                      <p className="type-body mt-1 text-muted">{text}</p>
+                      <div aria-hidden className="story-stage mt-6 lg:hidden">
+                        <SceneFrame
+                          index={index}
+                          playing={seen[index]}
+                          photos={photos}
+                          className="h-[380px]"
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="pt-4 lg:pl-20">
+                <p className="type-body text-muted">Your own story starts with step one.</p>
+                <Link
+                  href="/creators"
+                  className="type-body mt-3 inline-flex h-12 items-center gap-2 rounded-md bg-brand px-5 font-bold text-on-brand transition-colors hover:bg-brand-hover"
+                >
+                  <Search className="h-5 w-5" aria-hidden />
+                  Find your photographer
+                </Link>
+              </div>
             </div>
-          </div>
 
-          {/* The 3D screen, kept in view while the steps scroll past. */}
-          <div aria-hidden className="hidden lg:block">
-            <div
-              className="story-stage sticky top-[calc(50vh-230px)]"
-              onPointerMove={tilt}
-              onPointerLeave={untilt}
-            >
-              <div ref={device} className="story-device relative h-[460px]">
-                <div className="story-glow" />
-                {STEPS.map((step, index) => (
-                  <SceneFrame
-                    key={step.title}
-                    index={index}
-                    playing={index === active}
-                    photos={photos}
-                    className={`story-scene ${
-                      index === active ? "is-current" : index < active ? "is-past" : ""
-                    }`}
-                  />
-                ))}
-                <span className="story-float story-float-camera grid h-14 w-14 place-items-center rounded-full bg-brand text-on-brand shadow-lg">
-                  <Camera className="h-7 w-7" aria-hidden />
-                </span>
+            {/* The 3D screen, kept in view while the steps scroll past. */}
+            <div aria-hidden className="hidden lg:block">
+              <div
+                className="story-stage sticky top-[calc(50vh-230px)]"
+                onPointerMove={tilt}
+                onPointerLeave={untilt}
+              >
+                <div ref={device} className="story-device relative h-[460px]">
+                  <div className="story-glow" />
+                  {STEPS.map((step, index) => (
+                    <SceneFrame
+                      key={step.title}
+                      index={index}
+                      playing={index === active}
+                      photos={photos}
+                      className={`story-scene ${
+                        index === active ? "is-current" : index < active ? "is-past" : ""
+                      }`}
+                    />
+                  ))}
+                  <span className="story-float story-float-camera grid h-14 w-14 place-items-center rounded-full bg-brand text-on-brand shadow-lg">
+                    <Camera className="h-7 w-7" aria-hidden />
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </FocusContext.Provider>
   );
 }

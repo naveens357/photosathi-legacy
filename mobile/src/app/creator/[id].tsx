@@ -37,8 +37,7 @@ import {
   formatDate,
   formatNPR,
   PROJECT_ROLE_LABEL,
-  TEAM_ROLE_LABEL,
-} from "@/lib/format";
+  TEAM_ROLE_LABEL, focusPosition } from "@/lib/format";
 import { formatDays } from "@/lib/nepaliDate";
 import { MAX_BOOKING_DAYS, usePickedDates } from "@/lib/pickedDates";
 import { radius, space, usePalette } from "@/lib/theme";
@@ -517,7 +516,13 @@ export default function CreatorScreen() {
               accessibilityLabel={photo.caption || "Open portfolio photo"}
               style={{ width: "32%", aspectRatio: 1, borderRadius: radius.sm, overflow: "hidden", backgroundColor: c.sunken }}
             >
-              <Image source={mediaUrl(photo.thumbnail)} style={{ flex: 1 }} contentFit="cover" transition={250} />
+              <Image
+                source={mediaUrl(photo.thumbnail)}
+                style={{ flex: 1 }}
+                contentFit="cover"
+                contentPosition={focusPosition([photo.focus_x, photo.focus_y])}
+                transition={250}
+              />
             </Pressable>
           ))}
         </View>

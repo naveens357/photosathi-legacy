@@ -9,7 +9,7 @@ import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { mediaUrl } from "@/lib/api";
-import { serviceNames } from "@/lib/format";
+import { serviceNames, focusPosition } from "@/lib/format";
 import { radius, space, usePalette } from "@/lib/theme";
 import type { CreatorProfile } from "@/lib/types";
 
@@ -55,6 +55,7 @@ export function CreatorCard({ creator, projectId }: { creator: CreatorProfile; p
               source={cover}
               style={{ flex: 1 }}
               contentFit="cover"
+              contentPosition={focusPosition(creator.cover_focus)}
               transition={250}
             />
           ) : (

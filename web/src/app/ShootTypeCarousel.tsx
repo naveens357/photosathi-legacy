@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRef } from "react";
 
 import { mediaUrl } from "@/lib/api";
+import { focusStyle } from "@/lib/format";
 import { Photo } from "@/components/Photo";
 
 export interface ShowcaseCategory {
@@ -23,6 +24,10 @@ export interface ShowcaseCategory {
   hero_image: string | null;
   /** The album's 3rd photo, for the "How it works" scenes (D-058). */
   story: string | null;
+  /** Where each photo's subject is, [x%, y%] (D-075). */
+  cover_focus: [number, number];
+  hero_focus: [number, number];
+  story_focus: [number, number];
 }
 
 export function ShootTypeCarousel({ categories }: { categories: ShowcaseCategory[] }) {
@@ -54,6 +59,7 @@ export function ShootTypeCarousel({ categories }: { categories: ShowcaseCategory
                     loading="lazy"
                     width={240}
                     height={300}
+                    style={focusStyle(category.cover_focus)}
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 ) : (

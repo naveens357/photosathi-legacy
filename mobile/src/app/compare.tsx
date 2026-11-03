@@ -13,7 +13,7 @@ import { View } from "react-native";
 
 import { Button, Empty, Loading, Price, Rating, Screen, T } from "@/components/ui";
 import { api, mediaUrl } from "@/lib/api";
-import { formatCount, serviceNames, TEAM_ROLE_LABEL } from "@/lib/format";
+import { formatCount, serviceNames, TEAM_ROLE_LABEL, focusPosition } from "@/lib/format";
 import { radius, space, usePalette } from "@/lib/theme";
 import type { CreatorDetail } from "@/lib/types";
 
@@ -168,7 +168,15 @@ export default function CompareScreen() {
           return (
             <View key={x.id} style={{ flex: 1, gap: space.sm }}>
               <View style={{ aspectRatio: 4 / 3, borderRadius: radius.sm, overflow: "hidden", backgroundColor: c.sunken }}>
-                {cover && <Image source={cover} style={{ flex: 1 }} contentFit="cover" transition={250} />}
+                {cover && (
+                  <Image
+                    source={cover}
+                    style={{ flex: 1 }}
+                    contentFit="cover"
+                    contentPosition={focusPosition(x.cover_focus)}
+                    transition={250}
+                  />
+                )}
               </View>
               <T bold numberOfLines={2}>
                 {x.display_name}

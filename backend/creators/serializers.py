@@ -111,8 +111,18 @@ class PhotoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Photo
-        fields = ["id", "album", "image", "thumbnail", "width", "height", "caption"]
-        read_only_fields = ["width", "height"]
+        fields = [
+            "id",
+            "album",
+            "image",
+            "thumbnail",
+            "width",
+            "height",
+            "caption",
+            "focus_x",
+            "focus_y",
+        ]
+        read_only_fields = ["width", "height", "focus_x", "focus_y"]
 
 
 class OwnAlbumMixin:
@@ -268,6 +278,7 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
     average_rating = serializers.SerializerMethodField()
     review_count = serializers.SerializerMethodField()
     cover_thumbnail = serializers.SerializerMethodField()
+    cover_focus = serializers.SerializerMethodField()
     avatar = serializers.SerializerMethodField()
     content_niches = serializers.ListField(
         child=serializers.ChoiceField(choices=NICHE_CHOICES),
@@ -353,6 +364,7 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
             "average_rating",
             "review_count",
             "cover_thumbnail",
+            "cover_focus",
             "avatar",
             "updated_at",
         ]
@@ -383,11 +395,24 @@ class CreatorProfileSerializer(serializers.ModelSerializer):
         return getattr(profile, "review_count", None) or 0
 
     def get_cover_thumbnail(self, profile: CreatorProfile) -> str | None:
-        """URL of the newest portfolio thumbnail, used as the search card image."""
-        name = getattr(profile, "cover_thumbnail", None)
+        """
+        URL of the search card image: the newest portfolio thumbnail, or
+        with `work_in` (D-075) the newest one from those shoot types.
+        """
+        name = getattr(profile, "work_cover", None) or getattr(
+            profile, "cover_thumbnail", None
+        )
         if not name:
             return None
         return Photo._meta.get_field("thumbnail").storage.url(name)
+
+    def get_cover_focus(self, profile: CreatorProfile) -> list[float]:
+        """Where the card image's subject is, [x%, y%] (D-075)."""
+        if getattr(profile, "work_cover", None):
+            return [profile.work_focus_x, profile.work_focus_y]
+        x = getattr(profile, "cover_focus_x", None)
+        y = getattr(profile, "cover_focus_y", None)
+        return [x if x is not None else 50, y if y is not None else 40]
 
     def to_internal_value(self, data):
         """

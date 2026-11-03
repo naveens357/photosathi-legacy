@@ -12,6 +12,7 @@ from django.db.models import (
     Avg,
     Case,
     Count,
+    Exists,
     F,
     IntegerField,
     Min,
@@ -160,6 +161,8 @@ def public_profiles():
                 output_field=IntegerField(),
             ),
             cover_thumbnail=Subquery(cover.values("thumbnail")[:1]),
+            cover_focus_x=Subquery(cover.values("focus_x")[:1]),
+            cover_focus_y=Subquery(cover.values("focus_y")[:1]),
         )
         .select_related("user")
         .prefetch_related("specialisations")
@@ -226,6 +229,8 @@ class CreatorProfileListView(generics.ListAPIView):
         kind: `individual` or `studio` (D-025), or `influencer` for
             content creators and influencers (D-070).
         niche: an influencer niche, e.g. `food` (D-070).
+        work_in: shoot-type slugs, comma-separated; only creators with
+            photos in them, shown with one of those photos (D-075).
         available_on: YYYY-MM-DD, or several separated by commas (D-068);
             only creators free on every one of those days: not marked busy
             and without a confirmed booking (D-037, D-061).
@@ -275,6 +280,19 @@ class CreatorProfileListView(generics.ListAPIView):
         district = params.get("district")
         if district:
             queryset = queryset.filter(district=district)
+
+        # D-075: only creators with photos in these shoot types, and their
+        # card shows one of those photos (e.g. couples for weddings).
+        work_in = [slug for slug in params.get("work_in", "").split(",") if slug][:5]
+        if work_in:
+            work = Photo.objects.filter(
+                album__creator=OuterRef("pk"), album__category__slug__in=work_in
+            ).order_by("-created_at")
+            queryset = queryset.filter(Exists(work)).annotate(
+                work_cover=Subquery(work.values("thumbnail")[:1]),
+                work_focus_x=Subquery(work.values("focus_x")[:1]),
+                work_focus_y=Subquery(work.values("focus_y")[:1]),
+            )
 
         niche = params.get("niche")
         if niche in dict(NICHE_CHOICES):  # D-070
@@ -552,6 +570,11 @@ class MyInvitationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         return self._answer(StudioMember.Status.DECLINED)
 
 
+def _focus(x: float | None, y: float | None) -> list[float]:
+    """A photo's subject point, or the default when there is no photo."""
+    return [x if x is not None else 50, y if y is not None else 40]
+
+
 class CategoryShowcaseView(APIView):
     """
     GET /api/v1/categories/showcase/ : shoot types with a cover photo and
@@ -611,6 +634,12 @@ class CategoryShowcaseView(APIView):
                 cover_image=Subquery(cover.values("image")[:1]),
                 hero_image=Subquery(cover.values("image")[1:2]),
                 story=Subquery(cover.values("thumbnail")[2:3]),
+                cover_fx=Subquery(cover.values("focus_x")[:1]),
+                cover_fy=Subquery(cover.values("focus_y")[:1]),
+                hero_fx=Subquery(cover.values("focus_x")[1:2]),
+                hero_fy=Subquery(cover.values("focus_y")[1:2]),
+                story_fx=Subquery(cover.values("focus_x")[2:3]),
+                story_fy=Subquery(cover.values("focus_y")[2:3]),
             )
             .order_by("-creator_count", "name")
         )
@@ -622,6 +651,10 @@ class CategoryShowcaseView(APIView):
                     "name": category.name,
                     "slug": category.slug,
                     "creator_count": category.creator_count,
+                    # D-075: where each photo's subject is, [x%, y%].
+                    "cover_focus": _focus(category.cover_fx, category.cover_fy),
+                    "hero_focus": _focus(category.hero_fx, category.hero_fy),
+                    "story_focus": _focus(category.story_fx, category.story_fy),
                     "cover": storage.url(category.cover) if category.cover else None,
                     "cover_image": (
                         storage.url(category.cover_image)

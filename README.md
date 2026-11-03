@@ -332,6 +332,9 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-074 · 2026-11-03 · Wider layout and ribbons behind cards.**
 *Why:* On wide monitors the 1200 px page width left large empty sides, and the header squeezed its search box. Page content may now be 1320 px wide, and the header and footer 1600 px; the header's extra links appear from 1280 px and the search keeps at least 240 px. Sweeping blue ribbons with a thin gold line, inspired by the bands behind Upwork's testimonials, sit behind the top-rated cards on the home and Influencers pages. *Alternatives:* full-width content (lines too long to read comfortably); image backgrounds for the ribbons (an extra download for decoration; one inline SVG costs nothing).
 
+**D-075 · 2026-11-03 · Crop photos around their subject; the wedding section shows couples.**
+*Why:* Veen saw cards and tiles cutting people out, and a bike-race photo in the wedding section. Thumbnails are never cropped on the server; pages crop them to fit with CSS (and the app with expo-image), around the dead centre by default. Now, at upload, a small Pillow-only "smart crop" finds the subject: on a 96 px copy every pixel scores for skin tone, colour and detail, weighted towards the upper part of the frame where heads are (so hands don't pull the crop down), and the score-weighted centre is stored on the photo. Every cropped preview (search and wedding cards, shoot-type tiles, hero slides, story scenes, comparisons, My studio squares) crops around it on the website and in the app; `manage.py photo_focus` fills it in for older photos. All 86 demo photos were checked as 4:3 card and 4:5 tile crops on a contact sheet: people stay in frame, and the two that show no face are detail shots in the original. Search takes `work_in=` shoot types (only creators with photos in them, shown with one of those photos); the home wedding section uses wedding, pre-wedding and engagement, and the demo couple album moved to Rohan, who films weddings. *Alternatives:* face detection with OpenCV or a cloud vision API (a large dependency or a paid service for a few photos); letting creators drag a focus point (an extra step most would skip; could be added later as an override).
+
 ---
 
 ## 6. Code conventions
@@ -517,6 +520,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Influencer and business sign-up, niches, reels, Influencers page, studio maps (D-070) (2 Nov 2026)
 - [x] Change password, Argon2id hashing, one account page for creators (D-071) (2 Nov 2026)
 - [x] Drone skill and demo influencers (D-072); influencer follower rule, sorting, views and admin check (D-073); wider layout and ribbons (D-074) (3 Nov 2026)
+- [x] Subject-aware photo crops and a wedding section of couples (D-075) (3 Nov 2026)
 - [ ] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-058
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
