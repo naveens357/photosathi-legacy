@@ -173,3 +173,14 @@ export async function freshAccessToken(): Promise<string | null> {
   }
   return tokens.access();
 }
+
+/**
+ * How long to wait before reconnect number `attempt` (0-based), in ms
+ * (D-076): 1 s, 2 s, 4 s ... up to 30 s, each with up to a third added at
+ * random. A fixed 3 s retry had every open app hammer a restarting server
+ * at the same moment; growing, spread-out waits let it come back.
+ */
+export function reconnectDelay(attempt: number): number {
+  const base = Math.min(30_000, 1000 * 2 ** attempt);
+  return base + Math.random() * (base / 3);
+}

@@ -12,6 +12,8 @@ from django.urls import include, path
 
 from accounts.admin_site import admin_site_class
 
+from .health import HealthView
+
 # D-059: login limit, plus an authenticator-app code when ADMIN_2FA is on.
 # Swapping the class keeps every app's @admin.register on the same site.
 admin.site.__class__ = admin_site_class()
@@ -20,6 +22,7 @@ admin.site.site_title = "PhotoSathi admin"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/v1/health/", HealthView.as_view(), name="health"),  # D-076
     path("api/v1/auth/", include("accounts.urls")),
     path("api/v1/", include("creators.urls")),
     path("api/v1/", include("bookings.urls")),

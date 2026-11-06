@@ -15,7 +15,7 @@ Hiring into a project is a normal booking request with `project` and
 `project_role` (see bookings.serializers.BookingCreateSerializer).
 """
 
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -24,10 +24,13 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from accounts.permissions import require_verified_email
+from bookings.models import Booking
 
 from .models import Project
 from .serializers import ProjectSerializer
 from .services import (
+    HIRED,
+    INVITED,
     can_chat,
     group_name,
     mark_read,
@@ -58,11 +61,24 @@ class ProjectViewSet(
         Everyone else gets a 404, so project ids can't be probed.
         """
         user = self.request.user
-        return (
+        queryset = (
             Project.objects.filter(Q(owner=user) | Q(bookings__creator__user=user))
             .distinct()
             .select_related("owner__creator_profile")
         )
+        if self.action == "list":
+            # D-076: every project's team in one query, reused for the
+            # viewer's role, instead of four queries per project.
+            queryset = queryset.prefetch_related(
+                Prefetch(
+                    "bookings",
+                    queryset=Booking.objects.filter(
+                        status__in=(*HIRED, *INVITED)
+                    ).select_related("creator__user"),
+                    to_attr="team_bookings",
+                )
+            )
+        return queryset
 
     def perform_create(self, serializer) -> None:
         """
