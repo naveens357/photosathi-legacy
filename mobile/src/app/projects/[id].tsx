@@ -16,7 +16,7 @@ import { Alert as NativeAlert, KeyboardAvoidingView, Platform, Pressable, TextIn
 import { Avatar } from "@/components/Avatar";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Alert, Badge, Button, Card, ErrorText, Loading, Screen, SectionTitle, T } from "@/components/ui";
-import { api, API_URL, fieldErrors, freshAccessToken } from "@/lib/api";
+import { api, API_URL, fieldErrors, freshAccessToken, reconnectDelay } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDate, formatNPR, formatTime, PROJECT_ROLE_LABEL, PROJECT_STATUS } from "@/lib/format";
 import { radius, space, type, usePalette } from "@/lib/theme";
@@ -86,12 +86,16 @@ function GroupChat({ projectId }: { projectId: string }) {
   useEffect(() => {
     let stopped = false;
     let retry: ReturnType<typeof setTimeout>;
+    let attempt = 0;
     async function connect() {
       const token = await freshAccessToken();
       if (stopped || !token) return;
       const ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws/projects/${projectId}/?token=${token}`);
       socket.current = ws;
-      ws.onopen = () => setLive(true);
+      ws.onopen = () => {
+        attempt = 0;
+        setLive(true);
+      };
       ws.onmessage = (event) => {
         const data = JSON.parse(String(event.data));
         if (data.type === "message") {
@@ -105,7 +109,7 @@ function GroupChat({ projectId }: { projectId: string }) {
         setLive(false);
         // 4403 = the server refused this person (no longer on the team);
         // retrying would only be refused again, so sending falls back to REST.
-        if (!stopped && event.code !== 4403) retry = setTimeout(connect, 3000);
+        if (!stopped && event.code !== 4403) retry = setTimeout(connect, reconnectDelay(attempt++));
       };
     }
     connect();

@@ -14,6 +14,17 @@ import type { Message, ProjectMessage } from "./types";
 export type SocketState = "connecting" | "live" | "offline";
 
 /**
+ * How long to wait before reconnect number `attempt` (0-based), in ms
+ * (D-076): 1 s, 2 s, 4 s ... up to 30 s, each with up to a third added at
+ * random. A fixed 3 s retry had every open tab hammer a restarting server
+ * at the same moment; growing, spread-out waits let it come back.
+ */
+export function reconnectDelay(attempt: number): number {
+  const base = Math.min(30_000, 1000 * 2 ** attempt);
+  return base + Math.random() * (base / 3);
+}
+
+/**
  * Open a socket at `path` (e.g. `/ws/chat/4/`) and keep it open,
  * reconnecting after a drop. Every `{"type": "message"}` frame is passed
  * to `onMessage`. A null path means "no socket" (nothing selected yet).
@@ -34,6 +45,7 @@ export function useLiveSocket<T>(path: string | null, onMessage: (message: T) =>
     if (!path) return;
     let stopped = false;
     let retry: ReturnType<typeof setTimeout>;
+    let attempt = 0;
 
     async function connect() {
       setState("connecting");
@@ -45,14 +57,17 @@ export function useLiveSocket<T>(path: string | null, onMessage: (message: T) =>
       const base = API_URL || window.location.origin;
       const socket = new WebSocket(`${base.replace(/^http/, "ws")}${path}`);
       socketRef.current = socket;
-      socket.onopen = () => setState("live");
+      socket.onopen = () => {
+        attempt = 0;
+        setState("live");
+      };
       socket.onmessage = (event) => {
         const data = JSON.parse(event.data);
         if (data.type === "message") onMessageRef.current(data.message as T);
       };
       socket.onclose = () => {
         setState("offline");
-        if (!stopped) retry = setTimeout(connect, 3000);
+        if (!stopped) retry = setTimeout(connect, reconnectDelay(attempt++));
       };
     }
     connect();

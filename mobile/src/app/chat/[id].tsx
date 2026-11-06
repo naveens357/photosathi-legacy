@@ -10,7 +10,7 @@ import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, 
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, ErrorText, T } from "@/components/ui";
-import { api, API_URL, freshAccessToken } from "@/lib/api";
+import { api, API_URL, freshAccessToken, reconnectDelay } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatTime } from "@/lib/format";
 import { radius, space, type, usePalette } from "@/lib/theme";
@@ -40,12 +40,16 @@ export default function ChatScreen() {
   useEffect(() => {
     let stopped = false;
     let retry: ReturnType<typeof setTimeout>;
+    let attempt = 0;
     async function connect() {
       const token = await freshAccessToken();
       if (stopped || !token) return;
       const ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws/chat/${id}/?token=${token}`);
       socket.current = ws;
-      ws.onopen = () => setLive(true);
+      ws.onopen = () => {
+        attempt = 0;
+        setLive(true);
+      };
       ws.onmessage = (event) => {
         const data = JSON.parse(String(event.data));
         if (data.type === "message") {
@@ -54,7 +58,7 @@ export default function ChatScreen() {
       };
       ws.onclose = () => {
         setLive(false);
-        if (!stopped) retry = setTimeout(connect, 3000);
+        if (!stopped) retry = setTimeout(connect, reconnectDelay(attempt++));
       };
     }
     connect();
