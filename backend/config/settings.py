@@ -46,6 +46,8 @@ ADMIN_2FA = env("ADMIN_2FA", str(not DEBUG)).lower() == "true"
 # True while `manage.py test` runs (used to relax rate limits there).
 TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
 ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
+# D-076: Docker's health check calls the API from inside its own container.
+ALLOWED_HOSTS.append("localhost")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -118,6 +120,17 @@ DATABASES = {
         "PASSWORD": env("POSTGRES_PASSWORD"),
         "HOST": env("POSTGRES_HOST", "localhost"),
         "PORT": env("POSTGRES_PORT", "5432"),
+        "OPTIONS": {
+            # D-076: a down database fails a request in 5 seconds instead
+            # of hanging it, and no single query may run for over 30.
+            "connect_timeout": 5,
+            "options": "-c statement_timeout=30000",
+            # D-076: a small pool of open connections is reused instead of
+            # opening a new one (about 20-50 ms) on every request. Django's
+            # own pool is the one that works under ASGI (D-052), where
+            # persistent connections (CONN_MAX_AGE) must stay off.
+            "pool": {"min_size": 2, "max_size": 10, "timeout": 10},
+        },
     }
 }
 
@@ -235,6 +248,47 @@ CHANNEL_LAYERS = {
         if REDIS_URL
         else {"BACKEND": "channels.layers.InMemoryChannelLayer"}
     )
+}
+
+# D-076: rate-limit counters (D-051) and the admin's failed-login count
+# (D-059) live in Redis, so they survive a restart and are shared by every
+# server process. Without Redis, and in tests (each test starts with fresh
+# counters), they stay in the process's memory.
+CACHES = {
+    "default": (
+        {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            # Database 1, so cache keys never mix with chat's (database 0).
+            "LOCATION": REDIS_URL.rsplit("/", 1)[0] + "/1",
+            "TIMEOUT": 300,
+            "OPTIONS": {"socket_connect_timeout": 2, "socket_timeout": 2},
+        }
+        if REDIS_URL and not TESTING
+        else {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+    )
+}
+
+# D-076: errors are written to the container log (docker compose logs
+# backend). Django's default sends them only to ADMINS by email when DEBUG
+# is off, and none is set, so a crash in production left no trace at all.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "plain": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}
+    },
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {
+        "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        # One line per refused or failing request is enough; the access log
+        # is Nginx's (D-031).
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
