@@ -335,6 +335,22 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 **D-075 · 2026-11-03 · Crop photos around their subject; the wedding section shows couples.**
 *Why:* Veen saw cards and tiles cutting people out, and a bike-race photo in the wedding section. Thumbnails are never cropped on the server; pages crop them to fit with CSS (and the app with expo-image), around the dead centre by default. Now, at upload, a small Pillow-only "smart crop" finds the subject: on a 96 px copy every pixel scores for skin tone, colour and detail, weighted towards the upper part of the frame where heads are (so hands don't pull the crop down), and the score-weighted centre is stored on the photo. Every cropped preview (search and wedding cards, shoot-type tiles, hero slides, story scenes, comparisons, My studio squares) crops around it on the website and in the app; `manage.py photo_focus` fills it in for older photos. All 86 demo photos were checked as 4:3 card and 4:5 tile crops on a contact sheet: people stay in frame, and the two that show no face are detail shots in the original. Search takes `work_in=` shoot types (only creators with photos in them, shown with one of those photos); the home wedding section uses wedding, pre-wedding and engagement, and the demo couple album moved to Rohan, who films weddings. *Alternatives:* face detection with OpenCV or a cloud vision API (a large dependency or a paid service for a few photos); letting creators drag a focus point (an extra step most would skip; could be added later as an override).
 
+**D-076 · 2026-11-06 · Production hardening from a reliability and security audit.**
+*Why:* Veen asked for the code to be checked against a standard list of system-design topics (rate limiting, caching, health checks, N+1 queries, backups and so on). Most were already handled or don't apply to one server. These gaps were fixed:
+- **Rate limits could be bypassed.** Nginx appended to `X-Forwarded-For`, so a made-up header on each request gave a fresh limit for login and sign-up. Nginx now sets the header to the real address. It also limits each address to 20 API requests a second and 50 connections, and times out stuck requests.
+- **Counters now live in Redis.** Rate-limit counters and the admin login-failure count moved from process memory to Redis, so a restart no longer resets them.
+- **Database connections.** Django's connection pool (2 to 10 connections) replaces a new connection per request. A connection attempt gives up after 5 seconds and a query after 30.
+- **Indexes.** GIN indexes were added on booking days and influencer niches, which the calendar and niche filter search inside.
+- **N+1 queries.** The chat inbox ran about 4 queries per conversation and now runs 2 in total. The projects list loads every team in one query.
+- **Health check.** `GET /api/v1/health/` checks the database and Redis. Docker restarts a backend that fails it, and Nginx and the reminder job wait until it passes.
+- **Error logging.** Server errors now reach the container log. With DEBUG off they were only emailed to an unset ADMINS list, so production crashes left no trace.
+- **Backups and logs.** Production takes a daily database backup (newest 14 kept), and container logs are capped at 30 MB per service.
+- **Reconnects.** Chat sockets reconnect with exponential backoff and jitter (1 s up to 30 s) instead of every 3 s.
+- **Google sign-in.** Allows 10 seconds of clock difference.
+- **Booking accept lock.** Confirmed by a test: it also locks the creator's row, so two bookings for one day can't both be confirmed.
+
+*Alternatives:* Kubernetes, sharding, read replicas, message queues, multi-region and paid monitoring. These are built for many servers and teams, and were rejected under Guardrail 4 (no paid infrastructure) and the one-server design (D-031). They are listed as future work.
+
 ---
 
 ## 6. Code conventions
@@ -521,6 +537,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Change password, Argon2id hashing, one account page for creators (D-071) (2 Nov 2026)
 - [x] Drone skill and demo influencers (D-072); influencer follower rule, sorting, views and admin check (D-073); wider layout and ribbons (D-074) (3 Nov 2026)
 - [x] Subject-aware photo crops and a wedding section of couples (D-075) (3 Nov 2026)
+- [x] Production hardening: rate-limit bypass fix, Redis cache, connection pool, indexes, N+1 fixes, health check, error logs, daily backups, reconnect backoff (D-076) (6 Nov 2026)
 - [ ] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-058
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
