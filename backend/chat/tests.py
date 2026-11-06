@@ -92,6 +92,31 @@ class ChatRestTests(APITestCase):
         url = reverse("conversation-messages", args=[conversation_id])
         self.assertEqual(self.client.post(url, {"body": "   "}).status_code, 400)
 
+    def test_inbox_queries_do_not_grow(self):
+        """
+        D-076: the inbox costs the same number of queries for one chat or
+        many (no N+1), and still shows each preview and unread count.
+        """
+        conversation_id = self.open_conversation().data["id"]
+        self.client.post(
+            reverse("conversation-messages", args=[conversation_id]), {"body": "Hi"}
+        )
+        self.client.force_authenticate(self.creator_user)
+        with self.assertNumQueries(2):  # Conversations, then blocks.
+            first = self.client.get(reverse("conversation-list")).data
+        for n in range(3):
+            Conversation.objects.create(
+                client=User.objects.create_user(f"c{n}@example.com"),
+                creator=self.creator_user,
+            )
+        with self.assertNumQueries(2):
+            inbox = self.client.get(reverse("conversation-list")).data
+        self.assertEqual(len(inbox), 4)
+        chat = next(c for c in inbox if c["id"] == conversation_id)
+        self.assertEqual(chat, first[0])
+        self.assertEqual(chat["last_message"]["body"], "Hi")
+        self.assertEqual(chat["unread_count"], 1)
+
     def test_stranger_cannot_read(self):
         """SECURITY: outsiders get 404 on someone else's conversation."""
         conversation_id = self.open_conversation().data["id"]

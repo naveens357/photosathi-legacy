@@ -1,5 +1,6 @@
 """Serializers for conversations and messages."""
 
+from django.db.models import Q
 from rest_framework import serializers
 
 from .models import Block, Conversation, Message
@@ -63,8 +64,37 @@ class ConversationSerializer(serializers.ModelSerializer):
 
     def get_last_message(self, conversation: Conversation) -> dict | None:
         """The newest message, for the inbox preview line."""
+        if hasattr(conversation, "last_id"):
+            # Read from the inbox query's annotations (D-076), so a long
+            # inbox doesn't run one extra query per conversation.
+            if conversation.last_id is None:
+                return None
+            return {
+                "id": conversation.last_id,
+                "conversation": conversation.pk,
+                "sender": conversation.last_sender,
+                "body": conversation.last_body,
+                "is_read": conversation.last_is_read,
+                "created_at": serializers.DateTimeField().to_representation(
+                    conversation.last_created_at
+                ),
+            }
         message = conversation.messages.order_by("-created_at").first()
         return MessageSerializer(message).data if message else None
+
+    def _blocks(self) -> set[tuple[int, int]]:
+        """
+        Every (blocker, blocked) pair the viewer is part of, read once per
+        inbox instead of twice per conversation (D-076).
+        """
+        if not hasattr(self, "_block_pairs"):
+            viewer = self._viewer()
+            self._block_pairs = set(
+                Block.objects.filter(Q(blocker=viewer) | Q(blocked=viewer)).values_list(
+                    "blocker_id", "blocked_id"
+                )
+            )
+        return self._block_pairs
 
     def get_blocked(self, conversation: Conversation) -> str | None:
         """
@@ -74,14 +104,16 @@ class ConversationSerializer(serializers.ModelSerializer):
         """
         viewer = self._viewer()
         other = conversation.other_party(viewer)
-        if Block.objects.filter(blocker=viewer, blocked=other).exists():
+        if (viewer.pk, other.pk) in self._blocks():
             return "by_me"
-        if Block.objects.filter(blocker=other, blocked=viewer).exists():
+        if (other.pk, viewer.pk) in self._blocks():
             return "by_them"
         return None
 
     def get_unread_count(self, conversation: Conversation) -> int:
         """Messages from the other person the viewer hasn't opened yet."""
+        if hasattr(conversation, "unread"):
+            return conversation.unread  # Counted in the inbox query (D-076).
         return (
             conversation.messages.filter(is_read=False)
             .exclude(sender=self._viewer())

@@ -16,7 +16,7 @@ history and work as a fallback when the socket is down.
 
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
-from django.db.models import Q
+from django.db.models import Count, OuterRef, Q, Subquery
 from django.shortcuts import get_object_or_404
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -31,7 +31,7 @@ from creators.models import CreatorProfile
 from notifications.models import Notification
 from notifications.services import mark_read
 
-from .models import Block, Conversation
+from .models import Block, Conversation, Message
 from .serializers import ConversationSerializer, MessageSerializer
 from .services import group_name, message_payload, save_message
 
@@ -48,9 +48,27 @@ class ConversationViewSet(
     def get_queryset(self):
         """SECURITY: only conversations the user is part of; others 404."""
         user = self.request.user
-        return Conversation.objects.filter(
+        queryset = Conversation.objects.filter(
             Q(client=user) | Q(creator=user)
         ).select_related("client__creator_profile", "creator__creator_profile")
+        if self.action != "list":
+            return queryset
+        # D-076: the inbox preview and unread badge come from this one
+        # query. Read per conversation, they cost about four queries each
+        # (an "N+1"), which grows with every new chat.
+        latest = Message.objects.filter(conversation=OuterRef("pk")).order_by(
+            "-created_at"
+        )
+        return queryset.annotate(
+            unread=Count(
+                "messages",
+                filter=Q(messages__is_read=False) & ~Q(messages__sender=user),
+            ),
+            **{
+                f"last_{field}": Subquery(latest.values(field)[:1])
+                for field in ("id", "sender", "body", "is_read", "created_at")
+            },
+        )
 
     def create(self, request: Request) -> Response:
         """

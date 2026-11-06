@@ -33,19 +33,28 @@ HIRED = (
 INVITED = (Booking.Status.REQUESTED, Booking.Status.COUNTERED)
 
 
-def role_in_project(project: Project, user) -> str | None:
+def role_in_project(project: Project, user, team=None) -> str | None:
     """
     "owner", "member", "invited", or None for anyone else.
 
     SECURITY: everything else about access is built on this one function.
+
+    Args:
+        team: the project's hired and invited bookings with their creators,
+            when already loaded (the projects list, D-076), so no query
+            is needed. Bookings in other statuses never give a role, so
+            leaving them out changes nothing.
     """
     if not user.is_authenticated:
         return None
     if project.owner_id == user.pk:
         return "owner"
-    statuses = set(
-        project.bookings.filter(creator__user=user).values_list("status", flat=True)
-    )
+    if team is not None:
+        statuses = {b.status for b in team if b.creator.user_id == user.pk}
+    else:
+        statuses = set(
+            project.bookings.filter(creator__user=user).values_list("status", flat=True)
+        )
     if statuses & set(HIRED):
         return "member"
     if statuses & set(INVITED):

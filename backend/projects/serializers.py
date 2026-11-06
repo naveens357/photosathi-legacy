@@ -65,9 +65,32 @@ class ProjectSerializer(serializers.ModelSerializer):
             "avatar": owner.avatar.url if owner.avatar else None,
         }
 
+    def _team_bookings(self, project: Project) -> list:
+        """
+        The hired and invited bookings, from the list's prefetch when there
+        is one (D-076), otherwise read now.
+        """
+        prefetched = getattr(project, "team_bookings", None)
+        if prefetched is not None:
+            return prefetched
+        return list(
+            project.bookings.filter(status__in=(*HIRED, *INVITED)).select_related(
+                "creator__user"
+            )
+        )
+
+    def _role(self, project: Project) -> str | None:
+        """The viewer's role, worked out once per project (D-076)."""
+        roles = self.__dict__.setdefault("_roles", {})
+        if project.pk not in roles:
+            roles[project.pk] = role_in_project(
+                project, self._viewer(), team=self._team_bookings(project)
+            )
+        return roles[project.pk]
+
     def get_my_role(self, project: Project) -> str | None:
         """owner, member or invited (see services.role_in_project)."""
-        return role_in_project(project, self._viewer())
+        return self._role(project)
 
     def get_team(self, project: Project) -> list[dict]:
         """
@@ -78,10 +101,7 @@ class ProjectSerializer(serializers.ModelSerializer):
         """
         is_owner = project.owner_id == self._viewer().pk
         team = []
-        bookings = project.bookings.filter(
-            status__in=(*HIRED, *INVITED)
-        ).select_related("creator__user")
-        for booking in bookings:
+        for booking in self._team_bookings(project):
             user = booking.creator.user
             team.append(
                 {
@@ -99,13 +119,13 @@ class ProjectSerializer(serializers.ModelSerializer):
 
     def get_unread_count(self, project: Project) -> int:
         """Unread group messages; 0 for people outside the chat."""
-        if role_in_project(project, self._viewer()) not in ("owner", "member"):
+        if self._role(project) not in ("owner", "member"):
             return 0
         return unread_count(project, self._viewer())
 
     def get_last_message(self, project: Project) -> dict | None:
         """Newest group message, for list previews; chat members only."""
-        if role_in_project(project, self._viewer()) not in ("owner", "member"):
+        if self._role(project) not in ("owner", "member"):
             return None
         message = project.messages.select_related("sender").last()
         return message_payload(message) if message else None
