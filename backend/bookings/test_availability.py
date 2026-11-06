@@ -137,3 +137,22 @@ class AvailabilityTests(APITestCase):
         )
         self.assertEqual(response.data["from"], timezone.localdate())
         self.assertEqual((response.data["to"] - response.data["from"]).days, 119)
+
+    def test_accept_locks_the_creator_calendar(self):
+        """
+        D-076: accepting also locks the creator's row (through the join),
+        so two accepts for one creator take turns instead of both passing
+        the calendar check. Dropping select_related("creator") would undo it.
+        """
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        booking_id = self.request(self.sita).data["id"]
+        with CaptureQueriesContext(connection) as queries:
+            self.assertEqual(self.accept(booking_id).status_code, 200)
+        self.assertTrue(
+            any(
+                "FOR UPDATE" in q["sql"] and "creators_creatorprofile" in q["sql"]
+                for q in queries.captured_queries
+            )
+        )

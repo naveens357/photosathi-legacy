@@ -47,8 +47,14 @@ def verify_google_token(credential: str) -> dict:
             app, or the email isn't verified by Google.
     """
     try:
+        # D-076: allow 10 seconds of clock difference with Google. With
+        # none, a server clock a second behind refuses fresh tokens as
+        # "used too early".
         claims = id_token.verify_oauth2_token(
-            credential, google_requests.Request(), settings.GOOGLE_CLIENT_ID
+            credential,
+            google_requests.Request(),
+            settings.GOOGLE_CLIENT_ID,
+            clock_skew_in_seconds=10,
         )
     except ValueError as error:
         raise AuthenticationFailed(

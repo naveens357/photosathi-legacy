@@ -177,7 +177,10 @@ def perform_action(booking_id: int, action: str, user, data: dict) -> Booking:
         raise ValidationError({"action": f"Unknown action '{action}'."})
 
     # Lock the row so two clicks at once (e.g. accept and cancel) can't both
-    # succeed and leave the booking in a mixed-up state.
+    # succeed and leave the booking in a mixed-up state. Joining the creator
+    # makes Postgres lock their profile row too, so two *different*
+    # bookings for one creator are confirmed one at a time and the second
+    # sees the first in the calendar check (D-037, D-076).
     with transaction.atomic():
         booking = (
             Booking.objects.select_for_update()
@@ -216,7 +219,6 @@ def perform_action(booking_id: int, action: str, user, data: dict) -> Booking:
             booking.counter_price_npr = price
             booking.counter_note = str(data.get("counter_note", ""))[:500]
         elif action == "accept":
-            # No two confirmed jobs on one day (D-037).
             # No two confirmed jobs on one day (D-037), on any of its days.
             check_all_available(booking.creator, booking.event_dates, booking.pk)
             booking.agreed_price_npr = booking.offered_price_npr
