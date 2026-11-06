@@ -5,6 +5,7 @@ plus the payment records and deliverables attached to each booking.
 
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 
 from creators.choices import DISTRICT_CHOICES
@@ -151,6 +152,10 @@ class Booking(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        # D-076: the calendar checks ("is any of these days taken?") search
+        # inside event_dates; a GIN index answers them without reading
+        # every booking.
+        indexes = [GinIndex(fields=["event_dates"], name="booking_event_dates_gin")]
 
     def __str__(self) -> str:
         """Short summary for the admin."""

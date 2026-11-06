@@ -8,6 +8,7 @@ data stay apart (D-013).
 
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 
 from .choices import DISTRICT_CHOICES, LANGUAGE_CHOICES, NICHE_CHOICES
@@ -130,6 +131,8 @@ class CreatorProfile(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        # D-076: the niche filter searches inside content_niches.
+        indexes = [GinIndex(fields=["content_niches"], name="creator_niches_gin")]
 
     def __str__(self) -> str:
         """Show the owner's email in the admin."""
