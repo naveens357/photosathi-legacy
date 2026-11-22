@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     "reviews",
     "chat",
     "projects",
+    "assistant",
     "moderation",
     "notifications",
 ]
@@ -208,6 +209,14 @@ if not DEBUG:
         # D-051: browsers remember to use HTTPS only, for a year.
         SECURE_HSTS_SECONDS = 31_536_000
 
+# D-077: optional language model for the assistant. Any service with an
+# OpenAI-style /chat/completions API works (Groq, OpenRouter, Gemini,
+# DeepSeek, or Ollama at http://host.docker.internal:11434/v1). Empty
+# means the built-in rule-based engine answers on its own.
+AI_API_URL = env("AI_API_URL", "")
+AI_API_KEY = env("AI_API_KEY", "")
+AI_MODEL = env("AI_MODEL", "")
+
 # Google Sign-In (D-030): the OAuth client ID from Google Cloud Console.
 # Empty means the feature is switched off.
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", "")
@@ -327,6 +336,7 @@ REST_FRAMEWORK = {
                 "messages",
                 "reports",
                 "bookings",
+                "ai",
             ],
             "100000/min",
         )
@@ -344,6 +354,9 @@ REST_FRAMEWORK = {
             "messages": "60/min",  # Chat and project chat: per person.
             "reports": "10/hour",
             "bookings": "30/hour",  # New booking requests: per person.
+            # D-077: smart search, recommendations and team suggestions may
+            # call a language model; this keeps a free tier's quota safe.
+            "ai": "30/min",
         }
     ),
 }

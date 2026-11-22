@@ -18,6 +18,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 
 import { CreatorCard, CreatorCardSkeletons } from "@/components/CreatorCard";
 import { Dialog } from "@/components/Dialog";
+import { SmartSearch } from "@/components/SmartSearch";
 import {
   Alert,
   Button,
@@ -30,6 +31,7 @@ import {
   Select,
 } from "@/components/ui";
 import { api } from "@/lib/api";
+import { describeFilters } from "@/lib/assistant";
 import { todayISO } from "@/lib/format";
 import { formatBS } from "@/lib/nepaliDate";
 import type { Category, Choices, CreatorProfile, Paginated } from "@/lib/types";
@@ -222,6 +224,10 @@ function SearchPage() {
   const clearHref = `/creators${linkSuffix}`;
   const apiParams = new URLSearchParams(params.toString());
   apiParams.delete("project");
+  // D-077: the sentence typed into the smart search, shown again in the
+  // box; the filters it was read as are the other parameters.
+  const ask = params.get("ask");
+  apiParams.delete("ask");
   const queryString = apiParams.toString();
   const search = useCallback(() => {
     setLoading(true);
@@ -242,6 +248,8 @@ function SearchPage() {
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
     else next.delete(key);
+    // Changed by hand: the filters no longer match the typed sentence.
+    next.delete("ask");
     router.replace(`/creators?${next.toString()}`, { scroll: false });
   }
 
@@ -261,13 +269,35 @@ function SearchPage() {
 
   const shown = [...(results?.results ?? []), ...extra];
   const activeFilters = [...params.keys()].filter(
-    (key) => key !== "ordering" && key !== "project",
+    (key) => key !== "ordering" && key !== "project" && key !== "ask",
   ).length;
+  const readAs = ask
+    ? describeFilters(
+        Object.fromEntries(apiParams.entries()),
+        (slug) => categories.find((category) => category.slug === slug)?.name,
+      )
+    : [];
   const filterProps = { params, setFilter, categories, choices };
 
   return (
     <Container className="py-8">
       <h1 className="type-h1">Find creators</h1>
+      <div className="mt-5 max-w-3xl">
+        {/* key: a new search from the home page refills the box. */}
+        <SmartSearch key={ask ?? ""} initial={ask ?? ""} projectId={projectId} />
+        {ask && (
+          <p className="type-body-sm mt-2 text-muted">
+            {readAs.length > 0 ? (
+              <>
+                Read as: <span className="font-semibold text-ink">{readAs.join(" · ")}</span>.
+                Change any filter below.
+              </>
+            ) : (
+              "Searching profiles for those words. Try naming a shoot type, place, budget or date."
+            )}
+          </p>
+        )}
+      </div>
       {projectId && (
         <div className="mt-4">
           <Alert tone="info" title="Hiring for your project">

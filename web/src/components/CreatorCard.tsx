@@ -26,9 +26,12 @@ import { Photo } from "./Photo";
 export function CreatorCard({
   creator,
   linkSuffix = "",
+  reasons,
 }: {
   creator: CreatorProfile;
   linkSuffix?: string;
+  /** Why the assistant suggested this creator (D-077), e.g. "Shoots Wedding". */
+  reasons?: string[];
 }) {
   const cover = mediaUrl(creator.cover_thumbnail);
   const place = [creator.city, creator.district].filter(Boolean).join(", ");
@@ -88,6 +91,18 @@ export function CreatorCard({
             <MapPin className="h-4 w-4 shrink-0" aria-hidden />
             {place || "Location not set"}
           </p>
+          {reasons && reasons.length > 0 && (
+            <ul className="flex flex-wrap gap-1.5" aria-label="Why suggested">
+              {reasons.map((reason) => (
+                <li
+                  key={reason}
+                  className="type-caption rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-brand-text"
+                >
+                  {reason}
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
             <Rating rating={creator.average_rating} count={creator.review_count} />
             <Price amount={creator.starting_price_npr} prefix="From" />

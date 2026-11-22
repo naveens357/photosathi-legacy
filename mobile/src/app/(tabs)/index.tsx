@@ -12,9 +12,11 @@ import { FlatList, RefreshControl, ScrollView, View } from "react-native";
 
 import { CompareBar } from "@/components/Shortlist";
 
+import { ForYou } from "@/components/Assistant";
 import { CreatorCard, CreatorCardSkeletons } from "@/components/CreatorCard";
 import { Button, Chips, Empty, ErrorText, Field, T } from "@/components/ui";
 import { api } from "@/lib/api";
+import { smartSearch } from "@/lib/assistant";
 import { formatNPR } from "@/lib/format";
 import { formatBS } from "@/lib/nepaliDate";
 import { space, usePalette } from "@/lib/theme";
@@ -43,12 +45,13 @@ const SORTS = [
   { value: "followers", label: "Most followers" },
 ];
 
-type LinkParams = Partial<Record<"q" | "category" | "kind" | "service" | "ordering" | "district" | "max_price" | "available_on" | "niche" | "project", string>>;
+type LinkParams = Partial<Record<"q" | "ask" | "min_price" | "category" | "kind" | "service" | "ordering" | "district" | "max_price" | "available_on" | "niche" | "project", string>>;
 
 export default function Discover() {
   const c = usePalette();
   const link = useLocalSearchParams<LinkParams>();
-  const [query, setQuery] = useState(link.q ?? "");
+  // D-077: the box takes a plain sentence; `ask` is the one last read.
+  const [query, setQuery] = useState(link.ask ?? link.q ?? "");
   const [submitted, setSubmitted] = useState(link.q ?? "");
   const [category, setCategory] = useState(link.category ?? "");
   const [kind, setKind] = useState(link.kind ?? "");
@@ -58,10 +61,16 @@ export default function Discover() {
   const [niches, setNiches] = useState<{ value: string; label: string }[]>([]);
   const [ordering, setOrdering] = useState(link.ordering ?? "");
   const [district, setDistrict] = useState(link.district ?? "");
+  const [minPrice, setMinPrice] = useState(link.min_price ?? "");
   const [maxPrice, setMaxPrice] = useState(link.max_price ?? "");
   // "Free on" (D-061): typed as YYYY-MM-DD, searched once it is a full date.
   const [freeOnText, setFreeOnText] = useState(link.available_on ?? "");
-  const freeOn = /^\d{4}-\d{2}-\d{2}$/.test(freeOnText) && formatBS(freeOnText) ? freeOnText : "";
+  // Several days, comma-separated, can come from a smart search (D-077).
+  const freeOn = freeOnText
+    .split(",")
+    .every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day) && formatBS(day))
+    ? freeOnText
+    : "";
   // The project being hired for (D-044); not a search filter.
   const [project, setProject] = useState(link.project ?? "");
 
@@ -71,7 +80,7 @@ export default function Discover() {
   const [seenLink, setSeenLink] = useState(linkKey);
   if (linkKey !== seenLink) {
     setSeenLink(linkKey);
-    setQuery(link.q ?? "");
+    setQuery(link.ask ?? link.q ?? "");
     setSubmitted(link.q ?? "");
     setCategory(link.category ?? "");
     setKind(link.kind ?? "");
@@ -79,6 +88,7 @@ export default function Discover() {
     setNiche(link.niche ?? "");
     setOrdering(link.ordering ?? "");
     setDistrict(link.district ?? "");
+    setMinPrice(link.min_price ?? "");
     setMaxPrice(link.max_price ?? "");
     setFreeOnText(link.available_on ?? "");
     setProject(link.project ?? "");
@@ -92,12 +102,33 @@ export default function Discover() {
       service,
       ordering,
       district,
+      min_price: minPrice,
       max_price: maxPrice,
       available_on: freeOn,
       niche: service === "content" || kind === "influencer" ? niche : "",
     }).filter(([, v]) => v),
   ).toString();
+  const hasFilters = params !== "" || Boolean(project);
   const first = useApi<Paginated<CreatorProfile>>(`/api/v1/creators/?${params}`);
+
+  /**
+   * D-077: read the sentence into filters on the server, then open
+   * Discover with them (so each stays visible and changeable). Words the
+   * server can't read become an ordinary word search.
+   */
+  async function runSearch() {
+    const text = query.trim();
+    if (!text) {
+      setSubmitted("");
+      return;
+    }
+    const result = await smartSearch(text).catch(() => null);
+    if (result?.understood) {
+      router.replace({ pathname: "/", params: { ...result.filters, ask: text, ...(project ? { project } : {}) } });
+    } else {
+      setSubmitted(text);
+    }
+  }
   // Later pages, remembered per search so a new search starts afresh.
   const [more, setMore] = useState<{ key: string; items: CreatorProfile[]; next: string | null }>({
     key: "",
@@ -134,18 +165,30 @@ export default function Discover() {
           <Button title="Stop" variant="ghost" onPress={() => setProject("")} />
         </View>
       ) : null}
+      {!hasFilters && <ForYou />}
       <Field
-        label="Search"
-        placeholder="e.g. wedding Pokhara"
+        label="Describe what you need"
+        placeholder="e.g. wedding photographer in Pokhara under 1 lakh on 12 Mangsir"
+        hint={
+          link.ask
+            ? "Read into the filters below. Change any of them."
+            : "Shoot type, place, budget and date, in your own words."
+        }
         value={query}
         onChangeText={setQuery}
         returnKeyType="search"
-        onSubmitEditing={() => setSubmitted(query.trim())}
+        onSubmitEditing={runSearch}
       />
       <Field
         label="Free on"
         placeholder="YYYY-MM-DD"
-        hint={freeOn ? `${formatBS(freeOn)}. Only creators free that day.` : "Your shoot date, to see who is free."}
+        hint={
+          freeOn
+            ? freeOn.includes(",")
+              ? `${freeOn.split(",").length} days from ${formatBS(freeOn.split(",")[0])}. Only creators free on all of them.`
+              : `${formatBS(freeOn)}. Only creators free that day.`
+            : "Your shoot date, to see who is free."
+        }
         value={freeOnText}
         onChangeText={setFreeOnText}
         keyboardType="numbers-and-punctuation"
@@ -167,10 +210,14 @@ export default function Discover() {
         </ScrollView>
       )}
       <Chips options={SORTS} value={ordering} onChange={setOrdering} />
-      {Boolean(district || maxPrice) && (
+      {Boolean(district || minPrice || maxPrice) && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" }}>
           <T variant="small" tone="muted">
-            {[district && `In ${district}`, maxPrice && `from ${formatNPR(Number(maxPrice))} or less`]
+            {[
+              district && `In ${district}`,
+              minPrice && `from ${formatNPR(Number(minPrice))}`,
+              maxPrice && `up to ${formatNPR(Number(maxPrice))}`,
+            ]
               .filter(Boolean)
               .join(" · ")}
           </T>
@@ -179,6 +226,7 @@ export default function Discover() {
             variant="ghost"
             onPress={() => {
               setDistrict("");
+              setMinPrice("");
               setMaxPrice("");
             }}
           />
