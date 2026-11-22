@@ -11,11 +11,15 @@ from datetime import timedelta
 from django.utils import timezone
 from rest_framework import serializers
 
-from config.limits import MAX_DAYS_BACK, check_npr, latest_date
+from config.limits import MAX_DAYS_BACK, MAX_NPR, check_npr, latest_date
 from creators.models import Category, StudioMember
 
+from .crm import client_stats
 from .models import (
     Assignment,
+    Client,
+    Document,
+    FollowUpSettings,
     Job,
     MemberPay,
     StockItem,
@@ -68,6 +72,14 @@ class OwnedMemberField(serializers.PrimaryKeyRelatedField):
         )
 
 
+class OwnedClientField(serializers.PrimaryKeyRelatedField):
+    """A client id that must be in the owner's own list (D-079)."""
+
+    def get_queryset(self):
+        """SECURITY: only the owner's clients can be linked."""
+        return Client.objects.filter(owner=self.context["owner"])
+
+
 class JobSerializer(serializers.ModelSerializer):
     """A job with its money summary."""
 
@@ -83,6 +95,9 @@ class JobSerializer(serializers.ModelSerializer):
     event_dates = serializers.ListField(
         child=serializers.DateField(), required=False, max_length=MAX_JOB_DAYS
     )
+    # D-079: the client in the owner's list; when left out, the client
+    # named on an outside job is found or added (crm.client_for_outside_job).
+    client = OwnedClientField(required=False, allow_null=True)
 
     class Meta:
         model = Job
@@ -90,6 +105,7 @@ class JobSerializer(serializers.ModelSerializer):
             "id",
             "source",
             "booking",
+            "client",
             "title",
             "client_name",
             "client_phone",
@@ -194,6 +210,9 @@ class TaskSerializer(serializers.ModelSerializer):
     assignee = OwnedMemberField(required=False, allow_null=True)
     job_title = serializers.CharField(source="job.title", read_only=True)
     assignee_name = serializers.SerializerMethodField()
+    # D-079: follow-ups are about a client.
+    client = OwnedClientField(required=False, allow_null=True)
+    client_name = serializers.CharField(source="client.name", read_only=True)
 
     class Meta:
         model = Task
@@ -201,6 +220,8 @@ class TaskSerializer(serializers.ModelSerializer):
             "id",
             "job",
             "job_title",
+            "client",
+            "client_name",
             "assignee",
             "assignee_name",
             "kind",
@@ -418,3 +439,189 @@ class MemberPaySerializer(serializers.ModelSerializer):
     def validate_default_fee_npr(self, value):
         """D-050 money bounds."""
         return value if value is None else check_npr(value, "default_fee_npr")
+
+
+# ---------------------------------------------------------------------------
+# CRM (D-079)
+# ---------------------------------------------------------------------------
+
+MAX_TAGS = 10
+MAX_LINES = 50
+
+
+class ClientSerializer(serializers.ModelSerializer):
+    """A client with their history in numbers."""
+
+    stats = serializers.SerializerMethodField()
+    on_photosathi = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Client
+        fields = [
+            "id",
+            "name",
+            "phone",
+            "email",
+            "notes",
+            "tags",
+            "on_photosathi",
+            "stats",
+            "created_at",
+        ]
+        read_only_fields = ["created_at"]
+
+    def get_stats(self, client: Client) -> dict:
+        """Jobs, spend, received, first and last shoot (crm.client_stats)."""
+        return client_stats(client)
+
+    def get_on_photosathi(self, client: Client) -> bool:
+        """True for clients who booked through PhotoSathi."""
+        return client.user_id is not None
+
+    def validate_name(self, value: str) -> str:
+        """A client needs a name."""
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Enter the client's name.")
+        return value
+
+    def validate_tags(self, value: list[str]) -> list[str]:
+        """Up to 10 short tags, trimmed, without repeats (case ignored)."""
+        tags: list[str] = []
+        for tag in value:
+            tag = str(tag).strip()[:30]
+            if tag and tag.lower() not in {t.lower() for t in tags}:
+                tags.append(tag)
+        if len(tags) > MAX_TAGS:
+            raise serializers.ValidationError(f"Use up to {MAX_TAGS} tags.")
+        return tags
+
+
+class DocumentSerializer(serializers.ModelSerializer):
+    """A quote or invoice with its totals."""
+
+    client = OwnedClientField(required=False, allow_null=True)
+    job = OwnedJobField(required=False, allow_null=True)
+    client_name = serializers.CharField(source="client.name", read_only=True)
+    job_title = serializers.CharField(source="job.title", read_only=True)
+    subtotal = serializers.IntegerField(read_only=True)
+    total = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = Document
+        fields = [
+            "id",
+            "kind",
+            "number",
+            "client",
+            "client_name",
+            "job",
+            "job_title",
+            "title",
+            "issue_date",
+            "due_date",
+            "items",
+            "discount_npr",
+            "subtotal",
+            "total",
+            "notes",
+            "status",
+            "created_at",
+        ]
+        read_only_fields = ["number", "created_at"]
+
+    def validate_title(self, value: str) -> str:
+        """What the quote or invoice is for."""
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Say what this is for.")
+        return value
+
+    def validate_issue_date(self, value):
+        """Within the allowed range."""
+        return _check_day(value, "issue_date")
+
+    def validate_due_date(self, value):
+        """Within the allowed range."""
+        return value if value is None else _check_day(value, "due_date")
+
+    def validate_items(self, value) -> list[dict]:
+        """
+        1 to 50 lines of {description, quantity, unit_price_npr}, cleaned,
+        so nothing else is ever stored or printed.
+        """
+        if not isinstance(value, list) or not value:
+            raise serializers.ValidationError("Add at least one line.")
+        if len(value) > MAX_LINES:
+            raise serializers.ValidationError(f"Use up to {MAX_LINES} lines.")
+        lines = []
+        for item in value:
+            if not isinstance(item, dict):
+                raise serializers.ValidationError(
+                    "Each line needs a description, quantity and price."
+                )
+            description = str(item.get("description", "")).strip()[:200]
+            try:
+                quantity = int(item.get("quantity", 1))
+                price = int(item.get("unit_price_npr", 0))
+            except (TypeError, ValueError) as error:
+                raise serializers.ValidationError(
+                    "Quantities and prices are whole numbers."
+                ) from error
+            if (
+                not description
+                or not 1 <= quantity <= 10_000
+                or not 0 <= price <= MAX_NPR
+            ):
+                raise serializers.ValidationError(
+                    "Each line needs a description, a quantity of 1 or more "
+                    "and a price."
+                )
+            lines.append(
+                {
+                    "description": description,
+                    "quantity": quantity,
+                    "unit_price_npr": price,
+                }
+            )
+        return lines
+
+    def validate_discount_npr(self, value: int) -> int:
+        """Within D-050 bounds (0 for none)."""
+        return value if value == 0 else check_npr(value, "discount_npr")
+
+    def validate(self, attrs: dict) -> dict:
+        """
+        Paid is set with the "mark paid" action, which also records the
+        money; a paid invoice's lines can no longer change.
+        """
+        if attrs.get("status") == Document.Status.PAID:
+            raise serializers.ValidationError(
+                {"status": 'Use "Mark paid" to record the payment.'}
+            )
+        if (
+            self.instance
+            and self.instance.status == Document.Status.PAID
+            and set(attrs) - {"notes"}
+        ):
+            raise serializers.ValidationError(
+                {"status": "This invoice is paid and can't be changed."}
+            )
+        kind = attrs.get("kind", getattr(self.instance, "kind", None))
+        status = attrs.get("status")
+        if (
+            status in (Document.Status.ACCEPTED, Document.Status.DECLINED)
+            and kind != Document.Kind.QUOTE
+        ):
+            raise serializers.ValidationError(
+                {"status": "Only quotes are accepted or declined."}
+            )
+        return attrs
+
+
+class FollowUpSettingsSerializer(serializers.ModelSerializer):
+    """Which automatic follow-ups the owner wants."""
+
+    class Meta:
+        model = FollowUpSettings
+        fields = ["review_requests", "anniversaries", "checkins"]

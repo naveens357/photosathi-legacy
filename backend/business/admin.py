@@ -4,6 +4,9 @@ from django.contrib import admin
 
 from .models import (
     Assignment,
+    Client,
+    Document,
+    FollowUpSettings,
     Job,
     MemberPay,
     StockItem,
@@ -49,4 +52,6 @@ class StockItemAdmin(admin.ModelAdmin):
     raw_id_fields = ["owner"]
 
 
-admin.site.register([Assignment, MemberPay, StockMovement])
+admin.site.register(
+    [Assignment, MemberPay, StockMovement, Client, Document, FollowUpSettings]
+)

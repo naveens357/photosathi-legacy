@@ -24,6 +24,8 @@ class Notification(models.Model):
         INVITATION = "invitation", "Studio invitation"
         TEAM = "team", "Studio team"
         REVIEWS = "reviews", "Reviews"
+        # D-079: a follow-up task in the business manager.
+        FOLLOWUP = "followup", "Follow-up"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
