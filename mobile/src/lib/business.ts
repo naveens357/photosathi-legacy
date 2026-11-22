@@ -19,8 +19,9 @@ export interface Job {
 export interface Task {
   id: number;
   job_title?: string;
+  client_name?: string;
   assignee_name: string | null;
-  kind: "task" | "deliverable";
+  kind: "task" | "deliverable" | "follow_up";
   title: string;
   due_date: string | null;
   status: TaskStatus;
@@ -30,7 +31,7 @@ export interface MyTask {
   id: number;
   studio: string;
   job_title?: string;
-  kind: "task" | "deliverable";
+  kind: "task" | "deliverable" | "follow_up";
   title: string;
   due_date: string | null;
   status: TaskStatus;
@@ -98,3 +99,43 @@ export const EXPENSE_CATEGORIES = [
 export const CATEGORY_LABEL: Record<string, string> = Object.fromEntries(
   [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES, { value: "stock", label: "Stock" }].map((c) => [c.value, c.label]),
 );
+
+/* ---------- CRM (D-079) ---------- */
+
+export interface Client {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+  notes: string;
+  tags: string[];
+  on_photosathi: boolean;
+  stats: { jobs: number; total_spend: number; received: number; last_shoot: string | null; repeat: boolean };
+}
+
+export interface BusinessDocument {
+  id: number;
+  kind: "quote" | "invoice";
+  number: string;
+  client: number | null;
+  client_name?: string;
+  title: string;
+  issue_date: string;
+  total: number;
+  status: "draft" | "sent" | "accepted" | "declined" | "paid" | "cancelled";
+}
+
+export interface ClientDetail extends Client {
+  jobs: Job[];
+  tasks: Task[];
+  documents: BusinessDocument[];
+}
+
+export const DOCUMENT_STATUS_LABEL: Record<BusinessDocument["status"], string> = {
+  draft: "Draft",
+  sent: "Sent",
+  accepted: "Accepted",
+  declined: "Declined",
+  paid: "Paid",
+  cancelled: "Cancelled",
+};

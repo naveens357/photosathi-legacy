@@ -102,8 +102,9 @@ export default function TasksScreen() {
       {(own.data?.results ?? []).map((task) => (
         <TaskCard
           key={task.id}
-          title={`${task.kind === "deliverable" ? "Deliverable: " : ""}${task.title}`}
+          title={`${task.kind === "deliverable" ? "Deliverable: " : task.kind === "follow_up" ? "Follow-up: " : ""}${task.title}`}
           lines={[
+            task.client_name,
             task.job_title,
             task.assignee_name ? `For ${task.assignee_name}` : "For you",
             task.due_date && `Due ${formatDate(task.due_date)}`,

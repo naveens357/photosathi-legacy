@@ -93,5 +93,8 @@ export function openNotification(n: AppNotification) {
     case "reviews":
       router.push(`/creator/${n.target_id}`);
       break;
+    case "followup":
+      router.push("/business/tasks");
+      break;
   }
 }

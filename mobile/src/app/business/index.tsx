@@ -1,7 +1,8 @@
 /**
  * Business manager on the phone (D-078): this month's money, what's
- * coming up and what needs attention, with links to jobs, tasks, money
- * and stock. Team pay and reports are on the website.
+ * coming up and what needs attention, with links to jobs, clients,
+ * quotes and invoices (D-079), tasks, money and stock. Team pay and
+ * reports are on the website.
  */
 import { router, Stack } from "expo-router";
 import { View } from "react-native";
@@ -74,6 +75,13 @@ export default function BusinessHome() {
       )}
       <View style={{ gap: space.sm }}>
         <Button title="Jobs" icon="briefcase" variant="secondary" onPress={() => router.push("/business/jobs")} />
+        <Button title="Clients" icon="users" variant="secondary" onPress={() => router.push("/business/clients")} />
+        <Button
+          title="Quotes and invoices"
+          icon="file-text"
+          variant="secondary"
+          onPress={() => router.push("/business/invoices")}
+        />
         <Button title="Tasks" icon="check-square" variant="secondary" onPress={() => router.push("/business/tasks")} />
         <Button title="Money" icon="dollar-sign" variant="secondary" onPress={() => router.push("/business/money")} />
         <Button title="Stock" icon="package" variant="secondary" onPress={() => router.push("/business/stock")} />
