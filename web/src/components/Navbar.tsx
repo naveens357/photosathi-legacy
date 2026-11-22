@@ -15,6 +15,8 @@
  * "Projects" (D-044) sits next to Bookings, since a project groups bookings.
  */
 import {
+  BriefcaseBusiness,
+  ListChecks,
   Calendar,
   Camera,
   ChartColumn,
@@ -206,6 +208,9 @@ export function Navbar() {
   }
   if (user?.role === "creator") {
     items.push({ href: "/dashboard", label: "My studio", icon: Camera });
+    // D-078: the business manager and tasks studios give their team.
+    items.push({ href: "/business", label: "Business manager", icon: BriefcaseBusiness });
+    items.push({ href: "/my-tasks", label: "My tasks", icon: ListChecks });
   }
   if (user?.role === "admin") {
     items.push({ href: `${API_URL}/admin/`, label: "Admin", icon: Shield, external: true });

@@ -11,6 +11,8 @@
  * width, so it isn't shown there.
  */
 import {
+  BriefcaseBusiness,
+  ListChecks,
   CalendarDays,
   CalendarSearch,
   Camera,
@@ -92,7 +94,14 @@ export function AppSidebar() {
     { href: "/messages", label: "Messages", icon: MessageSquare },
     { href: "/saved", label: "Saved", icon: Heart },
     { href: "/insights", label: "Insights", icon: ChartColumn },
-    ...(user.role === "creator" ? [{ href: "/dashboard", label: "My studio", icon: Camera }] : []),
+    ...(user.role === "creator"
+      ? [
+          { href: "/dashboard", label: "My studio", icon: Camera },
+          // D-078: the business manager and tasks studios give their team.
+          { href: "/business", label: "Business manager", icon: BriefcaseBusiness },
+          { href: "/my-tasks", label: "My tasks", icon: ListChecks },
+        ]
+      : []),
     ...(user.role === "admin"
       ? [{ href: `${API_URL}/admin/`, label: "Admin", icon: Shield, external: true }]
       : []),
