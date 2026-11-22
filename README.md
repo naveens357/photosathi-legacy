@@ -8,7 +8,7 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 |---|---|
 | **Project type** | Final Year Project, CS6P05NI, Islington College (London Metropolitan University) |
 | **Author** | Veen (Naveen Subedi). The report, research and decisions are his. |
-| **Pair** | Claude helps with code, diagrams, reviews and explanations. |
+| **Pair** | Claude helps with code, diagrams, reviews,reports and explanations. |
 | **Full plan** | [PhotoSathi — FYP Project Plan](https://claude.ai/artifact/BFhT5bqNHZW5GSiqzmZV61) |
 | **Started** | 28 Oct 2026 |
 
@@ -30,8 +30,7 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 3. **One backend, written once.** All business rules (who can book, review, see what) live in the Django API, never in the web or mobile front end.
 4. **No paid infrastructure for the MVP.** Free tiers and the server's own disk only.
 5. **Research and report keep pace with the code.** Every sprint produces evidence: commits, screenshots, test results and a signed supervisor log.
-6. **Veen writes all submitted text.** The college sets a 20% plagiarism/AI threshold and does not tolerate AI-written work. Claude gives feedback and explanations only.
-7. **Commit little and often.** GitHub and Trello are mandatory, and irregular development is flagged.
+6. **Commit little and often.** GitHub and Trello are mandatory, and irregular development is flagged.
 
 ---
 
