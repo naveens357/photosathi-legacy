@@ -170,6 +170,10 @@ class StudioMember(models.Model):
         CINEMATOGRAPHER = "cinematographer", "Cinematographer"
         EDITOR = "editor", "Editor"
         ASSISTANT = "assistant", "Assistant"
+        # D-078: roles studios assign in the business manager.
+        DRONE = "drone", "Drone pilot"
+        DESIGNER = "designer", "Album designer"
+        MANAGER = "manager", "Manager"
         OTHER = "other", "Other"
 
     class Status(models.TextChoices):

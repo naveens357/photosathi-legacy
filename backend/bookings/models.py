@@ -283,6 +283,15 @@ class BusyDate(models.Model):
     date = models.DateField()
     # Private to the creator, e.g. "Family wedding"; never shown publicly.
     note = models.CharField(max_length=120, blank=True)
+    # D-078: set when the day is blocked by an outside job in the business
+    # manager, so the day frees itself when the job moves or is cancelled.
+    job = models.ForeignKey(
+        "business.Job",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="busy_dates",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
