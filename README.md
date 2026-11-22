@@ -77,7 +77,7 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 ~~Favourites~~ (built, D-038) · ~~compare~~ (moved to the MVP, D-035) · Khalti/eSewa **sandbox** deposits · off-season deals.
 
 ### Future work (Phase 3, written up, not built)
-~~Brand briefs~~ (built as projects, D-044) · ~~crew hiring~~ (moved to the MVP for studios, D-024) · ~~influencer collaborations~~ (built, D-043, D-044) · recommendations.
+~~Brand briefs~~ (built as projects, D-044) · ~~crew hiring~~ (moved to the MVP for studios, D-024) · ~~influencer collaborations~~ (built, D-043, D-044) · ~~recommendations~~ (built, D-077).
 
 ---
 
@@ -351,6 +351,15 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 
 *Alternatives:* Kubernetes, sharding, read replicas, message queues, multi-region and paid monitoring. These are built for many servers and teams, and were rejected under Guardrail 4 (no paid infrastructure) and the one-server design (D-031). They are listed as future work.
 
+**D-077 · 2026-11-22 · Assistant features: plain-language search, recommendations and a project team matcher.**
+*Why:* Veen asked for AI features and chose three: (1) search by describing the job, (2) recommendations, (11) a team matcher for project briefs. They live in a new `assistant` app and use only free tools (Guardrail 4):
+- **Plain-language search.** A rule-based parser reads a sentence such as "wedding photographer in Pokhara under 1 lakh on 12 Mangsir" into the existing search filters. It knows the 77 districts and big towns, BS months (with a BS-to-AD table copied from the website's converter, D-064), lakh/hajar amounts, ranges, weekdays and local ceremony names. The search page then opens with those filters set and shows how the sentence was read, so the result is explainable and every filter can be changed.
+- **Recommendations.** A content-based recommender scores creators on shared shoot types, district and province, price closeness, services, niches and rating. It powers "Similar creators" on profiles and "Picked for you" (built from saved and booked creators) for signed-in people. Each card says why it was suggested. Collaborative filtering was not used because a new marketplace has too few bookings for it (the cold-start problem).
+- **Team matcher.** A project owner presses "Suggest a team". The matcher reads the brief, place, date and budget, decides which roles the job needs (from its words and the shoot type, with a reason for each), and picks free creators within budget for each role. Hiring stays a normal booking request (D-044).
+- **Optional language model.** Off by default. Setting `AI_API_URL`, `AI_API_KEY` and `AI_MODEL` lets any OpenAI-style API (a free Groq or OpenRouter model, Gemini, DeepSeek, or Ollama on Veen's computer) fill in what the rules couldn't read. The rules always run first and win, every model answer is checked against PhotoSathi's own lists, answers are cached for a day, calls time out after 8 seconds, and a failure falls back to the rules. Only the typed text is sent. The new endpoints have their own rate limit (30 a minute).
+
+*Alternatives:* a paid AI API as the main engine (costs money and breaks without internet); collaborative filtering (not enough data yet); letting the model pick creators (unexplainable and could invent people); a new Python package for BS dates (installing it was blocked, and the website's table already exists).
+
 ---
 
 ## 6. Code conventions
@@ -538,6 +547,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Drone skill and demo influencers (D-072); influencer follower rule, sorting, views and admin check (D-073); wider layout and ribbons (D-074) (3 Nov 2026)
 - [x] Subject-aware photo crops and a wedding section of couples (D-075) (3 Nov 2026)
 - [x] Production hardening: rate-limit bypass fix, Redis cache, connection pool, indexes, N+1 fixes, health check, error logs, daily backups, reconnect backoff (D-076) (6 Nov 2026)
+- [x] Assistant: plain-language search, similar creators and "Picked for you", project team matcher, optional free language model (D-077) (22 Nov 2026)
 - [ ] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-058
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
