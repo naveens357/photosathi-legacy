@@ -55,9 +55,11 @@ export interface Task {
   id: number;
   job: number | null;
   job_title?: string;
+  client?: number | null;
+  client_name?: string;
   assignee: number | null;
   assignee_name: string | null;
-  kind: "task" | "deliverable";
+  kind: "task" | "deliverable" | "follow_up";
   title: string;
   details: string;
   due_date: string | null;
@@ -70,7 +72,7 @@ export interface MyTask {
   studio: string;
   job_title?: string;
   job_dates?: string[];
-  kind: "task" | "deliverable";
+  kind: "task" | "deliverable" | "follow_up";
   title: string;
   details: string;
   due_date: string | null;
@@ -229,3 +231,74 @@ export function monthLabel(key: string): string {
     year: "numeric",
   });
 }
+
+/* ---------- CRM (D-079) ---------- */
+
+export interface ClientStats {
+  jobs: number;
+  total_spend: number;
+  received: number;
+  first_shoot: string | null;
+  last_shoot: string | null;
+  repeat: boolean;
+}
+
+export interface Client {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+  notes: string;
+  tags: string[];
+  on_photosathi: boolean;
+  stats: ClientStats;
+}
+
+export interface DocumentLine {
+  description: string;
+  quantity: number;
+  unit_price_npr: number;
+}
+
+export type DocumentKind = "quote" | "invoice";
+export type DocumentStatus = "draft" | "sent" | "accepted" | "declined" | "paid" | "cancelled";
+
+export interface BusinessDocument {
+  id: number;
+  kind: DocumentKind;
+  number: string;
+  client: number | null;
+  client_name?: string;
+  job: number | null;
+  job_title?: string;
+  title: string;
+  issue_date: string;
+  due_date: string | null;
+  items: DocumentLine[];
+  discount_npr: number;
+  subtotal: number;
+  total: number;
+  notes: string;
+  status: DocumentStatus;
+}
+
+export interface ClientDetail extends Client {
+  jobs: Job[];
+  tasks: Task[];
+  documents: BusinessDocument[];
+}
+
+export interface FollowUpSettings {
+  review_requests: boolean;
+  anniversaries: boolean;
+  checkins: boolean;
+}
+
+export const DOCUMENT_STATUS_LABEL: Record<DocumentStatus, string> = {
+  draft: "Draft",
+  sent: "Sent",
+  accepted: "Accepted",
+  declined: "Declined",
+  paid: "Paid",
+  cancelled: "Cancelled",
+};
