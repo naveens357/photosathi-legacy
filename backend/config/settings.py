@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     "chat",
     "projects",
     "assistant",
+    "business",
     "moderation",
     "notifications",
 ]

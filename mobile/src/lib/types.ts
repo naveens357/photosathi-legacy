@@ -160,7 +160,7 @@ export interface CreatorDetail extends CreatorProfile {
   };
 }
 
-export type TeamRole = "photographer" | "cinematographer" | "editor" | "assistant" | "other";
+export type TeamRole = "photographer" | "cinematographer" | "editor" | "assistant" | "drone" | "designer" | "manager" | "other";
 
 export interface PublicTeamMember {
   id: number;

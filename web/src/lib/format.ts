@@ -70,6 +70,9 @@ export const TEAM_ROLE_LABEL: Record<TeamRole, string> = {
   cinematographer: "Cinematographer",
   editor: "Editor",
   assistant: "Assistant",
+  drone: "Drone pilot",
+  designer: "Album designer",
+  manager: "Manager",
   other: "Team member",
 };
 

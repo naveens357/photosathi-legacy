@@ -52,6 +52,9 @@ function CreatorTools() {
       ) : (
         <Row icon="home" title="Studio invitations" text="Studios that want you on their team" href="/studio/invitations" />
       )}
+      {/* D-078: jobs (incl. outside ones), tasks, money and stock. */}
+      <Row icon="briefcase" title="Business manager" text="Jobs, tasks, money and stock" href="/business" />
+      <Row icon="check-square" title="My tasks" text="Work studios gave you" href="/business/tasks" />
     </>
   );
 }

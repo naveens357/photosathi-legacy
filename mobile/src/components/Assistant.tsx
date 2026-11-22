@@ -85,7 +85,7 @@ export function TeamSuggestions({ projectId }: { projectId: number }) {
       setPlan(
         await api<TeamPlan>("/api/v1/ai/team/", {
           method: "POST",
-          body: JSON.stringify({ project: projectId }),
+          body: { project: projectId },
         }),
       );
     } catch {
