@@ -13,6 +13,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert as NativeAlert, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from "react-native";
 
+import { TeamSuggestions } from "@/components/Assistant";
 import { Avatar } from "@/components/Avatar";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Alert, Badge, Button, Card, ErrorText, Loading, Screen, SectionTitle, T } from "@/components/ui";
@@ -329,6 +330,9 @@ export default function ProjectScreen() {
             </Pressable>
           ))
         )}
+
+        {/* D-077: roles and free creators read from the brief. */}
+        {isOwner && open && <TeamSuggestions projectId={project.id} />}
 
         {isOwner && open && (
           <>

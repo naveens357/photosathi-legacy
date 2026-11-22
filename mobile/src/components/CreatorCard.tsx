@@ -24,7 +24,16 @@ import { Badge, Price, Rating, Skeleton, T } from "./ui";
  * this project" (D-044): the profile then opens with the booking form
  * already pointed at that project.
  */
-export function CreatorCard({ creator, projectId }: { creator: CreatorProfile; projectId?: string }) {
+export function CreatorCard({
+  creator,
+  projectId,
+  reasons,
+}: {
+  creator: CreatorProfile;
+  projectId?: string;
+  /** Why the assistant suggested this creator (D-077). */
+  reasons?: string[];
+}) {
   const c = usePalette();
   const cover = mediaUrl(creator.cover_thumbnail);
   const place = [creator.city, creator.district].filter(Boolean).join(", ");
@@ -109,6 +118,11 @@ export function CreatorCard({ creator, projectId }: { creator: CreatorProfile; p
           <T variant="small" tone="muted">
             {place || "Location not set"}
           </T>
+          {reasons && reasons.length > 0 && (
+            <T variant="small" bold style={{ color: c.brandText }}>
+              {reasons.join(" · ")}
+            </T>
+          )}
           <View
             style={{
               flexDirection: "row",

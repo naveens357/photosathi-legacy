@@ -11,6 +11,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 
+import { SimilarCreators } from "@/components/Assistant";
 import { Avatar } from "@/components/Avatar";
 import { DatePicker } from "@/components/DatePicker";
 import { type DayState, isoDay, MonthCalendar } from "@/components/MonthCalendar";
@@ -655,6 +656,8 @@ export default function CreatorScreen() {
           </Card>
         ))
       )}
+      {/* D-077: other creators with the same shoot types, place and price. */}
+      <SimilarCreators creatorId={creator.id} />
       {user && <Button title="Report this profile" variant="ghost" icon="flag" onPress={report} />}
     </Screen>
   );
