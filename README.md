@@ -359,6 +359,35 @@ Format: **ID · date · decision.** Then *Why*, and the *Alternatives* we reject
 
 *Alternatives:* a paid AI API as the main engine (costs money and breaks without internet); collaborative filtering (not enough data yet); letting the model pick creators (unexplainable and could invent people); a new Python package for BS dates (installing it was blocked, and the website's table already exists).
 
+**D-078 · 2026-11-23 · Business manager for creators and studios, including work found outside PhotoSathi.**
+*Why:* Veen pointed out that clients use PhotoSathi once and leave, but studios and freelancers work for years, so they need a reason to run their whole business here. A new `business` app gives every creator a business manager, with team features for studios. Veen chose: every creator gets it, the app gets the everyday parts, and team members on PhotoSathi see their own tasks.
+- **Jobs.** Confirmed PhotoSathi bookings become jobs by themselves. Outside jobs (phone, Instagram, walk-ins) are added by hand with client, days, place and price. A confirmed outside job marks its days busy, so clients can't book those days and search hides the creator (D-037). Cancelling or moving the job frees the days, and days the creator marked busy themselves are never touched.
+- **Team roles, crew and tasks.** Studios put members on jobs in a role (new roles: drone pilot, album designer, manager) with a fee. Tasks and deliverables (for outside jobs too) have a job, an assignee, a due date and a status. Members linked to a PhotoSathi account get "My tasks" and can change only the status; they never see money.
+- **Money.** Money in and out by category (job payment, salary, freelancer fee, stock, equipment, rent, travel, marketing). Payments recorded on bookings (D-026) are counted automatically, never entered twice. Each job shows price, received, crew, stock and other costs, and profit. The overview shows this month, this year, 12 months and where the money went.
+- **Staff pay.** Each member is permanent (monthly salary) or freelance (fee per job), kept in a separate table so pay is never public. The staff report shows jobs worked, salary and fees paid, and what freelancers are still owed. "Record this month's salaries" pays each salaried member once per month (a database rule stops doubles).
+- **Stock.** Albums, frames, print paper, drives and packaging. Every movement is kept: buying adds stock and records the expense, using stock on a job charges its cost to that job, and corrections fix counts. Stock can't go below zero, and low items are flagged.
+
+All money is recorded, never moved (D-010). Every record belongs to one creator, and the API checks every link (job, member) is that creator's own.
+
+*Alternatives:* making clients' experience longer instead (they genuinely need us only once); a separate studio-only app (splits the code and the login); full payroll with tax and accounting exports (beyond an FYP's scope; can be future work); stock as a plain quantity field (loses where stock went and what each job cost).
+
+*Note (added with D-079):* this entry was first lost before it reached the repository, because the README was saved over in an editor; it is restored here unchanged.
+
+**D-079 · 2026-11-23 · CRM: client list, follow-ups, quotes and invoices as PDFs, and automatic follow-ups.**
+*Why:* Veen asked for the parts a full CRM still lacked after D-078. All of it is in the `business` app:
+- **Client list.** PhotoSathi clients join the list by themselves from their bookings. Others are added by hand, or found or added when an outside job names them (matched by phone, then name). Each client shows jobs, total spend, money received, first and last shoot, and a "repeat client" mark from two jobs. Private notes and up to 10 tags (e.g. VIP, referral) are seen only by the owner, and the list can be searched and filtered by tag.
+- **Follow-ups.** A new task kind, "follow-up", linked to a client ("call about the pre-wedding shoot"), with a due date, shown on the client's page and in tasks.
+- **Quotes and invoices.** Numbered in order per owner, kind and year (Q-2026-001, INV-2026-001; the owner's row is locked so two can't share a number). Each has lines, a discount, notes and a status, and downloads as an A4 PDF. Marking an invoice paid records the money once, linked to its job; an accepted quote becomes a draft invoice in one step. Paid invoices can't be edited or deleted.
+- **PDFs.** Written by a small PDF generator in `business/pdf.py` using PDF's built-in Helvetica fonts, because installing a PDF library was blocked and would need a server image rebuild. The built-in fonts cover Latin text only. The app opens PDFs through a signed link that works for 10 minutes without signing in.
+- **Automatic follow-ups.** `manage.py business_followups` runs hourly with the booking reminders (D-062), each rule once:
+  - two days after a completed booking with no review, the client gets an in-app review reminder (for outside jobs the owner gets a task to ask instead);
+  - two weeks before the anniversary of a wedding, engagement, pre-wedding, pasni or bratabandha, the owner gets a task to send an offer, once a year;
+  - a client with no shoot for about 11 months gives a "check in" task, once a year.
+
+  Owners turn each rule on or off. Nothing is sent to outside clients: PhotoSathi has no way to reach them, the free email plan is limited, and the owner should choose the words.
+
+*Alternatives:* sending emails or SMS to clients automatically (costs money, risks spam, and needs consent); a PDF library such as ReportLab or WeasyPrint (installation blocked, large dependency); printing an HTML page from the browser (doesn't work in the app); one client record per job (loses repeat-client history).
+
 ---
 
 ## 6. Code conventions
@@ -547,6 +576,8 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Subject-aware photo crops and a wedding section of couples (D-075) (3 Nov 2026)
 - [x] Production hardening: rate-limit bypass fix, Redis cache, connection pool, indexes, N+1 fixes, health check, error logs, daily backups, reconnect backoff (D-076) (6 Nov 2026)
 - [x] Assistant: plain-language search, similar creators and "Picked for you", project team matcher, optional free language model (D-077) (22 Nov 2026)
+- [x] Business manager: jobs incl. outside shoots, team roles and tasks, My tasks, money and profit, staff pay and payroll, stock (D-078) (23 Nov 2026)
+- [x] CRM: client list with spend, notes and tags, follow-ups, quotes and invoices as PDFs, automatic follow-ups (D-079) (23 Nov 2026)
 - [ ] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-058
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
