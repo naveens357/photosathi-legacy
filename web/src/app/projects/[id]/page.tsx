@@ -60,6 +60,7 @@ import { formatDate, formatNPR, formatTime, PROJECT_ROLE_LABEL } from "@/lib/for
 import type { Choices, Project, ProjectMessage, User } from "@/lib/types";
 
 import { BriefForm, MY_ROLE_LABEL, ProjectStatusBadge } from "../ProjectBits";
+import { TeamSuggestions } from "./TeamSuggestions";
 
 /** Search links for "Hire for this project", one per kind of work (D-043). */
 const HIRE_LINKS = [
@@ -574,6 +575,7 @@ function ProjectDetail({ user }: { user: User }) {
         <div className="min-w-0 space-y-6">
           <BriefCard project={project} choices={choices} onChange={setProject} />
           <TeamCard project={project} />
+          {isOwner && project.status === "open" && <TeamSuggestions project={project} />}
           {isOwner && project.status === "open" && <HireCard project={project} />}
         </div>
         <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h,72px)+1rem)] lg:self-start">

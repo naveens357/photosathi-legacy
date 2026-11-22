@@ -34,6 +34,7 @@ import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
 import { Avatar } from "@/components/Avatar";
 import { CompareToggle } from "@/components/Compare";
 import { FavouriteToggle } from "@/components/FavouriteToggle";
+import { SimilarCreators } from "@/components/Recommendations";
 import { Badge, Card, Container, Price, Rating, Stars, VerifiedBadge } from "@/components/ui";
 import { mediaUrl } from "@/lib/api";
 import { formatCount, formatDate, initials, TEAM_ROLE_LABEL } from "@/lib/format";
@@ -573,6 +574,10 @@ export default async function CreatorPage({ params }: Props) {
             )}
           </section>
         </div>
+      </div>
+      {/* D-077: other creators with the same shoot types, place and price. */}
+      <div className="mt-12">
+        <SimilarCreators creatorId={creator.id} />
       </div>
     </Container>
   );

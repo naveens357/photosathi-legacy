@@ -13,12 +13,14 @@
  * Rendered on the server so it loads fast and is indexed by search
  * engines (D-004).
  */
-import { ArrowRight, Building2, ChevronRight, Heart, Images, Search } from "lucide-react";
+import { ArrowRight, Building2, ChevronRight, Heart, Images } from "lucide-react";
 import Link from "next/link";
 
 import { CreatorCard } from "@/components/CreatorCard";
+import { ForYou } from "@/components/Recommendations";
 import { Reveal } from "@/components/Reveal";
 import { Ribbons } from "@/components/Ribbons";
+import { SmartSearch } from "@/components/SmartSearch";
 import { ButtonLink, Container } from "@/components/ui";
 import { mediaUrl } from "@/lib/api";
 import { serverGet } from "@/lib/server-api";
@@ -112,25 +114,8 @@ export default async function HomePage() {
             Compare portfolios and NPR prices from creators and studios across Nepal, message them
             directly, and read reviews that only come from completed bookings.
           </p>
-          <form
-            action="/creators"
-            role="search"
-            className="mt-10 flex max-w-xl rounded-md bg-surface p-1.5 shadow-md"
-          >
-            <label htmlFor="home-search" className="sr-only">
-              Search creators
-            </label>
-            <input
-              id="home-search"
-              name="q"
-              placeholder="Try “wedding Pokhara” or “product photos”"
-              className="type-body h-12 min-w-0 flex-1 rounded-sm bg-transparent px-3 text-ink placeholder:text-muted focus:outline-none"
-            />
-            <button className="type-body flex h-12 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-bold text-on-brand transition-colors hover:bg-brand-hover">
-              <Search className="h-5 w-5" aria-hidden />
-              <span className="hidden sm:inline">Search</span>
-            </button>
-          </form>
+          {/* D-077: type the job in plain words, BS dates and lakhs included. */}
+          <SmartSearch variant="hero" />
           {quickLinks.length > 0 && (
             <ul className="mt-5 flex flex-wrap gap-2" aria-label="Popular shoot types">
               {quickLinks.map((category) => (
@@ -152,6 +137,9 @@ export default async function HomePage() {
           </p>
         </Container>
       </section>
+
+      {/* D-077: shown only to signed-in visitors, from their saves and bookings. */}
+      <ForYou />
 
       {categories.length > 0 && (
         <Container className="pt-14">
