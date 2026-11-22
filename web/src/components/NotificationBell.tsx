@@ -34,6 +34,8 @@ export function notificationHref(n: AppNotification): string {
       return "/dashboard?tab=Team";
     case "reviews":
       return `/creators/${n.target_id}#reviews`;
+    case "followup":
+      return "/business?tab=Tasks";
   }
 }
 

@@ -47,6 +47,18 @@ class Job(models.Model):
     owner = models.ForeignKey(
         CreatorProfile, on_delete=models.CASCADE, related_name="jobs"
     )
+    # D-079: the client in the owner's client list (CRM).
+    client = models.ForeignKey(
+        "Client",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="jobs",
+    )
+    # D-079: automatic follow-ups already done for this job, so each
+    # happens once (the review request, and the anniversary offer per year).
+    review_asked = models.BooleanField(default=False)
+    anniversary_year = models.PositiveSmallIntegerField(null=True, blank=True)
     # Set for jobs that came from a PhotoSathi booking.
     booking = models.OneToOneField(
         Booking,
@@ -162,6 +174,8 @@ class Task(models.Model):
 
         TASK = "task", "Task"
         DELIVERABLE = "deliverable", "Deliverable"
+        # D-079: get back to a client ("call about the pre-wedding shoot").
+        FOLLOW_UP = "follow_up", "Follow-up"
 
     class Status(models.TextChoices):
         """Progress."""
@@ -175,6 +189,14 @@ class Task(models.Model):
     )
     job = models.ForeignKey(
         Job, on_delete=models.CASCADE, null=True, blank=True, related_name="tasks"
+    )
+    # D-079: the client a follow-up is about.
+    client = models.ForeignKey(
+        "Client",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tasks",
     )
     assignee = models.ForeignKey(
         StudioMember,
@@ -358,3 +380,155 @@ class Transaction(models.Model):
     def __str__(self) -> str:
         """Kind, amount and date, for the admin."""
         return f"{self.kind} NPR {self.amount_npr} on {self.date}"
+
+
+class Client(models.Model):
+    """
+    Someone the owner has worked for or is talking to (D-079, the CRM).
+
+    PhotoSathi clients are added by themselves from bookings (`user` set);
+    others are added by hand or when an outside job names them. Notes and
+    tags are private to the owner: the client never sees them.
+    """
+
+    owner = models.ForeignKey(
+        CreatorProfile, on_delete=models.CASCADE, related_name="clients"
+    )
+    # Set for clients who booked through PhotoSathi.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    name = models.CharField(max_length=120)
+    phone = models.CharField(max_length=30, blank=True)
+    email = models.EmailField(blank=True)
+    notes = models.TextField(max_length=3000, blank=True)
+    # Short labels the owner chooses: "VIP", "repeat client", "referral".
+    tags = ArrayField(models.CharField(max_length=30), default=list, blank=True)
+    # The year of the last "check in with them" reminder (follow-ups).
+    checkin_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "user"],
+                condition=models.Q(user__isnull=False),
+                name="one_client_per_app_user",
+            )
+        ]
+
+    def __str__(self) -> str:
+        """Name and owner, for the admin."""
+        return f"{self.name} ({self.owner})"
+
+
+class Document(models.Model):
+    """
+    A quote or an invoice the owner gives a client (D-079), downloadable
+    as a PDF. Lines are kept as a list of {description, quantity,
+    unit_price_npr}, so the document never changes when prices do.
+
+    Marking an invoice paid records the money in the books once.
+    """
+
+    class Kind(models.TextChoices):
+        """Quote (an offer) or invoice (a bill)."""
+
+        QUOTE = "quote", "Quote"
+        INVOICE = "invoice", "Invoice"
+
+    class Status(models.TextChoices):
+        """Where it stands."""
+
+        DRAFT = "draft", "Draft"
+        SENT = "sent", "Sent"
+        ACCEPTED = "accepted", "Accepted"
+        DECLINED = "declined", "Declined"
+        PAID = "paid", "Paid"
+        CANCELLED = "cancelled", "Cancelled"
+
+    owner = models.ForeignKey(
+        CreatorProfile, on_delete=models.CASCADE, related_name="documents"
+    )
+    kind = models.CharField(max_length=7, choices=Kind.choices)
+    # "Q-2026-004" / "INV-2026-012", counted per owner, kind and year.
+    number = models.CharField(max_length=20)
+    client = models.ForeignKey(
+        Client,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="documents",
+    )
+    job = models.ForeignKey(
+        Job, on_delete=models.SET_NULL, null=True, blank=True, related_name="documents"
+    )
+    title = models.CharField(max_length=150)
+    issue_date = models.DateField()
+    # "Valid until" for a quote, "pay by" for an invoice.
+    due_date = models.DateField(null=True, blank=True)
+    items = models.JSONField(default=list)
+    discount_npr = models.PositiveIntegerField(default=0)
+    notes = models.TextField(max_length=2000, blank=True)
+    status = models.CharField(
+        max_length=9, choices=Status.choices, default=Status.DRAFT
+    )
+    # The money-in line recorded when the invoice was marked paid.
+    payment = models.OneToOneField(
+        Transaction, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-issue_date", "-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "number"], name="unique_document_number"
+            )
+        ]
+
+    def __str__(self) -> str:
+        """Number and title, for the admin."""
+        return f"{self.number} {self.title}"
+
+    @property
+    def subtotal(self) -> int:
+        """Sum of the lines, in NPR."""
+        return sum(
+            int(item.get("quantity", 0)) * int(item.get("unit_price_npr", 0))
+            for item in self.items
+        )
+
+    @property
+    def total(self) -> int:
+        """What the client pays: lines minus the discount, never below 0."""
+        return max(0, self.subtotal - self.discount_npr)
+
+
+class FollowUpSettings(models.Model):
+    """
+    Which automatic follow-ups an owner wants (D-079). All on by default.
+
+    - review_requests: after a PhotoSathi job is completed, the client gets
+      an in-app reminder to review; for outside clients the owner gets a
+      task to ask.
+    - anniversaries: two weeks before the first anniversary (and each year
+      after) of a wedding, engagement or pasni, a task to send an offer.
+    - checkins: a client not seen for 11 months gets a "check in" task.
+    """
+
+    owner = models.OneToOneField(
+        CreatorProfile, on_delete=models.CASCADE, related_name="followup_settings"
+    )
+    review_requests = models.BooleanField(default=True)
+    anniversaries = models.BooleanField(default=True)
+    checkins = models.BooleanField(default=True)
+
+    def __str__(self) -> str:
+        """Owner, for the admin."""
+        return f"Follow-ups for {self.owner}"

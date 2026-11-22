@@ -24,17 +24,20 @@ export interface TeamOption {
 /** Add a task; `jobId` fixes the job (on a job's page). */
 export function TaskForm({
   jobId,
+  clientId,
   jobs,
   team,
   onSaved,
 }: {
   jobId?: number;
+  /** D-079: a follow-up about this client (on the client's page). */
+  clientId?: number;
   jobs?: Job[];
   team: TeamOption[];
   onSaved: () => void;
 }) {
   const [title, setTitle] = useState("");
-  const [kind, setKind] = useState<"task" | "deliverable">("task");
+  const [kind, setKind] = useState<Task["kind"]>(clientId ? "follow_up" : "task");
   const [job, setJob] = useState(jobId ? String(jobId) : "");
   const [assignee, setAssignee] = useState("");
   const [due, setDue] = useState("");
@@ -52,6 +55,7 @@ export function TaskForm({
           title,
           kind,
           job: job ? Number(job) : null,
+          client: clientId ?? null,
           assignee: assignee ? Number(assignee) : null,
           due_date: due || null,
         },
@@ -81,9 +85,10 @@ export function TaskForm({
         />
       </Field>
       <Field label="Type">
-        <Select value={kind} onChange={(e) => setKind(e.target.value as "task" | "deliverable")}>
+        <Select value={kind} onChange={(e) => setKind(e.target.value as Task["kind"])}>
           <option value="task">Task</option>
           <option value="deliverable">Deliverable for the client</option>
+          <option value="follow_up">Follow-up with a client</option>
         </Select>
       </Field>
       {!jobId && (
@@ -156,13 +161,16 @@ export function TaskList({ tasks, onChanged }: { tasks: Task[]; onChanged: () =>
               <span
                 className={`type-body block font-semibold ${task.status === "done" ? "text-muted line-through" : ""}`}
               >
-                {task.kind === "deliverable" && (
-                  <span className="text-brand-text">Deliverable · </span>
+                {task.kind !== "task" && (
+                  <span className="text-brand-text">
+                    {task.kind === "deliverable" ? "Deliverable" : "Follow-up"} ·{" "}
+                  </span>
                 )}
                 {task.title}
               </span>
               <span className={`type-body-sm block ${late ? "text-danger-text" : "text-muted"}`}>
                 {[
+                  task.client_name,
                   task.job_title,
                   task.assignee_name ? `For ${task.assignee_name}` : "For you",
                   task.due_date && `${late ? "Overdue: " : "Due "}${formatDate(task.due_date)}`,

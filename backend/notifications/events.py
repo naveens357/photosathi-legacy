@@ -236,3 +236,19 @@ def quote_went_elsewhere(booking: Booking) -> None:
         Target.BOOKING,
         booking.pk,
     )
+
+
+def review_request(booking: Booking) -> None:
+    """D-079: a client whose booking was completed hasn't reviewed it yet."""
+    notify(
+        booking.client,
+        f"How was your shoot with {booking.creator.display_name}? "
+        "Leave a review to help others choose",
+        Target.BOOKING,
+        booking.pk,
+    )
+
+
+def followup_due(user, task) -> None:
+    """D-079: an automatic follow-up was added to the owner's tasks."""
+    notify(user, f"Follow-up: {task.title}", Target.FOLLOWUP, task.pk)

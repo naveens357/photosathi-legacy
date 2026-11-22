@@ -472,7 +472,7 @@ export interface Insights {
 export interface AppNotification {
   id: number;
   text: string;
-  target_type: "booking" | "conversation" | "project" | "invitation" | "team" | "reviews";
+  target_type: "booking" | "conversation" | "project" | "invitation" | "team" | "reviews" | "followup";
   target_id: number | null;
   is_read: boolean;
   updated_at: string;

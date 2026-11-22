@@ -3,9 +3,10 @@
  * Business manager (D-078): the tool creators and studios run their
  * business with, including work they get outside PhotoSathi.
  *
- * Tabs: Overview, Jobs, Tasks, Team and pay (studios only), Money,
- * Stock. `?tab=` opens one directly. Clients book once and leave;
- * creators and studios stay for years, so this is built for them.
+ * Tabs: Overview, Jobs, Clients and Quotes and invoices (the CRM,
+ * D-079), Tasks, Team and pay (studios only), Money, Stock. `?tab=`
+ * opens one directly. Clients book once and leave; creators and studios
+ * stay for years, so this is built for them.
  */
 import { useEffect, useState } from "react";
 
@@ -14,6 +15,8 @@ import { Container, PageHeader } from "@/components/ui";
 import type { StaffReport } from "@/lib/business";
 import type { User } from "@/lib/types";
 
+import { Clients } from "./Clients";
+import { Documents } from "./Documents";
 import { Jobs } from "./Jobs";
 import { Money } from "./Money";
 import { Overview } from "./Overview";
@@ -22,7 +25,16 @@ import { Tasks } from "./Tasks";
 import { Team } from "./Team";
 import { useApiData } from "./useApiData";
 
-const ALL_TABS = ["Overview", "Jobs", "Tasks", "Team and pay", "Money", "Stock"] as const;
+const ALL_TABS = [
+  "Overview",
+  "Jobs",
+  "Clients",
+  "Quotes and invoices",
+  "Tasks",
+  "Team and pay",
+  "Money",
+  "Stock",
+] as const;
 type Tab = (typeof ALL_TABS)[number];
 
 function Manager({ user }: { user: User }) {
@@ -72,6 +84,8 @@ function Manager({ user }: { user: User }) {
       <div role="tabpanel">
         {tab === "Overview" && <Overview studio={studio} />}
         {tab === "Jobs" && <Jobs />}
+        {tab === "Clients" && <Clients />}
+        {tab === "Quotes and invoices" && <Documents />}
         {tab === "Tasks" && <Tasks team={members} />}
         {tab === "Team and pay" && studio && <Team />}
         {tab === "Money" && <Money team={members} />}
