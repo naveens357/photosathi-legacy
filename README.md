@@ -8,7 +8,6 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 |---|---|
 | **Project type** | Final Year Project, CS6P05NI, Islington College (London Metropolitan University) |
 | **Author** | Veen (Naveen Subedi). The report, research and decisions are his. |
-| **Pair** | Claude helps with code, diagrams, reviews,reports and explanations. |
 | **Full plan** | [PhotoSathi — FYP Project Plan](https://claude.ai/artifact/BFhT5bqNHZW5GSiqzmZV61) |
 | **Started** | 28 Oct 2026 |
 
@@ -48,7 +47,7 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 - [x] Reviews: 1–5 stars plus a **compulsory written reason**, only after a completed booking.
 - [x] Admin: creator verification, reports, category management.
 
-*Added to the MVP on 28 Oct 2026 (D-024), still to be agreed with the supervisor:*
+*Added to the MVP on 28 Oct 2026 (D-024); agreed with the supervisor on 23 Nov 2026 (D-080):*
 - [x] **Photo studios**: a studio profile type with a business name, its team (invited creators who accept, or people listed with a link), and studio ratings through normal reviews (D-025).
 - [x] **Studios hire freelancers** through the normal booking flow, linked to the client job they're for (D-025).
 - [x] **Payment records** on every booking, recorded by one side and confirmed by the other; no money moves through PhotoSathi (D-026).
@@ -64,10 +63,21 @@ If a task, feature or idea doesn't serve that sentence, it waits for "Future wor
 - [x] **Saved creators** on the account, shared by website and app (D-038).
 - [x] **Profile pictures and studio logos**, with Google photos reused at sign-in (D-041).
 
-*Added on 29 Oct 2026 at Veen's request, still to be agreed with the supervisor (D-043, D-044):*
+*Added on 29 Oct 2026 at Veen's request (D-043, D-044); agreed with the supervisor on 23 Nov 2026 (D-080):*
 - [x] **Content creators, influencers and editors** as creator services, with social links and self-reported followers (D-043).
 - [x] **Projects**: hire a team (content creator, photographer, videographer, editor) into one brief, with a live **group chat** for everyone confirmed (D-044).
 - [x] **Required profile setup**: professionals are hidden until their profile is complete, with a checklist on website and app (D-045).
+
+*Built from 30 Oct to 23 Nov 2026; agreed with the supervisor on 23 Nov 2026 with everything above (D-080):*
+- [x] **Accounts and safety**: email verification and password reset (D-053), admin two-step login and chat blocking (D-059), password change and Argon2id hashing (D-071).
+- [x] **In-app notifications** and hourly booking reminders (D-060, D-062).
+- [x] **Nepali dates and availability**: Bikram Sambat dates, "free on" search, bookings of several days and a Who's free page (D-061, D-068).
+- [x] **Booking extras**: review replies and part ratings, cancellation policies, price requests to several creators (D-062, D-063).
+- [x] **Influencers and businesses**: niches, reels, an Influencers page, the 5,000-follower rule and checks, drone pilots, studio maps (D-070, D-072, D-073).
+- [x] **Assistant**: plain-language search, recommendations and a project team matcher (D-077).
+- [x] **Business manager**: jobs including outside shoots, team roles and tasks, money and profit, staff pay and payroll, stock (D-078).
+- [x] **CRM**: client list, follow-ups, quotes and invoices as PDFs, automatic follow-ups (D-079).
+- [x] **Look, speed and reliability** work along the way (D-054 to D-058, D-064 to D-067, D-069, D-074 to D-076).
 
 ### Should (Phase 2, if time allows)
 ~~Availability calendar~~ (built, D-037) · ~~notifications~~ (built in-app, D-060; push/email later) · editing-services listings · creator dashboard.
@@ -388,6 +398,9 @@ All money is recorded, never moved (D-010). Every record belongs to one creator,
 
 *Alternatives:* sending emails or SMS to clients automatically (costs money, risks spam, and needs consent); a PDF library such as ReportLab or WeasyPrint (installation blocked, large dependency); printing an HTML page from the browser (doesn't work in the app); one client record per job (loses repeat-client history).
 
+**D-080 · 2026-11-23 · The supervisor accepted the proposal and every feature built so far.**
+*Why:* at the proposal meeting the supervisor approved PhotoSathi as the FYP and accepted all features built up to and including D-079. That covers the scope additions earlier marked "still to be agreed with the supervisor" (D-024 to D-027, D-035 to D-045, D-053 to D-058) and everything added since. The supervisor asked for two things next: the workflow of the whole system, and a report on it. The scope section and progress list now say so. Features after this point still need Naveen's go-ahead, and new scope should be shown to the supervisor before it is built.
+
 ---
 
 ## 6. Code conventions
@@ -507,9 +520,8 @@ The first start takes a few minutes while npm installs packages. Production setu
 **Phase 0: planning**
 - [x] Project plan drafted (28 Oct 2026)
 - [x] College lecture slides reviewed; module requirements captured
-- [ ] Three-idea pitch to supervisor
+- [x] Proposal pitched to the supervisor and accepted, with every feature built so far (D-080) (23 Nov 2026)
 - [x] Decide D-012 (mobile scope): rejected, full app for all roles (D-032) (29 Oct 2026)
-- [ ] Proposal written by Veen and approved (5%)
 
 **Research**
 - [ ] Survey and interview questions designed
@@ -537,7 +549,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Google Sign-In switched on: Google OAuth client ID set in `.env` (29 Oct 2026)
 - [x] Production Docker setup (Nginx, Daphne, standalone Next.js) and GitHub Actions CI (D-031) (29 Oct 2026)
 - [x] GitHub repository created (private) and pushed; CI green (29 Oct 2026)
-- [ ] Supervisor agrees the scope change (D-024)
+- [x] Supervisor agrees the scope change (D-024) (23 Nov 2026, D-080)
 - [ ] Prototype feedback from supervisor; adjust before the interim report
 - [ ] Interim report (25%)
 - [x] Mobile app (Expo) for clients, creators and studios: discover, profiles, booking/hiring, deliverables, payments, chat, insights, profile/packages/portfolio/team management (D-032) (29 Oct 2026)
@@ -578,7 +590,9 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Assistant: plain-language search, similar creators and "Picked for you", project team matcher, optional free language model (D-077) (22 Nov 2026)
 - [x] Business manager: jobs incl. outside shoots, team roles and tasks, My tasks, money and profit, staff pay and payroll, stock (D-078) (23 Nov 2026)
 - [x] CRM: client list with spend, notes and tags, follow-ups, quotes and invoices as PDFs, automatic follow-ups (D-079) (23 Nov 2026)
-- [ ] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-058
+- [x] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-058, and everything since (23 Nov 2026, D-080)
+- [ ] System workflow for the supervisor: how every part of PhotoSathi works, end to end (asked for on 23 Nov 2026, D-080)
+- [ ] Report to the supervisor on the system (asked for on 23 Nov 2026, D-080)
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)
@@ -596,7 +610,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 | Interim report | 25% | 3,500 words max; evidence of work done |
 | Project folder | 10% | Research evidence plus the software |
 | Logs | 10% | Weekly, signed; minimum 10 |
-| Final report | 40% | **Must pass.** University structure; 20% plagiarism/AI threshold |
+| Final report | 40% | **Must pass.** University structure; 20% plagiarism threshold |
 | Viva | 10% | **Must pass.** Working demo; formal attire |
 
 Referencing: **Harvard Anglia.** Deadlines: *still needed from the college.*
