@@ -1,0 +1,34 @@
+{"id": "s-001", "slice": "full-sentence", "input": "wedding photographer in Pokhara under 1 lakh on 12 Mangsir", "expected": {"category": "wedding", "service": "photo", "district": "Kaski", "max_price": "100000", "available_on": "2026-11-28"}}
+{"id": "s-002", "slice": "full-sentence", "input": "cheap drone pilot in ktm tomorrow", "expected": {"service": "drone", "district": "Kathmandu", "ordering": "price_low", "available_on": "2026-11-25"}}
+{"id": "s-003", "slice": "influencer", "input": "food influencer for my cafe in lalitpur", "expected": {"service": "content", "niche": "food", "district": "Lalitpur"}}
+{"id": "s-004", "slice": "full-sentence", "input": "studio for bratabandha between 40k and 80k on 3-4 poush", "expected": {"kind": "studio", "category": "bratabandha", "min_price": "40000", "max_price": "80000", "available_on": "2026-12-18,2026-12-19"}}
+{"id": "s-005", "slice": "dates-ad", "input": "photo and video for engagement dec 20", "expected": {"category": "engagement", "available_on": "2026-12-20"}, "must_not": ["service"]}
+{"id": "s-006", "slice": "places", "input": "pre-wedding shoot in nagarkot", "expected": {"category": "pre-wedding", "district": "Bhaktapur"}}
+{"id": "s-007", "slice": "ordering", "input": "best videographer in chitwan", "expected": {"service": "video", "district": "Chitwan", "ordering": "rating"}}
+{"id": "s-008", "slice": "budget", "input": "product photography for my online shop under 15k", "expected": {"category": "product", "service": "photo", "max_price": "15000"}}
+{"id": "s-009", "slice": "local-words", "input": "pasni photographer bhaktapur", "expected": {"category": "pasni", "service": "photo", "district": "Bhaktapur"}}
+{"id": "s-010", "slice": "services", "input": "verified editor for wedding video", "expected": {"category": "wedding", "service": "editing", "verified": "true"}}
+{"id": "s-011", "slice": "services", "input": "music video cinematographer in dharan", "expected": {"category": "music-video", "district": "Sunsari"}}
+{"id": "s-012", "slice": "dates-relative", "input": "corporate event photographer butwal next saturday", "expected": {"category": "corporate", "service": "photo", "district": "Rupandehi", "available_on": "2026-11-28"}}
+{"id": "s-013", "slice": "budget", "input": "birthday party photographer under 20000", "expected": {"category": "birthday", "service": "photo", "max_price": "20000"}}
+{"id": "s-014", "slice": "influencer", "input": "travel vlogger for my hotel in mustang", "expected": {"service": "content", "niche": "travel", "district": "Mustang"}, "must_not": ["category"]}
+{"id": "s-015", "slice": "budget", "input": "portrait photographer in kathmandu above 5000", "expected": {"category": "portrait", "service": "photo", "district": "Kathmandu", "min_price": "5000"}}
+{"id": "s-016", "slice": "places", "input": "headshots for my team in patan", "expected": {"category": "portrait", "district": "Lalitpur"}}
+{"id": "s-017", "slice": "influencer", "input": "fashion influencer with most followers", "expected": {"service": "content", "niche": "fashion", "ordering": "followers"}, "must_not": ["category"]}
+{"id": "s-018", "slice": "services", "input": "real estate photographer for apartment interiors in lalitpur", "expected": {"category": "real-estate", "service": "photo", "district": "Lalitpur"}}
+{"id": "s-019", "slice": "dates-bs", "input": "wedding cinematographer in biratnagar from 12 to 13 mangsir budget 2 lakh", "expected": {"category": "wedding", "service": "video", "district": "Morang", "max_price": "200000", "available_on": "2026-11-28,2026-11-29"}}
+{"id": "s-020", "slice": "dates-ad", "input": "engagement photographer in janakpur on 2026-12-05", "expected": {"category": "engagement", "service": "photo", "district": "Dhanusha", "available_on": "2026-12-05"}}
+{"id": "s-021", "slice": "dates-relative", "input": "anyone free today in pokhara", "expected": {"district": "Kaski", "available_on": "2026-11-24"}}
+{"id": "s-022", "slice": "local-words", "input": "cheapest bibaha photographer", "expected": {"category": "wedding", "service": "photo", "ordering": "price_low"}}
+{"id": "s-023", "slice": "services", "input": "drone shots of my resort in sauraha", "expected": {"service": "drone", "district": "Chitwan"}}
+{"id": "s-024", "slice": "influencer", "input": "hire a tiktoker for my gym launch", "expected": {"service": "content", "niche": "fitness"}}
+{"id": "s-025", "slice": "minimal", "input": "need a photographer", "expected": {"service": "photo"}}
+{"id": "s-026", "slice": "dates-bs", "input": "wedding photographer in Pokhara on 1 Baisakh 2084", "expected": {"category": "wedding", "service": "photo", "district": "Kaski", "available_on": "2027-04-14"}}
+{"id": "s-027", "slice": "budget", "input": "photographer in kaski under rs. 50,000", "expected": {"service": "photo", "district": "Kaski", "max_price": "50000"}}
+{"id": "s-028", "slice": "dates-bs", "input": "studio in kathmandu for a 3 day wedding 12-14 mangsir", "expected": {"kind": "studio", "category": "wedding", "district": "Kathmandu", "available_on": "2026-11-28,2026-11-29,2026-11-30"}}
+{"id": "s-029", "slice": "romanized-nepali", "input": "pokhara ma bihe ko photographer chahiyo", "expected": {"category": "wedding", "service": "photo", "district": "Kaski"}}
+{"id": "s-030", "slice": "dates-ad", "input": "photographer on 1 November", "expected": {"service": "photo", "available_on": "2027-11-01"}}
+{"id": "s-031", "slice": "devanagari", "input": "काठमाडौंमा पास्नीको फोटोग्राफर", "expected": {"category": "pasni", "service": "photo", "district": "Kathmandu"}}
+{"id": "s-032", "slice": "devanagari", "input": "मंसिर १२ मा पोखरामा बिहेको भिडियो, १ लाख भन्दा कम", "expected": {"category": "wedding", "service": "video", "district": "Kaski", "max_price": "100000", "available_on": "2026-11-28"}}
+{"id": "s-033", "slice": "devanagari", "input": "चितवनमा ड्रोन चाहियो", "expected": {"service": "drone", "district": "Chitwan"}}
+{"id": "s-034", "slice": "influencer", "input": "beauty influencer in kathmandu for my salon", "expected": {"service": "content", "niche": "beauty", "district": "Kathmandu"}, "must_not": ["category"]}

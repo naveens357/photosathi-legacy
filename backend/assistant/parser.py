@@ -22,6 +22,7 @@ from datetime import date, timedelta
 from config.limits import MAX_NPR, latest_date
 from creators.choices import DISTRICTS_BY_PROVINCE, NICHE_CHOICES
 
+from .devanagari import normalize
 from .nepali_dates import bs_to_ad, month_index, next_bs_date
 
 ALL_DISTRICTS = [d for districts in DISTRICTS_BY_PROVINCE.values() for d in districts]
@@ -410,7 +411,8 @@ def parse(text: str, categories: list[tuple[str, str]], today: date) -> SearchIn
     Returns:
         The filters found; empty when the text names none.
     """
-    text = " ".join(text.lower().split())[:300]
+    # D-081: Nepali-script words become the words the rules below read.
+    text = " ".join(normalize(text).lower().split())[:300]
     intent = SearchIntent()
     intent.service = read_service(text)
     intent.category = read_category(text, categories)
@@ -428,8 +430,11 @@ def parse(text: str, categories: list[tuple[str, str]], today: date) -> SearchIn
             if any(_has(text, word) for word in words):
                 intent.niche = niche
                 break
-        # "Food influencer" is a niche, not the Product shoot type.
-        if intent.niche and intent.category in ("product", "fashion", "real-estate"):
+        # An influencer search with a niche ("food", "travel") is about the
+        # niche, not a shoot type: words like "travel" or "fashion" would
+        # otherwise also add a shoot type and hide influencers who didn't
+        # tick it (eval s-014, D-081).
+        if intent.niche:
             intent.category = None
     if re.search(r"\b(cheap|cheapest|affordable|low cost|budget friendly)\b", text):
         intent.ordering = "price_low"

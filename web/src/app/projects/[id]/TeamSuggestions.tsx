@@ -61,6 +61,13 @@ export function TeamSuggestions({ project }: { project: Project }) {
         {plan ? "Suggest again" : "Suggest a team"}
       </Button>
       <ErrorText message={error} />
+      {plan && plan.roles.length === 0 && (
+        // D-081: a brief with no shoot in it gets no guessed roles.
+        <p className="type-body-sm text-muted">
+          We couldn&apos;t tell from the brief who you need. Edit it to say what you want made, for
+          example photos, a video, reels or drone shots, then try again.
+        </p>
+      )}
       {plan && (
         <div className="space-y-5">
           {plan.roles.map((role) => (

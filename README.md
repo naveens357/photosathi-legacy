@@ -401,6 +401,16 @@ All money is recorded, never moved (D-010). Every record belongs to one creator,
 **D-080 · 2026-11-23 · The supervisor accepted the proposal and every feature built so far.**
 *Why:* at the proposal meeting the supervisor approved PhotoSathi as the FYP and accepted all features built up to and including D-079. That covers the scope additions earlier marked "still to be agreed with the supervisor" (D-024 to D-027, D-035 to D-045, D-053 to D-058) and everything added since. The supervisor asked for two things next: the workflow of the whole system, and a report on it. The scope section and progress list now say so. Features after this point still need Naveen's go-ahead, and new scope should be shown to the supervisor before it is built.
 
+**D-081 · 2026-11-24 · The assistant stays rules-only, measured by an eval set; Nepali-script searches are read.**
+*Why:* Naveen asked for the AI features to follow the AI engineering playbook (`AI_ENGINEERING.md`). The retrofit audit (`docs/ai/AUDIT.md`) found that no language model had ever been configured or tested, and that the rule parser already passed 96.7% of normal search cases. Naveen chose to stay rules-only and fix the gaps. Each fix was measured with `python manage.py run_evals` on 58 cases, against a saved baseline:
+- **Influencer searches** with a niche no longer add a shoot type ("travel vlogger" no longer filters by Travel and Landscape).
+- **The team matcher** suggests a photographer by default only when the brief describes a shoot; off-topic briefs get no roles and a request for a clearer brief.
+- **Devanagari** searches and briefs are read: Nepali digits and known words (places, shoot types, services, BS months, lakh, "भन्दा कम") are turned into the words the rules already read (`assistant/devanagari.py`).
+
+Results went from 88.2% / 90% / 85.7% (search / adversarial / team) to 100% on all three. The optional model path stays in the code, switched off, until it is chosen, its prompts are versioned, its calls are logged and it beats the rules on the evals (ADR-001 in `docs/ai/decisions/`). The eval cases were written by the developer, so these scores show the known gaps are fixed. Real users' searches are still needed to measure real quality.
+
+*Alternatives:* switching on a free language model (untested, would send typed text to a third party, and only clearly helps with Devanagari, which simple word lists now handle); a second rule parser for Nepali (duplicate logic); an AI judge for scoring (unnecessary: the output is structured, so exact matching works).
+
 ---
 
 ## 6. Code conventions
@@ -593,6 +603,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] Supervisor agrees the scope changes D-035 to D-045, D-053 to D-058, and everything since (23 Nov 2026, D-080)
 - [ ] System workflow for the supervisor: how every part of PhotoSathi works, end to end (asked for on 23 Nov 2026, D-080)
 - [ ] Report to the supervisor on the system (asked for on 23 Nov 2026, D-080)
+- [x] AI audit and eval set for the assistant; rules-only decision; influencer, empty-brief and Devanagari fixes, evals 100% (D-081) (24 Nov 2026)
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)

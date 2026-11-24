@@ -25,6 +25,7 @@ from creators.models import Category, CreatorProfile
 from creators.views import public_profiles
 
 from . import llm
+from .devanagari import normalize
 from .parser import parse
 from .recommend import Taste, score
 from .search import _merge, categories
@@ -142,6 +143,8 @@ CATEGORY_ROLES = {
     "product": ["photographer"],
 }
 PER_ROLE = 3  # Creators suggested for each role.
+# Words that show a brief is about a shoot even when it names no role.
+SHOOT_WORDS = ("shoot", "shoots", "shooting", "coverage", "cover", "capture")
 
 
 def roles_from_rules(text: str, category: str | None) -> dict[str, str]:
@@ -157,7 +160,13 @@ def roles_from_rules(text: str, category: str | None) -> dict[str, str]:
             found[role.key] = f'You mentioned "{hits[0]}".'
     for key in CATEGORY_ROLES.get(category or "", []):
         found.setdefault(key, "Usually needed for this kind of shoot.")
-    if not found:
+    # A brief that describes a shoot but names no role starts with a
+    # photographer. One that doesn't describe a shoot at all ("what is
+    # the capital of France?") gets no roles, so the page can ask for a
+    # clearer brief instead of guessing (eval t-011, t-014, D-081).
+    if not found and any(
+        re.search(rf"(?<![a-z]){word}(?![a-z])", text) for word in SHOOT_WORDS
+    ):
         found["photographer"] = "Most shoots start with a photographer."
     return found
 
@@ -220,7 +229,8 @@ def suggest_team(
          "engine": "ai" or "rules"}; each creator is a CreatorProfile with
          `reasons` set, for the view to serialise.
     """
-    text = " ".join(brief.lower().split())[:1500]
+    # D-081: briefs in Nepali script are read like searches.
+    text = " ".join(normalize(brief).lower().split())[:1500]
     shoot_types = categories()
     intent = parse(text, shoot_types, today)
     roles = roles_from_rules(text, intent.category)

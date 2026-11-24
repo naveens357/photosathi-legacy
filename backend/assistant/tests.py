@@ -319,3 +319,59 @@ class TeamTests(APITestCase):
         self.client.force_authenticate(self.owner)
         response = self.client.post(reverse("ai-team"), {"brief": "hi"}, format="json")
         self.assertEqual(response.status_code, 400)
+
+
+class DevanagariTests(SimpleTestCase):
+    """D-081: searches typed in Nepali script."""
+
+    def test_words_and_digits_are_read(self):
+        """Places, shoot types, services, months, money and digits."""
+        params = parse(
+            "मंसिर १२ मा पोखरामा बिहेको भिडियो, १ लाख भन्दा कम", SHOOT_TYPES, TODAY
+        ).params()
+        self.assertEqual(
+            params,
+            {
+                "category": "wedding",
+                "service": "video",
+                "district": "Kaski",
+                "max_price": "100000",
+                "available_on": "2026-11-28",
+            },
+        )
+
+    def test_english_text_is_unchanged(self):
+        """Text without Nepali script goes through untouched."""
+        from .devanagari import normalize
+
+        self.assertEqual(normalize("Wedding in Pokhara"), "Wedding in Pokhara")
+
+
+class InfluencerNicheTests(SimpleTestCase):
+    """D-081: a niche replaces the shoot type in influencer searches."""
+
+    def test_travel_vlogger_has_no_shoot_type(self):
+        """ "Travel" is the niche, not the Travel and Landscape shoot type."""
+        params = parse(
+            "travel vlogger for my hotel",
+            [*SHOOT_TYPES, ("travel-and-landscape", "Travel and Landscape")],
+            TODAY,
+        ).params()
+        self.assertEqual(params.get("niche"), "travel")
+        self.assertNotIn("category", params)
+
+
+class BriefRoleTests(SimpleTestCase):
+    """D-081: no guessed photographer for briefs that aren't about a shoot."""
+
+    def test_roles(self):
+        """A shoot gets a photographer; an off-topic question gets nothing."""
+        from .team import roles_from_rules
+
+        self.assertEqual(
+            list(roles_from_rules("a photoshoot in pokhara", None)), ["photographer"]
+        )
+        self.assertEqual(
+            roles_from_rules("a shoot for my family", None).keys(), {"photographer"}
+        )
+        self.assertEqual(roles_from_rules("what is the capital of france?", None), {})
