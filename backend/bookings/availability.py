@@ -105,3 +105,23 @@ def check_all_available(
 def date_range(start: date, days: int) -> tuple[date, date]:
     """`start` and the last day of a window of `days`, capped at MAX_RANGE_DAYS."""
     return start, start + timedelta(days=min(max(days, 1), MAX_RANGE_DAYS) - 1)
+
+
+def free_on(profiles, days: list[date]):
+    """
+    Only the creators in `profiles` who are free on every one of `days`:
+    not marked busy and without a confirmed booking (the same two rules as
+    the booking check above).
+
+    Used by creator search ("free on", D-061, D-068) and the team matcher
+    (D-077), so "free" means the same everywhere.
+
+    A subquery, because exclude() with two conditions on one relation may
+    match them on two different bookings.
+    """
+    if not days:
+        return profiles
+    booked = CreatorProfile.objects.filter(
+        bookings__status=Booking.Status.CONFIRMED, bookings__event_dates__overlap=days
+    ).values("pk")
+    return profiles.exclude(busy_dates__date__in=days).exclude(pk__in=booked)

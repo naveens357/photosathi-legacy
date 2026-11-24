@@ -14,7 +14,6 @@ from django.db.models import Q, Sum
 from rest_framework.exceptions import ValidationError
 
 from bookings.models import Booking, BusyDate, Payment
-from bookings.serializers import person_name
 from creators.models import CreatorProfile, StudioMember
 
 from .models import (
@@ -73,8 +72,8 @@ def sync_app_jobs(owner: CreatorProfile) -> None:
             Job.objects.create(
                 owner=owner,
                 booking=booking,
-                title=f"{title} for {person_name(booking.client)}"[:150],
-                client_name=person_name(booking.client)[:120],
+                title=f"{title} for {booking.client.display_name}"[:150],
+                client_name=booking.client.display_name[:120],
                 event_dates=booking.event_dates,
                 district=booking.event_district,
                 location=booking.event_location,
@@ -222,7 +221,7 @@ def money_lines(owner: CreatorProfile) -> list[dict]:
                 "kind": Transaction.Kind.INCOME,
                 "category": Transaction.Category.JOB_PAYMENT,
                 "amount": payment.amount_npr,
-                "label": f"Booking payment from {person_name(payment.booking.client)}",
+                "label": f"Booking payment from {payment.booking.client.display_name}",
                 "source": "app",
             }
         )

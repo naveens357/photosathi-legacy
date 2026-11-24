@@ -32,6 +32,7 @@ from rest_framework.views import APIView
 
 from accounts.models import User
 from accounts.permissions import IsCreator, IsStudio, require_verified_email
+from bookings.availability import free_on
 from notifications import events
 from reviews.models import Review
 
@@ -331,17 +332,8 @@ class CreatorProfileListView(generics.ListAPIView):
             # D-070: influencers are creators who make content.
             queryset = queryset.filter(offers_content=True)
 
-        days = _dates_param(params, "available_on")
-        if days:
-            # The same two rules as the booking check (bookings/availability.py).
-            # A subquery, because exclude() with two conditions on one
-            # relation may match them on two different bookings.
-            booked = CreatorProfile.objects.filter(
-                bookings__status="confirmed", bookings__event_dates__overlap=days
-            ).values("pk")
-            queryset = queryset.exclude(busy_dates__date__in=days).exclude(
-                pk__in=booked
-            )
+        # The same rules as the booking check (bookings/availability.py).
+        queryset = free_on(queryset, _dates_param(params, "available_on"))
 
         ordering = ORDERINGS.get(params.get("ordering", "newest"), ORDERINGS["newest"])
         # The id last: creators tied on every key (e.g. no followers) keep

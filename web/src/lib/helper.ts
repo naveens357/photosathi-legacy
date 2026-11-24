@@ -3,10 +3,9 @@
  *
  * It is not an AI model (Guardrail 4: no paid services). It matches the
  * visitor's words against a fixed list of topics and answers with short,
- * accurate text and links to the right page. For "find me a ..." messages
- * it reads the shoot type, place and budget from the text and runs a real
- * search through the public creator API, so every creator it names
- * exists.
+ * accurate text and links to the right page. "Find me a ..." messages are
+ * read by the API's smart search (D-077), the same as the search box, and
+ * run as a real search, so every creator it names exists.
  *
  * The answers describe rules that the Django API enforces (D-001); the
  * helper never decides anything itself. It also knows about content
@@ -14,6 +13,7 @@
  * chat (D-044).
  */
 import { api } from "./api";
+import { describeFilters, smartSearch } from "./assistant";
 import { formatNPR } from "./format";
 import type { Category, CreatorProfile, Paginated } from "./types";
 
@@ -39,23 +39,6 @@ export const STARTERS = [
 
 export const GREETING: HelperReply = {
   text: "Hi! I'm the PhotoSathi Helper. I can find creators for you or explain how booking, payments, reviews and studios work. What do you need?",
-};
-
-/** Big towns people type, mapped to the district the search filter uses. */
-const TOWNS: Record<string, string> = {
-  pokhara: "Kaski",
-  patan: "Lalitpur",
-  bharatpur: "Chitwan",
-  biratnagar: "Morang",
-  dharan: "Sunsari",
-  itahari: "Sunsari",
-  butwal: "Rupandehi",
-  bhairahawa: "Rupandehi",
-  janakpur: "Dhanusha",
-  birgunj: "Parsa",
-  nepalgunj: "Banke",
-  hetauda: "Makwanpur",
-  dhangadhi: "Kailali",
 };
 
 interface Topic {
@@ -185,22 +168,9 @@ const TOPICS: Topic[] = [
   },
 ];
 
-/** Read "under 60000", "60k", "below 1 lakh" and similar as NPR. */
-function readBudget(text: string): number | null {
-  const match = text.match(
-    /(?:under|below|less than|upto|up to|max(?:imum)?|budget(?: of| is)?|within|npr|rs\.?)\s*(?:npr|rs\.?)?\s*([\d,.]+)\s*(k|lakh|lac)?/,
-  );
-  if (!match) return null;
-  const number = parseFloat(match[1].replace(/,/g, ""));
-  if (!Number.isFinite(number)) return null;
-  const unit = match[2];
-  const amount = unit === "k" ? number * 1000 : unit ? number * 100000 : number;
-  return Math.round(amount);
-}
-
 let categoryCache: Promise<Category[]> | null = null;
-let districtCache: Promise<string[]> | null = null;
 
+/** Shoot types, to name a category slug in replies. */
 function categories(): Promise<Category[]> {
   categoryCache ??= api<Category[]>("/api/v1/categories/").catch(() => {
     categoryCache = null;
@@ -209,101 +179,48 @@ function categories(): Promise<Category[]> {
   return categoryCache;
 }
 
-function districts(): Promise<string[]> {
-  districtCache ??= api<{ districts: Record<string, string[]> }>("/api/v1/choices/")
-    .then((choices) => Object.values(choices.districts).flat())
-    .catch(() => {
-      districtCache = null;
-      return [];
-    });
-  return districtCache;
+// Filters that on their own show the message is a search ("wedding in
+// Pokhara"); a service alone ("I'm a photographer") needs a search verb,
+// so questions about joining reach the topics below.
+const STRONG_FILTERS = ["category", "district", "niche", "min_price", "max_price", "available_on"];
+const LOOKING = /\b(find|need|looking|want|search|show|recommend|suggest|hire)\b/;
+
+/**
+ * Read a "find me ..." message into search filters, or null when it isn't
+ * a search. The reading is done by the API's smart search (D-077), the
+ * same one as the search box, so the Helper understands districts, towns,
+ * BS dates, lakh amounts and Nepali script exactly as search does.
+ */
+async function readSearch(text: string): Promise<Record<string, string> | null> {
+  try {
+    const result = await smartSearch(text);
+    const strong = STRONG_FILTERS.some((key) => key in result.filters);
+    if (result.understood && (strong || LOOKING.test(text))) return result.filters;
+  } catch {
+    // The API is unreachable: fall through to a plain search link below.
+  }
+  return /\b(find|search|show|recommend|suggest)\b/.test(text) ? {} : null;
 }
 
-/** Turn a "find me ..." message into creator search filters, if it is one. */
-async function readSearch(text: string) {
-  const [allCategories, allDistricts] = await Promise.all([categories(), districts()]);
-  const category = allCategories.find((c) => {
-    const name = c.name.toLowerCase();
-    // "Wedding" matches "wedding" and "weddings"; skip the plural "s".
-    return text.includes(name) || text.includes(name.replace(/s$/, ""));
-  });
-  const district =
-    allDistricts.find((d) => new RegExp(`\\b${d.toLowerCase()}\\b`).test(text)) ??
-    Object.entries(TOWNS).find(([town]) => text.includes(town))?.[1];
-  const budget = readBudget(text);
-  const wantsStudio = /\bstudios?\b/.test(text);
-  const wantsVideo = /\b(video|videographer|cinematographer|film)\b/.test(text);
-  // Services added in D-043: content creators / influencers and editors.
-  const wantsContent = /\b(influencers?|content creators?)\b/.test(text);
-  const wantsEditing = /\b(editors?|editing)\b/.test(text);
-  const looking =
-    /\b(find|need|looking|want|search|show|recommend|suggest|photographer|cinematographer|videographer)\b/.test(
-      text,
-    );
-  if (!looking && !category && !district && budget === null) return null;
-  if (
-    !category &&
-    !district &&
-    budget === null &&
-    !wantsStudio &&
-    !wantsVideo &&
-    !wantsContent &&
-    !wantsEditing
-  ) {
-    return /\b(find|search|show|recommend|suggest)\b/.test(text) ? {} : null;
-  }
-  return { category, district, budget, wantsStudio, wantsVideo, wantsContent, wantsEditing };
-}
-
-/** Search creators and describe the best matches. */
-async function searchReply(
-  filters: NonNullable<Awaited<ReturnType<typeof readSearch>>>,
-): Promise<HelperReply> {
-  const params = new URLSearchParams({ ordering: "rating" });
-  if (filters.category) params.set("category", filters.category.slug);
-  if (filters.district) params.set("district", filters.district);
-  if (filters.budget !== null && filters.budget !== undefined) {
-    params.set("max_price", String(filters.budget));
-  }
-  if (filters.wantsStudio) params.set("kind", "studio");
-  // One service filter at a time; the most specific word wins.
-  if (filters.wantsContent) params.set("service", "content");
-  else if (filters.wantsEditing) params.set("service", "editing");
-  else if (filters.wantsVideo) params.set("service", "video");
+/** Search creators with those filters and describe the best matches. */
+async function searchReply(filters: Record<string, string>): Promise<HelperReply> {
+  const params = new URLSearchParams({ ordering: "rating", ...filters });
   const searchHref = `/creators?${params.toString()}`;
-
-  const what = (count: number) =>
-    [
-      filters.category?.name.toLowerCase(),
-      (filters.wantsStudio
-        ? "studio"
-        : filters.wantsContent
-          ? "content creator"
-          : filters.wantsEditing
-            ? "editor"
-            : filters.wantsVideo
-              ? "video creator"
-              : "creator") + (count === 1 ? "" : "s"),
-    ]
-      .filter(Boolean)
-      .join(" ");
-  const where = filters.district ? ` in ${filters.district}` : "";
-  const budget =
-    filters.budget !== null && filters.budget !== undefined
-      ? ` starting at or under ${formatNPR(filters.budget)}`
-      : "";
+  const all = await categories();
+  const labels = describeFilters(filters, (slug) => all.find((c) => c.slug === slug)?.name);
+  const matching = labels.length ? ` matching ${labels.join(" · ")}` : "";
 
   try {
     const page = await api<Paginated<CreatorProfile>>(`/api/v1/creators/?${params.toString()}`);
     if (page.count === 0) {
       return {
-        text: `I couldn't find ${what(2)}${where}${budget} yet. Try a nearby district or a higher budget.`,
+        text: `I couldn't find creators${matching} yet. Try a nearby district, other days or a higher budget.`,
         links: [{ label: "Search all creators", href: "/creators" }],
       };
     }
     const top = page.results.slice(0, 3);
     return {
-      text: `I found ${page.count} ${what(page.count)}${where}${budget}.${
+      text: `I found ${page.count} creator${page.count === 1 ? "" : "s"}${matching}.${
         page.count > 1 ? " Top rated:" : ""
       }`,
       links: [

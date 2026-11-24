@@ -25,9 +25,9 @@ import { api, fieldErrors } from "@/lib/api";
 import { type Job, JOB_STATUS_LABEL, type JobStatus } from "@/lib/business";
 import { formatDays } from "@/lib/nepaliDate";
 import type { Category, Choices, Paginated } from "@/lib/types";
+import { useApiData } from "@/lib/useApiData";
 
 import { JobStatusBadge, money, Table } from "./bits";
-import { useApiData } from "./useApiData";
 
 type Draft = {
   title: string;

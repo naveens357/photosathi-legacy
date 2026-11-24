@@ -26,10 +26,10 @@ import { api, fieldErrors } from "@/lib/api";
 import { type ClientDetail, DOCUMENT_STATUS_LABEL } from "@/lib/business";
 import { formatDate } from "@/lib/format";
 import { formatDays } from "@/lib/nepaliDate";
+import { useApiData } from "@/lib/useApiData";
 
 import { JobStatusBadge, money, Stat } from "../../bits";
 import { TaskForm, TaskList } from "../../Tasks";
-import { useApiData } from "../../useApiData";
 
 type Draft = { name: string; phone: string; email: string; notes: string; tags: string };
 

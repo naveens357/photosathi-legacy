@@ -24,9 +24,9 @@ import { api, fieldErrors } from "@/lib/api";
 import type { Client, FollowUpSettings } from "@/lib/business";
 import { formatDate } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
+import { useApiData } from "@/lib/useApiData";
 
 import { money, Table } from "./bits";
-import { useApiData } from "./useApiData";
 
 function NewClient({ onSaved }: { onSaved: () => void }) {
   const [name, setName] = useState("");

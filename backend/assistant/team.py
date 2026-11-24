@@ -20,8 +20,9 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
+from bookings.availability import free_on
 from bookings.models import Booking
-from creators.models import Category, CreatorProfile
+from creators.models import Category
 from creators.views import public_profiles
 
 from . import llm
@@ -201,16 +202,6 @@ def roles_from_model(brief: str) -> tuple[dict[str, str], dict | None]:
     return found, answer
 
 
-def _available(queryset, days: list[date]):
-    """Only creators free on every day (the same rules as search, D-037)."""
-    if not days:
-        return queryset
-    booked = CreatorProfile.objects.filter(
-        bookings__status="confirmed", bookings__event_dates__overlap=days
-    ).values("pk")
-    return queryset.exclude(busy_dates__date__in=days).exclude(pk__in=booked)
-
-
 def suggest_team(
     brief: str, today: date, exclude_users: set[int] = frozenset()
 ) -> dict:
@@ -264,7 +255,7 @@ def suggest_team(
         role = ROLE_BY_KEY[key]
         queryset = public_profiles().prefetch_related("specialisations")
         queryset = queryset.filter(**{f"offers_{role.service}": True})
-        queryset = _available(queryset.exclude(user_id__in=exclude_users), intent.dates)
+        queryset = free_on(queryset.exclude(user_id__in=exclude_users), intent.dates)
         if intent.max_price:
             # Each person's price is part of the whole budget, so no single
             # hire may start above it.

@@ -11,7 +11,6 @@ from datetime import date, timedelta
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from bookings.serializers import person_name
 from creators.models import CreatorProfile
 from notifications import events
 from reviews.models import Review
@@ -49,7 +48,7 @@ def link_app_clients(owner: CreatorProfile) -> None:
         client, _ = Client.objects.get_or_create(
             owner=owner,
             user=user,
-            defaults={"name": person_name(user)[:120], "email": user.email},
+            defaults={"name": user.display_name[:120], "email": user.email},
         )
         job.client = client
         job.save(update_fields=["client"])

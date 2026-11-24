@@ -24,9 +24,9 @@ import {
 import { api, fieldErrors } from "@/lib/api";
 import { PAY_TYPE_LABEL, type PayType, type StaffReport, type StaffRow } from "@/lib/business";
 import { TEAM_ROLE_LABEL, todayISO } from "@/lib/format";
+import { useApiData } from "@/lib/useApiData";
 
 import { money, Stat, Table } from "./bits";
-import { useApiData } from "./useApiData";
 
 function PayForm({ row, onSaved }: { row: StaffRow; onSaved: () => void }) {
   const [payType, setPayType] = useState<PayType>(row.pay_type);

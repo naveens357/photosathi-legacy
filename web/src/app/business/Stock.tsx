@@ -23,9 +23,9 @@ import {
 import { api, fieldErrors } from "@/lib/api";
 import { type Job, STOCK_CATEGORY_LABEL, type StockItem, type StockReason } from "@/lib/business";
 import type { Paginated } from "@/lib/types";
+import { useApiData } from "@/lib/useApiData";
 
 import { money, Table } from "./bits";
-import { useApiData } from "./useApiData";
 
 function NewItem({ onSaved }: { onSaved: () => void }) {
   const [name, setName] = useState("");

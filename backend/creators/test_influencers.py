@@ -12,7 +12,6 @@ from django.urls import reverse
 from rest_framework.test import APITestCase
 
 from accounts.models import User
-from bookings.serializers import person_name
 
 from .media import check_map_location, map_urls, video_embed_url
 from .models import CreatorProfile
@@ -118,7 +117,7 @@ class BusinessClientTests(APITestCase):
         )
         self.assertEqual(response.status_code, 200, response.data)
         user.refresh_from_db()
-        self.assertEqual(person_name(user), "Himalayan Java")
+        self.assertEqual(user.display_name, "Himalayan Java")
 
 
 class InfluencerSetupTests(APITestCase):
