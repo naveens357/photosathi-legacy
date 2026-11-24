@@ -97,6 +97,27 @@ class User(AbstractUser):
         return self.is_client or self.is_studio
 
     @property
+    def display_name(self) -> str:
+        """
+        How this person is named everywhere others see them: bookings,
+        chat, project chat, notifications, insights and the CRM.
+
+        A creator or studio by their profile name (a studio's is its
+        business name, D-025); a client hiring for a business by that
+        business (D-070); anyone else by full name, or the first part of
+        their email when no name is set.
+
+        One rule in one place: there used to be five copies of it, and
+        they had drifted (some ignored business names).
+        """
+        profile = getattr(self, "creator_profile", None) if self.is_creator else None
+        if profile is not None:
+            return profile.display_name
+        if self.business_name:
+            return self.business_name
+        return self.get_full_name() or self.email.split("@")[0]
+
+    @property
     def is_platform_admin(self) -> bool:
         """
         True if this account moderates the platform.

@@ -59,7 +59,6 @@ from .serializers import (
     BusyDateSerializer,
     DeliverableSerializer,
     PaymentSerializer,
-    person_name,
 )
 from .services import perform_action
 
@@ -266,7 +265,7 @@ class BookingViewSet(
                 {
                     "id": booking.pk,
                     "with": (
-                        person_name(booking.client)
+                        booking.client.display_name
                         if side == "incoming"
                         else booking.creator.display_name
                     ),

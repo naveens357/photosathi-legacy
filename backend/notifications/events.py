@@ -27,21 +27,6 @@ BOOKING_ACTIONS = {
 }
 
 
-def person_name(user) -> str:
-    """
-    A studio or creator by their profile name (D-025), anyone else by full
-    name or the first part of their email. The same rule as on bookings;
-    kept here so the apps that send events can import this module without
-    an import loop through bookings.serializers.
-    """
-    profile = getattr(user, "creator_profile", None) if user.is_creator else None
-    if profile is not None:
-        return profile.display_name
-    if user.business_name:  # D-070
-        return user.business_name
-    return user.get_full_name() or user.email.split("@")[0]
-
-
 def _date(booking: Booking) -> str:
     """The shoot date as people say it, e.g. "12 Dec 2026"."""
     days = booking.event_dates or [booking.event_date]
@@ -62,7 +47,7 @@ def booking_requested(booking: Booking) -> None:
     """A client or studio asked a creator for a booking."""
     notify(
         booking.creator.user,
-        f"New booking request from {person_name(booking.client)} for {_date(booking)}",
+        f"New booking request from {booking.client.display_name} for {_date(booking)}",
         Target.BOOKING,
         booking.pk,
     )
@@ -73,7 +58,7 @@ def booking_action(booking: Booking, action: str, actor) -> None:
     if action == "cancel":
         notify(
             _other_side(booking, actor),
-            f"{person_name(actor)} cancelled the booking for {_date(booking)}",
+            f"{actor.display_name} cancelled the booking for {_date(booking)}",
             Target.BOOKING,
             booking.pk,
         )
@@ -82,7 +67,7 @@ def booking_action(booking: Booking, action: str, actor) -> None:
         return
     side, words = BOOKING_ACTIONS[action]
     recipient = booking.client if side == "client" else booking.creator.user
-    who = person_name(actor)
+    who = actor.display_name
     notify(
         recipient,
         words.format(who=who, date=_date(booking)),
@@ -104,7 +89,7 @@ def payment_recorded(payment: Payment) -> None:
     booking = payment.booking
     notify(
         _other_side(booking, payment.recorded_by),
-        f"{person_name(payment.recorded_by)} recorded a payment of "
+        f"{payment.recorded_by.display_name} recorded a payment of "
         f"NPR {payment.amount_npr:,}. Please confirm it.",
         Target.BOOKING,
         booking.pk,
@@ -115,7 +100,7 @@ def payment_confirmed(payment: Payment, confirmer) -> None:
     """The other side agreed a recorded payment was made."""
     notify(
         payment.recorded_by,
-        f"{person_name(confirmer)} confirmed your payment of "
+        f"{confirmer.display_name} confirmed your payment of "
         f"NPR {payment.amount_npr:,}",
         Target.BOOKING,
         payment.booking_id,
@@ -135,7 +120,7 @@ def deliverable_moved(deliverable: Deliverable, actor) -> None:
         return  # "To do" and "In progress" are the creator's own planning.
     notify(
         _other_side(booking, actor),
-        words.format(who=person_name(actor), title=deliverable.title),
+        words.format(who=actor.display_name, title=deliverable.title),
         Target.BOOKING,
         booking.pk,
     )
@@ -145,7 +130,7 @@ def review_received(review) -> None:
     """A client reviewed a creator."""
     notify(
         review.creator.user,
-        f"{person_name(review.client)} left you a {review.rating}-star review",
+        f"{review.client.display_name} left you a {review.rating}-star review",
         Target.REVIEWS,
         review.creator_id,
     )
@@ -178,7 +163,7 @@ def chat_message(conversation, sender) -> None:
     """A one-to-one chat message, merged per conversation while unread."""
     notify_messages(
         conversation.other_party(sender),
-        person_name(sender),
+        sender.display_name,
         Target.CONVERSATION,
         conversation.pk,
     )
@@ -188,7 +173,7 @@ def project_message(project, sender, members) -> None:
     """A project group-chat message, for every other team member."""
     for member in members:
         if member.pk != sender.pk:
-            notify_messages(member, person_name(sender), Target.PROJECT, project.pk)
+            notify_messages(member, sender.display_name, Target.PROJECT, project.pk)
 
 
 def review_replied(review) -> None:
@@ -206,7 +191,7 @@ def shoot_tomorrow(booking: Booking) -> None:
     place = booking.event_location or booking.event_district
     for user, other in (
         (booking.client, booking.creator.display_name),
-        (booking.creator.user, person_name(booking.client)),
+        (booking.creator.user, booking.client.display_name),
     ):
         notify(
             user,
@@ -220,7 +205,7 @@ def delivery_overdue(booking: Booking, days: int) -> None:
     """Nudge the creator when work is late, and tell the client (D-062)."""
     notify(
         booking.creator.user,
-        f"Delivery for {person_name(booking.client)} is {days} days past the "
+        f"Delivery for {booking.client.display_name} is {days} days past the "
         "shoot. Share the files or message them about timing.",
         Target.BOOKING,
         booking.pk,
@@ -231,7 +216,7 @@ def quote_went_elsewhere(booking: Booking) -> None:
     """The client of a quote request chose another creator (D-063)."""
     notify(
         booking.creator.user,
-        f"{person_name(booking.client)} chose another creator for {_date(booking)}. "
+        f"{booking.client.display_name} chose another creator for {_date(booking)}. "
         "Thanks for sending your price.",
         Target.BOOKING,
         booking.pk,

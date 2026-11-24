@@ -76,7 +76,7 @@ def _provider_insights(user, today: date) -> dict:
             receivables.append(
                 {
                     "booking": booking.pk,
-                    "client": _name(booking.client),
+                    "client": booking.client.display_name,
                     "event_date": booking.event_date,
                     "event_dates": booking.event_dates,
                     "balance": totals["balance"],
@@ -96,7 +96,7 @@ def _provider_insights(user, today: date) -> dict:
         jobs.append(
             {
                 "booking": booking.pk,
-                "client": _name(booking.client),
+                "client": booking.client.display_name,
                 "event_date": booking.event_date,
                 "event_dates": booking.event_dates,
                 "income": income,
@@ -129,7 +129,7 @@ def _provider_insights(user, today: date) -> dict:
     upcoming = [
         {
             "booking": b.pk,
-            "client": _name(b.client),
+            "client": b.client.display_name,
             "event_date": b.event_date,
             "event_dates": b.event_dates,
             "location": f"{b.event_location}, {b.event_district}",
@@ -256,14 +256,6 @@ def _price_benchmarks(user) -> list[dict]:
     return rows
 
 
-def _name(user) -> str:
-    """A studio's business name, else the person's name or email prefix."""
-    profile = getattr(user, "creator_profile", None) if user.is_creator else None
-    if profile is not None:
-        return profile.display_name
-    return user.get_full_name() or user.email.split("@")[0]
-
-
 def build_insights(user) -> dict:
     """
     All insight figures for one user.
@@ -324,7 +316,11 @@ def ledger_csv(user) -> str:
                 payment.amount_npr,
                 payment.get_method_display(),
                 booking.pk,
-                _name(booking.client) if incoming else booking.creator.display_name,
+                (
+                    booking.client.display_name
+                    if incoming
+                    else booking.creator.display_name
+                ),
                 "yes" if payment.confirmed_at else "no",
                 payment.note,
             ]

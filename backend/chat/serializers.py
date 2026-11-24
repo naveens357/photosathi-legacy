@@ -6,13 +6,6 @@ from rest_framework import serializers
 from .models import Block, Conversation, Message
 
 
-def short_name(user) -> str:
-    """A client's business name (D-070), full name, or first part of their email."""
-    if user.business_name:
-        return user.business_name
-    return user.get_full_name() or user.email.split("@")[0]
-
-
 class MessageSerializer(serializers.ModelSerializer):
     """One message in a thread."""
 
@@ -56,7 +49,7 @@ class ConversationSerializer(serializers.ModelSerializer):
         profile = getattr(other, "creator_profile", None)
         return {
             "id": other.pk,
-            "name": short_name(other),
+            "name": other.display_name,
             "role": other.role,
             "creator_profile_id": profile.pk if profile else None,
             "avatar": other.avatar.url if other.avatar else None,

@@ -112,14 +112,6 @@ def unread_count(project: Project, user) -> int:
     return messages.count()
 
 
-def sender_name(user) -> str:
-    """Studio business name, else full name, else email prefix."""
-    profile = getattr(user, "creator_profile", None)
-    if profile is not None:
-        return profile.display_name
-    return user.get_full_name() or user.email.split("@")[0]
-
-
 def message_payload(message: ProjectMessage) -> dict:
     """JSON shape of a group message, for REST and WebSocket alike."""
     sender = message.sender
@@ -127,7 +119,7 @@ def message_payload(message: ProjectMessage) -> dict:
         "id": message.pk,
         "project": message.project_id,
         "sender": sender.pk,
-        "sender_name": sender_name(sender),
+        "sender_name": sender.display_name,
         "sender_avatar": sender.avatar.url if sender.avatar else None,
         "body": message.body,
         "created_at": message.created_at.isoformat(),

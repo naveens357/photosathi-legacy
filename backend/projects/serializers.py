@@ -11,7 +11,6 @@ from .services import (
     INVITED,
     message_payload,
     role_in_project,
-    sender_name,
     unread_count,
 )
 
@@ -61,7 +60,7 @@ class ProjectSerializer(serializers.ModelSerializer):
         owner = project.owner
         return {
             "id": owner.pk,
-            "name": sender_name(owner),
+            "name": owner.display_name,
             "avatar": owner.avatar.url if owner.avatar else None,
         }
 

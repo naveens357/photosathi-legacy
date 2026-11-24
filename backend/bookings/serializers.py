@@ -24,20 +24,6 @@ OPEN_STATUSES = (
 )
 
 
-def person_name(user: User) -> str:
-    """
-    How a person is named on a booking: a studio by its business name
-    (D-025), a client hiring for a business by that business (D-070),
-    anyone else by full name or the first part of their email.
-    """
-    profile = getattr(user, "creator_profile", None) if user.is_creator else None
-    if profile is not None:
-        return profile.display_name
-    if user.business_name:
-        return user.business_name
-    return user.get_full_name() or user.email.split("@")[0]
-
-
 # D-068: the most days one booking can cover (a long wedding or a tour).
 MAX_BOOKING_DAYS = 14
 
@@ -230,7 +216,7 @@ class PaymentSerializer(serializers.ModelSerializer):
 
     def get_recorded_by_name(self, payment: Payment) -> str:
         """Who recorded the payment."""
-        return person_name(payment.recorded_by)
+        return payment.recorded_by.display_name
 
     def get_recorded_by_me(self, payment: Payment) -> bool:
         """True if the viewer recorded it (they may remove it until confirmed)."""
@@ -398,7 +384,7 @@ class BookingSerializer(serializers.ModelSerializer):
 
     def get_client_name(self, booking: Booking) -> str:
         """The hirer: a client's name or a studio's business name."""
-        return person_name(booking.client)
+        return booking.client.display_name
 
     def get_hired_by_studio(self, booking: Booking) -> bool:
         """True if a studio hired this creator as a freelancer (D-025)."""
@@ -422,7 +408,7 @@ class BookingSerializer(serializers.ModelSerializer):
         job = booking.for_booking
         if job is None or job.creator.user_id != self._viewer().pk:
             return None
-        return f"{person_name(job.client)}, {job.event_date:%d %b %Y}"
+        return f"{job.client.display_name}, {job.event_date:%d %b %Y}"
 
     def get_my_role(self, booking: Booking) -> str | None:
         """Whether the viewer is this booking's hirer ("client") or creator."""
