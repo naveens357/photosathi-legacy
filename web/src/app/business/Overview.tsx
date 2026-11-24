@@ -10,7 +10,7 @@ import Link from "next/link";
 import { Card, ErrorText, Loading } from "@/components/ui";
 import { type BusinessSummary, monthLabel } from "@/lib/business";
 import { formatDateBoth } from "@/lib/nepaliDate";
-import { useApiData } from "./useApiData";
+import { useApiData } from "@/lib/useApiData";
 
 import { money, Stat } from "./bits";
 

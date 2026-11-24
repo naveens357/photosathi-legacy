@@ -1,7 +1,8 @@
 "use client";
 /**
- * Load one API path and reload it on demand, for the business manager's
- * tabs (D-078). Errors become a sentence the page can show.
+ * Load one API path and reload it on demand. Shared by any page that
+ * reads one thing from the API (first written for the business manager,
+ * D-078). Errors become a sentence the page can show.
  */
 import { useCallback, useEffect, useState } from "react";
 

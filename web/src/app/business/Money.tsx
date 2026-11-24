@@ -29,10 +29,10 @@ import {
 } from "@/lib/business";
 import { formatDate, todayISO } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
+import { useApiData } from "@/lib/useApiData";
 
 import { money, Table } from "./bits";
 import type { TeamOption } from "./Tasks";
-import { useApiData } from "./useApiData";
 
 /** Record money in or out; `jobId` links it to one job. */
 export function MoneyForm({

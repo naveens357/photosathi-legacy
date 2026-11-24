@@ -14,6 +14,7 @@ import { RequireUser } from "@/components/RequireUser";
 import { Container, PageHeader } from "@/components/ui";
 import type { StaffReport } from "@/lib/business";
 import type { User } from "@/lib/types";
+import { useApiData } from "@/lib/useApiData";
 
 import { Clients } from "./Clients";
 import { Documents } from "./Documents";
@@ -23,7 +24,6 @@ import { Overview } from "./Overview";
 import { Stock } from "./Stock";
 import { Tasks } from "./Tasks";
 import { Team } from "./Team";
-import { useApiData } from "./useApiData";
 
 const ALL_TABS = [
   "Overview",

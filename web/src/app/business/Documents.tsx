@@ -11,9 +11,9 @@ import { Badge, ButtonLink, EmptyState, ErrorText, Loading, Select } from "@/com
 import { type BusinessDocument, DOCUMENT_STATUS_LABEL } from "@/lib/business";
 import { formatDate } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
+import { useApiData } from "@/lib/useApiData";
 
 import { money, Table } from "./bits";
-import { useApiData } from "./useApiData";
 
 export function Documents() {
   const [kind, setKind] = useState("");

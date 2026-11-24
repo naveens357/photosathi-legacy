@@ -35,9 +35,9 @@ import {
 } from "@/lib/business";
 import { todayISO } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
+import { useApiData } from "@/lib/useApiData";
 
 import { money } from "../../bits";
-import { useApiData } from "../../useApiData";
 
 type Draft = Omit<
   BusinessDocument,
