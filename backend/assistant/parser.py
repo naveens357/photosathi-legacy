@@ -428,8 +428,11 @@ def parse(text: str, categories: list[tuple[str, str]], today: date) -> SearchIn
             if any(_has(text, word) for word in words):
                 intent.niche = niche
                 break
-        # "Food influencer" is a niche, not the Product shoot type.
-        if intent.niche and intent.category in ("product", "fashion", "real-estate"):
+        # An influencer search with a niche ("food", "travel") is about the
+        # niche, not a shoot type: words like "travel" or "fashion" would
+        # otherwise also add a shoot type and hide influencers who didn't
+        # tick it (eval s-014, D-081).
+        if intent.niche:
             intent.category = None
     if re.search(r"\b(cheap|cheapest|affordable|low cost|budget friendly)\b", text):
         intent.ordering = "price_low"
