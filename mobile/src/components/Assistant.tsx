@@ -110,6 +110,13 @@ export function TeamSuggestions({ projectId }: { projectId: number }) {
         onPress={suggest}
       />
       <ErrorText message={error} />
+      {/* D-081: a brief with no shoot in it gets no guessed roles. */}
+      {plan && plan.roles.length === 0 && (
+        <T variant="small" tone="muted">
+          We couldn&apos;t tell from the brief who you need. Edit it to say what you want made, for example photos, a
+          video, reels or drone shots, then try again.
+        </T>
+      )}
       {plan?.roles.map((role) => (
         <Card key={role.role}>
           <T variant="h3">{role.label}</T>
