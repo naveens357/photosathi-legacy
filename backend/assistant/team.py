@@ -25,6 +25,7 @@ from creators.models import Category, CreatorProfile
 from creators.views import public_profiles
 
 from . import llm
+from .devanagari import normalize
 from .parser import parse
 from .recommend import Taste, score
 from .search import _merge, categories
@@ -228,7 +229,8 @@ def suggest_team(
          "engine": "ai" or "rules"}; each creator is a CreatorProfile with
          `reasons` set, for the view to serialise.
     """
-    text = " ".join(brief.lower().split())[:1500]
+    # D-081: briefs in Nepali script are read like searches.
+    text = " ".join(normalize(brief).lower().split())[:1500]
     shoot_types = categories()
     intent = parse(text, shoot_types, today)
     roles = roles_from_rules(text, intent.category)
