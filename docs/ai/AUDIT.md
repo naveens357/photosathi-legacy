@@ -92,3 +92,23 @@ Failures:
 - **The "AI" here is mostly rules, and that's the right call.** For a supervisor or examiner, describe it honestly: a rule-based Nepali-aware parser with an optional, evaluated language-model fallback. Claiming an AI model does the search would be inaccurate today.
 - **Don't switch the model on just to say it uses AI.** Without a chosen model, measured latency and cost, and per-call logging, turning it on adds risk with no measured gain.
 - **Recommendations and team-member picking are scoring formulas**, not machine learning. That's fine and explainable; just call them "content-based recommendations".
+
+## 7. Status after the first round of fixes (24 Nov 2026)
+
+Naveen chose **rules-only** (ADR-001, README D-081). Each change was measured on its own against the re-baselined eval set (58 cases):
+
+| Change | Commit | Search | Adversarial | Team roles |
+|---|---|---|---|---|
+| Re-baseline with 6 new cases | `3140626` | 88.2% | 90.0% | 85.7% |
+| Influencer niche no longer adds a shoot type | `34dc348` | 91.2% | 90.0% | 85.7% |
+| No guessed role for off-topic briefs | `22377d1` | 91.2% | 90.0% | 100% |
+| Devanagari searches and briefs | `1f443ba` | **100%** | **100%** | **100%** |
+
+| Gap | Status |
+|---|---|
+| 2. Decide on the model path | **Done**: rules-only; model path stays off until the conditions in ADR-001 are met. |
+| 3. Real users' searches for evals | **Open**: needs Naveen's approval, since it stores what people type. |
+| 4. Rule misses from the baseline | **Done**. |
+| 5. Devanagari | **Done** for the listed words; other words need adding with an eval case. |
+| 6, 7, 9. Prompts, logging, PII masking | **Deferred**: only needed if the model is switched on (ADR-001). |
+| 8. Evals in CI | **Open**: optional for Tier S. |
