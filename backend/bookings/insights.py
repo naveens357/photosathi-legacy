@@ -316,13 +316,29 @@ def ledger_csv(user) -> str:
                 payment.amount_npr,
                 payment.get_method_display(),
                 booking.pk,
-                (
+                safe_cell(
                     booking.client.display_name
                     if incoming
                     else booking.creator.display_name
                 ),
                 "yes" if payment.confirmed_at else "no",
-                payment.note,
+                safe_cell(payment.note),
             ]
         )
     return buffer.getvalue()
+
+
+# Characters that make a spreadsheet treat a cell as a formula.
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def safe_cell(value: str) -> str:
+    """
+    SECURITY (D-082): text typed by someone else (a name, a payment note)
+    is exported as text, never as a formula. "=HYPERLINK(...)" written in
+    a payment note would otherwise run when the other side opens their
+    ledger in Excel or Google Sheets (CSV injection); a leading apostrophe
+    makes spreadsheets show it as plain text.
+    """
+    value = str(value or "")
+    return f"'{value}" if value.startswith(FORMULA_START) else value
