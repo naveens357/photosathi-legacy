@@ -411,6 +411,17 @@ Results went from 88.2% / 90% / 85.7% (search / adversarial / team) to 100% on a
 
 *Alternatives:* switching on a free language model (untested, would send typed text to a third party, and only clearly helps with Devanagari, which simple word lists now handle); a second rule parser for Nepali (duplicate logic); an AI judge for scoring (unnecessary: the output is structured, so exact matching works).
 
+**D-082 · 2026-11-26 · Red-team review of the whole project; attacks kept as tests.**
+*Why:* Naveen asked for the project to be red-teamed. It was attacked as an outsider and as malicious users, on the local stack only. Every attack is kept in `backend/redteam/tests.py`, so CI fails if a later change reopens one. The full report is `docs/security/RED-TEAM.md`.
+- **Held:** two attacker accounts couldn't read, change, delete or act on anyone else's bookings, payments, deliverables, chats, projects, notifications, saved creators, calendar, packages, studio invitations or business records. They couldn't make themselves admin, verify themselves, change their email, create a pre-confirmed booking, book a hidden creator, review someone else's booking, or confirm their own payment.
+- **Fixed:**
+  - CSV formula injection in the payments export: a payment note like `=HYPERLINK(...)` is now exported as text.
+  - Chat login tokens are no longer written to the Nginx access log.
+  - Next.js updated to 15.5.29, clearing three moderate advisories.
+- **Accepted and documented:** sign-up says when an email is already registered (rate limited); signed PDF links carry a 10-minute token; the app's build tools have advisories that don't ship to phones; there's no Content-Security-Policy header yet; Python packages weren't scanned.
+
+*Alternatives:* a one-off manual check with no tests (wouldn't stop the holes reopening); a full penetration-testing tool such as OWASP ZAP (heavier than this stage needs; recommended before public launch).
+
 ---
 
 ## 6. Code conventions
@@ -604,6 +615,7 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [ ] System workflow for the supervisor: how every part of PhotoSathi works, end to end (asked for on 23 Nov 2026, D-080)
 - [ ] Report to the supervisor on the system (asked for on 23 Nov 2026, D-080)
 - [x] AI audit and eval set for the assistant; rules-only decision; influencer, empty-brief and Devanagari fixes, evals 100% (D-081) (24 Nov 2026)
+- [x] Red-team review: 14 attack tests kept in CI; CSV injection, tokens in logs and Next.js advisories fixed (D-082) (26 Nov 2026)
 - [ ] Mobile app tested on real Android and iOS phones (so far: TypeScript, ESLint and the web preview)
 - [ ] Phase 2 features
 - [ ] Testing: unit, API, end-to-end, security, usability (friends as testers)
