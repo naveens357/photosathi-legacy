@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1141" width="660" height="1141" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#333">
+  <!-- PhotoSathi activity diagram: One-to-one chat. Built by docs/diagrams/build.mjs; edit that file, not this one. -->
+  <title>One-to-one chat</title>
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eeeeee"/></pattern>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minor)"/><path d="M50 0H0V50" fill="none" stroke="#dddddd"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      .flow { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+      .act  { fill: #b3e8ee; stroke: #333; stroke-width: 1.2; }
+      .fail { fill: #f8c7b3; stroke: #333; stroke-width: 1.2; }
+      .done { fill: #ffb000; stroke: #333; stroke-width: 1.2; }
+      .dec  { fill: #fff; stroke: #333; stroke-width: 1.2; }
+      .lbl  { fill: #fff; }
+      .q    { font-size: 12px; }
+      text  { text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect width="660" height="1141" fill="#fff"/>
+  <rect width="660" height="1141" fill="url(#grid)"/>
+  <circle cx="330" cy="14" r="12" fill="#000"/>
+  <rect class="act" x="233.8" y="88" width="192.39999999999998" height="38" rx="19"/>
+  <text x="330" y="107">Open a creator's profile</text>
+  <path class="flow" d="M330 26L330 88"/>
+  <rect class="act" x="270.1" y="188" width="119.8" height="38" rx="19"/>
+  <text x="330" y="207">Click Message</text>
+  <path class="flow" d="M330 126L330 188"/>
+  <path class="dec" d="M330 284L418 322L330 360L242 322z"/>
+  <text class="q" x="330" y="314.5">User is a client</text>
+  <text class="q" x="330" y="329.5">or studio?</text>
+  <path class="flow" d="M330 226L330 284"/>
+  <path class="flow" d="M418 322L503 322"/>
+  <rect class="lbl" x="450.7" y="313.5" width="19.6" height="17"/>
+  <text x="460.5" y="322">No</text>
+  <rect class="fail" x="503" y="302" width="124" height="40" rx="20"/>
+  <text x="565" y="314.5">Cannot start</text>
+  <text x="565" y="329.5">chat</text>
+  <circle cx="565" cy="392" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="565" cy="392" r="8" fill="#000"/>
+  <path class="flow" d="M565 342L565 379"/>
+  <path class="dec" d="M330 430L418 468L330 506L242 468z"/>
+  <text class="q" x="330" y="460.5">Either person</text>
+  <text class="q" x="330" y="475.5">blocked?</text>
+  <path class="flow" d="M330 360L330 430"/>
+  <rect class="lbl" x="317.3" y="386.5" width="25.4" height="17"/>
+  <text x="330" y="395">Yes</text>
+  <path class="flow" d="M242 468L162 468"/>
+  <rect class="lbl" x="189.3" y="459.5" width="25.4" height="17"/>
+  <text x="202" y="468">Yes</text>
+  <rect class="fail" x="38" y="448" width="124" height="40" rx="20"/>
+  <text x="100" y="460.5">Cannot</text>
+  <text x="100" y="475.5">message</text>
+  <circle cx="100" cy="538" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="100" cy="538" r="8" fill="#000"/>
+  <path class="flow" d="M100 488L100 525"/>
+  <rect class="act" x="214" y="576" width="232" height="38" rx="19"/>
+  <text x="330" y="595">Open or reuse the conversation</text>
+  <path class="flow" d="M330 506L330 576"/>
+  <rect class="lbl" x="320.2" y="532.5" width="19.6" height="17"/>
+  <text x="330" y="541">No</text>
+  <rect class="act" x="194.2" y="676" width="271.6" height="38" rx="19"/>
+  <text x="330" y="695">Connect WebSocket with sign-in token</text>
+  <path class="flow" d="M330 614L330 676"/>
+  <path class="dec" d="M330 772L418 810L330 848L242 810z"/>
+  <text class="q" x="330" y="802.5">WebSocket</text>
+  <text class="q" x="330" y="817.5">connected?</text>
+  <path class="flow" d="M330 714L330 772"/>
+  <path class="flow" d="M418 810L503 810"/>
+  <rect class="lbl" x="450.7" y="801.5" width="19.6" height="17"/>
+  <text x="460.5" y="810">No</text>
+  <rect class="act" x="503" y="790" width="124" height="40" rx="20"/>
+  <text x="565" y="802.5">Send and load</text>
+  <text x="565" y="817.5">over REST</text>
+  <rect class="act" x="256.9" y="918" width="146.2" height="38" rx="19"/>
+  <text x="330" y="937">Send message live</text>
+  <path class="flow" d="M330 848L330 918"/>
+  <rect class="lbl" x="317.3" y="874.5" width="25.4" height="17"/>
+  <text x="330" y="883">Yes</text>
+  <rect class="done" x="204.10000000000002" y="1018" width="251.79999999999998" height="38" rx="19"/>
+  <text x="330" y="1037">Save message, notify other person</text>
+  <path class="flow" d="M330 956L330 1018"/>
+  <path class="flow" d="M565 830L565 1037L455.9 1037"/>
+  <circle cx="330" cy="1104" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="330" cy="1104" r="8" fill="#000"/>
+  <path class="flow" d="M330 1056L330 1091"/>
+</svg>

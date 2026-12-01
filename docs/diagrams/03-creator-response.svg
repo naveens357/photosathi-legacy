@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 929" width="660" height="929" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#333">
+  <!-- PhotoSathi activity diagram: Creator answers a booking request. Built by docs/diagrams/build.mjs; edit that file, not this one. -->
+  <title>Creator answers a booking request</title>
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eeeeee"/></pattern>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minor)"/><path d="M50 0H0V50" fill="none" stroke="#dddddd"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      .flow { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+      .act  { fill: #b3e8ee; stroke: #333; stroke-width: 1.2; }
+      .fail { fill: #f8c7b3; stroke: #333; stroke-width: 1.2; }
+      .done { fill: #ffb000; stroke: #333; stroke-width: 1.2; }
+      .dec  { fill: #fff; stroke: #333; stroke-width: 1.2; }
+      .lbl  { fill: #fff; }
+      .q    { font-size: 12px; }
+      text  { text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect width="660" height="929" fill="#fff"/>
+  <rect width="660" height="929" fill="url(#grid)"/>
+  <circle cx="330" cy="14" r="12" fill="#000"/>
+  <rect class="act" x="207.4" y="88" width="245.2" height="38" rx="19"/>
+  <text x="330" y="107">Creator receives booking request</text>
+  <path class="flow" d="M330 26L330 88"/>
+  <rect class="act" x="187.60000000000002" y="188" width="284.79999999999995" height="38" rx="19"/>
+  <text x="330" y="207">Creator reviews dates, brief and price</text>
+  <path class="flow" d="M330 126L330 188"/>
+  <path class="dec" d="M330 284L418 322L330 360L242 322z"/>
+  <text class="q" x="330" y="314.5">Creator's</text>
+  <text class="q" x="330" y="329.5">answer?</text>
+  <path class="flow" d="M330 226L330 284"/>
+  <path class="flow" d="M242 322L162 322"/>
+  <rect class="lbl" x="177.7" y="313.5" width="48.6" height="17"/>
+  <text x="202" y="322">Decline</text>
+  <rect class="fail" x="38" y="302" width="124" height="40" rx="20"/>
+  <text x="100" y="314.5">Booking</text>
+  <text x="100" y="329.5">declined</text>
+  <circle cx="100" cy="392" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="100" cy="392" r="8" fill="#000"/>
+  <path class="flow" d="M100 342L100 379"/>
+  <path class="flow" d="M418 322L505 322"/>
+  <rect class="lbl" x="437.2" y="313.5" width="48.6" height="17"/>
+  <text x="461.5" y="322">Counter</text>
+  <rect class="act" x="505" y="302" width="120" height="40" rx="20"/>
+  <text x="565" y="314.5">Send counter</text>
+  <text x="565" y="329.5">price and note</text>
+  <path class="dec" d="M565 382L653 420L565 458L477 420z"/>
+  <text class="q" x="565" y="412.5">Client accepts</text>
+  <text class="q" x="565" y="427.5">new price?</text>
+  <path class="flow" d="M565 342L565 382"/>
+  <rect class="fail" x="505" y="508" width="120" height="40" rx="20"/>
+  <text x="565" y="520.5">Client declines</text>
+  <text x="565" y="535.5">offer</text>
+  <path class="flow" d="M565 458L565 508"/>
+  <rect class="lbl" x="555.2" y="474.5" width="19.6" height="17"/>
+  <text x="565" y="483">No</text>
+  <circle cx="565" cy="598" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="565" cy="598" r="8" fill="#000"/>
+  <path class="flow" d="M565 548L565 585"/>
+  <path class="dec" d="M330 460L418 498L330 536L242 498z"/>
+  <text class="q" x="330" y="490.5">Creator free on</text>
+  <text class="q" x="330" y="505.5">all dates?</text>
+  <path class="flow" d="M330 360L330 460"/>
+  <rect class="lbl" x="308.6" y="401.5" width="42.8" height="17"/>
+  <text x="330" y="410">Accept</text>
+  <path class="flow" d="M477 420L447 420L447 498L418 498"/>
+  <rect class="lbl" x="434.3" y="450.5" width="25.4" height="17"/>
+  <text x="447" y="459">Yes</text>
+  <path class="flow" d="M242 498L162 498"/>
+  <rect class="lbl" x="192.2" y="489.5" width="19.6" height="17"/>
+  <text x="202" y="498">No</text>
+  <rect class="fail" x="38" y="478" width="124" height="40" rx="20"/>
+  <text x="100" y="490.5">Cannot</text>
+  <text x="100" y="505.5">confirm</text>
+  <circle cx="100" cy="568" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="100" cy="568" r="8" fill="#000"/>
+  <path class="flow" d="M100 518L100 555"/>
+  <rect class="act" x="260.2" y="606" width="139.6" height="38" rx="19"/>
+  <text x="330" y="625">Set agreed price</text>
+  <path class="flow" d="M330 536L330 606"/>
+  <rect class="lbl" x="317.3" y="562.5" width="25.4" height="17"/>
+  <text x="330" y="571">Yes</text>
+  <rect class="act" x="270.1" y="706" width="119.8" height="38" rx="19"/>
+  <text x="330" y="725">Notify client</text>
+  <path class="flow" d="M330 644L330 706"/>
+  <rect class="done" x="230.5" y="806" width="199" height="38" rx="19"/>
+  <text x="330" y="825">Booking status: Confirmed</text>
+  <path class="flow" d="M330 744L330 806"/>
+  <circle cx="330" cy="892" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="330" cy="892" r="8" fill="#000"/>
+  <path class="flow" d="M330 844L330 879"/>
+</svg>

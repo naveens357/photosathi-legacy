@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1095" width="660" height="1095" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#333">
+  <!-- PhotoSathi activity diagram: Project team and group chat. Built by docs/diagrams/build.mjs; edit that file, not this one. -->
+  <title>Project team and group chat</title>
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eeeeee"/></pattern>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minor)"/><path d="M50 0H0V50" fill="none" stroke="#dddddd"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      .flow { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+      .act  { fill: #b3e8ee; stroke: #333; stroke-width: 1.2; }
+      .fail { fill: #f8c7b3; stroke: #333; stroke-width: 1.2; }
+      .done { fill: #ffb000; stroke: #333; stroke-width: 1.2; }
+      .dec  { fill: #fff; stroke: #333; stroke-width: 1.2; }
+      .lbl  { fill: #fff; }
+      .q    { font-size: 12px; }
+      text  { text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect width="660" height="1095" fill="#fff"/>
+  <rect width="660" height="1095" fill="url(#grid)"/>
+  <circle cx="330" cy="14" r="12" fill="#000"/>
+  <rect class="act" x="253.6" y="88" width="152.8" height="38" rx="19"/>
+  <text x="330" y="107">Open a new project</text>
+  <path class="flow" d="M330 26L330 88"/>
+  <path class="dec" d="M330 184L418 222L330 260L242 222z"/>
+  <text class="q" x="330" y="214.5">User is a client</text>
+  <text class="q" x="330" y="229.5">or studio?</text>
+  <path class="flow" d="M330 126L330 184"/>
+  <path class="flow" d="M418 222L503 222"/>
+  <rect class="lbl" x="450.7" y="213.5" width="19.6" height="17"/>
+  <text x="460.5" y="222">No</text>
+  <rect class="fail" x="503" y="202" width="124" height="40" rx="20"/>
+  <text x="565" y="214.5">Project not</text>
+  <text x="565" y="229.5">allowed</text>
+  <circle cx="565" cy="292" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="565" cy="292" r="8" fill="#000"/>
+  <path class="flow" d="M565 242L565 279"/>
+  <rect class="act" x="200.8" y="330" width="258.4" height="38" rx="19"/>
+  <text x="330" y="349">Write brief, date and roles needed</text>
+  <path class="flow" d="M330 260L330 330"/>
+  <rect class="lbl" x="317.3" y="286.5" width="25.4" height="17"/>
+  <text x="330" y="295">Yes</text>
+  <rect class="act" x="177.70000000000002" y="430" width="304.59999999999997" height="38" rx="19"/>
+  <text x="330" y="449">Assistant suggests creators for each role</text>
+  <path class="flow" d="M330 368L330 430"/>
+  <rect class="act" x="210.7" y="530" width="238.6" height="38" rx="19"/>
+  <text x="330" y="549">Send hire request for each role</text>
+  <path class="flow" d="M330 468L330 530"/>
+  <path class="dec" d="M330 626L418 664L330 702L242 664z"/>
+  <text class="q" x="330" y="656.5">Creator</text>
+  <text class="q" x="330" y="671.5">accepts?</text>
+  <path class="flow" d="M330 568L330 626"/>
+  <path class="flow" d="M418 664L503 664"/>
+  <rect class="lbl" x="450.7" y="655.5" width="19.6" height="17"/>
+  <text x="460.5" y="664">No</text>
+  <rect class="act" x="503" y="644" width="124" height="40" rx="20"/>
+  <text x="565" y="656.5">Hire someone</text>
+  <text x="565" y="671.5">else</text>
+  <path class="flow" d="M565 644L565 549L449.3 549"/>
+  <rect class="act" x="214" y="772" width="232" height="38" rx="19"/>
+  <text x="330" y="791">Add member to the project team</text>
+  <path class="flow" d="M330 702L330 772"/>
+  <rect class="lbl" x="317.3" y="728.5" width="25.4" height="17"/>
+  <text x="330" y="737">Yes</text>
+  <rect class="act" x="174.4" y="872" width="311.2" height="38" rx="19"/>
+  <text x="330" y="891">Open live group chat for confirmed members</text>
+  <path class="flow" d="M330 810L330 872"/>
+  <rect class="done" x="250.3" y="972" width="159.39999999999998" height="38" rx="19"/>
+  <text x="330" y="991">Update project team</text>
+  <path class="flow" d="M330 910L330 972"/>
+  <circle cx="330" cy="1058" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="330" cy="1058" r="8" fill="#000"/>
+  <path class="flow" d="M330 1010L330 1045"/>
+</svg>

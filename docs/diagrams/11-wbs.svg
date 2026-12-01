@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1310 823" width="1310" height="823">
+  <!-- PhotoSathi work breakdown structure. Built by docs/diagrams/wbs.mjs; edit that file, not this one. -->
+  <title>PhotoSathi work breakdown structure</title>
+  <defs>
+    <linearGradient id="kid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f7f7"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient>
+    <marker id="head" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: middle; }
+      .root { font-size: 15px; font-weight: 700; }
+      .phase { font-size: 13px; }
+      .kid { font-size: 11.5px; }
+      .line { fill: none; stroke: #333; stroke-width: 1.3; }
+      .link { fill: none; stroke: #333; stroke-width: 1.3; marker-end: url(#head); }
+    </style>
+  </defs>
+  <rect width="1310" height="823" fill="#fff"/>
+  <rect x="570" y="20" width="140" height="46" fill="#66ffff" stroke="#000" stroke-width="1"/>
+  <text x="640" y="43" class="root" fill="#000">PhotoSathi</text>
+  <path d="M640 66V92M100 92H1180" class="line"/>
+  <path d="M100 92V120" class="link"/>
+  <rect x="30" y="120" width="140" height="32" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.2"/>
+  <text x="100" y="136" class="phase" fill="#000">1. Product Backlog</text>
+  <rect x="79" y="181" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="76" y="178" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="141" y="192" class="kid" fill="#000">1.1 Analyse</text>
+  <text x="141" y="206" class="kid" fill="#000">Business Needs</text>
+  <path d="M58 199H76" class="link"/>
+  <rect x="79" y="239" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="76" y="236" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="141" y="250" class="kid" fill="#000">1.2 Risk</text>
+  <text x="141" y="264" class="kid" fill="#000">Identification</text>
+  <path d="M58 257H76" class="link"/>
+  <rect x="79" y="297" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="76" y="294" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="141" y="308" class="kid" fill="#000">1.3 Cost and Time</text>
+  <text x="141" y="322" class="kid" fill="#000">Estimation</text>
+  <path d="M58 315H76" class="link"/>
+  <rect x="79" y="355" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="76" y="352" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="141" y="366" class="kid" fill="#000">1.4 Requirements</text>
+  <text x="141" y="380" class="kid" fill="#000">Collection</text>
+  <path d="M58 373H76" class="link"/>
+  <rect x="79" y="413" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="76" y="410" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="141" y="424" class="kid" fill="#000">1.5 Competitor</text>
+  <text x="141" y="438" class="kid" fill="#000">Analysis</text>
+  <path d="M58 431H76" class="link"/>
+  <rect x="79" y="471" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="76" y="468" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="141" y="482" class="kid" fill="#000">1.6 Software and</text>
+  <text x="141" y="496" class="kid" fill="#000">Hardware Planning</text>
+  <path d="M58 489H76" class="link"/>
+  <path d="M58 152V489" class="line"/>
+  <path d="M280 92V120" class="link"/>
+  <rect x="210" y="120" width="140" height="32" fill="#f5f5f5" stroke="#666666" stroke-width="1.2"/>
+  <text x="280" y="136" class="phase" fill="#333">2. Sprint Backlog</text>
+  <rect x="259" y="181" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="256" y="178" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="321" y="192" class="kid" fill="#000">2.1 Sprint</text>
+  <text x="321" y="206" class="kid" fill="#000">Planning</text>
+  <path d="M238 199H256" class="link"/>
+  <rect x="259" y="239" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="256" y="236" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="321" y="250" class="kid" fill="#000">2.2 User Story</text>
+  <text x="321" y="264" class="kid" fill="#000">Prioritisation</text>
+  <path d="M238 257H256" class="link"/>
+  <rect x="259" y="297" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="256" y="294" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="321" y="308" class="kid" fill="#000">2.3 Task Scheduling</text>
+  <text x="321" y="322" class="kid" fill="#000">(Trello)</text>
+  <path d="M238 315H256" class="link"/>
+  <rect x="259" y="355" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="256" y="352" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="321" y="366" class="kid" fill="#000">2.4 Timeline</text>
+  <text x="321" y="380" class="kid" fill="#000">Creation</text>
+  <path d="M238 373H256" class="link"/>
+  <path d="M238 152V373" class="line"/>
+  <path d="M460 92V120" class="link"/>
+  <rect x="390" y="120" width="140" height="32" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+  <text x="460" y="136" class="phase" fill="#000">3. System Design</text>
+  <rect x="439" y="181" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="436" y="178" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="501" y="192" class="kid" fill="#000">3.1 Use Case</text>
+  <text x="501" y="206" class="kid" fill="#000">Modelling</text>
+  <path d="M418 199H436" class="link"/>
+  <rect x="439" y="239" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="436" y="236" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="501" y="250" class="kid" fill="#000">3.2 Activity</text>
+  <text x="501" y="264" class="kid" fill="#000">Diagrams</text>
+  <path d="M418 257H436" class="link"/>
+  <rect x="439" y="297" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="436" y="294" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="501" y="308" class="kid" fill="#000">3.3 Database</text>
+  <text x="501" y="322" class="kid" fill="#000">Design</text>
+  <path d="M418 315H436" class="link"/>
+  <rect x="439" y="355" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="436" y="352" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="501" y="366" class="kid" fill="#000">3.4 Booking State</text>
+  <text x="501" y="380" class="kid" fill="#000">Machine</text>
+  <path d="M418 373H436" class="link"/>
+  <rect x="439" y="413" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="436" y="410" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="501" y="431" class="kid" fill="#000">3.5 API Design</text>
+  <path d="M418 431H436" class="link"/>
+  <rect x="439" y="471" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="436" y="468" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="501" y="482" class="kid" fill="#000">3.6 UI</text>
+  <text x="501" y="496" class="kid" fill="#000">Prototyping</text>
+  <path d="M418 489H436" class="link"/>
+  <path d="M418 152V489" class="line"/>
+  <path d="M640 92V120" class="link"/>
+  <rect x="570" y="120" width="140" height="32" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+  <text x="640" y="136" class="phase" fill="#000">4. Development</text>
+  <rect x="619" y="181" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="616" y="178" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="681" y="192" class="kid" fill="#000">4.1 Authentication</text>
+  <text x="681" y="206" class="kid" fill="#000">Module</text>
+  <path d="M598 199H616" class="link"/>
+  <rect x="619" y="239" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="616" y="236" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="681" y="250" class="kid" fill="#000">4.2 Creator Profile &amp;</text>
+  <text x="681" y="264" class="kid" fill="#000">Portfolio Module</text>
+  <path d="M598 257H616" class="link"/>
+  <rect x="619" y="297" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="616" y="294" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="681" y="308" class="kid" fill="#000">4.3 Search and</text>
+  <text x="681" y="322" class="kid" fill="#000">Compare Module</text>
+  <path d="M598 315H616" class="link"/>
+  <rect x="619" y="355" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="616" y="352" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="681" y="366" class="kid" fill="#000">4.4 Booking</text>
+  <text x="681" y="380" class="kid" fill="#000">Module</text>
+  <path d="M598 373H616" class="link"/>
+  <rect x="619" y="413" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="616" y="410" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="681" y="424" class="kid" fill="#000">4.5 Real-time</text>
+  <text x="681" y="438" class="kid" fill="#000">Chat Module</text>
+  <path d="M598 431H616" class="link"/>
+  <rect x="619" y="471" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="616" y="468" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="681" y="482" class="kid" fill="#000">4.6 Payments and</text>
+  <text x="681" y="496" class="kid" fill="#000">Deliverables Module</text>
+  <path d="M598 489H616" class="link"/>
+  <rect x="619" y="529" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="616" y="526" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="681" y="540" class="kid" fill="#000">4.7 Review and</text>
+  <text x="681" y="554" class="kid" fill="#000">Rating Module</text>
+  <path d="M598 547H616" class="link"/>
+  <rect x="619" y="587" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="616" y="584" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="681" y="598" class="kid" fill="#000">4.8 Studios and</text>
+  <text x="681" y="612" class="kid" fill="#000">Projects Module</text>
+  <path d="M598 605H616" class="link"/>
+  <rect x="619" y="645" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="616" y="642" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="681" y="656" class="kid" fill="#000">4.9 Business Manager</text>
+  <text x="681" y="670" class="kid" fill="#000">and CRM Module</text>
+  <path d="M598 663H616" class="link"/>
+  <rect x="619" y="703" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="616" y="700" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="681" y="714" class="kid" fill="#000">4.10 Admin</text>
+  <text x="681" y="728" class="kid" fill="#000">Module</text>
+  <path d="M598 721H616" class="link"/>
+  <rect x="619" y="761" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="616" y="758" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="681" y="772" class="kid" fill="#000">4.11 Mobile</text>
+  <text x="681" y="786" class="kid" fill="#000">App</text>
+  <path d="M598 779H616" class="link"/>
+  <path d="M598 152V779" class="line"/>
+  <path d="M820 92V120" class="link"/>
+  <rect x="750" y="120" width="140" height="32" fill="#fa6800" stroke="#c73500" stroke-width="1.2"/>
+  <text x="820" y="136" class="phase" fill="#000">5. Testing</text>
+  <rect x="799" y="181" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="796" y="178" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="861" y="192" class="kid" fill="#000">5.1 Unit</text>
+  <text x="861" y="206" class="kid" fill="#000">Testing</text>
+  <path d="M778 199H796" class="link"/>
+  <rect x="799" y="239" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="796" y="236" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="861" y="250" class="kid" fill="#000">5.2 API and</text>
+  <text x="861" y="264" class="kid" fill="#000">Integration Testing</text>
+  <path d="M778 257H796" class="link"/>
+  <rect x="799" y="297" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="796" y="294" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="861" y="308" class="kid" fill="#000">5.3 Security</text>
+  <text x="861" y="322" class="kid" fill="#000">Testing</text>
+  <path d="M778 315H796" class="link"/>
+  <rect x="799" y="355" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="796" y="352" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="861" y="366" class="kid" fill="#000">5.4 Usability</text>
+  <text x="861" y="380" class="kid" fill="#000">Testing</text>
+  <path d="M778 373H796" class="link"/>
+  <rect x="799" y="413" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="796" y="410" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="861" y="424" class="kid" fill="#000">5.5 User Acceptance</text>
+  <text x="861" y="438" class="kid" fill="#000">Testing</text>
+  <path d="M778 431H796" class="link"/>
+  <path d="M778 152V431" class="line"/>
+  <path d="M1000 92V120" class="link"/>
+  <rect x="930" y="120" width="140" height="32" fill="#6d8764" stroke="#3a5431" stroke-width="1.2"/>
+  <text x="1000" y="136" class="phase" fill="#fff">6. Deployment</text>
+  <rect x="979" y="181" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="976" y="178" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="1041" y="192" class="kid" fill="#000">6.1 Server Setup</text>
+  <text x="1041" y="206" class="kid" fill="#000">(Docker, Nginx)</text>
+  <path d="M958 199H976" class="link"/>
+  <rect x="979" y="239" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="976" y="236" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="1041" y="250" class="kid" fill="#000">6.2 CI Pipeline</text>
+  <text x="1041" y="264" class="kid" fill="#000">(GitHub Actions)</text>
+  <path d="M958 257H976" class="link"/>
+  <rect x="979" y="297" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="976" y="294" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="1041" y="308" class="kid" fill="#000">6.3 Database</text>
+  <text x="1041" y="322" class="kid" fill="#000">Backups</text>
+  <path d="M958 315H976" class="link"/>
+  <rect x="979" y="355" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="976" y="352" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="1041" y="373" class="kid" fill="#000">6.4 Go-Live</text>
+  <path d="M958 373H976" class="link"/>
+  <path d="M958 152V373" class="line"/>
+  <path d="M1180 92V120" class="link"/>
+  <rect x="1110" y="120" width="140" height="32" fill="#ea6b66" stroke="#b85450" stroke-width="1.2"/>
+  <text x="1180" y="136" class="phase" fill="#fff">7. Maintenance</text>
+  <rect x="1159" y="181" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="1156" y="178" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="1221" y="199" class="kid" fill="#000">7.1 Bug Fixes</text>
+  <path d="M1138 199H1156" class="link"/>
+  <rect x="1159" y="239" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="1156" y="236" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="1221" y="250" class="kid" fill="#000">7.2 Feature</text>
+  <text x="1221" y="264" class="kid" fill="#000">Enhancements</text>
+  <path d="M1138 257H1156" class="link"/>
+  <rect x="1159" y="297" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="1156" y="294" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="1221" y="308" class="kid" fill="#000">7.3 Performance</text>
+  <text x="1221" y="322" class="kid" fill="#000">Monitoring</text>
+  <path d="M1138 315H1156" class="link"/>
+  <rect x="1159" y="355" width="130" height="42" fill="#cfcfcf"/>
+  <rect x="1156" y="352" width="130" height="42" fill="url(#kid)" stroke="#666" stroke-width="1"/>
+  <text x="1221" y="366" class="kid" fill="#000">7.4 Security</text>
+  <text x="1221" y="380" class="kid" fill="#000">Updates</text>
+  <path d="M1138 373H1156" class="link"/>
+  <path d="M1138 152V373" class="line"/>
+</svg>

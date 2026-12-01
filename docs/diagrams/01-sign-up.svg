@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1283" width="660" height="1283" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#333">
+  <!-- PhotoSathi activity diagram: Sign-up and account set-up. Built by docs/diagrams/build.mjs; edit that file, not this one. -->
+  <title>Sign-up and account set-up</title>
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eeeeee"/></pattern>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minor)"/><path d="M50 0H0V50" fill="none" stroke="#dddddd"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      .flow { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+      .act  { fill: #b3e8ee; stroke: #333; stroke-width: 1.2; }
+      .fail { fill: #f8c7b3; stroke: #333; stroke-width: 1.2; }
+      .done { fill: #ffb000; stroke: #333; stroke-width: 1.2; }
+      .dec  { fill: #fff; stroke: #333; stroke-width: 1.2; }
+      .lbl  { fill: #fff; }
+      .q    { font-size: 12px; }
+      text  { text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect width="660" height="1283" fill="#fff"/>
+  <rect width="660" height="1283" fill="url(#grid)"/>
+  <circle cx="330" cy="14" r="12" fill="#000"/>
+  <rect class="act" x="171.1" y="88" width="317.8" height="38" rx="19"/>
+  <text x="330" y="107">Choose role and enter name, email, password</text>
+  <path class="flow" d="M330 26L330 88"/>
+  <path class="dec" d="M330 184L418 222L330 260L242 222z"/>
+  <text class="q" x="330" y="214.5">Email already</text>
+  <text class="q" x="330" y="229.5">registered?</text>
+  <path class="flow" d="M330 126L330 184"/>
+  <path class="flow" d="M418 222L503 222"/>
+  <rect class="lbl" x="447.8" y="213.5" width="25.4" height="17"/>
+  <text x="460.5" y="222">Yes</text>
+  <rect class="fail" x="503" y="202" width="124" height="40" rx="20"/>
+  <text x="565" y="214.5">Account not</text>
+  <text x="565" y="229.5">created</text>
+  <circle cx="565" cy="292" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="565" cy="292" r="8" fill="#000"/>
+  <path class="flow" d="M565 242L565 279"/>
+  <rect class="act" x="181" y="330" width="298" height="38" rx="19"/>
+  <text x="330" y="349">Create account, hash password (Argon2id)</text>
+  <path class="flow" d="M330 260L330 330"/>
+  <rect class="lbl" x="320.2" y="286.5" width="19.6" height="17"/>
+  <text x="330" y="295">No</text>
+  <rect class="act" x="237.10000000000002" y="430" width="185.79999999999998" height="38" rx="19"/>
+  <text x="330" y="449">Send verification email</text>
+  <path class="flow" d="M330 368L330 430"/>
+  <path class="dec" d="M330 526L418 564L330 602L242 564z"/>
+  <text class="q" x="330" y="556.5">Email</text>
+  <text class="q" x="330" y="571.5">verified?</text>
+  <path class="flow" d="M330 468L330 526"/>
+  <path class="flow" d="M418 564L503 564"/>
+  <rect class="lbl" x="450.7" y="555.5" width="19.6" height="17"/>
+  <text x="460.5" y="564">No</text>
+  <rect class="act" x="503" y="544" width="124" height="40" rx="20"/>
+  <text x="565" y="556.5">Resend</text>
+  <text x="565" y="571.5">verification link</text>
+  <path class="flow" d="M565 544L565 449L422.9 449"/>
+  <path class="dec" d="M330 672L418 710L330 748L242 710z"/>
+  <text class="q" x="330" y="702.5">Is the user</text>
+  <text class="q" x="330" y="717.5">a client?</text>
+  <path class="flow" d="M330 602L330 672"/>
+  <rect class="lbl" x="317.3" y="628.5" width="25.4" height="17"/>
+  <text x="330" y="637">Yes</text>
+  <rect class="act" x="215" y="818" width="230" height="38" rx="19"/>
+  <text x="330" y="837">Fill required profile checklist</text>
+  <path class="flow" d="M330 748L330 818"/>
+  <rect class="lbl" x="320.2" y="774.5" width="19.6" height="17"/>
+  <text x="330" y="783">No</text>
+  <path class="dec" d="M330 914L418 952L330 990L242 952z"/>
+  <text class="q" x="330" y="944.5">Profile</text>
+  <text class="q" x="330" y="959.5">complete?</text>
+  <path class="flow" d="M330 856L330 914"/>
+  <path class="flow" d="M418 952L503 952"/>
+  <rect class="lbl" x="450.7" y="943.5" width="19.6" height="17"/>
+  <text x="460.5" y="952">No</text>
+  <rect class="fail" x="503" y="932" width="124" height="40" rx="20"/>
+  <text x="565" y="944.5">Hidden from</text>
+  <text x="565" y="959.5">search</text>
+  <path class="flow" d="M565 932L565 837L445 837"/>
+  <rect class="act" x="260.2" y="1060" width="139.6" height="38" rx="19"/>
+  <text x="330" y="1079">Listed in search</text>
+  <path class="flow" d="M330 990L330 1060"/>
+  <rect class="lbl" x="317.3" y="1016.5" width="25.4" height="17"/>
+  <text x="330" y="1025">Yes</text>
+  <rect class="done" x="266.8" y="1160" width="126.39999999999999" height="38" rx="19"/>
+  <text x="330" y="1179">Open dashboard</text>
+  <path class="flow" d="M330 1098L330 1160"/>
+  <path class="flow" d="M242 710L100 710L100 1179L266.8 1179"/>
+  <rect class="lbl" x="158.3" y="701.5" width="25.4" height="17"/>
+  <text x="171" y="710">Yes</text>
+  <circle cx="330" cy="1246" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="330" cy="1246" r="8" fill="#000"/>
+  <path class="flow" d="M330 1198L330 1233"/>
+</svg>

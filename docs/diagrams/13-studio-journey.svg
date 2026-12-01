@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1431" width="660" height="1431" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#333">
+  <!-- PhotoSathi activity diagram: Studio journey. Built by docs/diagrams/build.mjs; edit that file, not this one. -->
+  <title>Studio journey</title>
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eeeeee"/></pattern>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minor)"/><path d="M50 0H0V50" fill="none" stroke="#dddddd"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      .flow { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+      .act  { fill: #b3e8ee; stroke: #333; stroke-width: 1.2; }
+      .fail { fill: #f8c7b3; stroke: #333; stroke-width: 1.2; }
+      .done { fill: #ffb000; stroke: #333; stroke-width: 1.2; }
+      .dec  { fill: #fff; stroke: #333; stroke-width: 1.2; }
+      .lbl  { fill: #fff; }
+      .q    { font-size: 12px; }
+      text  { text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect width="660" height="1431" fill="#fff"/>
+  <rect width="660" height="1431" fill="url(#grid)"/>
+  <circle cx="330" cy="14" r="12" fill="#000"/>
+  <rect class="act" x="181" y="88" width="298" height="38" rx="19"/>
+  <text x="330" y="107">Sign up as a studio with a business name</text>
+  <path class="flow" d="M330 26L330 88"/>
+  <rect class="act" x="181" y="188" width="298" height="38" rx="19"/>
+  <text x="330" y="207">Complete profile, portfolio and packages</text>
+  <path class="flow" d="M330 126L330 188"/>
+  <rect class="act" x="250.3" y="288" width="159.39999999999998" height="38" rx="19"/>
+  <text x="330" y="307">Invite team members</text>
+  <path class="flow" d="M330 226L330 288"/>
+  <path class="dec" d="M330 384L344 398L330 412L316 398z"/>
+  <path class="flow" d="M330 326L330 384"/>
+  <path class="flow" d="M344 398L503 398"/>
+  <rect class="lbl" x="370.2" y="389.5" width="106.6" height="17"/>
+  <text x="423.5" y="398">Not on PhotoSathi</text>
+  <rect class="act" x="503" y="378" width="124" height="40" rx="20"/>
+  <text x="565" y="390.5">List by name</text>
+  <text x="565" y="405.5">with a link</text>
+  <rect class="act" x="220.60000000000002" y="492" width="218.79999999999998" height="38" rx="19"/>
+  <text x="330" y="511">Team shown on studio profile</text>
+  <path class="flow" d="M330 412L330 492"/>
+  <rect class="lbl" x="302.8" y="443.5" width="54.4" height="17"/>
+  <text x="330" y="452">Accepted</text>
+  <path class="flow" d="M565 418L565 511L439.4 511"/>
+  <rect class="act" x="207.4" y="592" width="245.2" height="38" rx="19"/>
+  <text x="330" y="611">Receive a client booking request</text>
+  <path class="flow" d="M330 530L330 592"/>
+  <path class="dec" d="M330 688L344 702L330 716L316 702z"/>
+  <path class="flow" d="M330 630L330 688"/>
+  <path class="flow" d="M316 702L162 702"/>
+  <rect class="lbl" x="214.7" y="693.5" width="48.6" height="17"/>
+  <text x="239" y="702">Decline</text>
+  <rect class="fail" x="38" y="682" width="124" height="40" rx="20"/>
+  <text x="100" y="694.5">Booking</text>
+  <text x="100" y="709.5">declined</text>
+  <circle cx="100" cy="786" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="100" cy="786" r="8" fill="#000"/>
+  <path class="flow" d="M100 722L100 773"/>
+  <rect class="act" x="197.5" y="796" width="265" height="38" rx="19"/>
+  <text x="330" y="815">Plan the job: tasks, roles and crew</text>
+  <path class="flow" d="M330 716L330 796"/>
+  <rect class="lbl" x="308.6" y="747.5" width="42.8" height="17"/>
+  <text x="330" y="756">Accept</text>
+  <path class="dec" d="M330 892L344 906L330 920L316 906z"/>
+  <path class="flow" d="M330 834L330 892"/>
+  <path class="flow" d="M344 906L503 906"/>
+  <rect class="lbl" x="376" y="897.5" width="95" height="17"/>
+  <text x="423.5" y="906">Need extra crew</text>
+  <rect class="act" x="503" y="886" width="124" height="40" rx="20"/>
+  <text x="565" y="898.5">Hire freelancer</text>
+  <text x="565" y="913.5">for this job</text>
+  <rect class="act" x="220.60000000000002" y="1000" width="218.79999999999998" height="38" rx="19"/>
+  <text x="330" y="1019">Shoot and track deliverables</text>
+  <path class="flow" d="M330 920L330 1000"/>
+  <rect class="lbl" x="285.4" y="951.5" width="89.2" height="17"/>
+  <text x="330" y="960">Team is enough</text>
+  <path class="flow" d="M565 926L565 1019L439.4 1019"/>
+  <rect class="act" x="194.2" y="1100" width="271.6" height="38" rx="19"/>
+  <text x="330" y="1119">Deliver work by Drive / Dropbox link</text>
+  <path class="flow" d="M330 1038L330 1100"/>
+  <rect class="act" x="197.5" y="1200" width="265" height="38" rx="19"/>
+  <text x="330" y="1219">Record client payments and crew pay</text>
+  <path class="flow" d="M330 1138L330 1200"/>
+  <rect class="done" x="214" y="1308" width="232" height="38" rx="19"/>
+  <text x="330" y="1327">Review job margin and insights</text>
+  <path class="flow" d="M330 1238L330 1308"/>
+  <circle cx="330" cy="1394" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="330" cy="1394" r="8" fill="#000"/>
+  <path class="flow" d="M330 1346L330 1381"/>
+</svg>

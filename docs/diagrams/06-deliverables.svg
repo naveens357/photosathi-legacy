@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 995" width="660" height="995" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#333">
+  <!-- PhotoSathi activity diagram: Deliverables checklist. Built by docs/diagrams/build.mjs; edit that file, not this one. -->
+  <title>Deliverables checklist</title>
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eeeeee"/></pattern>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minor)"/><path d="M50 0H0V50" fill="none" stroke="#dddddd"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      .flow { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+      .act  { fill: #b3e8ee; stroke: #333; stroke-width: 1.2; }
+      .fail { fill: #f8c7b3; stroke: #333; stroke-width: 1.2; }
+      .done { fill: #ffb000; stroke: #333; stroke-width: 1.2; }
+      .dec  { fill: #fff; stroke: #333; stroke-width: 1.2; }
+      .lbl  { fill: #fff; }
+      .q    { font-size: 12px; }
+      text  { text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect width="660" height="995" fill="#fff"/>
+  <rect width="660" height="995" fill="url(#grid)"/>
+  <circle cx="330" cy="14" r="12" fill="#000"/>
+  <rect class="act" x="187.60000000000002" y="88" width="284.79999999999995" height="38" rx="19"/>
+  <text x="330" y="107">Creator adds item to checklist (To do)</text>
+  <path class="flow" d="M330 26L330 88"/>
+  <rect class="act" x="197.5" y="188" width="265" height="38" rx="19"/>
+  <text x="330" y="207">Creator works on item (In progress)</text>
+  <path class="flow" d="M330 126L330 188"/>
+  <rect class="act" x="197.5" y="288" width="265" height="38" rx="19"/>
+  <text x="330" y="307">Creator marks item Ready for review</text>
+  <path class="flow" d="M330 226L330 288"/>
+  <rect class="act" x="237.10000000000002" y="388" width="185.79999999999998" height="38" rx="19"/>
+  <text x="330" y="407">Client reviews the item</text>
+  <path class="flow" d="M330 326L330 388"/>
+  <path class="dec" d="M330 484L418 522L330 560L242 522z"/>
+  <text class="q" x="330" y="514.5">Item</text>
+  <text class="q" x="330" y="529.5">approved?</text>
+  <path class="flow" d="M330 426L330 484"/>
+  <path class="flow" d="M418 522L503 522"/>
+  <rect class="lbl" x="450.7" y="513.5" width="19.6" height="17"/>
+  <text x="460.5" y="522">No</text>
+  <rect class="act" x="503" y="502" width="124" height="40" rx="20"/>
+  <text x="565" y="514.5">Client says what</text>
+  <text x="565" y="529.5">must change</text>
+  <path class="flow" d="M565 502L565 207L462.5 207"/>
+  <rect class="act" x="247" y="630" width="166" height="38" rx="19"/>
+  <text x="330" y="649">Item marked Approved</text>
+  <path class="flow" d="M330 560L330 630"/>
+  <rect class="lbl" x="317.3" y="586.5" width="25.4" height="17"/>
+  <text x="330" y="595">Yes</text>
+  <path class="dec" d="M330 726L418 764L330 802L242 764z"/>
+  <text class="q" x="330" y="756.5">More items</text>
+  <text class="q" x="330" y="771.5">left?</text>
+  <path class="flow" d="M330 668L330 726"/>
+  <path class="flow" d="M242 764L100 764L100 207L197.5 207"/>
+  <rect class="lbl" x="158.3" y="755.5" width="25.4" height="17"/>
+  <text x="171" y="764">Yes</text>
+  <rect class="done" x="230.5" y="872" width="199" height="38" rx="19"/>
+  <text x="330" y="891">Update checklist progress</text>
+  <path class="flow" d="M330 802L330 872"/>
+  <rect class="lbl" x="320.2" y="828.5" width="19.6" height="17"/>
+  <text x="330" y="837">No</text>
+  <circle cx="330" cy="958" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="330" cy="958" r="8" fill="#000"/>
+  <path class="flow" d="M330 910L330 945"/>
+</svg>

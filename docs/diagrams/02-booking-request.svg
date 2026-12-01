@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1141" width="660" height="1141" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#333">
+  <!-- PhotoSathi activity diagram: Booking request. Built by docs/diagrams/build.mjs; edit that file, not this one. -->
+  <title>Booking request</title>
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eeeeee"/></pattern>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minor)"/><path d="M50 0H0V50" fill="none" stroke="#dddddd"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      .flow { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+      .act  { fill: #b3e8ee; stroke: #333; stroke-width: 1.2; }
+      .fail { fill: #f8c7b3; stroke: #333; stroke-width: 1.2; }
+      .done { fill: #ffb000; stroke: #333; stroke-width: 1.2; }
+      .dec  { fill: #fff; stroke: #333; stroke-width: 1.2; }
+      .lbl  { fill: #fff; }
+      .q    { font-size: 12px; }
+      text  { text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect width="660" height="1141" fill="#fff"/>
+  <rect width="660" height="1141" fill="url(#grid)"/>
+  <circle cx="330" cy="14" r="12" fill="#000"/>
+  <rect class="act" x="167.8" y="88" width="324.4" height="38" rx="19"/>
+  <text x="330" y="107">Search creators by shoot type, place, budget</text>
+  <path class="flow" d="M330 26L330 88"/>
+  <rect class="act" x="207.4" y="188" width="245.2" height="38" rx="19"/>
+  <text x="330" y="207">Choose a creator and shoot dates</text>
+  <path class="flow" d="M330 126L330 188"/>
+  <path class="dec" d="M330 284L418 322L330 360L242 322z"/>
+  <text class="q" x="330" y="314.5">Creator free on</text>
+  <text class="q" x="330" y="329.5">shoot dates?</text>
+  <path class="flow" d="M330 226L330 284"/>
+  <path class="flow" d="M418 322L503 322"/>
+  <rect class="lbl" x="450.7" y="313.5" width="19.6" height="17"/>
+  <text x="460.5" y="322">No</text>
+  <rect class="fail" x="503" y="302" width="124" height="40" rx="20"/>
+  <text x="565" y="314.5">Creator not</text>
+  <text x="565" y="329.5">available</text>
+  <circle cx="565" cy="392" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="565" cy="392" r="8" fill="#000"/>
+  <path class="flow" d="M565 342L565 379"/>
+  <rect class="act" x="243.7" y="430" width="172.6" height="38" rx="19"/>
+  <text x="330" y="449">Click Request booking</text>
+  <path class="flow" d="M330 360L330 430"/>
+  <rect class="lbl" x="317.3" y="386.5" width="25.4" height="17"/>
+  <text x="330" y="395">Yes</text>
+  <path class="dec" d="M330 526L418 564L330 602L242 564z"/>
+  <text class="q" x="330" y="556.5">Signed in with</text>
+  <text class="q" x="330" y="571.5">verified email?</text>
+  <path class="flow" d="M330 468L330 526"/>
+  <path class="flow" d="M418 564L500 564"/>
+  <rect class="lbl" x="449.2" y="555.5" width="19.6" height="17"/>
+  <text x="459" y="564">No</text>
+  <rect class="act" x="500" y="544" width="130" height="40" rx="20"/>
+  <text x="565" y="556.5">Sign in, or sign</text>
+  <text x="565" y="571.5">up and verify</text>
+  <path class="flow" d="M565 544L565 449L416.3 449"/>
+  <path class="dec" d="M330 672L418 710L330 748L242 710z"/>
+  <text class="q" x="330" y="702.5">Request already</text>
+  <text class="q" x="330" y="717.5">pending?</text>
+  <path class="flow" d="M330 602L330 672"/>
+  <rect class="lbl" x="317.3" y="628.5" width="25.4" height="17"/>
+  <text x="330" y="637">Yes</text>
+  <path class="flow" d="M242 710L162 710"/>
+  <rect class="lbl" x="189.3" y="701.5" width="25.4" height="17"/>
+  <text x="202" y="710">Yes</text>
+  <rect class="fail" x="38" y="690" width="124" height="40" rx="20"/>
+  <text x="100" y="702.5">Request not</text>
+  <text x="100" y="717.5">sent</text>
+  <circle cx="100" cy="780" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="100" cy="780" r="8" fill="#000"/>
+  <path class="flow" d="M100 730L100 767"/>
+  <rect class="act" x="247" y="818" width="166" height="38" rx="19"/>
+  <text x="330" y="837">Send booking request</text>
+  <path class="flow" d="M330 748L330 818"/>
+  <rect class="lbl" x="320.2" y="774.5" width="19.6" height="17"/>
+  <text x="330" y="783">No</text>
+  <rect class="act" x="190.9" y="918" width="278.2" height="38" rx="19"/>
+  <text x="330" y="937">Save client, creator, dates and price</text>
+  <path class="flow" d="M330 856L330 918"/>
+  <rect class="done" x="230.5" y="1018" width="199" height="38" rx="19"/>
+  <text x="330" y="1037">Booking status: Requested</text>
+  <path class="flow" d="M330 956L330 1018"/>
+  <circle cx="330" cy="1104" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="330" cy="1104" r="8" fill="#000"/>
+  <path class="flow" d="M330 1056L330 1091"/>
+</svg>

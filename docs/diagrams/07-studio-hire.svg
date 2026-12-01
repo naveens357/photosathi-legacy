@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1237" width="660" height="1237" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#333">
+  <!-- PhotoSathi activity diagram: Studio hires a freelancer. Built by docs/diagrams/build.mjs; edit that file, not this one. -->
+  <title>Studio hires a freelancer</title>
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eeeeee"/></pattern>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minor)"/><path d="M50 0H0V50" fill="none" stroke="#dddddd"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      .flow { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+      .act  { fill: #b3e8ee; stroke: #333; stroke-width: 1.2; }
+      .fail { fill: #f8c7b3; stroke: #333; stroke-width: 1.2; }
+      .done { fill: #ffb000; stroke: #333; stroke-width: 1.2; }
+      .dec  { fill: #fff; stroke: #333; stroke-width: 1.2; }
+      .lbl  { fill: #fff; }
+      .q    { font-size: 12px; }
+      text  { text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect width="660" height="1237" fill="#fff"/>
+  <rect width="660" height="1237" fill="url(#grid)"/>
+  <circle cx="330" cy="14" r="12" fill="#000"/>
+  <rect class="act" x="190.9" y="88" width="278.2" height="38" rx="19"/>
+  <text x="330" y="107">Studio has a confirmed client booking</text>
+  <path class="flow" d="M330 26L330 88"/>
+  <rect class="act" x="214" y="188" width="232" height="38" rx="19"/>
+  <text x="330" y="207">Search freelancers for the job</text>
+  <path class="flow" d="M330 126L330 188"/>
+  <path class="dec" d="M330 284L418 322L330 360L242 322z"/>
+  <text class="q" x="330" y="314.5">Freelancer free</text>
+  <text class="q" x="330" y="329.5">on job dates?</text>
+  <path class="flow" d="M330 226L330 284"/>
+  <path class="flow" d="M418 322L503 322"/>
+  <rect class="lbl" x="450.7" y="313.5" width="19.6" height="17"/>
+  <text x="460.5" y="322">No</text>
+  <rect class="act" x="503" y="302" width="124" height="40" rx="20"/>
+  <text x="565" y="314.5">Pick another</text>
+  <text x="565" y="329.5">freelancer</text>
+  <path class="flow" d="M565 302L565 207L446 207"/>
+  <rect class="act" x="174.4" y="430" width="311.2" height="38" rx="19"/>
+  <text x="330" y="449">Send hire request linked to the client job</text>
+  <path class="flow" d="M330 360L330 430"/>
+  <rect class="lbl" x="317.3" y="386.5" width="25.4" height="17"/>
+  <text x="330" y="395">Yes</text>
+  <path class="dec" d="M330 526L418 564L330 602L242 564z"/>
+  <text class="q" x="330" y="556.5">Job belongs to</text>
+  <text class="q" x="330" y="571.5">this studio?</text>
+  <path class="flow" d="M330 468L330 526"/>
+  <path class="flow" d="M418 564L503 564"/>
+  <rect class="lbl" x="450.7" y="555.5" width="19.6" height="17"/>
+  <text x="460.5" y="564">No</text>
+  <rect class="fail" x="503" y="544" width="124" height="40" rx="20"/>
+  <text x="565" y="556.5">Request</text>
+  <text x="565" y="571.5">refused</text>
+  <circle cx="565" cy="634" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="565" cy="634" r="8" fill="#000"/>
+  <path class="flow" d="M565 584L565 621"/>
+  <rect class="act" x="214" y="672" width="232" height="38" rx="19"/>
+  <text x="330" y="691">Freelancer reviews the request</text>
+  <path class="flow" d="M330 602L330 672"/>
+  <rect class="lbl" x="317.3" y="628.5" width="25.4" height="17"/>
+  <text x="330" y="637">Yes</text>
+  <path class="dec" d="M330 768L418 806L330 844L242 806z"/>
+  <text class="q" x="330" y="798.5">Freelancer's</text>
+  <text class="q" x="330" y="813.5">answer?</text>
+  <path class="flow" d="M330 710L330 768"/>
+  <path class="flow" d="M242 806L162 806"/>
+  <rect class="lbl" x="177.7" y="797.5" width="48.6" height="17"/>
+  <text x="202" y="806">Decline</text>
+  <rect class="fail" x="38" y="786" width="124" height="40" rx="20"/>
+  <text x="100" y="798.5">Freelancer</text>
+  <text x="100" y="813.5">not hired</text>
+  <circle cx="100" cy="876" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="100" cy="876" r="8" fill="#000"/>
+  <path class="flow" d="M100 826L100 863"/>
+  <path class="flow" d="M418 806L503 806"/>
+  <rect class="lbl" x="436.2" y="797.5" width="48.6" height="17"/>
+  <text x="460.5" y="806">Counter</text>
+  <rect class="act" x="503" y="786" width="124" height="40" rx="20"/>
+  <text x="565" y="798.5">Studio accepts</text>
+  <text x="565" y="813.5">new price</text>
+  <rect class="act" x="200.8" y="914" width="258.4" height="38" rx="19"/>
+  <text x="330" y="933">Freelancer added to the job's crew</text>
+  <path class="flow" d="M330 844L330 914"/>
+  <rect class="lbl" x="308.6" y="870.5" width="42.8" height="17"/>
+  <text x="330" y="879">Accept</text>
+  <path class="flow" d="M565 826L565 933L459.2 933"/>
+  <rect class="act" x="165" y="1014" width="330" height="38" rx="19"/>
+  <text x="330" y="1033">Hide client from freelancer, crew cost from client</text>
+  <path class="flow" d="M330 952L330 1014"/>
+  <rect class="done" x="220.60000000000002" y="1114" width="218.79999999999998" height="38" rx="19"/>
+  <text x="330" y="1133">Update job margin after crew</text>
+  <path class="flow" d="M330 1052L330 1114"/>
+  <circle cx="330" cy="1200" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="330" cy="1200" r="8" fill="#000"/>
+  <path class="flow" d="M330 1152L330 1187"/>
+</svg>

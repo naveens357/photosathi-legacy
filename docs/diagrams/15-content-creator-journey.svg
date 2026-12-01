@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1131" width="660" height="1131" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#333">
+  <!-- PhotoSathi activity diagram: Content creator and influencer journey. Built by docs/diagrams/build.mjs; edit that file, not this one. -->
+  <title>Content creator and influencer journey</title>
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eeeeee"/></pattern>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minor)"/><path d="M50 0H0V50" fill="none" stroke="#dddddd"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      .flow { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+      .act  { fill: #b3e8ee; stroke: #333; stroke-width: 1.2; }
+      .fail { fill: #f8c7b3; stroke: #333; stroke-width: 1.2; }
+      .done { fill: #ffb000; stroke: #333; stroke-width: 1.2; }
+      .dec  { fill: #fff; stroke: #333; stroke-width: 1.2; }
+      .lbl  { fill: #fff; }
+      .q    { font-size: 12px; }
+      text  { text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect width="660" height="1131" fill="#fff"/>
+  <rect width="660" height="1131" fill="url(#grid)"/>
+  <circle cx="330" cy="14" r="12" fill="#000"/>
+  <rect class="act" x="233.8" y="88" width="192.39999999999998" height="38" rx="19"/>
+  <text x="330" y="107">Sign up as an influencer</text>
+  <path class="flow" d="M330 26L330 88"/>
+  <rect class="act" x="174.4" y="188" width="311.2" height="38" rx="19"/>
+  <text x="330" y="207">Add niches, social links, followers, reels</text>
+  <path class="flow" d="M330 126L330 188"/>
+  <path class="dec" d="M330 284L344 298L330 312L316 298z"/>
+  <path class="flow" d="M330 226L330 284"/>
+  <path class="flow" d="M344 298L503 298"/>
+  <rect class="lbl" x="384.7" y="289.5" width="77.6" height="17"/>
+  <text x="423.5" y="298">Rule not met</text>
+  <rect class="fail" x="503" y="278" width="124" height="40" rx="20"/>
+  <text x="565" y="290.5">Not listed</text>
+  <text x="565" y="305.5">in search</text>
+  <path class="flow" d="M565 278L565 207L485.6 207"/>
+  <rect class="act" x="214" y="392" width="232" height="38" rx="19"/>
+  <text x="330" y="411">Listed on the Influencers page</text>
+  <path class="flow" d="M330 312L330 392"/>
+  <rect class="lbl" x="285.4" y="343.5" width="89.2" height="17"/>
+  <text x="330" y="352">Public, 5,000+</text>
+  <path class="dec" d="M330 488L344 502L330 516L316 502z"/>
+  <path class="flow" d="M330 430L330 488"/>
+  <path class="flow" d="M344 502L500 502"/>
+  <rect class="lbl" x="380.3" y="493.5" width="83.39999999999999" height="17"/>
+  <text x="422" y="502">Admin checked</text>
+  <rect class="act" x="500" y="482" width="130" height="40" rx="20"/>
+  <text x="565" y="494.5">Shown as checked</text>
+  <text x="565" y="509.5">by PhotoSathi</text>
+  <rect class="act" x="210.7" y="596" width="238.6" height="38" rx="19"/>
+  <text x="330" y="615">Receive request from a business</text>
+  <path class="flow" d="M330 516L330 596"/>
+  <rect class="lbl" x="288.3" y="547.5" width="83.39999999999999" height="17"/>
+  <text x="330" y="556">Self-reported</text>
+  <path class="flow" d="M565 522L565 615L449.3 615"/>
+  <path class="dec" d="M330 692L344 706L330 720L316 706z"/>
+  <path class="flow" d="M330 634L330 692"/>
+  <path class="flow" d="M344 706L500 706"/>
+  <rect class="lbl" x="386.1" y="697.5" width="71.8" height="17"/>
+  <text x="422" y="706">With a team</text>
+  <rect class="act" x="500" y="686" width="130" height="40" rx="20"/>
+  <text x="565" y="698.5">Join project and</text>
+  <text x="565" y="713.5">group chat</text>
+  <rect class="act" x="204.10000000000002" y="800" width="251.79999999999998" height="38" rx="19"/>
+  <text x="330" y="819">Accept booking and create content</text>
+  <path class="flow" d="M330 720L330 800"/>
+  <rect class="lbl" x="299.9" y="751.5" width="60.199999999999996" height="17"/>
+  <text x="330" y="760">Own phone</text>
+  <rect class="act" x="200.8" y="900" width="258.4" height="38" rx="19"/>
+  <text x="330" y="919">Deliver post links, record payment</text>
+  <path class="flow" d="M330 838L330 900"/>
+  <path class="flow" d="M565 726L565 919L459.2 919"/>
+  <rect class="done" x="214" y="1008" width="232" height="38" rx="19"/>
+  <text x="330" y="1027">Get a review from the business</text>
+  <path class="flow" d="M330 938L330 1008"/>
+  <circle cx="330" cy="1094" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="330" cy="1094" r="8" fill="#000"/>
+  <path class="flow" d="M330 1046L330 1081"/>
+</svg>

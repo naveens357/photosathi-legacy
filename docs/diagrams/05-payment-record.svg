@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1137" width="660" height="1137" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#333">
+  <!-- PhotoSathi activity diagram: Payment record. Built by docs/diagrams/build.mjs; edit that file, not this one. -->
+  <title>Payment record</title>
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eeeeee"/></pattern>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minor)"/><path d="M50 0H0V50" fill="none" stroke="#dddddd"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      .flow { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+      .act  { fill: #b3e8ee; stroke: #333; stroke-width: 1.2; }
+      .fail { fill: #f8c7b3; stroke: #333; stroke-width: 1.2; }
+      .done { fill: #ffb000; stroke: #333; stroke-width: 1.2; }
+      .dec  { fill: #fff; stroke: #333; stroke-width: 1.2; }
+      .lbl  { fill: #fff; }
+      .q    { font-size: 12px; }
+      text  { text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect width="660" height="1137" fill="#fff"/>
+  <rect width="660" height="1137" fill="url(#grid)"/>
+  <circle cx="330" cy="14" r="12" fill="#000"/>
+  <rect class="act" x="197.5" y="88" width="265" height="38" rx="19"/>
+  <text x="330" y="107">Client or creator opens the booking</text>
+  <path class="flow" d="M330 26L330 88"/>
+  <path class="dec" d="M330 184L418 222L330 260L242 222z"/>
+  <text class="q" x="330" y="214.5">Booking</text>
+  <text class="q" x="330" y="229.5">confirmed?</text>
+  <path class="flow" d="M330 126L330 184"/>
+  <path class="flow" d="M418 222L503 222"/>
+  <rect class="lbl" x="450.7" y="213.5" width="19.6" height="17"/>
+  <text x="460.5" y="222">No</text>
+  <rect class="fail" x="503" y="202" width="124" height="40" rx="20"/>
+  <text x="565" y="214.5">Payments not</text>
+  <text x="565" y="229.5">allowed yet</text>
+  <circle cx="565" cy="292" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="565" cy="292" r="8" fill="#000"/>
+  <path class="flow" d="M565 242L565 279"/>
+  <rect class="act" x="197.5" y="330" width="265" height="38" rx="19"/>
+  <text x="330" y="349">Enter amount, method, date and note</text>
+  <path class="flow" d="M330 260L330 330"/>
+  <rect class="lbl" x="317.3" y="286.5" width="25.4" height="17"/>
+  <text x="330" y="295">Yes</text>
+  <path class="dec" d="M330 426L418 464L330 502L242 464z"/>
+  <text class="q" x="330" y="456.5">Past date and</text>
+  <text class="q" x="330" y="471.5">within balance?</text>
+  <path class="flow" d="M330 368L330 426"/>
+  <path class="flow" d="M242 464L162 464"/>
+  <rect class="lbl" x="192.2" y="455.5" width="19.6" height="17"/>
+  <text x="202" y="464">No</text>
+  <rect class="fail" x="38" y="444" width="124" height="40" rx="20"/>
+  <text x="100" y="456.5">Payment</text>
+  <text x="100" y="471.5">refused</text>
+  <path class="flow" d="M100 444L100 349L197.5 349"/>
+  <rect class="act" x="204.10000000000002" y="572" width="251.79999999999998" height="38" rx="19"/>
+  <text x="330" y="591">Save payment record (unconfirmed)</text>
+  <path class="flow" d="M330 502L330 572"/>
+  <rect class="lbl" x="317.3" y="528.5" width="25.4" height="17"/>
+  <text x="330" y="537">Yes</text>
+  <rect class="act" x="217.3" y="672" width="225.39999999999998" height="38" rx="19"/>
+  <text x="330" y="691">Other side checks the payment</text>
+  <path class="flow" d="M330 610L330 672"/>
+  <path class="dec" d="M330 768L418 806L330 844L242 806z"/>
+  <text class="q" x="330" y="798.5">Payment</text>
+  <text class="q" x="330" y="813.5">correct?</text>
+  <path class="flow" d="M330 710L330 768"/>
+  <path class="flow" d="M418 806L500 806"/>
+  <rect class="lbl" x="449.2" y="797.5" width="19.6" height="17"/>
+  <text x="459" y="806">No</text>
+  <rect class="fail" x="500" y="786" width="130" height="40" rx="20"/>
+  <text x="565" y="798.5">Recorder removes</text>
+  <text x="565" y="813.5">the record</text>
+  <circle cx="565" cy="876" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="565" cy="876" r="8" fill="#000"/>
+  <path class="flow" d="M565 826L565 863"/>
+  <rect class="act" x="223.9" y="914" width="212.2" height="38" rx="19"/>
+  <text x="330" y="933">Other side confirms payment</text>
+  <path class="flow" d="M330 844L330 914"/>
+  <rect class="lbl" x="317.3" y="870.5" width="25.4" height="17"/>
+  <text x="330" y="879">Yes</text>
+  <rect class="done" x="217.3" y="1014" width="225.39999999999998" height="38" rx="19"/>
+  <text x="330" y="1033">Update paid total and balance</text>
+  <path class="flow" d="M330 952L330 1014"/>
+  <circle cx="330" cy="1100" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="330" cy="1100" r="8" fill="#000"/>
+  <path class="flow" d="M330 1052L330 1087"/>
+</svg>

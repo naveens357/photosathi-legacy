@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1227" width="660" height="1227" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#333">
+  <!-- PhotoSathi activity diagram: Freelancer journey. Built by docs/diagrams/build.mjs; edit that file, not this one. -->
+  <title>Freelancer journey</title>
+  <defs>
+    <pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#eeeeee"/></pattern>
+    <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minor)"/><path d="M50 0H0V50" fill="none" stroke="#dddddd"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+    <style>
+      .flow { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+      .act  { fill: #b3e8ee; stroke: #333; stroke-width: 1.2; }
+      .fail { fill: #f8c7b3; stroke: #333; stroke-width: 1.2; }
+      .done { fill: #ffb000; stroke: #333; stroke-width: 1.2; }
+      .dec  { fill: #fff; stroke: #333; stroke-width: 1.2; }
+      .lbl  { fill: #fff; }
+      .q    { font-size: 12px; }
+      text  { text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect width="660" height="1227" fill="#fff"/>
+  <rect width="660" height="1227" fill="url(#grid)"/>
+  <circle cx="330" cy="14" r="12" fill="#000"/>
+  <rect class="act" x="177.70000000000002" y="88" width="304.59999999999997" height="38" rx="19"/>
+  <text x="330" y="107">Sign up as a photographer or videographer</text>
+  <path class="flow" d="M330 26L330 88"/>
+  <rect class="act" x="210.7" y="188" width="238.6" height="38" rx="19"/>
+  <text x="330" y="207">Fill required profile checklist</text>
+  <path class="flow" d="M330 126L330 188"/>
+  <path class="dec" d="M330 284L344 298L330 312L316 298z"/>
+  <path class="flow" d="M330 226L330 284"/>
+  <path class="flow" d="M344 298L503 298"/>
+  <rect class="lbl" x="390.5" y="289.5" width="66" height="17"/>
+  <text x="423.5" y="298">Incomplete</text>
+  <rect class="fail" x="503" y="278" width="124" height="40" rx="20"/>
+  <text x="565" y="290.5">Hidden from</text>
+  <text x="565" y="305.5">search</text>
+  <path class="flow" d="M565 278L565 207L449.3 207"/>
+  <rect class="act" x="190.9" y="392" width="278.2" height="38" rx="19"/>
+  <text x="330" y="411">Set packages, NPR rates and busy days</text>
+  <path class="flow" d="M330 312L330 392"/>
+  <rect class="lbl" x="302.8" y="343.5" width="54.4" height="17"/>
+  <text x="330" y="352">Complete</text>
+  <rect class="act" x="190.9" y="492" width="278.2" height="38" rx="19"/>
+  <text x="330" y="511">Receive client booking or studio hire</text>
+  <path class="flow" d="M330 430L330 492"/>
+  <path class="dec" d="M330 588L344 602L330 616L316 602z"/>
+  <path class="flow" d="M330 530L330 588"/>
+  <path class="flow" d="M316 602L162 602"/>
+  <rect class="lbl" x="214.7" y="593.5" width="48.6" height="17"/>
+  <text x="239" y="602">Decline</text>
+  <rect class="fail" x="38" y="582" width="124" height="40" rx="20"/>
+  <text x="100" y="594.5">Request</text>
+  <text x="100" y="609.5">declined</text>
+  <circle cx="100" cy="686" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="100" cy="686" r="8" fill="#000"/>
+  <path class="flow" d="M100 622L100 673"/>
+  <path class="flow" d="M344 602L503 602"/>
+  <rect class="lbl" x="381.8" y="593.5" width="83.39999999999999" height="17"/>
+  <text x="423.5" y="602">Counter-offer</text>
+  <rect class="act" x="503" y="582" width="124" height="40" rx="20"/>
+  <text x="565" y="594.5">Send counter</text>
+  <text x="565" y="609.5">price</text>
+  <rect class="act" x="214" y="696" width="232" height="38" rx="19"/>
+  <text x="330" y="715">Booking confirmed, day blocked</text>
+  <path class="flow" d="M330 616L330 696"/>
+  <rect class="lbl" x="308.6" y="647.5" width="42.8" height="17"/>
+  <text x="330" y="656">Accept</text>
+  <path class="flow" d="M565 622L565 715L446 715"/>
+  <text x="603" y="661">Price</text>
+  <text x="603" y="676">accepted</text>
+  <rect class="act" x="184.3" y="796" width="291.4" height="38" rx="19"/>
+  <text x="330" y="815">Shoot and update deliverables checklist</text>
+  <path class="flow" d="M330 734L330 796"/>
+  <rect class="act" x="194.2" y="896" width="271.6" height="38" rx="19"/>
+  <text x="330" y="915">Deliver work by Drive / Dropbox link</text>
+  <path class="flow" d="M330 834L330 896"/>
+  <rect class="act" x="230.5" y="996" width="199" height="38" rx="19"/>
+  <text x="330" y="1015">Confirm payments received</text>
+  <path class="flow" d="M330 934L330 996"/>
+  <rect class="done" x="220.60000000000002" y="1104" width="218.79999999999998" height="38" rx="19"/>
+  <text x="330" y="1123">Get a review and reply to it</text>
+  <path class="flow" d="M330 1034L330 1104"/>
+  <circle cx="330" cy="1190" r="13" fill="#b3e8ee" stroke="#333" stroke-width="1.2"/>
+  <circle cx="330" cy="1190" r="8" fill="#000"/>
+  <path class="flow" d="M330 1142L330 1177"/>
+</svg>
