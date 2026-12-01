@@ -543,6 +543,8 @@ The first start takes a few minutes while npm installs packages. Production setu
 - [x] College lecture slides reviewed; module requirements captured
 - [x] Proposal pitched to the supervisor and accepted, with every feature built so far (D-080) (23 Nov 2026)
 - [x] Decide D-012 (mobile scope): rejected, full app for all roles (D-032) (29 Oct 2026)
+- [x] Written proposal drafted in the 12-section college structure, with WBS, Gantt chart, UML diagrams and Harvard Anglia references (`docs/proposal/`) (1 Dec 2026)
+- [ ] Proposal cover details filled in (supervisor, dates) and submitted; Gantt dates checked against the real deadlines
 
 **Research**
 - [ ] Survey and interview questions designed
