@@ -16,3 +16,4 @@ Read `README.md` at the start of every session. It holds the goal, scope, rules,
   - Subject: `type(scope): what changed`, imperative, max 72 chars.
   - Body: what changed and why in plain sentences, the decision IDs (D-00x) it follows, and how it was tested.
   - One logical change per commit, so the history reads as a step-by-step story of the build.
+@AI_ENGINEERING.md
