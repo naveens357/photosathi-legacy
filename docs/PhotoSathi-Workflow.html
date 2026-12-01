@@ -1,0 +1,523 @@
+<title>PhotoSathi System Workflow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Instrument+Serif&display=swap">
+<style>
+  /* Layout: one reading column with a sticky contents rail on wide screens. */
+  :root {
+    --bg: #ffffff;
+    --surface: #f5f7fb;
+    --fg: #14213d;
+    --muted: #52607a;
+    --line: #dde3ee;
+    --accent: #004fcb;
+    --accent-soft: #eaf1ff;
+    --ok: #1d6b3a;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1524; --surface: #151f33; --fg: #e6ecf7; --muted: #9fb0cc;
+      --line: #26344f; --accent: #8ab0f5; --accent-soft: #16264a; --ok: #7fd8a0;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1524; --surface: #151f33; --fg: #e6ecf7; --muted: #9fb0cc;
+    --line: #26344f; --accent: #8ab0f5; --accent-soft: #16264a; --ok: #7fd8a0;
+    color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+  .wrap {
+    max-width: 1180px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 40px 80px;
+    display: grid; gap: 48px; grid-template-columns: 1fr;
+  }
+  @media (min-width: 980px) { .wrap { grid-template-columns: 220px minmax(0, 1fr); } }
+  nav.toc { font-size: 14px; }
+  @media (min-width: 980px) { nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; } }
+  nav.toc p { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+  nav.toc a { color: var(--fg); text-decoration: none; }
+  nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); text-decoration: underline; }
+  main { min-width: 0; }
+  h1, h2 { font-family: var(--font-display); font-weight: 400; text-wrap: balance; line-height: 1.1; }
+  h1 { font-size: clamp(40px, 6vw, 60px); margin: 0 0 12px; }
+  h2 { font-size: clamp(30px, 4vw, 38px); margin: 64px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 19px; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  .lede { font-size: 18px; color: var(--muted); max-width: 64ch; margin: 0; }
+  .meta { font-size: 13px; color: var(--muted); margin-top: 16px; }
+  a { color: var(--accent); }
+  .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; color: var(--accent); margin: 0 0 8px; }
+  ol.steps { padding-left: 22px; display: grid; gap: 6px; }
+  ol.steps li::marker { font-weight: 700; color: var(--accent); }
+  .diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 16px 0; }
+  .diagram pre.mermaid { margin: 0; background: transparent; min-width: 520px; }
+  /* The complete flowchart keeps its full size and scrolls in its own box. */
+  .diagram.big { max-height: 85vh; overflow: auto; }
+  .tablewrap { overflow-x: auto; margin: 16px 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .roles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 16px 0; }
+  .role { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--bg); }
+  .role strong { display: block; font-size: 16px; }
+  .role span { color: var(--muted); font-size: 14px; }
+  .note { background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; font-size: 15px; max-width: 72ch; }
+  code { font-size: 14px; background: var(--surface); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); }
+  .ids { color: var(--muted); font-size: 13px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Contents">
+    <p>Contents</p>
+    <ol>
+      <li><a href="#overview">System overview</a></li>
+      <li><a href="#flowchart">Complete flowchart</a></li>
+      <li><a href="#users">Who uses PhotoSathi</a></li>
+      <li><a href="#accounts">Sign-up and accounts</a></li>
+      <li><a href="#client">Client workflow</a></li>
+      <li><a href="#booking">Booking life cycle</a></li>
+      <li><a href="#business-client">Businesses and projects</a></li>
+      <li><a href="#creator">Freelance creator</a></li>
+      <li><a href="#influencer">Influencer</a></li>
+      <li><a href="#studio">Studio owner</a></li>
+      <li><a href="#member">Studio team member</a></li>
+      <li><a href="#manager">Business manager and CRM</a></li>
+      <li><a href="#admin">Admin</a></li>
+      <li><a href="#automatic">Automatic jobs</a></li>
+      <li><a href="#notifications">Notifications</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <p class="eyebrow">CS6P05NI Final Year Project</p>
+    <h1>PhotoSathi system workflow</h1>
+    <p class="lede">How every kind of user moves through PhotoSathi, Nepal's marketplace for photographers, cinematographers, studios, editors, drone pilots and influencers, and what the system does for them along the way.</p>
+    <p class="meta">Naveen Subedi · 23 November 2026 · Matches the code on <code>main</code>. The D-numbers point to the decision log in the project README.</p>
+
+    <h2 id="overview">1. System overview</h2>
+    <p>One Django API holds every business rule. The website and the mobile app only show what the API allows, so both behave the same (D-001).</p>
+    <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  W["Website<br/>Next.js"] --> N["Nginx<br/>one public address"]
+  A["Mobile app<br/>React Native / Expo"] --> N
+  N --> API["Django REST API<br/>all business rules"]
+  N --> WS["Live chat<br/>Django Channels"]
+  API --> DB[("PostgreSQL<br/>data and search")]
+  API --> R[("Redis<br/>rate limits, chat")]
+  WS --> R
+  S["Scheduler<br/>hourly reminders and follow-ups"] --> DB
+  B["Backup service<br/>daily database copy"] --> DB
+  API -. optional .-> AI["Free AI model<br/>smart search only"]
+</pre>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Website and app</td><td>Search, profiles, bookings, chat, the business manager. Every action is a call to the API.</td></tr>
+        <tr><td>API</td><td>Accounts, permissions, booking rules, money records, the CRM. 300+ automated tests run on every change.</td></tr>
+        <tr><td>Database</td><td>All records, plus full-text creator search (D-003).</td></tr>
+        <tr><td>Scheduler</td><td>Every hour: shoot reminders, late-delivery nudges and client follow-ups, each sent only once (D-062, D-079).</td></tr>
+        <tr><td>Money</td><td>Recorded, never moved. Clients pay creators directly (cash, bank, eSewa, Khalti) and both sides confirm (D-010, D-026).</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="flowchart">Complete flowchart</h2>
+    <p>The whole system on one chart: each lane is a type of user, and arrows show where one person's action starts the next person's step. The chart is shown at full size: scroll inside the box to follow it. The sections below explain each lane in detail.</p>
+    <div class="diagram big">
+<pre class="mermaid">
+%%{init: {"flowchart": {"useMaxWidth": false, "nodeSpacing": 40, "rankSpacing": 50}}}%%
+flowchart TD
+  %% ---------- Getting in ----------
+  START(["Visitor opens PhotoSathi"]) --> BROWSE["Browse home page, search,<br/>Influencers, Who's free"]
+  BROWSE --> JOIN{"Signs up as?"}
+  JOIN -->|Client or business| CSIGN["Email + password or Google<br/>role: client, optional business name"]
+  JOIN -->|Creator, influencer or studio| PSIGN["Email + password or Google<br/>role: creator / influencer / studio"]
+  CSIGN --> VERIFY["Confirm email link"]
+  PSIGN --> VERIFY
+
+  %% ---------- Creator side ----------
+  subgraph CREATOR["Creator, influencer or studio"]
+    VERIFY --> SETUP["Setup checklist: name, bio, district,<br/>shoot types or niches, package, portfolio"]
+    SETUP --> AUD{"Influencer?"}
+    AUD -->|Yes| AUDCHK{"Public account and<br/>5,000+ followers?"}
+    AUDCHK -->|No| HIDDEN["Hidden from search"]
+    AUDCHK -->|Yes| LISTED
+    AUD -->|No| COMPLETE{"All steps done?"}
+    COMPLETE -->|No| HIDDEN
+    HIDDEN --> SETUP
+    COMPLETE -->|Yes| LISTED["Listed in search<br/>and bookable"]
+    LISTED --> CAL["Mark busy days"]
+    LISTED --> TEAMQ{"Studio?"}
+    TEAMQ -->|Yes| TEAM["Invite or list team members,<br/>set salary or per-job pay"]
+  end
+
+  %% ---------- Client side ----------
+  subgraph CLIENT["Client or business"]
+    VERIFY --> FIND{"How to find a creator?"}
+    FIND -->|Plain words| SMART["Smart search reads type, place,<br/>budget and BS dates into filters"]
+    FIND -->|Filters| FILT["Shoot type, district, budget,<br/>rating, service, free on"]
+    FIND -->|Several roles| PROJ["Start a project brief"]
+    PROJ --> SUGGEST["Suggest a team:<br/>roles + free creators within budget"]
+    SMART --> PROFILE["Creator profile: portfolio, packages,<br/>calendar, reviews, similar creators"]
+    FILT --> PROFILE
+    SUGGEST --> PROFILE
+    PROFILE --> ACT{"Next step?"}
+    ACT -->|Shortlist| SAVE["Save or compare"]
+    ACT -->|Talk| CHAT["Live chat"]
+    ACT -->|Compare prices| QUOTE["Price request to 2-3 creators"]
+    ACT -->|Book| REQ["Booking request: package or offer,<br/>one or several days, place"]
+    QUOTE --> REQ
+  end
+
+  %% ---------- Booking ----------
+  subgraph BOOKING["Booking life cycle (enforced by the API)"]
+    REQ --> FREE{"Creator free on<br/>every day?"}
+    FREE -->|No| REFUSED["Request refused:<br/>pick other days"]
+    FREE -->|Yes| REQUESTED["Requested"]
+    REQUESTED --> CRESP{"Creator answers"}
+    CRESP -->|Decline| DECLINED(["Declined"])
+    CRESP -->|Counter| COUNTER["Countered: new price"]
+    COUNTER --> CLRESP{"Client answers"}
+    CLRESP -->|Decline| DECLINED
+    CLRESP -->|Accept| CONFIRMED
+    CRESP -->|Accept| CONFIRMED["Confirmed: days blocked"]
+    CONFIRMED --> PAYMENTS["Payments recorded by one side,<br/>confirmed by the other"]
+    CONFIRMED --> DELIVS["Deliverables: to do, in progress,<br/>ready for review, approved or changes"]
+    CONFIRMED --> CREW{"Studio needs crew?"}
+    CREW -->|Assign team| ASSIGN["Members on the job with role and fee,<br/>tasks with due dates"]
+    CREW -->|Hire freelancer| CREWBOOK["Crew booking linked to the client job"]
+    CONFIRMED --> REMIND["Reminder the day before the shoot"]
+    CONFIRMED --> SHOOT["Shoot day(s)"]
+    SHOOT --> DELIVER["Creator shares the work link<br/>(Drive, Dropbox, OneDrive)"]
+    SHOOT -.->|"not delivered after 14 days"| NUDGE["Creator nudged"]
+    NUDGE -.-> DELIVER
+    DELIVER --> RECEIVED["Client confirms received"]
+    RECEIVED --> COMPLETED(["Completed"])
+    REQUESTED --> CANCEL(["Cancelled by either side"])
+    COUNTER --> CANCEL
+    CONFIRMED --> CANCEL
+  end
+
+  %% ---------- After the job ----------
+  subgraph AFTER["After the job"]
+    COMPLETED --> REVIEW["Client reviews: stars, part ratings,<br/>written reason"]
+    COMPLETED -.->|"no review after 2 days"| ASKREV["Review reminder to the client"]
+    ASKREV -.-> REVIEW
+    REVIEW --> REPLY["Creator replies"]
+    REVIEW --> RANK["Rating shown in search<br/>and on the profile"]
+  end
+
+  %% ---------- Team member ----------
+  subgraph MEMBER["Studio team member"]
+    TEAM --> INVITE{"Accept invitation?"}
+    INVITE -->|Yes| ONTEAM["Shown on the studio profile"]
+    INVITE -->|No| NOTEAM(["Not on the team"])
+    ASSIGN --> MYTASKS["My tasks: mark to do,<br/>in progress, done"]
+    ONTEAM --> MYTASKS
+  end
+
+  %% ---------- Business manager ----------
+  subgraph MANAGER["Business manager and CRM (every creator)"]
+    CONFIRMED --> APPJOB["Booking becomes a job;<br/>client joins the client list"]
+    OUTSIDE["Outside job added by hand"] --> OUTJOB["Job + client; days blocked"]
+    OUTJOB --> CAL
+    APPJOB --> JOBPAGE["Job: crew fees, stock used,<br/>costs, received, profit"]
+    OUTJOB --> JOBPAGE
+    OUTJOB --> QUOTEDOC["Quote PDF"]
+    QUOTEDOC -->|accepted| INVOICE["Invoice PDF"]
+    INVOICE -->|mark paid| MONEYIN["Money in, recorded once"]
+    PAYMENTS --> MONEYIN
+    STOCK["Stock: buy, use on a job, correct"] --> JOBPAGE
+    TEAM --> PAYROLL["Monthly salaries, freelancer fees,<br/>staff report"]
+    MONEYIN --> OVERVIEW["Overview: month, year, 12 months,<br/>where the money went"]
+    PAYROLL --> OVERVIEW
+    JOBPAGE --> OVERVIEW
+    COMPLETED -.->|"anniversary, 11 months quiet"| FOLLOW["Follow-up tasks for the owner"]
+  end
+
+  %% ---------- Admin ----------
+  subgraph ADMIN["Admin"]
+    ADMLOGIN["Password + authenticator code"] --> VERIFYC["Verify creators and studios"]
+    ADMLOGIN --> FOLCHK["Check influencer follower numbers"]
+    ADMLOGIN --> REPORTS["Handle reports: resolve or dismiss,<br/>deactivate accounts"]
+    ADMLOGIN --> CATS["Manage shoot types"]
+  end
+  VERIFYC -.-> LISTED
+  FOLCHK -.-> LISTED
+  REPORTS -.->|"deactivated"| HIDDEN
+</pre>
+    </div>
+    <p class="note">Solid arrows are actions people take. Dotted arrows are things PhotoSathi does by itself (reminders, follow-ups) or admin decisions that change what others see.</p>
+
+    <h2 id="users">2. Who uses PhotoSathi</h2>
+    <div class="roles">
+      <div class="role"><strong>Visitor</strong><span>Not signed in. Browses, searches, compares and reads reviews.</span></div>
+      <div class="role"><strong>Client</strong><span>A person or a business hiring creators: couples, families, cafés, shops, brands.</span></div>
+      <div class="role"><strong>Freelance creator</strong><span>Photographer, cinematographer, editor or drone pilot selling their own work.</span></div>
+      <div class="role"><strong>Influencer</strong><span>A creator who makes content for businesses, with a public audience of 5,000+.</span></div>
+      <div class="role"><strong>Studio owner</strong><span>A business with a team. Hires freelancers, pays staff, runs jobs and stock.</span></div>
+      <div class="role"><strong>Studio team member</strong><span>A creator on a studio's team who receives tasks from it.</span></div>
+      <div class="role"><strong>Admin</strong><span>PhotoSathi staff. Verifies creators and handles reports.</span></div>
+    </div>
+
+    <h2 id="accounts">3. Sign-up and accounts</h2>
+    <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  V["Visitor"] --> J{"Join as?"}
+  J -->|Client| C1["Email + password or Google"]
+  J -->|Creator, studio or influencer| C2["Email + password or Google"]
+  C1 --> E["Confirm email<br/>link valid 24 hours"]
+  C2 --> E
+  E --> CL["Client account ready<br/>can book and message"]
+  E --> SU["Profile setup checklist"]
+  SU --> L{"Every step done?"}
+  L -->|No| H["Hidden from search<br/>cannot be booked"]
+  H --> SU
+  L -->|Yes| LIST["Listed in search"]
+</pre>
+    </div>
+    <ol class="steps">
+      <li>The visitor chooses a role when joining: client, creator, studio or influencer. Businesses can add their business name and type (D-070).</li>
+      <li>Sign-up uses email and password, or Google Sign-In (D-030). The website keeps the session in secure cookies; the app uses tokens (D-029).</li>
+      <li>An email link confirms the address. Clients must confirm before booking or messaging (D-053).</li>
+      <li>Creators complete a setup checklist before they appear anywhere (D-045): confirmed email, name or studio name, a bio, a district, at least one shoot type or niche, a priced package, and portfolio work. Influencers also need a public account with 5,000+ followers (D-073).</li>
+      <li>Anyone can reset a forgotten password by email or change it in their account. Passwords are stored only as Argon2id hashes (D-071).</li>
+    </ol>
+
+    <h2 id="client">4. Client workflow</h2>
+    <p>From looking for a creator to reviewing the finished work.</p>
+    <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  F["Find creators"] --> F1["Search in plain words<br/>e.g. wedding photographer in Pokhara<br/>under 1 lakh on 12 Mangsir"]
+  F --> F2["Filters: shoot type, district,<br/>budget, rating, service, free on"]
+  F --> F3["Who's free on my days"]
+  F --> F4["Recommended for you<br/>and similar creators"]
+  F1 --> P["Creator profile<br/>portfolio, packages, calendar,<br/>reviews, map"]
+  F2 --> P
+  F3 --> P
+  F4 --> P
+  P --> CMP["Save or compare two creators"]
+  P --> MSG["Message the creator"]
+  P --> Q["Ask 2 to 3 creators for prices"]
+  P --> BK["Send a booking request<br/>package or own offer,<br/>one or several days"]
+  Q --> BK
+  BK --> LIFE["Booking life cycle (section 5)"]
+  LIFE --> REV["Leave a review:<br/>stars + written reason"]
+</pre>
+    </div>
+    <ol class="steps">
+      <li><strong>Find.</strong> Type the job in plain words; PhotoSathi reads the shoot type, place, budget and BS or AD dates into filters, which stay visible and changeable (D-077). Or use filters, Who's free (D-068), the Influencers page, or the PhotoSathi Helper in the chat box (D-036).</li>
+      <li><strong>Choose.</strong> Profiles show portfolio, packages in NPR, a calendar of busy days, reviews and the studio's map (D-070). Similar creators are listed below. Save creators to a shortlist or compare two side by side (D-035, D-038).</li>
+      <li><strong>Ask.</strong> Message the creator in live chat (D-019), or send one brief to two or three creators and compare their prices (D-063).</li>
+      <li><strong>Book.</strong> Pick a package or offer a price, pick one or several days on the calendar (shown with Bikram Sambat dates), and add the place and details. Days already taken can't be requested (D-037, D-068).</li>
+      <li><strong>Work together.</strong> Track the booking through its stages (section 5): payments, deliverables, delivery link.</li>
+      <li><strong>Review.</strong> Only after a completed booking: 1–5 stars, part ratings, and a written reason. The creator can reply (D-020, D-062). If the client forgets, PhotoSathi reminds them two days later (D-079).</li>
+    </ol>
+
+    <h2 id="booking">5. Booking life cycle</h2>
+    <p>Every booking follows the same states, enforced by the API (D-018). Each change notifies the other side.</p>
+    <div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Requested: client sends request
+  Requested --> Confirmed: creator accepts
+  Requested --> Countered: creator sends a new price
+  Requested --> Declined: creator declines
+  Countered --> Confirmed: client accepts the price
+  Countered --> Declined: client declines the price
+  Requested --> Cancelled: either side cancels
+  Countered --> Cancelled: either side cancels
+  Confirmed --> Cancelled: either side cancels
+  Confirmed --> Delivered: creator shares the work link
+  Delivered --> Completed: client confirms received
+  Completed --> [*]
+  Declined --> [*]
+  Cancelled --> [*]
+</pre>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Stage</th><th>Who acts</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Requested</td><td>Creator</td><td>Accept, decline or counter with a price. Accepting checks the calendar again so no day is booked twice.</td></tr>
+        <tr><td>Countered</td><td>Client</td><td>Accept or decline the creator's price.</td></tr>
+        <tr><td>Confirmed</td><td>Both</td><td>Days are blocked on the calendar. Either side records payments (advance, balance) and the other confirms them. The creator lists deliverables ("400 edited photos", "highlight film") and moves them forward; the client approves or asks for changes (D-026). Both get a reminder the day before the shoot.</td></tr>
+        <tr><td>Delivered</td><td>Client</td><td>The creator shares a Google Drive, Dropbox or OneDrive link once the last shoot day has passed. If nothing is delivered 14 days after the shoot, the creator is nudged.</td></tr>
+        <tr><td>Completed</td><td>Client</td><td>The client confirms the work arrived. Reviews open. The job counts in insights and the business manager.</td></tr>
+        <tr><td>Cancelled</td><td>Either</td><td>Allowed before delivery. The package's cancellation policy (flexible, moderate or strict) tells both sides what happens to an advance (D-062).</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">PhotoSathi records money but never holds it. Each payment is written by one side and confirmed by the other, so both see what is paid and what is still owed.</p>
+
+    <h2 id="business-client">6. Businesses and projects</h2>
+    <p>A café, hotel or brand hiring several people for one job uses a project (D-044).</p>
+    <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  B["Business client"] --> PR["Start a project:<br/>title, brief, place, date, budget"]
+  PR --> SUG["Suggest a team:<br/>roles read from the brief,<br/>free creators within budget"]
+  PR --> SRCH["Or search per role:<br/>photographer, videographer,<br/>content creator, editor"]
+  SUG --> REQ["Send each person a normal<br/>booking request linked to the project"]
+  SRCH --> REQ
+  REQ --> CONF["Each booking follows<br/>the booking life cycle"]
+  CONF --> GC["Confirmed people join<br/>the project group chat"]
+  GC --> DONE["Owner marks the project<br/>completed or cancelled"]
+</pre>
+    </div>
+    <ol class="steps">
+      <li>Write the brief once: what, where, when and the budget.</li>
+      <li>Press <em>Suggest a team</em>. PhotoSathi reads which roles the job needs (with the reason for each) and suggests up to three free creators per role (D-077).</li>
+      <li>Hiring is a normal booking request for each person, marked with the project and their role.</li>
+      <li>Everyone confirmed shares a live group chat. Each person sees only their own price.</li>
+      <li>To find influencers, businesses can search by niche (food, travel, fashion…) and sort by followers. Follower numbers an admin has checked are marked (D-070, D-073).</li>
+    </ol>
+
+    <h2 id="creator">7. Freelance creator</h2>
+    <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  S["Sign up as a creator"] --> SET["My studio: profile, packages,<br/>portfolio, availability"]
+  SET --> LIST["Listed in search"]
+  LIST --> IN["Requests, price requests<br/>and messages arrive"]
+  IN --> RESP["Accept, decline or counter"]
+  RESP --> WORK["Shoot, record payments,<br/>update deliverables"]
+  WORK --> DEL["Deliver the work link"]
+  DEL --> REVW["Review arrives; reply to it"]
+  LIST --> BM["Business manager:<br/>all jobs incl. outside ones,<br/>clients, invoices, money, stock"]
+  LIST --> INV["Studio invitations:<br/>accept or decline"]
+  INV --> TASKS["My tasks from studios"]
+</pre>
+    </div>
+    <ol class="steps">
+      <li><strong>Set up.</strong> In <em>My studio</em>: bio, district, services (photo, video, editing, drone), shoot types, languages, gear, packages in NPR, portfolio albums (photos are compressed and cropped around their subject automatically, D-006, D-075) and video links.</li>
+      <li><strong>Availability.</strong> Mark busy days. Confirmed bookings and confirmed outside jobs block days by themselves (D-037, D-078).</li>
+      <li><strong>Win work.</strong> Answer booking requests and price requests; message clients.</li>
+      <li><strong>Do the work.</strong> Record or confirm payments, keep deliverables up to date, deliver the link, then reply to the review.</li>
+      <li><strong>Run the business.</strong> The business manager (section 11) holds every job, including ones from outside PhotoSathi, plus clients, quotes and invoices, money and stock. Business insights compare booked and received money and check prices against the market (D-027).</li>
+      <li><strong>Join studios.</strong> Accept a studio's invitation to appear on its team and receive its tasks.</li>
+    </ol>
+
+    <h2 id="influencer">8. Influencer</h2>
+    <ol class="steps">
+      <li>Sign up as an influencer and choose content niches instead of (or as well as) shoot types.</li>
+      <li>Add Instagram, TikTok or YouTube links, reels, follower count and average views. The account must be public with at least 5,000 followers to be listed (D-073).</li>
+      <li>An admin can check the numbers; checked profiles show a mark. Changing the numbers or the account link removes the mark until checked again.</li>
+      <li>Businesses find influencers by niche and follower count, then book them normally or hire them into a project.</li>
+      <li>Everything else works as for a freelance creator.</li>
+    </ol>
+
+    <h2 id="studio">9. Studio owner</h2>
+    <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  ST["Studio sign-up:<br/>business name, logo, map"] --> TEAM["Build the team:<br/>invite PhotoSathi creators<br/>or list people by name"]
+  TEAM --> PAY["Set each member's pay:<br/>monthly salary or fee per job"]
+  ST --> JOB["Client books the studio<br/>or job added from outside"]
+  JOB --> CREW["Put members on the job<br/>with a role and fee"]
+  JOB --> HIRE["Hire extra freelancers on PhotoSathi,<br/>linked to the client job"]
+  CREW --> TSK["Give tasks and deliverables<br/>with due dates"]
+  TSK --> DONE["Deliver, get paid,<br/>see the job's profit"]
+  PAY --> PR["Record this month's salaries<br/>(once per month)"]
+  DONE --> REP["Staff report, money overview,<br/>stock, clients, invoices"]
+</pre>
+    </div>
+    <ol class="steps">
+      <li><strong>Studio profile.</strong> Business name, logo, team and a map location. Clients review the studio like any creator (D-025, D-070).</li>
+      <li><strong>Team.</strong> Invite PhotoSathi creators (they appear once they accept) or list people who aren't on PhotoSathi. Roles: photographer, cinematographer, editor, assistant, drone pilot, album designer, manager.</li>
+      <li><strong>Pay settings.</strong> Each member is permanent (monthly salary) or a freelancer (usual fee per job). Pay is private to the owner (D-078).</li>
+      <li><strong>Crew a job.</strong> Put members on a job with a role and fee, or hire outside freelancers through PhotoSathi for that client job (D-025). Give tasks and deliverables to members.</li>
+      <li><strong>Pay people.</strong> Record freelancer fees and salaries in Money; <em>Record this month's salaries</em> pays every salaried member once. The staff report shows jobs worked, paid this year and what freelancers are still owed.</li>
+      <li><strong>See the business.</strong> Each job shows price, received, crew, stock and other costs, and profit; the overview shows the month, the year and where the money went.</li>
+    </ol>
+
+    <h2 id="member">10. Studio team member</h2>
+    <ol class="steps">
+      <li>Receives a studio invitation (with a notification) and accepts or declines it.</li>
+      <li>Once accepted, appears on the studio's public profile.</li>
+      <li>Sees tasks the studio gives them in <em>My tasks</em>: what, for which job and studio, and when it is due.</li>
+      <li>Marks each task to do, in progress or done. Members never see the studio's money.</li>
+    </ol>
+
+    <h2 id="manager">11. Business manager and CRM</h2>
+    <p>For every creator, with team features for studios (D-078, D-079). Clients use PhotoSathi once; creators and studios use this every day.</p>
+    <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  subgraph In["Work comes in"]
+    APPB["PhotoSathi booking<br/>becomes a job by itself"]
+    OUT["Outside job added by hand<br/>blocks those days"]
+  end
+  APPB --> CLI["Client list<br/>history, spend, notes, tags"]
+  OUT --> CLI
+  CLI --> QT["Quote (PDF)"]
+  QT -->|accepted| INV["Invoice (PDF)"]
+  INV -->|mark paid| MONEY["Money in, recorded once"]
+  APPB --> JOBS["Job: crew, tasks,<br/>stock used, costs, profit"]
+  OUT --> JOBS
+  JOBS --> MONEY
+  JOBS --> STOCK["Stock: albums, frames,<br/>prints, drives"]
+  MONEY --> OVER["Overview: month, year,<br/>12 months, categories"]
+  CLI --> FU["Follow-ups:<br/>review, anniversary, check-in"]
+</pre>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Tab</th><th>What the owner does</th></tr></thead>
+      <tbody>
+        <tr><td>Overview</td><td>Money in, out and profit this month and year; a 12-month chart; upcoming shoots, overdue tasks, low stock, money owed to freelancers.</td></tr>
+        <tr><td>Jobs</td><td>All jobs in one list. PhotoSathi bookings appear by themselves; outside jobs are added with client, days, place and price. Each job page shows crew, tasks, stock used, notes and profit.</td></tr>
+        <tr><td>Clients</td><td>Everyone the business has worked for, with jobs, spend, first and last shoot, a repeat-client mark, private notes and tags (VIP, referral). Search and filter by tag.</td></tr>
+        <tr><td>Quotes and invoices</td><td>Numbered Q-2026-001 / INV-2026-001, with lines, discount and notes; download as PDF; turn an accepted quote into an invoice; mark an invoice paid to record the money.</td></tr>
+        <tr><td>Tasks</td><td>Tasks, client deliverables and follow-ups ("call about the pre-wedding shoot"), with a job, a client, a team member and a due date.</td></tr>
+        <tr><td>Team and pay</td><td>Studios only: pay settings, staff report, monthly payroll.</td></tr>
+        <tr><td>Money</td><td>Money in and out by category; booking payments are included automatically.</td></tr>
+        <tr><td>Stock</td><td>Buy (records the cost), use on a job (charges the job), correct counts. Low items are flagged; stock never goes below zero.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The app has the everyday parts: overview, jobs, clients, quotes and invoices (open the PDF, mark paid), tasks, money and stock. Team pay and reports are on the website.</p>
+
+    <h2 id="admin">12. Admin</h2>
+    <ol class="steps">
+      <li>Signs in to the admin site with a password and an authenticator-app code; repeated failed logins are blocked for 15 minutes (D-059).</li>
+      <li>Verifies creators and studios after checking their identity and work; verified profiles show a badge.</li>
+      <li>Checks influencers' follower numbers and marks them checked (D-073).</li>
+      <li>Handles reports about profiles, reviews and bookings (fake work, scams, harassment, no-shows): resolves with action or dismisses (D-020).</li>
+      <li>Manages shoot-type categories and can deactivate accounts, which hides them everywhere.</li>
+    </ol>
+
+    <h2 id="automatic">13. Automatic jobs</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>When</th><th>What happens</th><th class="ids">Decision</th></tr></thead>
+      <tbody>
+        <tr><td>Day before a confirmed shoot</td><td>Client and creator are reminded.</td><td class="ids">D-062</td></tr>
+        <tr><td>14 days after a shoot, not delivered</td><td>The creator is nudged to deliver.</td><td class="ids">D-062</td></tr>
+        <tr><td>2 days after a completed booking, no review</td><td>The client gets a review reminder; for outside jobs the owner gets a task to ask.</td><td class="ids">D-079</td></tr>
+        <tr><td>2 weeks before a wedding-type anniversary</td><td>The owner gets a task to send the client an offer.</td><td class="ids">D-079</td></tr>
+        <tr><td>Client quiet for about 11 months</td><td>The owner gets a "check in" task.</td><td class="ids">D-079</td></tr>
+        <tr><td>Every day</td><td>A database backup is saved; the newest 14 are kept.</td><td class="ids">D-076</td></tr>
+        <tr><td>Always</td><td>Rate limits stop password guessing and spam; a health check restarts a stuck server.</td><td class="ids">D-051, D-076</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each reminder is sent once. Owners can switch each automatic follow-up off.</p>
+
+    <h2 id="notifications">14. Notifications</h2>
+    <p>A bell on the website and app shows what needs attention, checked every 30 seconds (D-060). Tapping one opens the right page.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Who</th><th>Is told when</th></tr></thead>
+      <tbody>
+        <tr><td>Creator</td><td>A booking request arrives; the client accepts or declines a counter-offer, cancels, or confirms delivery; a payment is recorded; a review arrives; a studio invites them.</td></tr>
+        <tr><td>Client</td><td>The creator accepts, declines, counters or delivers; a payment is recorded or confirmed; a deliverable is ready for review; a creator replies to their review; it's time to leave a review.</td></tr>
+        <tr><td>Studio owner</td><td>A member answers an invitation; an automatic follow-up is added.</td></tr>
+        <tr><td>Everyone</td><td>New chat and project-chat messages (grouped per conversation); the day before a shoot.</td></tr>
+      </tbody>
+    </table></div>
+  </main>
+</div>
