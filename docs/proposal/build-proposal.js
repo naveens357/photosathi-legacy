@@ -4,28 +4,45 @@
  * Structure follows the twelve-section roadmap from the CS6P05NI
  * "Writing a Final Year Project Proposal" lecture. Formatting copies the
  * author's earlier coursework report: Arial 12 pt body text, 1.5 line
- * spacing, justified; bold numbered headings at 14/13/12 pt; 9 pt italic
- * centred captions; A4 with 1-inch margins; module code in the header,
+ * spacing, justified, bold numbered headings at 14/13/12 pt, 9 pt italic
+ * centred captions, A4 with 1-inch margins, module code in the header,
  * name and page number in the footer.
  *
- * Usage (from a folder where the `docx` npm package is installed):
+ * References are managed by Word. Every source in sources.js is written
+ * into the document's bibliography part, each citation in the text is a
+ * Word CITATION field, and section 11 is a Word BIBLIOGRAPHY field in the
+ * Harvard - Anglia style. Word's References tab therefore lists every
+ * source, and Insert Citation / Update Bibliography work as normal.
+ * Microsoft 365 Word hides Harvard - Anglia unless install-harvard-style.ps1
+ * has been run once on the computer.
+ *
+ * House style for the prose: no semicolons, and no paragraph opens with a
+ * vague subject such as "This", "It" or "There is". check-proposal.js
+ * tests both rules on the built document.
+ *
+ * Usage (from a folder where the `docx` and `jszip` npm packages are installed):
  *     node build-proposal.js <output.docx>
- * Then open in Word and update fields (the build script's companion
- * PowerShell step does this) so the contents and figure lists fill in.
+ * Then run update-fields.ps1 so Word formats the citations and the
+ * bibliography, numbers the captions, fills in the contents and figure
+ * lists, and exports the PDF.
  */
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const {
   AlignmentType, BorderStyle, Document, Footer, Header, HeadingLevel, ImageRun,
   LevelFormat, Packer, PageBreak, PageNumber, PageOrientation, Paragraph, SequentialIdentifier,
-  ShadingType, Table, TableCell, TableOfContents, TableRow, TabStopType, TextRun,
+  Table, TableCell, TableOfContents, TableRow, TabStopType, TextRun,
   WidthType, VerticalAlign,
 } = require("docx");
+const { SOURCES } = require("./sources");
 
 const FIG = path.join(__dirname, "figures");
 const OUT = process.argv[2] || path.join(__dirname, "PhotoSathi-Proposal.docx");
 const CONTENT_W = 9026; // A4 width 11906 minus two 1-inch margins, in DXA
 const WIDE_W = 13958; // landscape A4 width 16838 minus two 1-inch margins
+/** Word's language id for English (United Kingdom), used by citation fields. */
+const LCID = 2057;
 /** Marks where the body switches between portrait and landscape pages. */
 const SPLIT = Symbol("split");
 /** Scale portrait table column widths to fill a landscape page. */
@@ -37,16 +54,24 @@ function wide(widths) {
 
 // ------------------------------------------------------------------ helpers
 
+/** A citation token in the prose: {{Tag}} or {{Tag|n}} (see sources.js). */
+const CITE_RE = /\{\{([A-Za-z0-9]+)(\|n)?\}\}/g;
+
 /** Words in the main text: headings, paragraphs and list items (not tables, captions, references). */
 let WORDS = 0;
 let counting = true;
-const count = (t) => { if (counting) WORDS += t.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length; return t; };
+const count = (t) => {
+  // Citations are not counted, as in the college's word-count rules.
+  if (counting) WORDS += t.replace(CITE_RE, "").split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
+  return t;
+};
 /** Placed in the body where counting should stop (before the references). */
 const stopCounting = () => { counting = false; return []; };
 
 /**
  * Turn a string with **bold** and *italic* markers into TextRuns, so the
- * prose below can be written naturally.
+ * prose below can be written naturally. Citation tokens pass through as
+ * text and are turned into Word fields after the document is packed.
  */
 function runs(text, base = {}) {
   const out = [];
@@ -105,14 +130,12 @@ const cellBorder = { style: BorderStyle.SINGLE, size: 4, color: "808080" };
 const borders = { top: cellBorder, bottom: cellBorder, left: cellBorder, right: cellBorder };
 
 /**
- * A table with a shaded header row. `widths` are DXA and must sum to the
- * table width; table text is 10 pt with single spacing so it stays compact.
+ * A plain table: thin grey borders, a bold header row and no shading, as
+ * the owner asked for a simple look. `widths` are DXA and must sum to the
+ * table width. Table text is 10 pt with single spacing so it stays compact.
  */
 function table(headers, rows, widths, title) {
   const mk = (cells, header) => {
-    // A row with text only in its first cell is a group heading (e.g. "Hardware").
-    const group = !header && cells.slice(1).every((c) => c === "");
-    const fill = header ? "D9E2F3" : group ? "F2F2F2" : null;
     return new TableRow({
       tableHeader: header,
       cantSplit: true,
@@ -120,12 +143,11 @@ function table(headers, rows, widths, title) {
         return new TableCell({
           borders,
           width: { size: widths[i], type: WidthType.DXA },
-          shading: fill ? { fill, type: ShadingType.CLEAR, color: "auto" } : undefined,
           margins: { top: 60, bottom: 60, left: 100, right: 100 },
           verticalAlign: VerticalAlign.CENTER,
           children: String(c).split("\n").map((line) =>
             new Paragraph({
-              alignment: AlignmentType.LEFT,
+              alignment: AlignmentType.JUSTIFIED,
               spacing: { before: 0, after: 0, line: 240 },
               children: runs(line, { size: 20, bold: header || undefined }),
             })),
@@ -144,13 +166,6 @@ function table(headers, rows, widths, title) {
   ];
 }
 
-/** A reference-list entry: hanging indent, left-aligned. */
-const ref = (text) =>
-  new Paragraph({
-    style: "Bibliography",
-    children: runs(text),
-  });
-
 // ------------------------------------------------------------------ cover
 
 const centre = (text, size = 24, bold = false, after = 120) =>
@@ -160,22 +175,24 @@ const centre = (text, size = 24, bold = false, after = 120) =>
     children: runs(text, { size, bold }),
   });
 
+// Supervisor names are from the signed meeting logbook (meetings 1 to 3).
 const cover = [
-  new Paragraph({ spacing: { before: 1400 }, children: [] }),
+  new Paragraph({ spacing: { before: 1000 }, children: [] }),
   centre("CS6P05NI Final Year Project", 28, true, 120),
-  centre("Project Proposal", 28, true, 600),
-  centre("PhotoSathi: A Web and Mobile Marketplace for Finding, Booking and Reviewing Photographers and Creative Professionals in Nepal", 32, true, 900),
-  centre("2026 Autumn", 28, true, 700),
+  centre("Project Proposal", 28, true, 500),
+  centre("PhotoSathi: A Web and Mobile Marketplace for Finding, Booking and Reviewing Photographers and Creative Professionals in Nepal", 32, true, 700),
+  centre("Academic Year 2026/2027, Autumn Semester 2026", 26, true, 600),
   centre("Student Name: Naveen Subedi"),
   centre("London Met ID: 24046947"),
   centre("College ID: NP01CP4A240245"),
   centre("Group: Computing"),
-  centre("Supervisor: [Supervisor name]"),
+  centre("Internal Supervisor: Sanjeep Lama"),
+  centre("External Supervisor: Shristi Shakya"),
   centre("Assignment Due Date: [Due date]"),
   centre("Assignment Submission Date: [Submission date]"),
-  centre("Word Count: [WORDCOUNT]", 24, false, 900),
+  centre("Word Count: [WORDCOUNT]", 24, false, 700),
   centre(
-    "I confirm that I understand my coursework needs to be submitted online via MySecondTeacher under the relevant module page before the deadline in order for my assignment to be accepted and marked. I am fully aware that late submissions will be treated as non-submission and a marks of zero will be awarded.",
+    "I confirm that I understand my coursework needs to be submitted online via MySecondTeacher under the relevant module page before the deadline in order for my assignment to be accepted and marked. I am fully aware that late submissions will be treated as non-submission and a mark of zero will be awarded.",
     20, false, 0,
   ),
 ];
@@ -197,19 +214,22 @@ const body = [
   // 1 -----------------------------------------------------------------
   H1("1. Introduction"),
   H2("1.1 Context of the Project"),
-  P("Photography and videography are part of almost every important event in Nepal. Weddings, *Bratabandha* and *Pasni* ceremonies, graduations and festivals are all photographed and filmed, and businesses now also need product photos and short videos for social media. In January 2025 Nepal had about 16.5 million internet users and 14.3 million active social media user identities, equal to 48.1% of the population (Kemp, 2025). Because so many people are online, most photographers, videographers and studios advertise on Facebook and Instagram, and most clients find them there or through friends and relatives."),
-  P("Social media gives creators reach, but it was not designed for hiring. Prices are usually hidden behind \"DM for price\", there is no shared calendar showing who is free on a date, and the price, dates and advance payment are agreed inside private chats that are hard to check later. Anyone can post a comment or a review, so a client cannot tell whether praise came from a real customer. Research on online marketplaces shows that a reliable reputation system is what allows strangers to trust each other enough to do business (Resnick and Zeckhauser, 2002), that trust strongly affects whether people buy online (Gefen, Karahanna and Straub, 2003), and that reviews change sales and revenue (Chevalier and Mayzlin, 2006; Luca, 2016). The same research also warns that reviews can be faked when anyone is allowed to write them (Mayzlin, Dover and Chevalier, 2014)."),
-  P("Global platforms such as Fiverr (Fiverr, n.d.) and Upwork solved many of these problems for remote digital work by adding profiles, fixed-price packages and ratings. They are built for work that is delivered online, however, not for a photographer who has to be at a wedding in Pokhara on a fixed day. They do not use Nepali Bikram Sambat dates, NPR prices or Nepal's districts. A Nepali start-up, Xito Events, has recently started listing photography studios and venues (Xito Events, n.d.), which shows that there is demand in this market, but its public site focuses on discovery and enquiries rather than on the booking itself."),
+  P("Photography and videography are part of almost every important event in Nepal. Weddings, *Bratabandha* and *Pasni* ceremonies, graduations and festivals are photographed and filmed, and small businesses increasingly want product photos and short videos for social media as well. Much of the event work falls on a small number of dates. Wedding dates are chosen by astrology, and only 11 of the 27 *nakshatras* are considered suitable, so many couples marry on the same few days of *Mangsir*, and those who miss that month often wait until *Baishakh* {{Budhathoki20}}. In Kathmandu, finding a reception venue on those dates is already a known difficulty {{Budhathoki20}}. Photographers and videographers are likely to face the same peaks, but no published figure shows how far ahead they are booked. The survey in Section 5.3 will measure this."),
+  P("Most of the search for these professionals now happens online. In October 2026 Nepal had about 14.9 million internet users, or 50.2% of the population, and Facebook's advertising tools could reach about 15.0 million people in the country, compared with 5.10 million for Instagram {{Kemp26}}. DataReportal notes that social media identities do not always match unique people and that its latest figures are not directly comparable with earlier editions, so these numbers describe the scale of use rather than an exact count. Even so, they help explain why photographers, videographers and studios in Nepal commonly advertise on Facebook and Instagram, and why clients look for them there or ask friends and relatives. Hypothesis H1 in Appendix D tests how common this is."),
+  P("Selling services through social media is also becoming a regulated activity. Nepal's Electronic Commerce Act came into effect in April 2025. The Act covers sales made through Facebook, Instagram, TikTok and WhatsApp, requires even individual sellers on these platforms to register with the Department of Commerce, and allows fines of up to Rs200,000 for those who do not {{KPost25}}. By the registration deadline in July 2025, only 950 e-commerce businesses across the country had registered {{KPost25}}. The low number suggests that most selling through social media in Nepal still happens informally."),
+  P("Social media gives creators reach, but it was not designed for hiring. Prices are usually hidden behind \"DM for price\", no shared calendar shows who is free on a date, and the price, dates and advance payment are agreed inside private chats that are hard to check later. The same channels are where most online fraud in Nepal is reported. In the 2024/25 fiscal year the Nepal Police Cyber Bureau registered 18,926 cybercrime cases. Financial scams and fraud made up 7,723 of them (40.8%), and Facebook and Messenger were linked to 9,829 incidents, more than any other platform {{Ray25}}. These figures cover every kind of online crime, not hiring alone. They do show the risk a client takes when paying an advance to a stranger found through a post."),
+  P("Research on online marketplaces explains why a structured alternative can help. Resnick and Zeckhauser {{Resnick02|n}} found that eBay's feedback system, despite its weaknesses, supported trade between strangers who would never meet. Gefen, Karahanna and Straub {{Gefen03|n}} showed that trust in an online seller affects whether people intend to buy. Reviews also change what people buy. Chevalier and Mayzlin {{Chevalier06|n}} found that better online reviews of a book raised its sales, and Luca {{Luca16|n}} found that a higher Yelp rating raised the revenue of independent restaurants. The same body of research warns that reviews can be manipulated when anyone is allowed to post them {{Mayzlin14}}. Regulators now treat this as a consumer harm. In 2024 the United States Federal Trade Commission banned the buying and selling of fake reviews and of fake signs of social media influence, such as followers created by bots {{FTC24}}."),
+  P("Global platforms such as Fiverr {{Fiverr|n}} and Upwork solved many of these problems for remote digital work by adding profiles, fixed-price packages and ratings. They are built for work that is delivered online, however, not for a photographer who has to be at a wedding in Pokhara on a fixed day. They do not use Bikram Sambat dates, NPR prices or Nepal's districts. A Nepali start-up, Xito Events, has recently started listing photography studios and venues {{Xito}}, which shows demand in this market. Its public site focuses on discovery and enquiries rather than on the booking itself."),
 
   H2("1.2 Client Information"),
-  P("This project does not have a single external client. It is a product for a clearly defined two-sided market: the people who hire creative professionals and the professionals themselves. The supervisor acts as the main stakeholder, and the requirements will be checked with the intended users through a survey and interviews (Section 5.3). The target users are summarised in Table 1."),
+  P("PhotoSathi does not have a single external client. The product serves a clearly defined two-sided market made up of the people who hire creative professionals and the professionals themselves. The supervisors act as the main stakeholders, and the requirements will be checked with the intended users through a survey and interviews (Section 5.3). Table 1 summarises the target users."),
   ...table(
     ["User group", "Main needs"],
     [
-      ["Clients (couples, families, individuals)", "Find creators by shoot type, place, budget and date; compare them; book with a clear agreement; trust the reviews"],
+      ["Clients (couples, families, individuals)", "Find creators by shoot type, place, budget and date, compare them, book with a clear agreement and trust the reviews"],
       ["Freelance creators (photographers, videographers, editors, drone pilots)", "A professional profile and portfolio, fixed packages in NPR, a calendar, and a record of bookings and payments"],
       ["Photo studios", "A business profile with a team, a way to hire freelancers for large jobs, and a view of money owed and job profit"],
-      ["Businesses and influencers", "Businesses hire influencers and content creators with checked audiences; influencers get paid work"],
+      ["Businesses and influencers", "Businesses hire influencers and content creators whose audiences have been checked. Influencers get paid work."],
       ["Administrators", "Verify creators, handle reports, manage shoot categories and remove abusive accounts"],
     ],
     [3400, 5626],
@@ -229,53 +249,57 @@ const body = [
   P("**Out of scope:** moving real money through the platform (payments are recorded, not processed), face-recognition photo finding, storing finished photos and videos on PhotoSathi's own servers, venues and decorators, and a large-scale public launch."),
 
   H2("1.4 Problem Scenario"),
-  P("Consider a typical, illustrative case. Sita is planning her wedding in Pokhara during the busy *Mangsir* season. She searches Instagram, asks relatives and joins two Facebook groups. She messages twelve photographers; five reply with \"DM for price\", three are already booked on her date, and two quote prices that change once she asks about a second day. She chooses one based on comments under his posts, pays an advance through eSewa and agrees the rest in chat. After the wedding the photos arrive weeks late and fewer than promised, and nothing she can show anyone records what was agreed. The photographer, meanwhile, spent hours answering enquiries from people who never booked. Table 2 shows where each step fails."),
+  P("The three cases below are illustrative. Each one combines problems described in Section 1.1, and the survey and interviews will test them against real experiences."),
+  P("**A client planning a wedding.** Sita and her fiancé have a *Mangsir* wedding date chosen by the family priest, with a *mehendi* evening the day before. Many couples share the date, so she starts looking four months ahead. She searches Instagram, asks relatives and joins two Facebook groups. Of the twelve photographers she messages, five reply only with \"DM for price\", three are already booked, and two raise their quote when she mentions the second day. She chooses one because of the comments under his posts, sends an advance through eSewa and agrees the rest in Messenger. The edited photos arrive seven weeks late, and there are fewer of them than she expected. When she complains, the only record is a chat thread in which the number of photos was never written down."),
+  P("**A studio on a peak date.** Ramesh runs a small studio in Lalitpur. On one *Mangsir* date he has three weddings booked but staff for only two. He phones a freelance videographer he met at an earlier event and agrees a day rate verbally. Afterwards they disagree about whether travel was included, and at the end of the season Ramesh has no clear record of what each freelancer was paid. Through the same weeks his inbox fills with enquiries from people who ask for a price and never reply."),
+  P("**A business hiring an influencer.** The owner of a small clothing brand in Kathmandu wants an influencer to promote a *Dashain* collection. She picks an account with 40,000 followers, pays in advance and receives a post that brings almost no orders. Nobody checked the follower count. Bought followers are exactly the kind of fake influence that the Federal Trade Commission now prohibits in the United States {{FTC24}}, yet nothing on social media helps a small business in Nepal tell real audiences from bought ones."),
+  P("Table 2 shows where each step of the current process fails."),
   ...table(
     ["Step", "What happens today", "Effect"],
     [
       ["Finding", "Scrolling social media, asking relatives, joining groups", "No single place to compare creators by type, place or budget"],
-      ["Pricing", "\"DM for price\"; prices change from person to person", "Clients contact many creators for one quote; creators answer people who never book"],
+      ["Pricing", "\"DM for price\", and prices change from person to person", "Clients contact many creators for one quote. Creators answer people who never book."],
       ["Availability", "Ask each creator whether they are free", "Days lost in back-and-forth during the wedding season"],
-      ["Trust", "Reviews are self-selected posts and comments", "No way to know whether a review came from a real customer"],
-      ["Agreement", "Price, dates and advance agreed in chat", "Disputes about what was promised; late or missing delivery"],
+      ["Trust", "Reviews are self-selected posts and comments, and follower counts are unchecked", "No way to know whether a review came from a real customer or an audience is real"],
+      ["Agreement", "Price, dates and advance agreed in chat", "Disputes about what was promised, and late or missing delivery"],
       ["Studios", "Freelancers hired informally by phone", "No record of who worked which job or what they are owed"],
     ],
     [1500, 3600, 3926],
     "Problems in the current hiring process",
   ),
-  P("In one sentence: hiring creative professionals in Nepal is scattered, informal and based on trust that cannot be checked, which costs clients time and certainty and costs creators work."),
+  P("In short, hiring creative professionals in Nepal is scattered, informal and based on trust that cannot be checked. Clients lose time and certainty, and creators lose work."),
 
   H2("1.5 Proposed Project as the Solution"),
-  P("**PhotoSathi** (\"photo companion\") is a web and mobile marketplace where clients in Nepal can find, compare, message and hire photographers, videographers, studios, editors and influencers by shoot type, NPR rate and date, and can trust them because every review comes from a real, completed booking. Its main features answer the problems in Table 2:"),
+  P("**PhotoSathi** (\"photo companion\") is a web and mobile marketplace where clients in Nepal can find, compare, message and hire photographers, videographers, studios, editors and influencers by shoot type, NPR rate and date. Clients can trust what they see because every review comes from a real, completed booking. The main features answer the problems in Table 2:"),
   ...bullets([
     "**Finding and pricing:** search and filters by shoot type, district, budget, rating, service and \"free on\" date, with packages priced in NPR and a side-by-side comparison of two creators.",
     "**Availability:** creators mark busy days, and the system refuses a booking on a day that is already taken, so double-booking cannot happen.",
     "**Agreement:** every booking follows one recorded flow from request to completion, and delivery of the finished work is recorded as a Google Drive, Dropbox or OneDrive link.",
-    "**Trust:** a review (1 to 5 stars and a written reason of at least 30 characters) can only be written by the client of a completed booking.",
+    "**Trust:** a review (1 to 5 stars and a written reason of at least 30 characters) can only be written by the client of a completed booking. Influencer follower counts are labelled as self-reported until an administrator checks them, and an influencer is listed only with at least 5,000 followers.",
     "**Studios and money:** studios list their team, hire freelancers through the same booking flow, and record payments that the other side confirms.",
     "**Made for Nepal:** Bikram Sambat dates beside AD dates, NPR prices and all 77 districts.",
   ]),
-  P("PhotoSathi is positioned differently from its nearest competitor. Xito Events helps a visitor discover a studio and send an enquiry; PhotoSathi concentrates on what happens next: choosing with confidence, booking with a clear agreement, and trusting the reviews. It also covers work that event-focused platforms leave out, such as product shoots, editors, drone pilots and influencers hired by businesses. Unlike Fiverr and Upwork, it does not take a commission or hold payments, so the project needs no payment licence and the platform can stay free for the first users it has to attract."),
-  P("Technically, one Django REST API holds every business rule, and the website and mobile app are thin clients of it, following the REST architectural style (Fielding, 2000). This means rules such as \"only the client of a completed booking may review it\" are written and tested once. A working prototype of the core system was built during the proposal stage and accepted by the supervisor on 23 November 2026. The rest of the project therefore concentrates on validating the problem with real users, refining the system from that evidence, testing it on real devices, evaluating its usability and deploying it. The use case diagram is in Appendix A."),
+  P("PhotoSathi is positioned differently from its nearest competitor. Xito Events helps a visitor discover a studio and send an enquiry. PhotoSathi concentrates on what happens next, which is choosing with confidence, booking with a clear agreement and trusting the reviews. The platform also covers work that event-focused sites leave out, such as product shoots, editors, drone pilots and influencers hired by businesses. Unlike Fiverr and Upwork, PhotoSathi does not take a commission or hold payments, so the project needs no payment licence and the platform can stay free for the first users it has to attract."),
+  P("Technically, one Django REST API holds every business rule, and the website and mobile app are thin clients of it, following the REST architectural style {{Fielding00}}. Rules such as \"only the client of a completed booking may review it\" are therefore written and tested once. A working prototype of the core system was built during the proposal stage and accepted by the supervisor on 23 November 2026. The rest of the project concentrates on validating the problem with real users, refining the system from that evidence, testing it on real devices, evaluating its usability and deploying it. The use case diagram is in Appendix A."),
 
   // 2 -----------------------------------------------------------------
   H1("2. Aims and Objectives"),
   H2("2.1 Aim"),
   P("To design, develop and evaluate a web and mobile marketplace that lets clients in Nepal find, compare, book and review photographers, videographers, studios and other creative professionals, with every booking recorded and every review linked to a completed booking."),
   H2("2.2 Objectives"),
-  P("The aim is broken into the SMART objectives in Table 3: each is specific, has a measure of success, is achievable with the available skills and tools, is realistic within the academic year, and has a deadline."),
+  P("The aim is broken into the SMART objectives in Table 3. Each objective is specific, has a measure of success, is achievable with the available skills and tools, is realistic within the academic year, and has a deadline."),
   ...table(
     ["No.", "Objective", "Measure of success", "Deadline"],
     [
-      ["O1", "Confirm the problem with primary research", "Survey of at least 30 clients and 30 creators, plus 3 to 5 interviews; hypotheses H1 to H7 (Appendix D) analysed", "10 Jan 2027"],
+      ["O1", "Confirm the problem with primary research", "Survey of at least 30 clients and 30 creators, plus 3 to 5 interviews, with hypotheses H1 to H7 (Appendix D) analysed", "10 Jan 2027"],
       ["O2", "Review the literature on online marketplaces, trust, reviews and agile development", "At least 8 academic and industry sources critically reviewed in the interim report", "8 Jan 2027"],
       ["O3", "Model the system", "Use case, activity, database and booking state diagrams cover every MVP flow", "4 Dec 2026"],
-      ["O4", "Build the MVP on one API for web and mobile", "All ten MVP features work on the website and the app; changes from the survey added", "31 Jan 2027"],
-      ["O5", "Enforce trust rules on the server", "Booking state machine and review rules covered by automated tests; no review possible without a completed booking", "31 Jan 2027"],
-      ["O6", "Test and secure the system", "More than 300 automated tests pass in continuous integration; no open high-risk issue against the OWASP Top 10", "31 Mar 2027"],
-      ["O7", "Evaluate usability with real users", "5 to 8 participants; task success of at least 80% and a SUS score of at least 68", "26 Mar 2027"],
+      ["O4", "Build the MVP on one API for web and mobile", "All ten MVP features work on the website and the app, and changes from the survey are added", "31 Jan 2027"],
+      ["O5", "Enforce trust rules on the server", "Booking state machine and review rules covered by automated tests, with no review possible without a completed booking", "31 Jan 2027"],
+      ["O6", "Test and secure the system", "More than 300 automated tests pass in continuous integration, with no open high-risk issue against the OWASP Top 10 {{OWASP21}}", "31 Mar 2027"],
+      ["O7", "Evaluate usability with real users", "5 to 8 participants, task success of at least 80% and a SUS score of at least 68", "26 Mar 2027"],
       ["O8", "Deploy the system", "Running on a server with Docker and HTTPS, reachable by testers", "11 Apr 2027"],
-      ["O9", "Report and defend the work", "Final report submitted and viva passed", "30 Apr / 14 May 2027"],
+      ["O9", "Report and defend the work", "Final report submitted and viva passed", "30 Apr and 14 May 2027"],
     ],
     [700, 2800, 3926, 1600],
     "SMART objectives",
@@ -287,17 +311,17 @@ const body = [
   ...bullets([
     "**For clients:** less time spent finding a suitable creator, prices known before the first message, and a written record of what was agreed.",
     "**For creators and studios:** fewer enquiries from people who never book, a calendar that prevents double-booking, and records of bookings, payments and crew.",
-    "**For trust in the market:** reviews that can only come from real, completed bookings, which reduces the fake-review problem described by Mayzlin, Dover and Chevalier (2014).",
+    "**For trust in the market:** reviews that can only come from real, completed bookings, which addresses the review manipulation described by Mayzlin, Dover and Chevalier {{Mayzlin14|n}}.",
     "**Academic outcomes:** evidence about how people in Nepal currently hire creative professionals, and a measured evaluation of whether a structured booking platform improves on social media.",
   ]),
   H2("3.2 Deliverables"),
-  P("**Features.** The software will include: sign-up and login with email or Google and roles (client, creator, studio, admin); creator profiles with portfolio albums, packages in NPR and server-compressed photos; search, filters and comparison; real-time one-to-one and project group chat; the booking flow with counter-offers, multi-day bookings and an availability calendar; delivery links, a deliverables checklist and payment records; verified reviews with replies; studio teams and freelancer hiring; influencer profiles with the 5,000-follower rule; business insights and a simple CRM; notifications; and an administration area."),
+  P("**Features.** The software will include sign-up and login with email or Google, with roles for clients, creators, studios and administrators. Creators get profiles with portfolio albums, packages in NPR and photos compressed on the server. Clients get search, filters and comparison. Everyone gets real-time one-to-one chat and group chat for projects. The booking flow supports counter-offers, multi-day bookings and an availability calendar. After the shoot come delivery links, a deliverables checklist and payment records, followed by verified reviews with replies. Studios get teams and freelancer hiring, influencers get profiles with the 5,000-follower rule, and businesses get insights and a simple CRM. Notifications and an administration area complete the system."),
   P("**Project outputs** are listed in Table 4."),
   ...table(
     ["Type", "Output"],
     [
       ["Software", "Website, Android and iOS app, Django REST API, all source code in a private GitHub repository"],
-      ["Design", "Use case, activity, database and state diagrams; Work Breakdown Structure; Gantt chart"],
+      ["Design", "Use case, activity, database and state diagrams, Work Breakdown Structure, Gantt chart"],
       ["Research", "Survey questionnaires and results, interview notes, literature review"],
       ["Testing", "Automated test suite, security test report, usability test results and SUS scores"],
       ["Documentation", "Proposal, interim report, final report, developer guide and user guide"],
@@ -314,14 +338,14 @@ const body = [
   ...table(
     ["ID", "Risk", "Likelihood", "Impact", "Contingency plan"],
     [
-      ["R1", "Scope creep: new features delay testing and reports", "High", "High", "MoSCoW priorities (Clegg and Barker, 1994); every new feature agreed with the supervisor first; feature freeze before the final phase"],
-      ["R2", "Too few survey responses", "Medium", "High", "Share through photographer Facebook groups, studios and the college; extend the window; interviews add depth"],
-      ["R3", "Mobile app fails on real phones", "Medium", "Medium", "Test on an Android phone early in Sprint 3; borrow an iPhone; the website covers every feature"],
-      ["R4", "Security breach or personal data leak", "Low", "High", "OWASP Top 10 checks, hashed passwords, rate limits, attack tests kept in CI, location data removed from photos"],
-      ["R5", "Fake reviews or inflated follower counts", "Medium", "Medium", "Reviews only after a completed booking; follower numbers labelled self-reported until an admin checks them"],
-      ["R6", "A free external service changes (Google sign-in, email, video embeds)", "Low", "Medium", "Each service set in configuration; the system still works without it"],
-      ["R7", "Laptop failure or data loss", "Low", "High", "Code pushed to GitHub daily; regular database backups"],
-      ["R8", "Deadlines from other modules clash with sprints", "Medium", "High", "Two-week sprints with buffer weeks; the Gantt chart reviewed weekly with the supervisor"],
+      ["R1", "Scope creep: new features delay testing and reports", "High", "High", "Features are ranked with MoSCoW priorities {{Clegg94}}. Every new feature is agreed with the supervisor first, and features are frozen before the final phase."],
+      ["R2", "Too few survey responses", "Medium", "High", "Share the survey through photographer Facebook groups, studios and the college, and extend the window if needed. Interviews add depth."],
+      ["R3", "Mobile app fails on real phones", "Medium", "Medium", "Test on an Android phone early in Sprint 3 and borrow an iPhone. The website covers every feature."],
+      ["R4", "Security breach or personal data leak", "Low", "High", "OWASP Top 10 checks, hashed passwords, rate limits, attack tests kept in CI, and location data removed from photos"],
+      ["R5", "Fake reviews or inflated follower counts", "Medium", "Medium", "Reviews only after a completed booking. Follower numbers labelled self-reported until an admin checks them."],
+      ["R6", "A free external service changes (Google sign-in, email, video embeds)", "Low", "Medium", "Each service is set in configuration, and the system still works without it."],
+      ["R7", "Laptop failure or data loss", "Low", "High", "Code pushed to GitHub daily, with regular database backups"],
+      ["R8", "Deadlines from other modules clash with sprints", "Medium", "High", "Two-week sprints with buffer weeks. The Gantt chart is reviewed weekly with the supervisor."],
     ],
     [600, 2300, 1100, 1000, 4026],
     "Risk register",
@@ -329,33 +353,40 @@ const body = [
   H2("4.2 Constraints"),
   ...bullets([
     "**Time:** one academic year with fixed deadlines for the proposal, interim report, final report and viva.",
-    "**Budget:** no paid infrastructure; only free tools and free tiers are used.",
+    "**Budget:** no paid infrastructure. Only free tools and free tiers are used.",
     "**People:** a single developer, who is also the researcher and tester.",
-    "**Legal and financial:** PhotoSathi will not hold or move money, because a live payment gateway needs business approval outside the project's control; payments are recorded and confirmed by both sides instead.",
+    "**Legal and financial:** PhotoSathi will not hold or move money, because a live payment gateway needs business approval outside the project's control. Payments are recorded and confirmed by both sides instead.",
     "**Platform limits:** Instagram and TikTok do not let other websites read follower counts without a reviewed developer app, so these numbers are self-reported and checked by an administrator.",
     "**Ethics:** survey and interview participants must give informed consent, answers will be anonymous, and the college's ethics process must be completed before data is collected.",
   ]),
 
   // 5 -----------------------------------------------------------------
   H1("5. Methodology"),
-  H2("5.1 Software Development Life Cycle"),
-  P("Two broad families of software development life cycle were considered. Plan-driven models such as Waterfall complete each phase (requirements, design, implementation, testing) before the next begins; they suit projects whose requirements are stable and well understood (Sommerville, 2016). Agile models deliver working software in short iterations and expect requirements to change (Pressman and Maxim, 2020). PhotoSathi's requirements are expected to change after the survey and after each supervisor meeting, and the module asks for regular, visible progress. An agile approach is therefore more suitable."),
-  P("The project follows **Scrum** (Schwaber and Sutherland, 2020), adapted for a single developer. Work is kept in a product backlog on Trello and delivered in two-week sprints. Each sprint starts with sprint planning, in which the highest-priority backlog items are chosen, and ends with a working increment that is demonstrated at the weekly supervisor meeting, which acts as the sprint review. Lessons and design choices are written into a dated decision log in the repository, which serves as the retrospective record and as evidence for the reports."),
-  P("Two other agile methods were considered. Extreme Programming relies on practices such as pair programming that need more than one developer (Beck and Andres, 2004). Kanban manages a continuous flow of work without fixed iterations (Anderson, 2010), which gives fewer natural checkpoints for weekly supervision and for the college's progress logs. Scrum's fixed sprints, each ending with something that can be shown, match the module's need for regular and visible progress most closely."),
-  H2("5.2 Development Phases"),
+  H2("5.1 Considered Methodologies"),
+  P("Two broad families of software development life cycle were considered. Plan-driven models such as Waterfall complete each phase (requirements, design, implementation, testing) before the next begins, and they suit projects whose requirements are stable and well understood {{Sommerville16}}. Agile models deliver working software in short iterations and expect requirements to change {{Pressman20}}. PhotoSathi's requirements are expected to change after the survey and after each supervisor meeting, and the module asks for regular, visible progress. Waterfall would also leave most testing until the end, when defects are hardest to fix. An agile approach is therefore more suitable."),
+  P("Three agile methods were compared. Extreme Programming relies on practices such as pair programming that need more than one developer {{Beck04}}. Kanban manages a continuous flow of work without fixed iterations {{Anderson10}}, which gives fewer natural checkpoints for weekly supervision and for the college's meeting logs. Scrum organises work into fixed sprints, each ending with something that can be shown {{Schwaber20}}, which matches the module's need for regular and visible progress most closely."),
+  H2("5.2 Chosen Methodology: Scrum"),
+  P("The project follows **Scrum**, adapted for a single developer. Work is kept in a product backlog on Trello and delivered in two-week sprints. Each sprint starts with sprint planning, in which the highest-priority backlog items are chosen, and ends with a working increment that is demonstrated at the weekly supervisor meeting. That meeting acts as the sprint review. Lessons and design choices are written into a dated decision log in the repository, which serves as the retrospective record and as evidence for the reports. The benefits for this project are:"),
+  ...bullets([
+    "**Visible progress:** every sprint ends with working software that the supervisor can see and test.",
+    "**Room for change:** survey results and supervisor feedback go into the backlog and are picked up in the next sprint, without reworking earlier phases.",
+    "**Early defects:** tests run inside every sprint, so problems are found while they are still cheap to fix.",
+    "**Fits a solo developer:** planning, review and retrospective stay lightweight, with the supervisor in the role of the product owner's voice.",
+  ]),
+  H2("5.3 Development Phases"),
   P("The work moves through the seven phases shown in the Work Breakdown Structure (Section 7):"),
   ...numbered([
     "**Product backlog:** analyse business needs, collect requirements, study competitors and estimate cost and time.",
     "**Sprint backlog:** plan sprints, prioritise user stories and schedule tasks.",
     "**System design:** model use cases, activities, the database, the booking state machine, the API and the user interface.",
     "**Development:** build each module in sprints, with every change committed to Git using clear commit messages.",
-    "**Testing:** unit and API tests run automatically on every push through GitHub Actions; security tests; usability tests with users.",
+    "**Testing:** unit and API tests run automatically on every push through GitHub Actions, followed by security tests and usability tests with users.",
     "**Deployment:** containerise with Docker, serve through Nginx with HTTPS, and go live for testers.",
     "**Maintenance:** fix bugs, monitor performance and apply security updates.",
   ]),
   P("Inside each sprint the same small cycle repeats: plan, design, build, test and review."),
-  H2("5.3 Research Methodology"),
-  P("The research uses a mixed-methods design (Saunders, Lewis and Thornhill, 2019). **Questionnaires** for clients and creators, built in Google Forms with mostly closed questions, measure how people find creators, how many they contact, whether prices are known and how far reviews are trusted (hypotheses H1 to H7, Appendix D). **Semi-structured interviews** with 3 to 5 creators or studio owners add detail that a survey cannot capture. To evaluate the finished system, **usability tests** will ask 5 to 8 participants to complete set tasks, such as finding a wedding photographer who is free on a date and booking them; Nielsen (2000) shows that about five users find most usability problems. Task success, time and errors will be recorded, and each participant will complete the System Usability Scale, whose average score is 68 (Brooke, 1996)."),
+  H2("5.4 Research Methodology"),
+  P("The research uses a mixed-methods design {{Saunders19}}. **Questionnaires** for clients and creators, built in Google Forms with mostly closed questions, measure how people find creators, how many they contact, whether prices are known and how far reviews are trusted (hypotheses H1 to H7, Appendix D). **Semi-structured interviews** with 3 to 5 creators or studio owners add detail that a survey cannot capture, such as how far ahead peak dates are booked. To evaluate the finished system, **usability tests** will ask 5 to 8 participants to complete set tasks, such as finding a wedding photographer who is free on a date and booking them. Nielsen {{Nielsen00|n}} argues that about five users find most usability problems in a design. Task success, time and errors will be recorded, and each participant will complete the System Usability Scale {{Brooke96}}. A score of 68 is used as the target because it is widely treated as the average SUS score."),
 
   // 6 -----------------------------------------------------------------
   H1("6. Resource Requirements"),
@@ -365,18 +396,18 @@ const body = [
     [
       ["**Hardware**", ""],
       ["Personal laptop able to run Docker", "Development, running the whole system locally, and writing reports"],
-      ["Android phone; borrowed iPhone", "Testing the mobile app on real devices for both platforms"],
+      ["Android phone and a borrowed iPhone", "Testing the mobile app on real devices for both platforms"],
       ["Linux server (free tier or college server)", "Deploying the system so that testers can reach it"],
       ["**Software**", ""],
-      ["Python, Django and Django REST Framework", "Backend API with a built-in admin, authentication and database layer (Django Software Foundation, 2025)"],
-      ["PostgreSQL 16 and Redis", "Relational data for bookings with built-in full-text search; Redis carries real-time chat messages"],
+      ["Python, Django and Django REST Framework", "Backend API with a built-in admin, authentication and database layer {{Django25}}"],
+      ["PostgreSQL 16 and Redis", "Relational data for bookings with built-in full-text search. Redis carries real-time chat messages."],
       ["Next.js, React, TypeScript and Tailwind CSS", "A fast website whose public pages can be indexed by search engines"],
       ["React Native and Expo", "One code base for both Android and iOS apps"],
-      ["Docker, Nginx, Git, GitHub and GitHub Actions", "The same environment in development and production; version control; automatic tests on every push"],
+      ["Docker, Nginx, Git, GitHub and GitHub Actions", "The same environment in development and production, version control, and automatic tests on every push"],
       ["Visual Studio Code, Trello, Google Forms, Microsoft Word", "Coding, sprint management, surveys and report writing"],
       ["**Services and people**", ""],
       ["Google sign-in and Gmail (free)", "Sign-in with Google and sending verification and password-reset emails"],
-      ["Supervisor", "Weekly guidance, approval of scope and signed meeting logs"],
+      ["Supervisors", "Weekly guidance, approval of scope and signed meeting logs"],
       ["Survey respondents and 5 to 8 test users", "Evidence for the problem and for the usability evaluation"],
     ],
     [3600, 5426],
@@ -387,22 +418,22 @@ const body = [
   // 7 -----------------------------------------------------------------
   H1("7. Work Breakdown Structure"),
   ...figure("11-wbs.png", 2620, 1646, 780, "Work Breakdown Structure of PhotoSathi"),
-  P("The Work Breakdown Structure (Figure 1) divides the project into seven phases and 40 work packages, so that each piece of work is small enough to plan, estimate and track (Project Management Institute, 2021). The development phase lists the modules of the system. Table 7 gives the duration of each phase."),
+  P("The Work Breakdown Structure (Figure 1) divides the project into seven phases and 40 work packages, so that each piece of work is small enough to plan, estimate and track {{PMI21}}. The development phase lists the modules of the system. Table 7 gives the duration of each phase."),
   ...table(
     ["Phase", "Main activities", "Dates", "Duration"],
     [
       ["1. Product Backlog", "Needs analysis, competitor study, survey and interviews, literature review", "28 Oct 2026 to 10 Jan 2027", "10 weeks (part-time)"],
       ["2. Sprint Backlog", "Sprint planning, story priorities, Trello set-up, timeline", "28 Oct to 2 Nov 2026, then each sprint", "1 week, then ongoing"],
-      ["3. System Design", "Database, API and UI design; UML diagrams", "28 Oct to 4 Dec 2026", "5 weeks (part-time)"],
-      ["4. Development", "Sprints 1 to 5", "28 Oct 2026 to 7 Mar 2027", "about 13 weeks of sprints"],
-      ["5. Testing", "Automated and security tests (ongoing); usability tests", "28 Oct 2026 to 31 Mar 2027", "ongoing; 3 weeks of user testing"],
+      ["3. System Design", "Database, API and UI design, UML diagrams", "28 Oct to 4 Dec 2026", "5 weeks (part-time)"],
+      ["4. Development", "Sprints 1 to 5", "28 Oct 2026 to 7 Mar 2027", "About 13 weeks of sprints"],
+      ["5. Testing", "Automated and security tests (ongoing), usability tests", "28 Oct 2026 to 31 Mar 2027", "Ongoing, with 3 weeks of user testing"],
       ["6. Deployment", "Server set-up, data migration, go-live", "29 Mar to 11 Apr 2027", "2 weeks"],
       ["7. Maintenance", "Bug fixes, performance monitoring, security updates", "12 to 30 Apr 2027", "3 weeks"],
     ],
     wide([1700, 3526, 2200, 1600]),
     "Phase durations",
   ),
-  P("Because the project runs alongside other modules, phases overlap: research, design and development were carried out in parallel during the first month, and testing continues throughout the project instead of being left to the end. Testing early and often reduces the risk that defects are found too late to fix (Sommerville, 2016)."),
+  P("Because the project runs alongside other modules, the phases overlap. Research, design and development were carried out in parallel during the first month, and testing continues throughout the project instead of being left to the end. Testing early and often reduces the risk that defects are found too late to fix {{Sommerville16}}."),
 
   // 8 -----------------------------------------------------------------
   H1("8. Milestones"),
@@ -410,9 +441,9 @@ const body = [
   ...table(
     ["No.", "Milestone", "Date", "Evidence"],
     [
-      ["M1", "Core prototype complete and proposal accepted by supervisor", "23 Nov 2026", "Working website and app; supervisor approval"],
+      ["M1", "Core prototype complete and proposal accepted by supervisor", "23 Nov 2026", "Working website and app, supervisor approval"],
       ["M2", "Design diagrams complete", "4 Dec 2026", "Use case, activity and WBS diagrams"],
-      ["M3", "Proposal submitted", "11 Dec 2026", "This document"],
+      ["M3", "Proposal submitted", "11 Dec 2026", "The proposal itself"],
       ["M4", "Survey and interviews complete", "10 Jan 2027", "Response data and analysis"],
       ["M5", "Interim report submitted", "15 Jan 2027", "Interim report with literature review"],
       ["M6", "Feature freeze after Sprint 5", "7 Mar 2027", "Tagged release in GitHub"],
@@ -427,39 +458,20 @@ const body = [
 
   // 9 -----------------------------------------------------------------
   H1("9. Gantt Chart"),
-  P("The Gantt chart in Figure 2 shows the order and length of each task and where the milestones fall. Testing runs alongside development for the whole project, while report writing is placed around the college deadlines. The critical path runs through the survey, the survey-led changes in Sprint 3, the usability evaluation and the final report: a delay in collecting survey responses would push back every later task, which is why risk R2 has its own contingency plan. Buffer time is left between the feature freeze and the final report deadline."),
+  P("The Gantt chart in Figure 2 shows the order and length of each task and where the milestones fall. Testing runs alongside development for the whole project, while report writing is placed around the college deadlines. The critical path runs through the survey, the survey-led changes in Sprint 3, the usability evaluation and the final report. A delay in collecting survey responses would push back every later task, which is why risk R2 has its own contingency plan. Buffer time is left between the feature freeze and the final report deadline."),
   ...figure("16-gantt.png", 3112, 1716, 700, "Gantt chart of PhotoSathi"),
 
   SPLIT,
   // 10 ----------------------------------------------------------------
   H1("10. Conclusion"),
-  P("Hiring a photographer, videographer or studio in Nepal still depends on social media, word of mouth and trust that cannot be checked. PhotoSathi proposes a marketplace built for this market: creators are found and compared by shoot type, place, NPR price and date; every booking follows one recorded flow; and reviews can only come from completed bookings. The project will be developed with Scrum in two-week sprints, guided by a survey and interviews with real users, protected by a clear risk plan, and judged against SMART objectives, including automated tests, a security review and a usability evaluation with the System Usability Scale. A working prototype already exists, so the remaining work concentrates on evidence: proving the problem, refining the solution, and showing that it helps the people it is built for."),
+  P("Hiring a photographer, videographer or studio in Nepal still depends on social media, word of mouth and trust that cannot be checked. Demand bunches on a few auspicious dates, prices and agreements live in private chats, and social media is also where most reported online fraud takes place. PhotoSathi proposes a marketplace built for this market. Creators are found and compared by shoot type, place, NPR price and date, every booking follows one recorded flow, and reviews can only come from completed bookings. The project will be developed with Scrum in two-week sprints, guided by a survey and interviews with real users, protected by a clear risk plan, and judged against SMART objectives that include automated tests, a security review and a usability evaluation with the System Usability Scale. A working prototype already exists, so the remaining work concentrates on evidence: proving the problem, refining the solution, and showing that it helps the people it is built for."),
 
   // 11 ----------------------------------------------------------------
   ...stopCounting(),
   pageBreak(),
   H1("11. References"),
-  ref("Anderson, D.J., 2010. *Kanban: successful evolutionary change for your technology business*. Sequim, WA: Blue Hole Press."),
-  ref("Beck, K. and Andres, C., 2004. *Extreme programming explained: embrace change*. 2nd ed. Boston, MA: Addison-Wesley."),
-  ref("Brooke, J., 1996. SUS: a 'quick and dirty' usability scale. In: P.W. Jordan, B. Thomas, B.A. Weerdmeester and I.L. McClelland, eds. *Usability evaluation in industry*. London: Taylor & Francis. pp.189-194."),
-  ref("Chevalier, J.A. and Mayzlin, D., 2006. The effect of word of mouth on sales: online book reviews. *Journal of Marketing Research*, 43(3), pp.345-354."),
-  ref("Clegg, D. and Barker, R., 1994. *Case method fast-track: a RAD approach*. Wokingham: Addison-Wesley."),
-  ref("Django Software Foundation, 2025. *Django documentation*. [online] Available at: <https://docs.djangoproject.com/> [Accessed 1 December 2026]."),
-  ref("Fielding, R.T., 2000. *Architectural styles and the design of network-based software architectures*. Ph.D. University of California, Irvine."),
-  ref("Fiverr, n.d. *Fiverr*. [online] Available at: <https://www.fiverr.com/> [Accessed 22 November 2026]."),
-  ref("Gefen, D., Karahanna, E. and Straub, D.W., 2003. Trust and TAM in online shopping: an integrated model. *MIS Quarterly*, 27(1), pp.51-90."),
-  ref("Kemp, S., 2025. *Digital 2025: Nepal*. [online] DataReportal. Available at: <https://datareportal.com/reports/digital-2025-nepal> [Accessed 1 December 2026]."),
-  ref("Luca, M., 2016. *Reviews, reputation, and revenue: the case of Yelp.com*. Harvard Business School NOM Unit Working Paper No. 12-016. Boston, MA: Harvard Business School."),
-  ref("Mayzlin, D., Dover, Y. and Chevalier, J., 2014. Promotional reviews: an empirical investigation of online review manipulation. *American Economic Review*, 104(8), pp.2421-2455."),
-  ref("Nielsen, J., 2000. *Why you only need to test with 5 users*. [online] Nielsen Norman Group. Available at: <https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/> [Accessed 1 December 2026]."),
-  ref("OWASP Foundation, 2021. *OWASP Top 10:2021*. [online] Available at: <https://owasp.org/Top10/> [Accessed 1 December 2026]."),
-  ref("Pressman, R.S. and Maxim, B.R., 2020. *Software engineering: a practitioner's approach*. 9th ed. New York: McGraw-Hill Education."),
-  ref("Project Management Institute, 2021. *A guide to the project management body of knowledge (PMBOK guide)*. 7th ed. Newtown Square, PA: Project Management Institute."),
-  ref("Resnick, P. and Zeckhauser, R., 2002. Trust among strangers in internet transactions: empirical analysis of eBay's reputation system. In: M.R. Baye, ed. *The economics of the internet and e-commerce*. Advances in Applied Microeconomics, 11. Amsterdam: Elsevier. pp.127-157."),
-  ref("Saunders, M., Lewis, P. and Thornhill, A., 2019. *Research methods for business students*. 8th ed. Harlow: Pearson."),
-  ref("Schwaber, K. and Sutherland, J., 2020. *The Scrum guide*. [online] Available at: <https://scrumguides.org/scrum-guide.html> [Accessed 1 December 2026]."),
-  ref("Sommerville, I., 2016. *Software engineering*. 10th ed. Harlow: Pearson."),
-  ref("Xito Events, n.d. *Xito Events*. [online] Available at: <https://xitoevent.com/> [Accessed 22 November 2026]."),
+  // Replaced after packing by Word's BIBLIOGRAPHY field (see bibliography()).
+  new Paragraph({ style: "Bibliography", children: [new TextRun("{{BIBLIOGRAPHY}}")] }),
 
   // 12 ----------------------------------------------------------------
   pageBreak(),
@@ -489,6 +501,102 @@ const body = [
     "Survey hypotheses and draft questions",
   ),
 ];
+
+// ------------------------------------------------------------------ Word citations
+
+const BIB_NS = "http://schemas.openxmlformats.org/officeDocument/2006/bibliography";
+const xmlEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const guid = () => `{${crypto.randomUUID().toUpperCase()}}`;
+const byTag = new Map(SOURCES.map((s) => [s.tag, s]));
+
+/** One <b:Source> for Word's source manager. */
+function sourceXml(s) {
+  const el = (name, v) => (v ? `<b:${name}>${xmlEsc(v)}</b:${name}>` : "");
+  const people = (list) => `<b:NameList>${list.map((p) => `<b:Person>${el("Last", p.last)}${el("First", p.first)}${el("Middle", p.middle)}</b:Person>`).join("")}</b:NameList>`;
+  const author = s.corporate ? `<b:Author><b:Corporate>${xmlEsc(s.corporate)}</b:Corporate></b:Author>` : `<b:Author>${people(s.authors)}</b:Author>`;
+  const editor = s.editors ? `<b:Editor>${people(s.editors)}</b:Editor>` : "";
+  const [ya, ma, da] = s.accessed || [];
+  return `<b:Source><b:Tag>${s.tag}</b:Tag><b:SourceType>${s.type}</b:SourceType><b:Guid>${guid()}</b:Guid>`
+    + `<b:Author>${author}${editor}</b:Author>`
+    + el("Title", s.title) + el("BookTitle", s.bookTitle) + el("JournalName", s.journal)
+    + el("InternetSiteTitle", s.site)
+    // An undated source has no Year at all, so Word prints "n.d." itself.
+    + el("Year", s.year === "n.d." ? "" : s.year) + el("Month", s.month) + el("Day", s.day)
+    + el("Volume", s.volume) + el("Issue", s.issue) + el("Pages", s.pages) + el("Edition", s.edition)
+    + el("City", s.city) + el("Publisher", s.publisher) + el("ThesisType", s.thesisType)
+    + el("URL", s.url) + el("YearAccessed", ya) + el("MonthAccessed", ma) + el("DayAccessed", da)
+    + `<b:LCID>${LCID}</b:LCID></b:Source>`;
+}
+
+let sdtId = 900000;
+/** A Word citation field: a content control holding CITATION Tag. */
+function citationXml(tag, suppressAuthor, rPr) {
+  const s = byTag.get(tag);
+  if (!s) throw new Error(`Unknown source tag ${tag}`);
+  const shown = suppressAuthor ? `(${s.year})` : `(${s.cite}, ${s.year})`;
+  const r = (inner) => `<w:r>${rPr}${inner}</w:r>`;
+  return `<w:sdt><w:sdtPr><w:id w:val="${sdtId++}"/><w:citation/></w:sdtPr><w:sdtContent>`
+    + r(`<w:fldChar w:fldCharType="begin"/>`)
+    + r(`<w:instrText xml:space="preserve"> CITATION ${tag} ${suppressAuthor ? "\\n " : ""}\\l ${LCID} </w:instrText>`)
+    + r(`<w:fldChar w:fldCharType="separate"/>`)
+    + r(`<w:t xml:space="preserve">${xmlEsc(shown)}</w:t>`)
+    + r(`<w:fldChar w:fldCharType="end"/>`)
+    + `</w:sdtContent></w:sdt>`;
+}
+
+/** Replace every citation token inside a run with a citation field, splitting the run. */
+function citeFields(xml) {
+  return xml.replace(/<w:r>(<w:rPr>(?:(?!<\/w:rPr>).)*<\/w:rPr>)?<w:t(?: xml:space="preserve")?>([^<]*\{\{[A-Za-z0-9|]+\}\}[^<]*)<\/w:t><\/w:r>/g, (all, rPr = "", text) => {
+    const run = (t) => (t ? `<w:r>${rPr}<w:t xml:space="preserve">${t}</w:t></w:r>` : "");
+    let out = "";
+    let last = 0;
+    for (const m of text.matchAll(CITE_RE)) {
+      // A space before a citation stays in the text run, as Word would keep it.
+      out += run(text.slice(last, m.index));
+      out += citationXml(m[1], Boolean(m[2]), rPr);
+      last = m.index + m[0].length;
+    }
+    return out + run(text.slice(last));
+  });
+}
+
+/** Reference-list entry text (with *italic* markers) as runs. */
+function refRuns(text) {
+  return text.split(/(\*[^*]+\*)/).filter(Boolean).map((t) => t.startsWith("*")
+    ? `<w:r><w:rPr><w:i/></w:rPr><w:t xml:space="preserve">${xmlEsc(t.slice(1, -1))}</w:t></w:r>`
+    : `<w:r><w:t xml:space="preserve">${xmlEsc(t)}</w:t></w:r>`).join("");
+}
+
+/**
+ * Section 11 as Word's own bibliography: a BIBLIOGRAPHY field inside a
+ * bibliography content control. The entries shown before Word refreshes
+ * the field are the cited sources' `ref` text, sorted.
+ */
+function bibliography(cited) {
+  const entries = SOURCES.filter((s) => cited.has(s.tag)).sort((a, b) => a.ref.localeCompare(b.ref));
+  const pPr = `<w:pPr><w:pStyle w:val="Bibliography"/></w:pPr>`;
+  const paras = entries.map((s, i) => {
+    const begin = i === 0 ? `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> BIBLIOGRAPHY \\l ${LCID} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>` : "";
+    const end = i === entries.length - 1 ? `<w:r><w:fldChar w:fldCharType="end"/></w:r>` : "";
+    return `<w:p>${pPr}${begin}${refRuns(s.ref)}${end}</w:p>`;
+  }).join("");
+  return `<w:sdt><w:sdtPr><w:id w:val="${sdtId++}"/><w:docPartObj><w:docPartGallery w:val="Bibliographies"/><w:docPartUnique/></w:docPartObj></w:sdtPr><w:sdtContent>`
+    + `<w:sdt><w:sdtPr><w:id w:val="${sdtId++}"/><w:bibliography/></w:sdtPr><w:sdtContent>${paras}</w:sdtContent></w:sdt>`
+    + `</w:sdtContent></w:sdt>`;
+}
+
+/** Add the sources to the package as Word's bibliography custom XML part. */
+function addSources(zip, ctypes, docRels) {
+  const sources = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<b:Sources SelectedStyle="\\HarvardAngliaKeyed.xsl" StyleName="Harvard - Anglia" Version="2008" xmlns:b="${BIB_NS}" xmlns="${BIB_NS}">${SOURCES.map(sourceXml).join("")}</b:Sources>`;
+  zip.file("customXml/item1.xml", sources);
+  zip.file("customXml/itemProps1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<ds:datastoreItem ds:itemID="${guid()}" xmlns:ds="http://schemas.openxmlformats.org/officeDocument/2006/customXml"><ds:schemaRefs><ds:schemaRef ds:uri="${BIB_NS}"/></ds:schemaRefs></ds:datastoreItem>`);
+  zip.file("customXml/_rels/item1.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps" Target="itemProps1.xml"/></Relationships>`);
+  const rels = docRels.replace("</Relationships>", `<Relationship Id="rIdBibSources" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml" Target="../customXml/item1.xml"/></Relationships>`);
+  let types = ctypes;
+  if (!/Extension="xml"/.test(types)) types = types.replace("<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">", "$&<Default Extension=\"xml\" ContentType=\"application/xml\"/>");
+  types = types.replace("</Types>", `<Override PartName="/customXml/itemProps1.xml" ContentType="application/vnd.openxmlformats-officedocument.customXmlProperties+xml"/></Types>`);
+  return { rels, types };
+}
 
 // ------------------------------------------------------------------ document
 
@@ -524,7 +632,6 @@ const doc = new Document({
   creator: "Naveen Subedi",
   title: "PhotoSathi Project Proposal",
   description: "CS6P05NI Final Year Project proposal",
-  features: { updateFields: true },
   styles: {
     default: { document: { run: { font: "Arial", size: 24 } } },
     paragraphStyles: [
@@ -534,7 +641,7 @@ const doc = new Document({
       { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: "Arial", size: 24, bold: true, color: "000000" }, paragraph: { spacing: { before: 160, after: 80 }, alignment: AlignmentType.LEFT, keepNext: true, keepLines: true, outlineLevel: 2 } },
       { id: "Caption", name: "caption", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: "Arial", size: 18, italics: true, color: "000000" }, paragraph: { spacing: { before: 60, after: 200, line: 240 }, alignment: AlignmentType.CENTER, keepNext: true } },
       { id: "TOCTitle", name: "TOC Title", basedOn: "Normal", next: "Normal", run: { font: "Arial", size: 28, bold: true }, paragraph: { spacing: { before: 0, after: 200 }, alignment: AlignmentType.LEFT } },
-      { id: "Bibliography", name: "Bibliography", basedOn: "Normal", next: "Normal", paragraph: { alignment: AlignmentType.LEFT, indent: { left: 720, hanging: 720 }, spacing: { after: 160, line: 360 } } },
+      { id: "Bibliography", name: "Bibliography", basedOn: "Normal", next: "Normal", paragraph: { alignment: AlignmentType.JUSTIFIED, indent: { left: 720, hanging: 720 }, spacing: { after: 160, line: 360 } } },
     ],
   },
   numbering: {
@@ -553,13 +660,32 @@ const doc = new Document({
 
 const words = WORDS;
 Packer.toBuffer(doc).then((buf) => {
-  // The cover shows the word count; it is only known once the body exists.
+  // The word count, citation fields, bibliography and source list can only
+  // be added once the document XML exists.
   const JSZip = require("jszip");
   return JSZip.loadAsync(buf).then(async (zip) => {
-    const xml = await zip.file("word/document.xml").async("string");
-    zip.file("word/document.xml", xml.replace("[WORDCOUNT]", String(words)));
+    let xml = await zip.file("word/document.xml").async("string");
+    const cited = new Set([...xml.matchAll(CITE_RE)].map((m) => m[1]).filter((t) => t !== "BIBLIOGRAPHY"));
+    const unused = SOURCES.filter((s) => !cited.has(s.tag)).map((s) => s.tag);
+    if (unused.length) console.warn("sources never cited (left out of the bibliography):", unused.join(", "));
+    // Swap the placeholder paragraph for the bibliography field first, so
+    // its token is not read as a citation.
+    const at = xml.indexOf("{{BIBLIOGRAPHY}}");
+    const start = Math.max(xml.lastIndexOf("<w:p>", at), xml.lastIndexOf("<w:p ", at));
+    const end = xml.indexOf("</w:p>", at) + "</w:p>".length;
+    xml = xml.slice(0, start) + bibliography(cited) + xml.slice(end);
+    xml = citeFields(xml.replace("[WORDCOUNT]", String(words)));
+    if (/\{\{/.test(xml)) throw new Error("a citation token was not converted (split across runs?)");
+    zip.file("word/document.xml", xml);
+    const { rels, types } = addSources(
+      zip,
+      await zip.file("[Content_Types].xml").async("string"),
+      await zip.file("word/_rels/document.xml.rels").async("string"),
+    );
+    zip.file("word/_rels/document.xml.rels", rels);
+    zip.file("[Content_Types].xml", types);
     const out = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
     fs.writeFileSync(OUT, out);
-    console.log(`wrote ${OUT} (${words} words in main text)`);
+    console.log(`wrote ${OUT} (${words} words in main text, ${cited.size} sources cited)`);
   });
 });

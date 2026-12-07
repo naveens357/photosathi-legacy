@@ -42,3 +42,6 @@ client_secret*.json
 # Local reference material, not part of PhotoSathi
 /college lecture slides/
 /social eyes/
+
+# Word lock files, created while a document is open
+~$*
