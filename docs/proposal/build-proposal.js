@@ -517,8 +517,12 @@ const body = [
 
   // 9 -----------------------------------------------------------------
   H1("9. Gantt Chart"),
-  ...figure("16-gantt.png", "Gantt chart of PhotoSathi", LANDSCAPE_BOX),
-  P("The Gantt chart in Figure 2 breaks the seven phases into 29 tasks. For each task it gives the start date, end date and length in days, and the numbers under the months count the project weeks. The solid part of each bar shows work completed by 7 December 2026, and the pale part shows work still planned. Milestones M1 to M10 match Table 8, and the purple ticks mark the weekly supervisor meetings. Testing runs alongside development for the whole project, while report writing is placed around the college deadlines. The critical path, outlined in red, runs through the survey, the survey-led changes in Sprint 3, the usability evaluation and the final report. A delay in collecting survey responses would push back every later task, which is why risk R2 has its own contingency plan. Buffer time is left between the feature freeze and the final report deadline."),
+  // The chart is split by rows over two pages so its text stays readable.
+  ...figure("16-gantt-part1.png", "Gantt chart of PhotoSathi, part 1: backlog, design and development", LANDSCAPE_BOX),
+  pageBreak(),
+  ...figure("16-gantt-part2.png", "Gantt chart of PhotoSathi, part 2: testing, deployment, maintenance, reports and milestones", { maxW: 920, maxH: 385 }),
+  // Part 2 is drawn a little smaller so the explanation below fits on its page.
+  P("The Gantt chart in Figures 2 and 3 breaks the seven phases into 29 tasks. For each task it gives the start date, end date and length in days, and the numbers under the months count the project weeks. The solid part of each bar shows work completed by 7 December 2026, and the pale part shows work still planned. Milestones M1 to M10 match Table 8, and the purple ticks mark the weekly supervisor meetings. Testing runs alongside development for the whole project, while report writing is placed around the college deadlines. The critical path, outlined in red, runs through the survey, the survey-led changes in Sprint 3, the usability evaluation and the final report. A delay in collecting survey responses would push back every later task, which is why risk R2 has its own contingency plan. Buffer time is left between the feature freeze and the final report deadline."),
 
   SPLIT,
   // 10 ----------------------------------------------------------------
