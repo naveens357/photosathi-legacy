@@ -112,9 +112,25 @@ function caption(kind, text) {
   });
 }
 
-/** An image scaled to `widthPx` (96 dpi pixels), followed by its caption. */
-function figure(file, pxW, pxH, widthPx, text) {
-  const h = Math.round((pxH / pxW) * widthPx);
+/** Width and height of a PNG, read from its IHDR header. */
+function pngSize(file) {
+  const b = fs.readFileSync(path.join(FIG, file));
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+}
+
+/** Box a figure must fit in, in 96 dpi pixels (text area less heading and caption). */
+const PORTRAIT_BOX = { maxW: 600, maxH: 780 };
+const LANDSCAPE_BOX = { maxW: 920, maxH: 505 };
+
+/**
+ * An image scaled to fit `box` without changing its shape, followed by
+ * its caption, so every diagram stays whole on one page.
+ */
+function figure(file, text, box = PORTRAIT_BOX) {
+  const { w, h: ph } = pngSize(file);
+  const scale = Math.min(box.maxW / w, box.maxH / ph);
+  const widthPx = Math.round(w * scale);
+  const h = Math.round(ph * scale);
   return [
     new Paragraph({
       alignment: AlignmentType.CENTER,
@@ -131,11 +147,13 @@ const borders = { top: cellBorder, bottom: cellBorder, left: cellBorder, right: 
 
 /**
  * A plain table: thin grey borders, a bold header row and no shading, as
- * the owner asked for a simple look. `widths` are DXA and must sum to the
+ * the owner asked for a simple look. A table is never split across pages. `widths` are DXA and must sum to the
  * table width. Table text is 10 pt with single spacing so it stays compact.
  */
 function table(headers, rows, widths, title) {
-  const mk = (cells, header) => {
+  // Every paragraph except those in the last row is kept with the next one,
+  // so Word moves the whole table to the next page instead of splitting it.
+  const mk = (cells, header, last) => {
     return new TableRow({
       tableHeader: header,
       cantSplit: true,
@@ -148,6 +166,7 @@ function table(headers, rows, widths, title) {
           children: String(c).split("\n").map((line) =>
             new Paragraph({
               alignment: AlignmentType.JUSTIFIED,
+              keepNext: !last,
               spacing: { before: 0, after: 0, line: 240 },
               children: runs(line, { size: 20, bold: header || undefined }),
             })),
@@ -160,7 +179,7 @@ function table(headers, rows, widths, title) {
     new Table({
       width: { size: widths.reduce((a, b) => a + b, 0), type: WidthType.DXA },
       columnWidths: widths,
-      rows: [mk(headers, true), ...rows.map((r) => mk(r, false))],
+      rows: [mk(headers, true, false), ...rows.map((r, i) => mk(r, false, i === rows.length - 1))],
     }),
     new Paragraph({ spacing: { after: 120 }, children: [] }),
   ];
@@ -175,7 +194,10 @@ const centre = (text, size = 24, bold = false, after = 120) =>
     children: runs(text, { size, bold }),
   });
 
+// The cover page is left out for now at the owner's request. It is kept
+// here so it can be added back to the first section when it is needed.
 // Supervisor names are from the signed meeting logbook (meetings 1 to 3).
+// eslint-disable-next-line no-unused-vars
 const cover = [
   new Paragraph({ spacing: { before: 1000 }, children: [] }),
   centre("CS6P05NI Final Year Project", 28, true, 120),
@@ -198,7 +220,6 @@ const cover = [
 ];
 
 const frontMatter = [
-  pageBreak(),
   new Paragraph({ style: "TOCTitle", text: "Table of Contents" }),
   new TableOfContents("Table of Contents", { hyperlink: true, headingStyleRange: "1-3" }),
   pageBreak(),
@@ -207,6 +228,44 @@ const frontMatter = [
   new Paragraph({ spacing: { before: 360 }, style: "TOCTitle", text: "Table of Tables" }),
   new TableOfContents("Table of Tables", { hyperlink: true, captionLabelIncludingNumbers: "Table" }),
 ];
+
+// ------------------------------------------------------------------ appendix diagrams
+
+/** Activity diagrams built by docs/diagrams/build.mjs: [file, title]. */
+const ACTIVITY_DIAGRAMS = [
+  ["01-sign-up.png", "Sign-up and account set-up"],
+  ["02-booking-request.png", "Client sends a booking request"],
+  ["03-creator-response.png", "Creator answers a booking request"],
+  ["04-delivery-review.png", "Delivery, completion and review"],
+  ["05-payment-record.png", "Payment record"],
+  ["06-deliverables.png", "Deliverables checklist"],
+  ["07-studio-hire.png", "Studio hires a freelancer"],
+  ["08-project-team.png", "Project team and group chat"],
+  ["09-chat.png", "One-to-one chat"],
+];
+
+/** User journeys built by docs/diagrams/build.mjs: [file, title]. */
+const JOURNEY_DIAGRAMS = [
+  ["12-client-journey.png", "Potential client journey"],
+  ["13-studio-journey.png", "Studio journey"],
+  ["14-freelancer-journey.png", "Freelancer journey"],
+  ["15-content-creator-journey.png", "Content creator and influencer journey"],
+];
+
+/**
+ * One appendix of diagrams: each diagram gets its own page, a numbered
+ * sub-heading (B.1, B.2 ...) and a caption.
+ */
+function appendixDiagrams(title, letter, diagrams) {
+  return diagrams.flatMap(([file, name], i) => [
+    pageBreak(),
+    ...(i === 0 ? [H2(title)] : []),
+    H3(`${letter}.${i + 1} ${name}`),
+    // The first page also holds the appendix heading, so its box is shorter.
+    // Journey titles already end in "journey", so only activity diagrams get a prefix.
+    ...figure(file, letter === "B" ? `Activity diagram: ${name.charAt(0).toLowerCase()}${name.slice(1)}` : name, i === 0 ? { maxW: 600, maxH: 740 } : PORTRAIT_BOX),
+  ]);
+}
 
 // ------------------------------------------------------------------ body
 
@@ -280,7 +339,7 @@ const body = [
     "**Made for Nepal:** Bikram Sambat dates beside AD dates, NPR prices and all 77 districts.",
   ]),
   P("PhotoSathi is positioned differently from its nearest competitor. Xito Events helps a visitor discover a studio and send an enquiry. PhotoSathi concentrates on what happens next, which is choosing with confidence, booking with a clear agreement and trusting the reviews. The platform also covers work that event-focused sites leave out, such as product shoots, editors, drone pilots and influencers hired by businesses. Unlike Fiverr and Upwork, PhotoSathi does not take a commission or hold payments, so the project needs no payment licence and the platform can stay free for the first users it has to attract."),
-  P("Technically, one Django REST API holds every business rule, and the website and mobile app are thin clients of it, following the REST architectural style {{Fielding00}}. Rules such as \"only the client of a completed booking may review it\" are therefore written and tested once. A working prototype of the core system was built during the proposal stage and accepted by the supervisor on 23 November 2026. The rest of the project concentrates on validating the problem with real users, refining the system from that evidence, testing it on real devices, evaluating its usability and deploying it. The use case diagram is in Appendix A."),
+  P("Technically, one Django REST API holds every business rule, and the website and mobile app are thin clients of it, following the REST architectural style {{Fielding00}}. Rules such as \"only the client of a completed booking may review it\" are therefore written and tested once. A working prototype of the core system was built during the proposal stage and accepted by the supervisor on 23 November 2026. The rest of the project concentrates on validating the problem with real users, refining the system from that evidence, testing it on real devices, evaluating its usability and deploying it. The use case diagram is in Appendix A, an activity diagram for each main flow is in Appendix B, and the journey of each kind of user is in Appendix C."),
 
   // 2 -----------------------------------------------------------------
   H1("2. Aims and Objectives"),
@@ -417,7 +476,7 @@ const body = [
   SPLIT, // sections 7 to 9 go on landscape pages so the charts can be read
   // 7 -----------------------------------------------------------------
   H1("7. Work Breakdown Structure"),
-  ...figure("11-wbs.png", 2620, 1646, 780, "Work Breakdown Structure of PhotoSathi"),
+  ...figure("11-wbs.png", "Work Breakdown Structure of PhotoSathi", LANDSCAPE_BOX),
   P("The Work Breakdown Structure (Figure 1) divides the project into seven phases and 40 work packages, so that each piece of work is small enough to plan, estimate and track {{PMI21}}. The development phase lists the modules of the system. Table 7 gives the duration of each phase."),
   ...table(
     ["Phase", "Main activities", "Dates", "Duration"],
@@ -458,8 +517,8 @@ const body = [
 
   // 9 -----------------------------------------------------------------
   H1("9. Gantt Chart"),
-  P("The Gantt chart in Figure 2 shows the order and length of each task and where the milestones fall. Testing runs alongside development for the whole project, while report writing is placed around the college deadlines. The critical path runs through the survey, the survey-led changes in Sprint 3, the usability evaluation and the final report. A delay in collecting survey responses would push back every later task, which is why risk R2 has its own contingency plan. Buffer time is left between the feature freeze and the final report deadline."),
-  ...figure("16-gantt.png", 3112, 1716, 700, "Gantt chart of PhotoSathi"),
+  ...figure("16-gantt.png", "Gantt chart of PhotoSathi", LANDSCAPE_BOX),
+  P("The Gantt chart in Figure 2 breaks the seven phases into 29 tasks. For each task it gives the start date, end date and length in days, and the numbers under the months count the project weeks. The solid part of each bar shows work completed by 7 December 2026, and the pale part shows work still planned. Milestones M1 to M10 match Table 8, and the purple ticks mark the weekly supervisor meetings. Testing runs alongside development for the whole project, while report writing is placed around the college deadlines. The critical path, outlined in red, runs through the survey, the survey-led changes in Sprint 3, the usability evaluation and the final report. A delay in collecting survey responses would push back every later task, which is why risk R2 has its own contingency plan. Buffer time is left between the feature freeze and the final report deadline."),
 
   SPLIT,
   // 10 ----------------------------------------------------------------
@@ -468,22 +527,16 @@ const body = [
 
   // 11 ----------------------------------------------------------------
   ...stopCounting(),
-  pageBreak(),
   H1("11. References"),
   // Replaced after packing by Word's BIBLIOGRAPHY field (see bibliography()).
   new Paragraph({ style: "Bibliography", children: [new TextRun("{{BIBLIOGRAPHY}}")] }),
 
   // 12 ----------------------------------------------------------------
-  pageBreak(),
   H1("12. Appendix"),
   H2("Appendix A: Use Case Diagram"),
-  ...figure("10-use-case.png", 3800, 2800, 600, "Use case diagram of PhotoSathi"),
-  pageBreak(),
-  H2("Appendix B: Activity Diagram of a Booking Request"),
-  ...figure("02-booking-request.png", 1320, 2270, 430, "Activity diagram of a client sending a booking request"),
-  pageBreak(),
-  H2("Appendix C: Activity Diagram of a Potential Client's Journey"),
-  ...figure("12-client-journey.png", 1320, 3062, 330, "Activity diagram of a potential client's journey"),
+  ...figure("10-use-case.png", "Use case diagram of PhotoSathi"),
+  ...appendixDiagrams("Appendix B: Activity Diagrams", "B", ACTIVITY_DIAGRAMS),
+  ...appendixDiagrams("Appendix C: User Journeys", "C", JOURNEY_DIAGRAMS),
   pageBreak(),
   H2("Appendix D: Survey Hypotheses and Draft Questions"),
   ...table(
@@ -636,7 +689,7 @@ const doc = new Document({
     default: { document: { run: { font: "Arial", size: 24 } } },
     paragraphStyles: [
       { id: "Normal", name: "Normal", run: { font: "Arial", size: 24 }, paragraph: { spacing: { after: 160, line: 360 }, alignment: AlignmentType.JUSTIFIED } },
-      { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: "Arial", size: 28, bold: true, color: "000000" }, paragraph: { spacing: { before: 360, after: 80 }, alignment: AlignmentType.LEFT, keepNext: true, keepLines: true, outlineLevel: 0 } },
+      { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: "Arial", size: 28, bold: true, color: "000000" }, paragraph: { pageBreakBefore: true, spacing: { before: 0, after: 80 }, alignment: AlignmentType.LEFT, keepNext: true, keepLines: true, outlineLevel: 0 } },
       { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: "Arial", size: 26, bold: true, color: "000000" }, paragraph: { spacing: { before: 160, after: 80 }, alignment: AlignmentType.LEFT, keepNext: true, keepLines: true, outlineLevel: 1 } },
       { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: "Arial", size: 24, bold: true, color: "000000" }, paragraph: { spacing: { before: 160, after: 80 }, alignment: AlignmentType.LEFT, keepNext: true, keepLines: true, outlineLevel: 2 } },
       { id: "Caption", name: "caption", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: "Arial", size: 18, italics: true, color: "000000" }, paragraph: { spacing: { before: 60, after: 200, line: 240 }, alignment: AlignmentType.CENTER, keepNext: true } },
@@ -651,7 +704,7 @@ const doc = new Document({
     ],
   },
   sections: [
-    { properties: { page: PAGE }, children: [...cover, ...frontMatter] },
+    { properties: { page: PAGE }, children: frontMatter },
     { properties: { page: { ...PAGE, pageNumbers: { start: 1 } } }, headers: { default: makeHeader(CONTENT_W) }, footers: { default: makeFooter(CONTENT_W) }, children: parts[0] },
     { properties: { page: { ...PAGE, size: { ...PAGE.size, orientation: PageOrientation.LANDSCAPE } } }, headers: { default: makeHeader(WIDE_W) }, footers: { default: makeFooter(WIDE_W) }, children: parts[1] },
     { properties: { page: PAGE }, headers: { default: makeHeader(CONTENT_W) }, footers: { default: makeFooter(CONTENT_W) }, children: parts[2] },
