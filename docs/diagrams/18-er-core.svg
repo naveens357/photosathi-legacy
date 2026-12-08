@@ -1,0 +1,430 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1604 813" width="1604" height="813">
+  <!-- PhotoSathi ER diagram: core marketplace. Built by docs/diagrams/er-diagram.mjs; edit that file, not this one. -->
+  <title>PhotoSathi ER diagram: core marketplace</title>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; dominant-baseline: middle; fill: #1f2329; }
+    .title { font-size: 12.5px; font-weight: 700; text-anchor: middle; letter-spacing: 0.3px; }
+    .pk { font-size: 11px; font-weight: 700; }
+    .field { font-size: 11px; }
+    .key { font-size: 9px; font-weight: 700; fill: #5b6470; }
+    .type { font-size: 10px; fill: #6b7280; text-anchor: end; font-style: italic; }
+    .label { font-size: 9.5px; font-style: italic; fill: #3d4450; text-anchor: middle; }
+    .rel { fill: none; stroke: #3d4450; stroke-width: 1.2; }
+    .mark { fill: none; stroke: #3d4450; stroke-width: 1.2; }
+  </style>
+  <rect width="1604" height="813" fill="#fff"/>
+  <rect x="334" y="56" width="262" height="117" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M334 82H596" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M335 81.5V60Q335 57 338 57H592Q595 57 595 60V81.5z" fill="#e6eaf0"/>
+  <text x="465" y="70" class="title">USER</text>
+  <text x="341" y="93.5" class="key">PK</text>
+  <text x="366" y="93.5" class="pk">id</text>
+  <text x="589" y="93.5" class="type">int</text>
+  <text x="341" y="110.5" class="key">UK</text>
+  <text x="366" y="110.5" class="field">email</text>
+  <text x="589" y="110.5" class="type">string</text>
+  <text x="366" y="127.5" class="field">role (client/creator/admin)</text>
+  <text x="589" y="127.5" class="type">string</text>
+  <text x="366" y="144.5" class="field">email_verified</text>
+  <text x="589" y="144.5" class="type">bool</text>
+  <text x="366" y="161.5" class="field">business_name</text>
+  <text x="589" y="161.5" class="type">string</text>
+  <rect x="1008" y="56" width="262" height="151" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M1008 82H1270" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M1009 81.5V60Q1009 57 1012 57H1266Q1269 57 1269 60V81.5z" fill="#e6eaf0"/>
+  <text x="1139" y="70" class="title">CREATOR_PROFILE</text>
+  <text x="1015" y="93.5" class="key">PK</text>
+  <text x="1040" y="93.5" class="pk">id</text>
+  <text x="1263" y="93.5" class="type">int</text>
+  <text x="1015" y="110.5" class="key">FK</text>
+  <text x="1040" y="110.5" class="field">user_id</text>
+  <text x="1263" y="110.5" class="type">int</text>
+  <text x="1040" y="127.5" class="field">kind (individual/studio)</text>
+  <text x="1263" y="127.5" class="type">string</text>
+  <text x="1040" y="144.5" class="field">district</text>
+  <text x="1263" y="144.5" class="type">string</text>
+  <text x="1040" y="161.5" class="field">offers_photo/video/drone</text>
+  <text x="1263" y="161.5" class="type">bool</text>
+  <text x="1040" y="178.5" class="field">followers (self-reported)</text>
+  <text x="1263" y="178.5" class="type">int</text>
+  <text x="1040" y="195.5" class="field">is_verified</text>
+  <text x="1263" y="195.5" class="type">bool</text>
+  <rect x="680" y="56" width="244" height="83" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M680 82H924" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M681 81.5V60Q681 57 684 57H920Q923 57 923 60V81.5z" fill="#e6eaf0"/>
+  <text x="802" y="70" class="title">FAVOURITE</text>
+  <text x="687" y="93.5" class="key">PK</text>
+  <text x="712" y="93.5" class="pk">id</text>
+  <text x="917" y="93.5" class="type">int</text>
+  <text x="687" y="110.5" class="key">FK</text>
+  <text x="712" y="110.5" class="field">user_id</text>
+  <text x="917" y="110.5" class="type">int</text>
+  <text x="687" y="127.5" class="key">FK</text>
+  <text x="712" y="127.5" class="field">creator_id</text>
+  <text x="917" y="127.5" class="type">int</text>
+  <rect x="24" y="56" width="226" height="100" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M24 82H250" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M25 81.5V60Q25 57 28 57H246Q249 57 249 60V81.5z" fill="#e6eaf0"/>
+  <text x="137" y="70" class="title">NOTIFICATION</text>
+  <text x="31" y="93.5" class="key">PK</text>
+  <text x="56" y="93.5" class="pk">id</text>
+  <text x="243" y="93.5" class="type">int</text>
+  <text x="31" y="110.5" class="key">FK</text>
+  <text x="56" y="110.5" class="field">user_id</text>
+  <text x="243" y="110.5" class="type">int</text>
+  <text x="56" y="127.5" class="field">text</text>
+  <text x="243" y="127.5" class="type">string</text>
+  <text x="56" y="144.5" class="field">is_read</text>
+  <text x="243" y="144.5" class="type">bool</text>
+  <rect x="1354" y="56" width="226" height="83" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M1354 82H1580" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M1355 81.5V60Q1355 57 1358 57H1576Q1579 57 1579 60V81.5z" fill="#e6eaf0"/>
+  <text x="1467" y="70" class="title">BUSY_DATE</text>
+  <text x="1361" y="93.5" class="key">PK</text>
+  <text x="1386" y="93.5" class="pk">id</text>
+  <text x="1573" y="93.5" class="type">int</text>
+  <text x="1361" y="110.5" class="key">FK</text>
+  <text x="1386" y="110.5" class="field">creator_id</text>
+  <text x="1573" y="110.5" class="type">int</text>
+  <text x="1386" y="127.5" class="field">date</text>
+  <text x="1573" y="127.5" class="type">date</text>
+  <rect x="24" y="196" width="226" height="117" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M24 222H250" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M25 221.5V200Q25 197 28 197H246Q249 197 249 200V221.5z" fill="#e6eaf0"/>
+  <text x="137" y="210" class="title">REPORT</text>
+  <text x="31" y="233.5" class="key">PK</text>
+  <text x="56" y="233.5" class="pk">id</text>
+  <text x="243" y="233.5" class="type">int</text>
+  <text x="31" y="250.5" class="key">FK</text>
+  <text x="56" y="250.5" class="field">reporter_id</text>
+  <text x="243" y="250.5" class="type">int</text>
+  <text x="31" y="267.5" class="key">FK</text>
+  <text x="56" y="267.5" class="field">creator_id</text>
+  <text x="243" y="267.5" class="type">int</text>
+  <text x="56" y="284.5" class="field">reason</text>
+  <text x="243" y="284.5" class="type">string</text>
+  <text x="56" y="301.5" class="field">status</text>
+  <text x="243" y="301.5" class="type">string</text>
+  <rect x="1354" y="196" width="226" height="117" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M1354 222H1580" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M1355 221.5V200Q1355 197 1358 197H1576Q1579 197 1579 200V221.5z" fill="#e6eaf0"/>
+  <text x="1467" y="210" class="title">STUDIO_MEMBER</text>
+  <text x="1361" y="233.5" class="key">PK</text>
+  <text x="1386" y="233.5" class="pk">id</text>
+  <text x="1573" y="233.5" class="type">int</text>
+  <text x="1361" y="250.5" class="key">FK</text>
+  <text x="1386" y="250.5" class="field">studio_id</text>
+  <text x="1573" y="250.5" class="type">int</text>
+  <text x="1361" y="267.5" class="key">FK</text>
+  <text x="1386" y="267.5" class="field">creator_id (optional)</text>
+  <text x="1573" y="267.5" class="type">int</text>
+  <text x="1386" y="284.5" class="field">role</text>
+  <text x="1573" y="284.5" class="type">string</text>
+  <text x="1386" y="301.5" class="field">status</text>
+  <text x="1573" y="301.5" class="type">string</text>
+  <rect x="24" y="344" width="226" height="83" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M24 370H250" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M25 369.5V348Q25 345 28 345H246Q249 345 249 348V369.5z" fill="#e6eaf0"/>
+  <text x="137" y="358" class="title">CONVERSATION</text>
+  <text x="31" y="381.5" class="key">PK</text>
+  <text x="56" y="381.5" class="pk">id</text>
+  <text x="243" y="381.5" class="type">int</text>
+  <text x="31" y="398.5" class="key">FK</text>
+  <text x="56" y="398.5" class="field">client_id</text>
+  <text x="243" y="398.5" class="type">int</text>
+  <text x="31" y="415.5" class="key">FK</text>
+  <text x="56" y="415.5" class="field">creator_id</text>
+  <text x="243" y="415.5" class="type">int</text>
+  <rect x="1354" y="344" width="226" height="100" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M1354 370H1580" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M1355 369.5V348Q1355 345 1358 345H1576Q1579 345 1579 348V369.5z" fill="#e6eaf0"/>
+  <text x="1467" y="358" class="title">ALBUM</text>
+  <text x="1361" y="381.5" class="key">PK</text>
+  <text x="1386" y="381.5" class="pk">id</text>
+  <text x="1573" y="381.5" class="type">int</text>
+  <text x="1361" y="398.5" class="key">FK</text>
+  <text x="1386" y="398.5" class="field">creator_id</text>
+  <text x="1573" y="398.5" class="type">int</text>
+  <text x="1361" y="415.5" class="key">FK</text>
+  <text x="1386" y="415.5" class="field">category_id</text>
+  <text x="1573" y="415.5" class="type">int</text>
+  <text x="1386" y="432.5" class="field">title</text>
+  <text x="1573" y="432.5" class="type">string</text>
+  <rect x="24" y="470" width="226" height="117" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M24 496H250" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M25 495.5V474Q25 471 28 471H246Q249 471 249 474V495.5z" fill="#e6eaf0"/>
+  <text x="137" y="484" class="title">MESSAGE</text>
+  <text x="31" y="507.5" class="key">PK</text>
+  <text x="56" y="507.5" class="pk">id</text>
+  <text x="243" y="507.5" class="type">int</text>
+  <text x="31" y="524.5" class="key">FK</text>
+  <text x="56" y="524.5" class="field">conversation_id</text>
+  <text x="243" y="524.5" class="type">int</text>
+  <text x="31" y="541.5" class="key">FK</text>
+  <text x="56" y="541.5" class="field">sender_id</text>
+  <text x="243" y="541.5" class="type">int</text>
+  <text x="56" y="558.5" class="field">body</text>
+  <text x="243" y="558.5" class="type">string</text>
+  <text x="56" y="575.5" class="field">is_read</text>
+  <text x="243" y="575.5" class="type">bool</text>
+  <rect x="1354" y="470" width="226" height="100" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M1354 496H1580" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M1355 495.5V474Q1355 471 1358 471H1576Q1579 471 1579 474V495.5z" fill="#e6eaf0"/>
+  <text x="1467" y="484" class="title">PHOTO</text>
+  <text x="1361" y="507.5" class="key">PK</text>
+  <text x="1386" y="507.5" class="pk">id</text>
+  <text x="1573" y="507.5" class="type">int</text>
+  <text x="1361" y="524.5" class="key">FK</text>
+  <text x="1386" y="524.5" class="field">album_id</text>
+  <text x="1573" y="524.5" class="type">int</text>
+  <text x="1386" y="541.5" class="field">image (WebP)</text>
+  <text x="1573" y="541.5" class="type">string</text>
+  <text x="1386" y="558.5" class="field">caption</text>
+  <text x="1573" y="558.5" class="type">string</text>
+  <rect x="680" y="246" width="244" height="202" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M680 272H924" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M681 271.5V250Q681 247 684 247H920Q923 247 923 250V271.5z" fill="#e6eaf0"/>
+  <text x="802" y="260" class="title">BOOKING</text>
+  <text x="687" y="283.5" class="key">PK</text>
+  <text x="712" y="283.5" class="pk">id</text>
+  <text x="917" y="283.5" class="type">int</text>
+  <text x="687" y="300.5" class="key">FK</text>
+  <text x="712" y="300.5" class="field">client_id</text>
+  <text x="917" y="300.5" class="type">int</text>
+  <text x="687" y="317.5" class="key">FK</text>
+  <text x="712" y="317.5" class="field">creator_id</text>
+  <text x="917" y="317.5" class="type">int</text>
+  <text x="687" y="334.5" class="key">FK</text>
+  <text x="712" y="334.5" class="field">package_id</text>
+  <text x="917" y="334.5" class="type">int</text>
+  <text x="687" y="351.5" class="key">FK</text>
+  <text x="712" y="351.5" class="field">for_booking_id (crew hire)</text>
+  <text x="917" y="351.5" class="type">int</text>
+  <text x="687" y="368.5" class="key">FK</text>
+  <text x="712" y="368.5" class="field">project_id</text>
+  <text x="917" y="368.5" class="type">int</text>
+  <text x="712" y="385.5" class="field">event_dates</text>
+  <text x="917" y="385.5" class="type">date[]</text>
+  <text x="712" y="402.5" class="field">agreed_price_npr</text>
+  <text x="917" y="402.5" class="type">int</text>
+  <text x="712" y="419.5" class="field">status</text>
+  <text x="917" y="419.5" class="type">string</text>
+  <text x="712" y="436.5" class="field">delivery_link</text>
+  <text x="917" y="436.5" class="type">string</text>
+  <rect x="334" y="246" width="262" height="134" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M334 272H596" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M335 271.5V250Q335 247 338 247H592Q595 247 595 250V271.5z" fill="#e6eaf0"/>
+  <text x="465" y="260" class="title">PROJECT</text>
+  <text x="341" y="283.5" class="key">PK</text>
+  <text x="366" y="283.5" class="pk">id</text>
+  <text x="589" y="283.5" class="type">int</text>
+  <text x="341" y="300.5" class="key">FK</text>
+  <text x="366" y="300.5" class="field">owner_id</text>
+  <text x="589" y="300.5" class="type">int</text>
+  <text x="366" y="317.5" class="field">title</text>
+  <text x="589" y="317.5" class="type">string</text>
+  <text x="366" y="334.5" class="field">shoot_date</text>
+  <text x="589" y="334.5" class="type">date</text>
+  <text x="366" y="351.5" class="field">budget_npr</text>
+  <text x="589" y="351.5" class="type">int</text>
+  <text x="366" y="368.5" class="field">status</text>
+  <text x="589" y="368.5" class="type">string</text>
+  <rect x="1008" y="246" width="262" height="134" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M1008 272H1270" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M1009 271.5V250Q1009 247 1012 247H1266Q1269 247 1269 250V271.5z" fill="#e6eaf0"/>
+  <text x="1139" y="260" class="title">PACKAGE</text>
+  <text x="1015" y="283.5" class="key">PK</text>
+  <text x="1040" y="283.5" class="pk">id</text>
+  <text x="1263" y="283.5" class="type">int</text>
+  <text x="1015" y="300.5" class="key">FK</text>
+  <text x="1040" y="300.5" class="field">creator_id</text>
+  <text x="1263" y="300.5" class="type">int</text>
+  <text x="1015" y="317.5" class="key">FK</text>
+  <text x="1040" y="317.5" class="field">category_id</text>
+  <text x="1263" y="317.5" class="type">int</text>
+  <text x="1040" y="334.5" class="field">title</text>
+  <text x="1263" y="334.5" class="type">string</text>
+  <text x="1040" y="351.5" class="field">price_npr</text>
+  <text x="1263" y="351.5" class="type">int</text>
+  <text x="1040" y="368.5" class="field">rate_type</text>
+  <text x="1263" y="368.5" class="type">string</text>
+  <rect x="334" y="420" width="262" height="100" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M334 446H596" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M335 445.5V424Q335 421 338 421H592Q595 421 595 424V445.5z" fill="#e6eaf0"/>
+  <text x="465" y="434" class="title">PROJECT_MESSAGE</text>
+  <text x="341" y="457.5" class="key">PK</text>
+  <text x="366" y="457.5" class="pk">id</text>
+  <text x="589" y="457.5" class="type">int</text>
+  <text x="341" y="474.5" class="key">FK</text>
+  <text x="366" y="474.5" class="field">project_id</text>
+  <text x="589" y="474.5" class="type">int</text>
+  <text x="341" y="491.5" class="key">FK</text>
+  <text x="366" y="491.5" class="field">sender_id</text>
+  <text x="589" y="491.5" class="type">int</text>
+  <text x="366" y="508.5" class="field">body</text>
+  <text x="589" y="508.5" class="type">string</text>
+  <rect x="1008" y="420" width="262" height="83" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M1008 446H1270" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M1009 445.5V424Q1009 421 1012 421H1266Q1269 421 1269 424V445.5z" fill="#e6eaf0"/>
+  <text x="1139" y="434" class="title">CATEGORY</text>
+  <text x="1015" y="457.5" class="key">PK</text>
+  <text x="1040" y="457.5" class="pk">id</text>
+  <text x="1263" y="457.5" class="type">int</text>
+  <text x="1015" y="474.5" class="key">UK</text>
+  <text x="1040" y="474.5" class="field">name</text>
+  <text x="1263" y="474.5" class="type">string</text>
+  <text x="1015" y="491.5" class="key">UK</text>
+  <text x="1040" y="491.5" class="field">slug</text>
+  <text x="1263" y="491.5" class="type">string</text>
+  <rect x="334" y="638" width="262" height="100" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M334 664H596" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M335 663.5V642Q335 639 338 639H592Q595 639 595 642V663.5z" fill="#e6eaf0"/>
+  <text x="465" y="652" class="title">DELIVERABLE</text>
+  <text x="341" y="675.5" class="key">PK</text>
+  <text x="366" y="675.5" class="pk">id</text>
+  <text x="589" y="675.5" class="type">int</text>
+  <text x="341" y="692.5" class="key">FK</text>
+  <text x="366" y="692.5" class="field">booking_id</text>
+  <text x="589" y="692.5" class="type">int</text>
+  <text x="366" y="709.5" class="field">title</text>
+  <text x="589" y="709.5" class="type">string</text>
+  <text x="366" y="726.5" class="field">status</text>
+  <text x="589" y="726.5" class="type">string</text>
+  <rect x="680" y="638" width="244" height="134" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M680 664H924" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M681 663.5V642Q681 639 684 639H920Q923 639 923 642V663.5z" fill="#e6eaf0"/>
+  <text x="802" y="652" class="title">PAYMENT</text>
+  <text x="687" y="675.5" class="key">PK</text>
+  <text x="712" y="675.5" class="pk">id</text>
+  <text x="917" y="675.5" class="type">int</text>
+  <text x="687" y="692.5" class="key">FK</text>
+  <text x="712" y="692.5" class="field">booking_id</text>
+  <text x="917" y="692.5" class="type">int</text>
+  <text x="687" y="709.5" class="key">FK</text>
+  <text x="712" y="709.5" class="field">recorded_by_id</text>
+  <text x="917" y="709.5" class="type">int</text>
+  <text x="712" y="726.5" class="field">amount_npr</text>
+  <text x="917" y="726.5" class="type">int</text>
+  <text x="712" y="743.5" class="field">paid_on</text>
+  <text x="917" y="743.5" class="type">date</text>
+  <text x="712" y="760.5" class="field">confirmed_at</text>
+  <text x="917" y="760.5" class="type">datetime</text>
+  <rect x="1008" y="638" width="262" height="151" rx="4" fill="#fff" stroke="#2b2f36" stroke-width="1.3"/>
+  <path d="M1008 664H1270" stroke="#2b2f36" stroke-width="1"/>
+  <path d="M1009 663.5V642Q1009 639 1012 639H1266Q1269 639 1269 642V663.5z" fill="#e6eaf0"/>
+  <text x="1139" y="652" class="title">REVIEW</text>
+  <text x="1015" y="675.5" class="key">PK</text>
+  <text x="1040" y="675.5" class="pk">id</text>
+  <text x="1263" y="675.5" class="type">int</text>
+  <text x="1015" y="692.5" class="key">FK</text>
+  <text x="1040" y="692.5" class="field">booking_id (one per booking)</text>
+  <text x="1263" y="692.5" class="type">int</text>
+  <text x="1015" y="709.5" class="key">FK</text>
+  <text x="1040" y="709.5" class="field">creator_id</text>
+  <text x="1263" y="709.5" class="type">int</text>
+  <text x="1015" y="726.5" class="key">FK</text>
+  <text x="1040" y="726.5" class="field">client_id</text>
+  <text x="1263" y="726.5" class="type">int</text>
+  <text x="1040" y="743.5" class="field">rating (1 to 5)</text>
+  <text x="1263" y="743.5" class="type">int</text>
+  <text x="1040" y="760.5" class="field">comment</text>
+  <text x="1263" y="760.5" class="type">string</text>
+  <text x="1040" y="777.5" class="field">reply</text>
+  <text x="1263" y="777.5" class="type">string</text>
+  <path d="M465 56L465 28L1139 28L1139 56" class="rel"/>
+  <path d="M471 50L459 50M471 45L459 45" class="mark"/>
+  <path d="M1145 50L1133 50" class="mark"/><circle cx="1139" cy="41" r="3.6" fill="#fff" class="mark"/>
+  <rect x="790.6" y="21.5" width="22.799999999999997" height="13" fill="#fff"/><text x="802" y="28.5" class="label">has</text>
+  <path d="M596 97.5L680 97.5" class="rel"/>
+  <path d="M602 91.5L602 103.5M607 91.5L607 103.5" class="mark"/>
+  <path d="M668 97.5L680 103.5M668 97.5L680 97.5M668 97.5L680 91.5" class="mark"/><circle cx="661" cy="97.5" r="3.6" fill="#fff" class="mark"/>
+  <rect x="621" y="91" width="34" height="13" fill="#fff"/><text x="638" y="98" class="label">saves</text>
+  <path d="M1008 97.5L924 97.5" class="rel"/>
+  <path d="M1002 103.5L1002 91.5M997 103.5L997 91.5" class="mark"/>
+  <path d="M936 97.5L924 91.5M936 97.5L924 97.5M936 97.5L924 103.5" class="mark"/><circle cx="943" cy="97.5" r="3.6" fill="#fff" class="mark"/>
+  <rect x="940.6" y="91" width="50.8" height="13" fill="#fff"/><text x="966" y="98" class="label">saved as</text>
+  <path d="M596 160L714 160L714 246" class="rel"/>
+  <path d="M602 154L602 166M607 154L607 166" class="mark"/>
+  <path d="M714 234L720 246M714 234L714 246M714 234L708 246" class="mark"/><circle cx="714" cy="227" r="3.6" fill="#fff" class="mark"/>
+  <rect x="600.56" y="153.5" width="90" height="13" fill="#fff"/><text x="645.56" y="160.5" class="label">books as client</text>
+  <path d="M1008 160L890 160L890 246" class="rel"/>
+  <path d="M1002 166L1002 154M997 166L997 154" class="mark"/>
+  <path d="M890 234L896 246M890 234L890 246M890 234L884 246" class="mark"/><circle cx="890" cy="227" r="3.6" fill="#fff" class="mark"/>
+  <g transform="translate(890 204.72) rotate(-90)"><rect x="-28.2" y="-6.5" width="56.4" height="13" fill="#fff"/><text x="0" y="0.5" class="label">is booked</text></g>
+  <path d="M596 294L680 294" class="rel"/>
+  <path d="M602 288L602 300" class="mark"/><circle cx="611" cy="294" r="3.6" fill="#fff" class="mark"/>
+  <path d="M668 294L680 300M668 294L680 294M668 294L680 288" class="mark"/><circle cx="661" cy="294" r="3.6" fill="#fff" class="mark"/>
+  <rect x="618.2" y="287.5" width="39.599999999999994" height="13" fill="#fff"/><text x="638" y="294.5" class="label">groups</text>
+  <path d="M1008 294L924 294" class="rel"/>
+  <path d="M1002 300L1002 288" class="mark"/><circle cx="993" cy="294" r="3.6" fill="#fff" class="mark"/>
+  <path d="M936 294L924 288M936 294L924 294M936 294L924 300" class="mark"/><circle cx="943" cy="294" r="3.6" fill="#fff" class="mark"/>
+  <rect x="937.8" y="287.5" width="56.4" height="13" fill="#fff"/><text x="966" y="294.5" class="label">chosen in</text>
+  <path d="M924 378L960 378L960 424L924 424" class="rel"/>
+  <path d="M930 372L930 384" class="mark"/><circle cx="939" cy="378" r="3.6" fill="#fff" class="mark"/>
+  <path d="M936 424L924 418M936 424L924 424M936 424L924 430" class="mark"/><circle cx="943" cy="424" r="3.6" fill="#fff" class="mark"/>
+  <g transform="translate(960 401) rotate(-90)"><rect x="-42.199999999999996" y="-6.5" width="84.39999999999999" height="13" fill="#fff"/><text x="0" y="0.5" class="label">hires crew for</text></g>
+  <path d="M465 173L465 246" class="rel"/>
+  <path d="M459 179L471 179M459 184L471 184" class="mark"/>
+  <path d="M465 234L471 246M465 234L465 246M465 234L459 246" class="mark"/><circle cx="465" cy="227" r="3.6" fill="#fff" class="mark"/>
+  <text x="472" y="210" class="label" text-anchor="start" style="text-anchor:start">owns</text>
+  <path d="M465 380L465 420" class="rel"/>
+  <path d="M459 386L471 386M459 391L471 391" class="mark"/>
+  <path d="M465 408L471 420M465 408L465 420M465 408L459 420" class="mark"/><circle cx="465" cy="401" r="3.6" fill="#fff" class="mark"/>
+  <text x="472" y="400.5" class="label" text-anchor="start" style="text-anchor:start">group chat</text>
+  <path d="M1139 207L1139 246" class="rel"/>
+  <path d="M1133 213L1145 213M1133 218L1145 218" class="mark"/>
+  <path d="M1139 234L1145 246M1139 234L1139 246M1139 234L1133 246" class="mark"/><circle cx="1139" cy="227" r="3.6" fill="#fff" class="mark"/>
+  <text x="1146" y="227" class="label" text-anchor="start" style="text-anchor:start">offers</text>
+  <path d="M1139 420L1139 380" class="rel"/>
+  <path d="M1145 414L1133 414" class="mark"/><circle cx="1139" cy="405" r="3.6" fill="#fff" class="mark"/>
+  <path d="M1139 392L1133 380M1139 392L1139 380M1139 392L1145 380" class="mark"/><circle cx="1139" cy="399" r="3.6" fill="#fff" class="mark"/>
+  <text x="1146" y="400.5" class="label" text-anchor="start" style="text-anchor:start">classifies</text>
+  <path d="M334 102L250 102" class="rel"/>
+  <path d="M328 108L328 96M323 108L323 96" class="mark"/>
+  <path d="M262 102L250 96M262 102L250 102M262 102L250 108" class="mark"/><circle cx="269" cy="102" r="3.6" fill="#fff" class="mark"/>
+  <rect x="266.6" y="95.5" width="50.8" height="13" fill="#fff"/><text x="292" y="102.5" class="label">receives</text>
+  <path d="M334 132L296 132L296 254.5L250 254.5" class="rel"/>
+  <path d="M328 138L328 126M323 138L323 126" class="mark"/>
+  <path d="M262 254.5L250 248.5M262 254.5L250 254.5M262 254.5L250 260.5" class="mark"/><circle cx="269" cy="254.5" r="3.6" fill="#fff" class="mark"/>
+  <g transform="translate(296 193.25) rotate(-90)"><rect x="-17" y="-6.5" width="34" height="13" fill="#fff"/><text x="0" y="0.5" class="label">files</text></g>
+  <path d="M334 156L316 156L316 385.5L250 385.5" class="rel"/>
+  <path d="M328 162L328 150M323 162L323 150" class="mark"/>
+  <path d="M262 385.5L250 379.5M262 385.5L250 385.5M262 385.5L250 391.5" class="mark"/><circle cx="269" cy="385.5" r="3.6" fill="#fff" class="mark"/>
+  <g transform="translate(316 282.225) rotate(-90)"><rect x="-39.4" y="-6.5" width="78.8" height="13" fill="#fff"/><text x="0" y="0.5" class="label">takes part in</text></g>
+  <path d="M137 427L137 470" class="rel"/>
+  <path d="M131 433L143 433M131 438L143 438" class="mark"/>
+  <path d="M137 458L143 470M137 458L137 470M137 458L131 470" class="mark"/><circle cx="137" cy="451" r="3.6" fill="#fff" class="mark"/>
+  <text x="144" y="449" class="label" text-anchor="start" style="text-anchor:start">contains</text>
+  <path d="M1270 102L1354 102" class="rel"/>
+  <path d="M1276 96L1276 108M1281 96L1281 108" class="mark"/>
+  <path d="M1342 102L1354 108M1342 102L1354 102M1342 102L1354 96" class="mark"/><circle cx="1335" cy="102" r="3.6" fill="#fff" class="mark"/>
+  <rect x="1292.2" y="95.5" width="39.599999999999994" height="13" fill="#fff"/><text x="1312" y="102.5" class="label">blocks</text>
+  <path d="M1270 128L1328 128L1328 254.5L1354 254.5" class="rel"/>
+  <path d="M1276 122L1276 134M1281 122L1281 134" class="mark"/>
+  <path d="M1342 254.5L1354 260.5M1342 254.5L1354 254.5M1342 254.5L1354 248.5" class="mark"/><circle cx="1335" cy="254.5" r="3.6" fill="#fff" class="mark"/>
+  <g transform="translate(1328 191.25) rotate(-90)"><rect x="-22.599999999999998" y="-6.5" width="45.199999999999996" height="13" fill="#fff"/><text x="0" y="0.5" class="label">team of</text></g>
+  <path d="M1270 152L1308 152L1308 394L1354 394" class="rel"/>
+  <path d="M1276 146L1276 158M1281 146L1281 158" class="mark"/>
+  <path d="M1342 394L1354 400M1342 394L1354 394M1342 394L1354 388" class="mark"/><circle cx="1335" cy="394" r="3.6" fill="#fff" class="mark"/>
+  <g transform="translate(1308 302.03999999999996) rotate(-90)"><rect x="-14.2" y="-6.5" width="28.4" height="13" fill="#fff"/><text x="0" y="0.5" class="label">owns</text></g>
+  <path d="M1270 176L1288 176L1288 461.5L1270 461.5" class="rel"/>
+  <path d="M1282 176L1270 170M1282 176L1270 176M1282 176L1270 182" class="mark"/><circle cx="1289" cy="176" r="3.6" fill="#fff" class="mark"/>
+  <path d="M1282 461.5L1270 455.5M1282 461.5L1270 461.5M1282 461.5L1270 467.5" class="mark"/><circle cx="1289" cy="461.5" r="3.6" fill="#fff" class="mark"/>
+  <g transform="translate(1288 318.75) rotate(-90)"><rect x="-42.199999999999996" y="-6.5" width="84.39999999999999" height="13" fill="#fff"/><text x="0" y="0.5" class="label">specialises in</text></g>
+  <path d="M1467 444L1467 470" class="rel"/>
+  <path d="M1461 450L1473 450M1461 455L1473 455" class="mark"/>
+  <path d="M1467 458L1473 470M1467 458L1467 470M1467 458L1461 470" class="mark"/><circle cx="1467" cy="451" r="3.6" fill="#fff" class="mark"/>
+  <text x="1474" y="457.5" class="label" text-anchor="start" style="text-anchor:start">contains</text>
+  <path d="M802 448L802 638" class="rel"/>
+  <path d="M796 454L808 454M796 459L808 459" class="mark"/>
+  <path d="M802 626L808 638M802 626L802 638M802 626L796 638" class="mark"/><circle cx="802" cy="619" r="3.6" fill="#fff" class="mark"/>
+  <text x="809" y="543.5" class="label" text-anchor="start" style="text-anchor:start">has</text>
+  <path d="M720 448L720 612L465 612L465 638" class="rel"/>
+  <path d="M714 454L726 454M714 459L726 459" class="mark"/>
+  <path d="M465 626L471 638M465 626L465 638M465 626L459 638" class="mark"/><circle cx="465" cy="619" r="3.6" fill="#fff" class="mark"/>
+  <rect x="581.1" y="605.5" width="22.799999999999997" height="13" fill="#fff"/><text x="592.5" y="612.5" class="label">has</text>
+  <path d="M884 448L884 612L1139 612L1139 638" class="rel"/>
+  <path d="M878 454L890 454M878 459L890 459" class="mark"/>
+  <path d="M1145 632L1133 632" class="mark"/><circle cx="1139" cy="623" r="3.6" fill="#fff" class="mark"/>
+  <rect x="977.7" y="605.5" width="67.6" height="13" fill="#fff"/><text x="1011.5" y="612.5" class="label">reviewed by</text>
+</svg>

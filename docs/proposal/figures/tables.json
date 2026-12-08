@@ -1,0 +1,558 @@
+[
+ {
+  "key": "competitors",
+  "headers": [
+   "Criterion (1 = weak, 10 = strong)",
+   "Facebook and Instagram (substitute)",
+   "Fiverr and Upwork (indirect)",
+   "Xito Events (direct)",
+   "PhotoSathi (target)"
+  ],
+  "rows": [
+   [
+    "Product: booking features",
+    "3",
+    "7",
+    "5",
+    "9"
+   ],
+   [
+    "Price: cost to clients and creators",
+    "9 (free)",
+    "5 (commission)",
+    "Not public",
+    "9 (free)"
+   ],
+   [
+    "Place: reach in Nepal",
+    "10",
+    "3",
+    "4",
+    "2"
+   ],
+   [
+    "Promotion: visibility",
+    "9",
+    "7",
+    "4",
+    "2"
+   ],
+   [
+    "Positioning: fit for event hiring in Nepal",
+    "5",
+    "2",
+    "7",
+    "9"
+   ],
+   [
+    "Reputation: trust checks",
+    "2",
+    "8",
+    "4",
+    "8"
+   ],
+   [
+    "Main strength",
+    "Free reach",
+    "Recorded orders and reviews",
+    "Local listings",
+    "Booking record and verified reviews"
+   ],
+   [
+    "Main weakness",
+    "No prices, dates or records",
+    "Remote work, USD, commission",
+    "Stops at the enquiry",
+    "New, unknown brand"
+   ]
+  ],
+  "widths": [
+   2026,
+   1800,
+   1800,
+   1700,
+   1700
+  ],
+  "width": 575
+ },
+ {
+  "key": "features",
+  "headers": [
+   "Feature",
+   "Facebook / Instagram",
+   "Fiverr / Upwork",
+   "Xito Events",
+   "PhotoSathi"
+  ],
+  "rows": [
+   [
+    "Search by shoot type and district",
+    "No",
+    "Partly (category only)",
+    "Yes",
+    "Yes"
+   ],
+   [
+    "Prices shown before contact",
+    "Rarely",
+    "Yes (in USD)",
+    "Partly",
+    "Yes (in NPR)"
+   ],
+   [
+    "Who is free on a date",
+    "No",
+    "No",
+    "No",
+    "Yes"
+   ],
+   [
+    "Recorded booking and agreed price",
+    "No",
+    "Yes",
+    "No",
+    "Yes"
+   ],
+   [
+    "Reviews only from completed bookings",
+    "No",
+    "Yes",
+    "Not seen",
+    "Yes"
+   ],
+   [
+    "Payments recorded and confirmed",
+    "No",
+    "Held by the platform",
+    "No",
+    "Recorded and confirmed; disputes flagged (money not held)"
+   ],
+   [
+    "Studio hires freelance crew",
+    "No",
+    "No",
+    "No",
+    "Yes"
+   ],
+   [
+    "Influencer follower checks",
+    "No",
+    "No",
+    "No",
+    "Yes (dated admin check)"
+   ],
+   [
+    "Bikram Sambat dates and NPR",
+    "No",
+    "No",
+    "Partly",
+    "Yes"
+   ],
+   [
+    "Website and mobile app",
+    "Yes",
+    "Yes",
+    "Website",
+    "Yes"
+   ]
+  ],
+  "widths": [
+   2300,
+   1450,
+   1600,
+   1350,
+   2326
+  ],
+  "width": 575
+ },
+ {
+  "key": "smart",
+  "headers": [
+   "No.",
+   "Objective",
+   "Measure of success",
+   "Deadline"
+  ],
+  "rows": [
+   [
+    "O1",
+    "Confirm the problem with primary research",
+    "30 clients and 30 creators surveyed, 3 to 5 interviews",
+    "10 Jan 2027"
+   ],
+   [
+    "O2",
+    "Review the literature",
+    "At least 8 academic sources reviewed",
+    "17 Jan 2027"
+   ],
+   [
+    "O3",
+    "Build every Must and Should requirement",
+    "Working on the website and the app",
+    "7 Mar 2027"
+   ],
+   [
+    "O4",
+    "Test and secure the system",
+    "Over 300 automated unit, API/integration and security regression tests pass, no open high-risk issue",
+    "4 Apr 2027"
+   ],
+   [
+    "O5",
+    "Evaluate usability",
+    "5 to 8 users, 80% task success, SUS of 68 or more",
+    "4 Apr 2027"
+   ],
+   [
+    "O6",
+    "Deploy the system",
+    "Live over HTTPS, app builds with testers",
+    "11 Apr 2027"
+   ]
+  ],
+  "widths": [
+   700,
+   3000,
+   3726,
+   1600
+  ],
+  "width": 575
+ },
+ {
+  "key": "functional",
+  "headers": [
+   "ID",
+   "The system shall let",
+   "Acceptance check"
+  ],
+  "rows": [
+   [
+    "F1",
+    "users register and log in with email or Google, with roles for client, creator, studio and admin",
+    "Email must be verified before booking. Wrong role is refused by the API."
+   ],
+   [
+    "F2",
+    "creators manage a profile, portfolio albums, packages in NPR and busy days",
+    "Photos are compressed to WebP on the server. Location data is removed."
+   ],
+   [
+    "F3",
+    "anyone search and filter creators, and compare two side by side",
+    "Filters for shoot type, district, budget, rating and free date return correct results"
+   ],
+   [
+    "F4",
+    "clients send booking requests, and creators accept, decline or counter-offer",
+    "A booking on a busy day is refused. Every status change follows the state machine."
+   ],
+   [
+    "F5",
+    "clients and creators chat in real time, and teams chat in a project group",
+    "Messages arrive live over WebSocket and are stored. Blocked users cannot message."
+   ],
+   [
+    "F6",
+    "both sides record deliveries, deliverables and payments",
+    "A payment counts only after the other side confirms it. A disputed payment keeps both entries and any proof."
+   ],
+   [
+    "F7",
+    "clients review completed bookings, and creators reply",
+    "A review needs a completed booking and a reason of at least 30 characters"
+   ],
+   [
+    "F8",
+    "studios manage a team and hire freelancers for a client job",
+    "The freelancer does not see the client. The client does not see crew costs."
+   ],
+   [
+    "F9",
+    "creators and studios use a CRM with quotes, invoices and insights (Could)",
+    "Quotes and invoices export as PDF. Exported CSV files cannot run formulas."
+   ],
+   [
+    "F10",
+    "administrators verify creators, check followers (Could) and handle reports",
+    "Only admin accounts reach the admin area, which needs a one-time code. Follower badges show the check date and expire."
+   ]
+  ],
+  "widths": [
+   600,
+   4200,
+   4226
+  ],
+  "width": 575
+ },
+ {
+  "key": "nonfunctional",
+  "headers": [
+   "Quality",
+   "Objective",
+   "Target and how it is measured"
+  ],
+  "rows": [
+   [
+    "Performance",
+    "Search and profile pages respond quickly",
+    "API search responds in under 500 ms at the 95th percentile on test data"
+   ],
+   [
+    "Usability",
+    "New users complete the main tasks without help",
+    "Task success of at least 80% and a mean SUS score of at least 68"
+   ],
+   [
+    "Security",
+    "Accounts and personal data are protected",
+    "Hashed passwords, rate limits, role checks on every endpoint, attack tests in continuous integration"
+   ],
+   [
+    "Accessibility",
+    "Text and controls are readable for everyone",
+    "Every colour pair passes WCAG AA contrast. Visible focus and 40 px touch targets."
+   ],
+   [
+    "Reliability",
+    "Rules hold whichever client is used",
+    "All rules live in the API, and over 300 automated tests run on every push"
+   ],
+   [
+    "Compatibility",
+    "The system works where users are",
+    "Current Chrome, Edge, Firefox and Safari, screens from 360 px, Android and iOS"
+   ]
+  ],
+  "widths": [
+   1700,
+   3200,
+   4126
+  ],
+  "width": 575
+ },
+ {
+  "key": "moscow",
+  "headers": [
+   "Priority",
+   "Functional deliverable",
+   "Sprint"
+  ],
+  "rows": [
+   [
+    "Must",
+    "Accounts and roles, with email or Google sign-in and email verification",
+    "Sprint 1"
+   ],
+   [
+    "Must",
+    "Creator profiles, portfolios and packages in NPR",
+    "Sprint 1"
+   ],
+   [
+    "Must",
+    "Search and filters by shoot type, district, budget and free date",
+    "Sprint 2"
+   ],
+   [
+    "Must",
+    "Booking flow with availability, counter-offers and double-booking refusal",
+    "Sprint 2"
+   ],
+   [
+    "Must",
+    "Real-time one-to-one chat",
+    "Sprint 3"
+   ],
+   [
+    "Must",
+    "Delivery links, and payment records confirmed or disputed by both sides",
+    "Sprint 3"
+   ],
+   [
+    "Must",
+    "Reviews only from completed bookings",
+    "Sprint 3"
+   ],
+   [
+    "Must",
+    "Admin area to verify creators and handle reports",
+    "Sprint 3"
+   ],
+   [
+    "Should",
+    "Studio teams and freelancer hiring",
+    "Sprint 4"
+   ],
+   [
+    "Should",
+    "Deliverables checklist and notifications",
+    "Sprint 4"
+   ],
+   [
+    "Should",
+    "Changes requested in the survey",
+    "Sprint 5"
+   ],
+   [
+    "Could",
+    "Compare two creators",
+    "Sprint 4, if time allows"
+   ],
+   [
+    "Could",
+    "Influencer listing with dated follower checks",
+    "Sprint 4, if time allows"
+   ],
+   [
+    "Could",
+    "CRM with quotes, PDF invoices and insights",
+    "Sprint 5"
+   ],
+   [
+    "Could",
+    "Team projects with group chat",
+    "Sprint 5"
+   ],
+   [
+    "Could",
+    "Rules-based assistant",
+    "Sprint 5"
+   ],
+   [
+    "Won't",
+    "Taking or holding payments (escrow), face recognition, hosting finished photos, venues, app store release",
+    "Not in this project"
+   ]
+  ],
+  "widths": [
+   1200,
+   6326,
+   1500
+  ],
+  "width": 575
+ },
+ {
+  "key": "sprints",
+  "headers": [
+   "Sprint",
+   "Dates",
+   "Increment (on API, website and app)",
+   "MoSCoW"
+  ],
+  "rows": [
+   [
+    "Sprint 0",
+    "28 Dec 2026 to 10 Jan 2027",
+    "Wireframes, ER schema, API design, new repository with CI and Docker",
+    "Design"
+   ],
+   [
+    "Sprint 1",
+    "11 to 24 Jan 2027",
+    "Accounts and roles, creator profiles, portfolios and packages",
+    "Must"
+   ],
+   [
+    "Sprint 2",
+    "25 Jan to 7 Feb 2027",
+    "Search and filters, booking flow with availability",
+    "Must"
+   ],
+   [
+    "Sprint 3",
+    "8 to 21 Feb 2027",
+    "Chat, delivery and payment records with disputes, reviews, admin area",
+    "Must"
+   ],
+   [
+    "Sprint 4",
+    "22 Feb to 7 Mar 2027",
+    "Studios and freelancer hiring, deliverables checklist, notifications, app on real phones, plus influencer listing and creator comparison if time allows",
+    "Should, Could"
+   ],
+   [
+    "Sprint 5",
+    "8 to 21 Mar 2027",
+    "Survey changes, Could items if time allows, security review, code freeze",
+    "Should, Could"
+   ]
+  ],
+  "widths": [
+   1200,
+   2300,
+   4326,
+   1200
+  ],
+  "width": 575
+ },
+ {
+  "key": "milestones",
+  "headers": [
+   "Milestone",
+   "Description",
+   "Week",
+   "Date",
+   "Evidence"
+  ],
+  "rows": [
+   [
+    "Milestone 1",
+    "Internal charter and draft requirements agreed",
+    "Week 4",
+    "6 Dec 2026",
+    "Supervisor-agreed charter, draft requirements table"
+   ],
+   [
+    "Milestone 2",
+    "UI/UX design and API specification complete",
+    "Week 9",
+    "10 Jan 2027",
+    "Wireframes, ER schema, API list"
+   ],
+   [
+    "Milestone 3",
+    "Core development phase completion",
+    "Week 17",
+    "7 Mar 2027",
+    "Must and Should features on web and app"
+   ],
+   [
+    "Milestone 4",
+    "Alpha testing and bug fixes",
+    "Week 19",
+    "21 Mar 2027",
+    "Security review, code freeze"
+   ],
+   [
+    "Milestone 5",
+    "Beta release and user testing",
+    "Week 21",
+    "4 Apr 2027",
+    "SUS scores, UAT report"
+   ],
+   [
+    "Milestone 6",
+    "Final deployment and app test builds",
+    "Week 22",
+    "11 Apr 2027",
+    "Live HTTPS address, Expo builds"
+   ],
+   [
+    "Milestone 7",
+    "Project documentation completion",
+    "Week 24",
+    "25 Apr 2027",
+    "Guides and final report submitted"
+   ]
+  ],
+  "widths": [
+   1300,
+   2900,
+   900,
+   1500,
+   2426
+  ],
+  "width": 575
+ }
+]

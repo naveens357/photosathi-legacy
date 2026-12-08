@@ -1,491 +1,758 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1149 1016" width="1149" height="1016">
-  <!-- PhotoSathi Gantt chart. Built by docs/diagrams/gantt.mjs; edit that file, not this one. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1098 1667" width="1098" height="1667">
+  <!-- PhotoSathi Gantt chart. Built by docs/diagrams/gantt.mjs from wbs-data.mjs; edit those, not this file. -->
   <title>PhotoSathi Gantt chart</title>
   <defs>
-    <marker id="dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f4e79"/></marker>
+    <marker id="dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a5059"/></marker>
   </defs>
   <style>
-    text { font-family: Arial, Helvetica, sans-serif; dominant-baseline: middle; fill: #111; }
-    .head { font-size: 13px; font-weight: 700; }
-    .month { font-size: 13px; font-weight: 700; text-anchor: middle; }
-    .week { font-size: 10px; fill: #555; text-anchor: middle; }
-    .phase { font-size: 13px; font-weight: 700; }
-    .task { font-size: 12.5px; }
-    .cell { font-size: 11.5px; fill: #333; }
-    .ms { font-size: 11px; font-weight: 700; }
-    .dep { fill: none; stroke: #1f4e79; stroke-width: 1.2; marker-end: url(#dep); }
+    text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; dominant-baseline: middle; fill: #1f2329; }
+    .head { font-size: 12.5px; font-weight: 700; }
+    .band { font-size: 10.5px; text-anchor: middle; fill: #5f6670; }
+    .bandNo { font-size: 12px; font-weight: 700; text-anchor: middle; }
+    .month { font-size: 12px; font-weight: 700; text-anchor: middle; }
+    .week { font-size: 10px; text-anchor: middle; fill: #5f6670; }
+    .epic { font-size: 12.5px; font-weight: 700; }
+    .task { font-size: 12px; }
+    .cell { font-size: 11.5px; }
+    .cellB { font-size: 11.5px; font-weight: 700; }
+    .small { font-size: 11px; fill: #5f6670; }
+    .note { font-size: 10.5px; font-weight: 700; stroke: #fff; stroke-width: 3.5px; paint-order: stroke; stroke-linejoin: round; }
+    .ms { font-size: 11px; font-weight: 700; text-anchor: middle; }
+    .statusTag { font-size: 10px; font-weight: 700; fill: #fff; text-anchor: middle; }
+    .dep { fill: none; stroke: #4a5059; stroke-width: 0.9; marker-end: url(#dep); }
   </style>
-  <rect width="1149" height="1016" fill="#fff"/>
-  <rect x="0" y="8" width="524" height="48" fill="#f2f2f2" stroke="#bbbbbb"/>
-  <text x="8" y="32" class="head">Task</text>
-  <text x="300" y="32" class="head">Start</text>
-  <text x="372" y="32" class="head">End</text>
-  <text x="444" y="32" class="head">Days</text>
-  <text x="482" y="32" class="head">Who</text>
-  <rect x="524" y="8" width="17.399999999999977" height="24" fill="#f2f2f2" stroke="#bbbbbb"/>
-  <line x1="524" y1="32" x2="524" y2="904" stroke="#c8c8c8"/>
-  <rect x="541.4" y="8" width="87" height="24" fill="#f2f2f2" stroke="#bbbbbb"/>
-  <text x="584.9" y="20" class="month">Nov 2026</text>
-  <line x1="541.4" y1="32" x2="541.4" y2="904" stroke="#c8c8c8"/>
-  <rect x="628.4" y="8" width="89.89999999999998" height="24" fill="#f2f2f2" stroke="#bbbbbb"/>
-  <text x="673.3499999999999" y="20" class="month">Dec 2026</text>
-  <line x1="628.4" y1="32" x2="628.4" y2="904" stroke="#c8c8c8"/>
-  <rect x="718.3" y="8" width="89.90000000000009" height="24" fill="#f2f2f2" stroke="#bbbbbb"/>
-  <text x="763.25" y="20" class="month">Jan 2027</text>
-  <line x1="718.3" y1="32" x2="718.3" y2="904" stroke="#c8c8c8"/>
-  <rect x="808.2" y="8" width="81.19999999999993" height="24" fill="#f2f2f2" stroke="#bbbbbb"/>
-  <text x="848.8" y="20" class="month">Feb 2027</text>
-  <line x1="808.2" y1="32" x2="808.2" y2="904" stroke="#c8c8c8"/>
-  <rect x="889.4" y="8" width="89.89999999999998" height="24" fill="#f2f2f2" stroke="#bbbbbb"/>
-  <text x="934.3499999999999" y="20" class="month">Mar 2027</text>
-  <line x1="889.4" y1="32" x2="889.4" y2="904" stroke="#c8c8c8"/>
-  <rect x="979.3" y="8" width="87" height="24" fill="#f2f2f2" stroke="#bbbbbb"/>
-  <text x="1022.8" y="20" class="month">Apr 2027</text>
-  <line x1="979.3" y1="32" x2="979.3" y2="904" stroke="#c8c8c8"/>
-  <rect x="1066.3" y="8" width="66.70000000000005" height="24" fill="#f2f2f2" stroke="#bbbbbb"/>
-  <text x="1099.65" y="20" class="month">May 2027</text>
-  <line x1="1066.3" y1="32" x2="1066.3" y2="904" stroke="#c8c8c8"/>
-  <rect x="524" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="534.15" y="44" class="week">1</text>
-  <line x1="524" y1="56" x2="524" y2="904" stroke="#eeeeee"/>
-  <rect x="544.3" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="554.4499999999999" y="44" class="week">2</text>
-  <line x1="544.3" y1="56" x2="544.3" y2="904" stroke="#eeeeee"/>
-  <rect x="564.6" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="574.75" y="44" class="week">3</text>
-  <line x1="564.6" y1="56" x2="564.6" y2="904" stroke="#eeeeee"/>
-  <rect x="584.9" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="595.05" y="44" class="week">4</text>
-  <line x1="584.9" y1="56" x2="584.9" y2="904" stroke="#eeeeee"/>
-  <rect x="605.2" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="615.35" y="44" class="week">5</text>
-  <line x1="605.2" y1="56" x2="605.2" y2="904" stroke="#eeeeee"/>
-  <rect x="625.5" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="635.65" y="44" class="week">6</text>
-  <line x1="625.5" y1="56" x2="625.5" y2="904" stroke="#eeeeee"/>
-  <rect x="645.8" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="655.9499999999999" y="44" class="week">7</text>
-  <line x1="645.8" y1="56" x2="645.8" y2="904" stroke="#eeeeee"/>
-  <rect x="666.1" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="676.25" y="44" class="week">8</text>
-  <line x1="666.1" y1="56" x2="666.1" y2="904" stroke="#eeeeee"/>
-  <rect x="686.4" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="696.55" y="44" class="week">9</text>
-  <line x1="686.4" y1="56" x2="686.4" y2="904" stroke="#eeeeee"/>
-  <rect x="706.7" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="716.85" y="44" class="week">10</text>
-  <line x1="706.7" y1="56" x2="706.7" y2="904" stroke="#eeeeee"/>
-  <rect x="727" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="737.15" y="44" class="week">11</text>
-  <line x1="727" y1="56" x2="727" y2="904" stroke="#eeeeee"/>
-  <rect x="747.3" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="757.4499999999999" y="44" class="week">12</text>
-  <line x1="747.3" y1="56" x2="747.3" y2="904" stroke="#eeeeee"/>
-  <rect x="767.6" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="777.75" y="44" class="week">13</text>
-  <line x1="767.6" y1="56" x2="767.6" y2="904" stroke="#eeeeee"/>
-  <rect x="787.9" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="798.05" y="44" class="week">14</text>
-  <line x1="787.9" y1="56" x2="787.9" y2="904" stroke="#eeeeee"/>
-  <rect x="808.2" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="818.35" y="44" class="week">15</text>
-  <line x1="808.2" y1="56" x2="808.2" y2="904" stroke="#eeeeee"/>
-  <rect x="828.5" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="838.65" y="44" class="week">16</text>
-  <line x1="828.5" y1="56" x2="828.5" y2="904" stroke="#eeeeee"/>
-  <rect x="848.8" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="858.9499999999999" y="44" class="week">17</text>
-  <line x1="848.8" y1="56" x2="848.8" y2="904" stroke="#eeeeee"/>
-  <rect x="869.0999999999999" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="879.2499999999999" y="44" class="week">18</text>
-  <line x1="869.0999999999999" y1="56" x2="869.0999999999999" y2="904" stroke="#eeeeee"/>
-  <rect x="889.4" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="899.55" y="44" class="week">19</text>
-  <line x1="889.4" y1="56" x2="889.4" y2="904" stroke="#eeeeee"/>
-  <rect x="909.7" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="919.85" y="44" class="week">20</text>
-  <line x1="909.7" y1="56" x2="909.7" y2="904" stroke="#eeeeee"/>
-  <rect x="930" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="940.15" y="44" class="week">21</text>
-  <line x1="930" y1="56" x2="930" y2="904" stroke="#eeeeee"/>
-  <rect x="950.3" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="960.4499999999999" y="44" class="week">22</text>
-  <line x1="950.3" y1="56" x2="950.3" y2="904" stroke="#eeeeee"/>
-  <rect x="970.5999999999999" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="980.7499999999999" y="44" class="week">23</text>
-  <line x1="970.5999999999999" y1="56" x2="970.5999999999999" y2="904" stroke="#eeeeee"/>
-  <rect x="990.9" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="1001.05" y="44" class="week">24</text>
-  <line x1="990.9" y1="56" x2="990.9" y2="904" stroke="#eeeeee"/>
-  <rect x="1011.2" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="1021.35" y="44" class="week">25</text>
-  <line x1="1011.2" y1="56" x2="1011.2" y2="904" stroke="#eeeeee"/>
-  <rect x="1031.5" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="1041.65" y="44" class="week">26</text>
-  <line x1="1031.5" y1="56" x2="1031.5" y2="904" stroke="#eeeeee"/>
-  <rect x="1051.8" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="1061.9499999999998" y="44" class="week">27</text>
-  <line x1="1051.8" y1="56" x2="1051.8" y2="904" stroke="#eeeeee"/>
-  <rect x="1072.1" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="1082.25" y="44" class="week">28</text>
-  <line x1="1072.1" y1="56" x2="1072.1" y2="904" stroke="#eeeeee"/>
-  <rect x="1092.4" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="1102.5500000000002" y="44" class="week">29</text>
-  <line x1="1092.4" y1="56" x2="1092.4" y2="904" stroke="#eeeeee"/>
-  <rect x="1112.6999999999998" y="32" width="20.299999999999955" height="24" fill="#fafafa" stroke="#dddddd"/>
-  <text x="1122.85" y="44" class="week">30</text>
-  <line x1="1112.6999999999998" y1="56" x2="1112.6999999999998" y2="904" stroke="#eeeeee"/>
-  <rect x="0" y="56" width="1149" height="22" fill="#ececec"/>
-  <text x="8" y="67" class="phase">1. Initiation and Product Backlog</text>
-  <rect x="0" y="78" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="89" class="task">Project charter and scope</text>
-  <text x="300" y="89" class="cell">28 Oct 26</text>
-  <text x="372" y="89" class="cell">2 Nov 26</text>
-  <text x="466" y="89" class="cell" text-anchor="end">6</text>
-  <text x="482" y="89" class="cell">D S</text>
-  <rect x="529.8" y="82" width="17.4" height="14" rx="2" fill="#f5b971" fill-opacity="0.38"/>
-  <rect x="529.8" y="82" width="17.4" height="14" rx="2" fill="#f5b971"/>
-  <rect x="529.8" y="82" width="17.4" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <text x="20" y="111" class="task">Requirements and user stories</text>
-  <text x="300" y="111" class="cell">3 Nov 26</text>
-  <text x="372" y="111" class="cell">13 Nov 26</text>
-  <text x="466" y="111" class="cell" text-anchor="end">11</text>
-  <text x="482" y="111" class="cell">D</text>
-  <rect x="547.2" y="104" width="31.9" height="14" rx="2" fill="#f5b971" fill-opacity="0.38"/>
-  <rect x="547.2" y="104" width="31.9" height="14" rx="2" fill="#f5b971"/>
-  <rect x="547.2" y="104" width="31.9" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="122" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="133" class="task">Competitor analysis</text>
-  <text x="300" y="133" class="cell">9 Nov 26</text>
-  <text x="372" y="133" class="cell">22 Nov 26</text>
-  <text x="466" y="133" class="cell" text-anchor="end">14</text>
-  <text x="482" y="133" class="cell">D</text>
-  <rect x="564.6" y="126" width="40.59999999999993" height="14" rx="2" fill="#f5b971" fill-opacity="0.38"/>
-  <rect x="564.6" y="126" width="40.59999999999993" height="14" rx="2" fill="#f5b971"/>
-  <rect x="564.6" y="126" width="40.59999999999993" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <text x="20" y="155" class="task">Risk, cost and time estimation</text>
-  <text x="300" y="155" class="cell">16 Nov 26</text>
-  <text x="372" y="155" class="cell">22 Nov 26</text>
-  <text x="466" y="155" class="cell" text-anchor="end">7</text>
-  <text x="482" y="155" class="cell">D</text>
-  <rect x="584.9" y="148" width="20.299999999999976" height="14" rx="2" fill="#f5b971" fill-opacity="0.38"/>
-  <rect x="584.9" y="148" width="20.299999999999976" height="14" rx="2" fill="#f5b971"/>
-  <rect x="584.9" y="148" width="20.299999999999976" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="166" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="177" class="task">Survey and interview design, ethics</text>
-  <text x="300" y="177" class="cell">1 Dec 26</text>
-  <text x="372" y="177" class="cell">10 Dec 26</text>
-  <text x="466" y="177" class="cell" text-anchor="end">10</text>
-  <text x="482" y="177" class="cell">D S</text>
-  <rect x="628.4" y="170" width="29.00000000000002" height="14" rx="2" fill="#f5b971" fill-opacity="0.38"/>
-  <rect x="628.4" y="170" width="17.399999999999977" height="14" rx="2" fill="#f5b971"/>
-  <rect x="628.4" y="170" width="29.00000000000002" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <text x="20" y="199" class="task">Survey and interviews run</text>
-  <text x="300" y="199" class="cell">11 Dec 26</text>
-  <text x="372" y="199" class="cell">3 Jan 27</text>
-  <text x="466" y="199" class="cell" text-anchor="end">24</text>
-  <text x="482" y="199" class="cell">D R</text>
-  <rect x="657.4" y="192" width="69.60000000000005" height="14" rx="2" fill="#f5b971" fill-opacity="0.38"/>
-  <rect x="657.4" y="192" width="69.60000000000005" height="14" rx="2" fill="none" stroke="#d00000" stroke-width="2"/>
-  <rect x="0" y="210" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="221" class="task">Analyse survey and interview results</text>
-  <text x="300" y="221" class="cell">4 Jan 27</text>
-  <text x="372" y="221" class="cell">10 Jan 27</text>
-  <text x="466" y="221" class="cell" text-anchor="end">7</text>
+  <rect width="1098" height="1667" fill="#fff"/>
+  <rect x="516" y="8" width="151.89999999999998" height="32" fill="#e9edf2" stroke="#c3cad3" stroke-width="0.8"/>
+  <rect x="516" y="82" width="151.89999999999998" height="1338" fill="#f3f5f8"/>
+  <text x="591.95" y="19" class="band">Initiation and</text>
+  <text x="591.95" y="32" class="band">product backlog</text>
+  <rect x="667.9" y="8" width="43.40000000000009" height="32" fill="#f7f9fb" stroke="#c3cad3" stroke-width="0.8"/>
+  <rect x="667.9" y="82" width="43.40000000000009" height="1338" fill="#ffffff"/>
+  <text x="689.6" y="19" class="band">Sprint</text>
+  <text x="689.6" y="32" class="bandNo">0</text>
+  <rect x="711.3" y="8" width="43.40000000000009" height="32" fill="#e9edf2" stroke="#c3cad3" stroke-width="0.8"/>
+  <rect x="711.3" y="82" width="43.40000000000009" height="1338" fill="#f3f5f8"/>
+  <text x="733" y="19" class="band">Sprint</text>
+  <text x="733" y="32" class="bandNo">1</text>
+  <rect x="754.7" y="8" width="43.39999999999998" height="32" fill="#f7f9fb" stroke="#c3cad3" stroke-width="0.8"/>
+  <rect x="754.7" y="82" width="43.39999999999998" height="1338" fill="#ffffff"/>
+  <text x="776.4000000000001" y="19" class="band">Sprint</text>
+  <text x="776.4000000000001" y="32" class="bandNo">2</text>
+  <rect x="798.1" y="8" width="43.40000000000009" height="32" fill="#e9edf2" stroke="#c3cad3" stroke-width="0.8"/>
+  <rect x="798.1" y="82" width="43.40000000000009" height="1338" fill="#f3f5f8"/>
+  <text x="819.8000000000001" y="19" class="band">Sprint</text>
+  <text x="819.8000000000001" y="32" class="bandNo">3</text>
+  <rect x="841.5" y="8" width="43.39999999999998" height="32" fill="#f7f9fb" stroke="#c3cad3" stroke-width="0.8"/>
+  <rect x="841.5" y="82" width="43.39999999999998" height="1338" fill="#ffffff"/>
+  <text x="863.2" y="19" class="band">Sprint</text>
+  <text x="863.2" y="32" class="bandNo">4</text>
+  <rect x="884.9000000000001" y="8" width="43.39999999999998" height="32" fill="#e9edf2" stroke="#c3cad3" stroke-width="0.8"/>
+  <rect x="884.9000000000001" y="82" width="43.39999999999998" height="1338" fill="#f3f5f8"/>
+  <text x="906.6000000000001" y="19" class="band">Sprint</text>
+  <text x="906.6000000000001" y="32" class="bandNo">5</text>
+  <rect x="928.3" y="8" width="43.40000000000009" height="32" fill="#f7f9fb" stroke="#c3cad3" stroke-width="0.8"/>
+  <rect x="928.3" y="82" width="43.40000000000009" height="1338" fill="#ffffff"/>
+  <text x="950" y="19" class="band">Beta</text>
+  <text x="950" y="32" class="band">and UAT</text>
+  <rect x="971.7" y="8" width="65.09999999999991" height="32" fill="#e9edf2" stroke="#c3cad3" stroke-width="0.8"/>
+  <rect x="971.7" y="82" width="65.09999999999991" height="1338" fill="#f3f5f8"/>
+  <text x="1004.25" y="19" class="band">Release and</text>
+  <text x="1004.25" y="32" class="band">reports</text>
+  <rect x="1036.8000000000002" y="8" width="43.399999999999864" height="32" fill="#f7f9fb" stroke="#c3cad3" stroke-width="0.8"/>
+  <rect x="1036.8000000000002" y="82" width="43.399999999999864" height="1338" fill="#ffffff"/>
+  <text x="1058.5" y="19" class="band">Viva</text>
+  <text x="1058.5" y="32" class="band">prep</text>
+  <rect x="516" y="40" width="68.20000000000005" height="22" fill="#fff" stroke="#c3cad3" stroke-width="0.8"/>
+  <text x="550.1" y="51" class="month">Nov 2026</text>
+  <rect x="584.2" y="40" width="96.09999999999991" height="22" fill="#fff" stroke="#c3cad3" stroke-width="0.8"/>
+  <text x="632.25" y="51" class="month">Dec 2026</text>
+  <rect x="680.3" y="40" width="96.10000000000014" height="22" fill="#fff" stroke="#c3cad3" stroke-width="0.8"/>
+  <text x="728.35" y="51" class="month">Jan 2027</text>
+  <rect x="776.4000000000001" y="40" width="86.79999999999995" height="22" fill="#fff" stroke="#c3cad3" stroke-width="0.8"/>
+  <text x="819.8000000000001" y="51" class="month">Feb 2027</text>
+  <rect x="863.2" y="40" width="96.09999999999991" height="22" fill="#fff" stroke="#c3cad3" stroke-width="0.8"/>
+  <text x="911.25" y="51" class="month">Mar 2027</text>
+  <rect x="959.3" y="40" width="93.00000000000023" height="22" fill="#fff" stroke="#c3cad3" stroke-width="0.8"/>
+  <text x="1005.8000000000001" y="51" class="month">Apr 2027</text>
+  <rect x="1052.3000000000002" y="40" width="27.899999999999864" height="22" fill="#fff" stroke="#c3cad3" stroke-width="0.8"/>
+  <rect x="516" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="526.85" y="72" class="week">1</text>
+  <line x1="516" y1="82" x2="516" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="537.7" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="548.5500000000001" y="72" class="week">2</text>
+  <line x1="537.7" y1="82" x2="537.7" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="559.4" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="570.25" y="72" class="week">3</text>
+  <line x1="559.4" y1="82" x2="559.4" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="581.1" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="591.95" y="72" class="week">4</text>
+  <line x1="581.1" y1="82" x2="581.1" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="602.8" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="613.65" y="72" class="week">5</text>
+  <line x1="602.8" y1="82" x2="602.8" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="624.5" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="635.35" y="72" class="week">6</text>
+  <line x1="624.5" y1="82" x2="624.5" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="646.2" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="657.0500000000001" y="72" class="week">7</text>
+  <line x1="646.2" y1="82" x2="646.2" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="667.9" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="678.75" y="72" class="week">8</text>
+  <line x1="667.9" y1="82" x2="667.9" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="689.6" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="700.45" y="72" class="week">9</text>
+  <line x1="689.6" y1="82" x2="689.6" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="711.3" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="722.15" y="72" class="week">10</text>
+  <line x1="711.3" y1="82" x2="711.3" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="733" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="743.85" y="72" class="week">11</text>
+  <line x1="733" y1="82" x2="733" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="754.7" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="765.5500000000001" y="72" class="week">12</text>
+  <line x1="754.7" y1="82" x2="754.7" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="776.4000000000001" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="787.2500000000001" y="72" class="week">13</text>
+  <line x1="776.4000000000001" y1="82" x2="776.4000000000001" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="798.1" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="808.95" y="72" class="week">14</text>
+  <line x1="798.1" y1="82" x2="798.1" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="819.8" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="830.65" y="72" class="week">15</text>
+  <line x1="819.8" y1="82" x2="819.8" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="841.5" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="852.35" y="72" class="week">16</text>
+  <line x1="841.5" y1="82" x2="841.5" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="863.2" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="874.0500000000001" y="72" class="week">17</text>
+  <line x1="863.2" y1="82" x2="863.2" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="884.9000000000001" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="895.7500000000001" y="72" class="week">18</text>
+  <line x1="884.9000000000001" y1="82" x2="884.9000000000001" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="906.6" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="917.45" y="72" class="week">19</text>
+  <line x1="906.6" y1="82" x2="906.6" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="928.3" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="939.15" y="72" class="week">20</text>
+  <line x1="928.3" y1="82" x2="928.3" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="950" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="960.85" y="72" class="week">21</text>
+  <line x1="950" y1="82" x2="950" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="971.7" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="982.5500000000001" y="72" class="week">22</text>
+  <line x1="971.7" y1="82" x2="971.7" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="993.4000000000001" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="1004.2500000000001" y="72" class="week">23</text>
+  <line x1="993.4000000000001" y1="82" x2="993.4000000000001" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="1015.1" y="62" width="21.699999999999932" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="1025.95" y="72" class="week">24</text>
+  <line x1="1015.1" y1="82" x2="1015.1" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="1036.8000000000002" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="1047.65" y="72" class="week">25</text>
+  <line x1="1036.8000000000002" y1="82" x2="1036.8000000000002" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="1058.5" y="62" width="21.700000000000045" height="20" fill="#fff" stroke="#d5dae0" stroke-width="0.6"/>
+  <text x="1069.35" y="72" class="week">26</text>
+  <line x1="1058.5" y1="82" x2="1058.5" y2="1420" stroke="#dfe3e8" stroke-width="0.7"/>
+  <rect x="0" y="8" width="516" height="74" fill="#e9edf2" stroke="#c3cad3" stroke-width="0.8"/>
+  <text x="14" y="67" class="head" text-anchor="start">ID</text>
+  <text x="62" y="67" class="head" text-anchor="start">Task (WBS work package)</text>
+  <text x="318" y="67" class="head" text-anchor="start">Start</text>
+  <text x="386" y="67" class="head" text-anchor="start">Finish</text>
+  <text x="470" y="67" class="head" text-anchor="end">Days</text>
+  <text x="482" y="67" class="head" text-anchor="start">Who</text>
+  <rect x="0" y="82" width="1098" height="40" fill="#fbfbfd"/>
+  <line x1="601.25" y1="117" x2="601.25" y2="1420" stroke="#1f2329" stroke-opacity="0.22" stroke-dasharray="2 3"/>
+  <line x1="709.75" y1="117" x2="709.75" y2="1420" stroke="#1f2329" stroke-opacity="0.22" stroke-dasharray="2 3"/>
+  <line x1="883.3499999999999" y1="117" x2="883.3499999999999" y2="1420" stroke="#1f2329" stroke-opacity="0.22" stroke-dasharray="2 3"/>
+  <line x1="926.75" y1="117" x2="926.75" y2="1420" stroke="#1f2329" stroke-opacity="0.22" stroke-dasharray="2 3"/>
+  <line x1="970.15" y1="117" x2="970.15" y2="1420" stroke="#1f2329" stroke-opacity="0.22" stroke-dasharray="2 3"/>
+  <line x1="991.8499999999999" y1="117" x2="991.8499999999999" y2="1420" stroke="#1f2329" stroke-opacity="0.22" stroke-dasharray="2 3"/>
+  <line x1="1035.25" y1="117" x2="1035.25" y2="1420" stroke="#1f2329" stroke-opacity="0.22" stroke-dasharray="2 3"/>
+  <rect x="0" y="122" width="516" height="22" fill="#f39c4a" fill-opacity="0.16"/>
+  <line x1="0" y1="122" x2="1098" y2="122" stroke="#b7bec7" stroke-width="0.8"/>
+  <rect x="0" y="144" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="188" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="232" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="276" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="298" width="516" height="22" fill="#9b7fd1" fill-opacity="0.16"/>
+  <line x1="0" y1="298" x2="1098" y2="298" stroke="#b7bec7" stroke-width="0.8"/>
+  <rect x="0" y="320" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="364" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="408" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="430" width="516" height="22" fill="#3d8fe0" fill-opacity="0.16"/>
+  <line x1="0" y1="430" x2="1098" y2="430" stroke="#b7bec7" stroke-width="0.8"/>
+  <rect x="0" y="452" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="496" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="518" width="516" height="22" fill="#20a99a" fill-opacity="0.16"/>
+  <line x1="0" y1="518" x2="1098" y2="518" stroke="#b7bec7" stroke-width="0.8"/>
+  <rect x="0" y="540" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="584" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="606" width="516" height="22" fill="#4fb35a" fill-opacity="0.16"/>
+  <line x1="0" y1="606" x2="1098" y2="606" stroke="#b7bec7" stroke-width="0.8"/>
+  <rect x="0" y="628" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="672" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="716" width="516" height="22" fill="#e3b929" fill-opacity="0.16"/>
+  <line x1="0" y1="716" x2="1098" y2="716" stroke="#b7bec7" stroke-width="0.8"/>
+  <rect x="0" y="760" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="804" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="848" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="892" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="914" width="516" height="22" fill="#e0607a" fill-opacity="0.16"/>
+  <line x1="0" y1="914" x2="1098" y2="914" stroke="#b7bec7" stroke-width="0.8"/>
+  <rect x="0" y="936" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="980" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="1024" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="1068" width="516" height="22" fill="#6f849a" fill-opacity="0.16"/>
+  <line x1="0" y1="1068" x2="1098" y2="1068" stroke="#b7bec7" stroke-width="0.8"/>
+  <rect x="0" y="1112" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="1156" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="1178" width="516" height="22" fill="#b07a4f" fill-opacity="0.16"/>
+  <line x1="0" y1="1178" x2="1098" y2="1178" stroke="#b7bec7" stroke-width="0.8"/>
+  <rect x="0" y="1200" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="1244" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="1288" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <rect x="0" y="1332" width="516" height="22" fill="#a3a3a3" fill-opacity="0.16"/>
+  <line x1="0" y1="1332" x2="1098" y2="1332" stroke="#b7bec7" stroke-width="0.8"/>
+  <rect x="0" y="1376" width="1098" height="22" fill="#000" fill-opacity="0.025"/>
+  <path d="M20 96L26 102L20 108L14 102z" fill="#1f2329"/>
+  <text x="62" y="102" class="epic">Milestones 1 to 7</text>
+  <rect x="14" y="127" width="12" height="12" rx="2.5" fill="#f39c4a"/>
+  <text x="34" y="133" class="epic">1.1  Initiation and Product Backlog</text>
+  <text x="318" y="133" class="cellB">9 Nov 26</text>
+  <text x="386" y="133" class="cellB">15 Jan 27</text>
+  <text x="470" y="133" class="cellB" text-anchor="end">68</text>
+  <path d="M516 140V128H726.8000000000001V140L721.8000000000001 135H521z" fill="#1f2329"/>
+  <text x="14" y="155" class="cell">1.1.1</text>
+  <text x="62" y="155" class="task">Project charter and scope statement</text>
+  <text x="318" y="155" class="cell">9 Nov 26</text>
+  <text x="386" y="155" class="cell">22 Nov 26</text>
+  <text x="470" y="155" class="cell" text-anchor="end">14</text>
+  <text x="482" y="155" class="cell">D S</text>
+  <rect x="516" y="148.5" width="43.39999999999998" height="13" rx="3.5" fill="#f39c4a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="177" class="cell">1.1.2</text>
+  <text x="62" y="177" class="task">Requirements table and user stories</text>
+  <text x="318" y="177" class="cell">23 Nov 26</text>
+  <text x="386" y="177" class="cell">6 Dec 26</text>
+  <text x="470" y="177" class="cell" text-anchor="end">14</text>
+  <text x="482" y="177" class="cell">D</text>
+  <rect x="559.4" y="170.5" width="43.40000000000009" height="13" rx="3.5" fill="#f39c4a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="199" class="cell">1.1.3</text>
+  <text x="62" y="199" class="task">Competitor analysis</text>
+  <text x="318" y="199" class="cell">23 Nov 26</text>
+  <text x="386" y="199" class="cell">6 Dec 26</text>
+  <text x="470" y="199" class="cell" text-anchor="end">14</text>
+  <text x="482" y="199" class="cell">D</text>
+  <rect x="559.4" y="192.5" width="43.40000000000009" height="13" rx="3.5" fill="#f39c4a" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="221" class="cell">1.1.4</text>
+  <text x="62" y="221" class="task">Risk register and estimates</text>
+  <text x="318" y="221" class="cell">7 Dec 26</text>
+  <text x="386" y="221" class="cell">13 Dec 26</text>
+  <text x="470" y="221" class="cell" text-anchor="end">7</text>
   <text x="482" y="221" class="cell">D</text>
-  <rect x="727" y="214" width="20.299999999999976" height="14" rx="2" fill="#f5b971" fill-opacity="0.38"/>
-  <rect x="727" y="214" width="20.299999999999976" height="14" rx="2" fill="none" stroke="#d00000" stroke-width="2"/>
-  <text x="20" y="243" class="task">Re-prioritise backlog from results</text>
-  <text x="300" y="243" class="cell">11 Jan 27</text>
-  <text x="372" y="243" class="cell">12 Jan 27</text>
-  <text x="466" y="243" class="cell" text-anchor="end">2</text>
-  <text x="482" y="243" class="cell">D S</text>
-  <rect x="747.3" y="236" width="5.800000000000091" height="14" rx="2" fill="#f5b971" fill-opacity="0.38"/>
-  <rect x="747.3" y="236" width="5.800000000000091" height="14" rx="2" fill="none" stroke="#d00000" stroke-width="2"/>
-  <rect x="0" y="254" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="265" class="task">Literature review</text>
-  <text x="300" y="265" class="cell">1 Dec 26</text>
-  <text x="372" y="265" class="cell">8 Jan 27</text>
-  <text x="466" y="265" class="cell" text-anchor="end">39</text>
+  <rect x="602.8" y="214.5" width="21.700000000000045" height="13" rx="3.5" fill="#f39c4a" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="243" class="cell">1.1.5</text>
+  <text x="62" y="243" class="task">Survey and interview data</text>
+  <text x="318" y="243" class="cell">14 Dec 26</text>
+  <text x="386" y="243" class="cell">3 Jan 27</text>
+  <text x="470" y="243" class="cell" text-anchor="end">21</text>
+  <text x="482" y="243" class="cell">D R</text>
+  <rect x="624.5" y="236.5" width="65.10000000000002" height="13" rx="3.5" fill="#f39c4a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="265" class="cell">1.1.6</text>
+  <text x="62" y="265" class="task">Literature review</text>
+  <text x="318" y="265" class="cell">14 Dec 26</text>
+  <text x="386" y="265" class="cell">15 Jan 27</text>
+  <text x="470" y="265" class="cell" text-anchor="end">33</text>
   <text x="482" y="265" class="cell">D</text>
-  <rect x="628.4" y="258" width="113.10000000000005" height="14" rx="2" fill="#f5b971" fill-opacity="0.38"/>
-  <rect x="628.4" y="258" width="17.399999999999977" height="14" rx="2" fill="#f5b971"/>
-  <rect x="628.4" y="258" width="113.10000000000005" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="276" width="1149" height="22" fill="#ececec"/>
-  <text x="8" y="287" class="phase">2. Sprint 0: Design</text>
-  <rect x="0" y="298" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="309" class="task">Database schema and API design</text>
-  <text x="300" y="309" class="cell">28 Oct 26</text>
-  <text x="372" y="309" class="cell">6 Nov 26</text>
-  <text x="466" y="309" class="cell" text-anchor="end">10</text>
-  <text x="482" y="309" class="cell">D</text>
-  <rect x="529.8" y="302" width="29.00000000000002" height="14" rx="2" fill="#7ea6dd" fill-opacity="0.38"/>
-  <rect x="529.8" y="302" width="29.00000000000002" height="14" rx="2" fill="#7ea6dd"/>
-  <rect x="529.8" y="302" width="29.00000000000002" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <text x="20" y="331" class="task">UI/UX wireframes, booking states</text>
-  <text x="300" y="331" class="cell">2 Nov 26</text>
-  <text x="372" y="331" class="cell">13 Nov 26</text>
-  <text x="466" y="331" class="cell" text-anchor="end">12</text>
+  <rect x="624.5" y="258.5" width="102.30000000000007" height="13" rx="3.5" fill="#f39c4a" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="287" class="cell">1.1.7</text>
+  <text x="62" y="287" class="task">Prioritised product backlog</text>
+  <text x="318" y="287" class="cell">4 Jan 27</text>
+  <text x="386" y="287" class="cell">10 Jan 27</text>
+  <text x="470" y="287" class="cell" text-anchor="end">7</text>
+  <text x="482" y="287" class="cell">D S</text>
+  <rect x="689.6" y="280.5" width="21.700000000000045" height="13" rx="3.5" fill="#f39c4a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <rect x="14" y="303" width="12" height="12" rx="2.5" fill="#9b7fd1"/>
+  <text x="34" y="309" class="epic">1.2  Sprint 0: Design and Set-up</text>
+  <text x="318" y="309" class="cellB">28 Dec 26</text>
+  <text x="386" y="309" class="cellB">10 Jan 27</text>
+  <text x="470" y="309" class="cellB" text-anchor="end">14</text>
+  <path d="M667.9 316V304H711.3000000000001V316L706.3000000000001 311H672.9z" fill="#1f2329"/>
+  <text x="14" y="331" class="cell">1.2.1</text>
+  <text x="62" y="331" class="task">Web and mobile wireframes</text>
+  <text x="318" y="331" class="cell">28 Dec 26</text>
+  <text x="386" y="331" class="cell">3 Jan 27</text>
+  <text x="470" y="331" class="cell" text-anchor="end">7</text>
   <text x="482" y="331" class="cell">D</text>
-  <rect x="544.3" y="324" width="34.80000000000009" height="14" rx="2" fill="#7ea6dd" fill-opacity="0.38"/>
-  <rect x="544.3" y="324" width="34.80000000000009" height="14" rx="2" fill="#7ea6dd"/>
-  <rect x="544.3" y="324" width="34.80000000000009" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="342" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="353" class="task">UML diagrams and architecture</text>
-  <text x="300" y="353" class="cell">23 Nov 26</text>
-  <text x="372" y="353" class="cell">4 Dec 26</text>
-  <text x="466" y="353" class="cell" text-anchor="end">12</text>
+  <rect x="667.9" y="324.5" width="21.700000000000045" height="13" rx="3.5" fill="#9b7fd1" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="353" class="cell">1.2.2</text>
+  <text x="62" y="353" class="task">Database schema (ER diagrams)</text>
+  <text x="318" y="353" class="cell">28 Dec 26</text>
+  <text x="386" y="353" class="cell">3 Jan 27</text>
+  <text x="470" y="353" class="cell" text-anchor="end">7</text>
   <text x="482" y="353" class="cell">D</text>
-  <rect x="605.2" y="346" width="34.799999999999976" height="14" rx="2" fill="#7ea6dd" fill-opacity="0.38"/>
-  <rect x="605.2" y="346" width="34.799999999999976" height="14" rx="2" fill="#7ea6dd"/>
-  <rect x="605.2" y="346" width="34.799999999999976" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="364" width="1149" height="22" fill="#ececec"/>
-  <text x="8" y="375" class="phase">3. Development Sprints 1 to 5</text>
-  <rect x="0" y="386" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="397" class="task">Sprint 1: core marketplace, mobile app</text>
-  <text x="300" y="397" class="cell">28 Oct 26</text>
-  <text x="372" y="397" class="cell">1 Nov 26</text>
-  <text x="466" y="397" class="cell" text-anchor="end">5</text>
+  <rect x="667.9" y="346.5" width="21.700000000000045" height="13" rx="3.5" fill="#9b7fd1" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="375" class="cell">1.2.3</text>
+  <text x="62" y="375" class="task">API specification</text>
+  <text x="318" y="375" class="cell">4 Jan 27</text>
+  <text x="386" y="375" class="cell">10 Jan 27</text>
+  <text x="470" y="375" class="cell" text-anchor="end">7</text>
+  <text x="482" y="375" class="cell">D</text>
+  <rect x="689.6" y="368.5" width="21.700000000000045" height="13" rx="3.5" fill="#9b7fd1" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="397" class="cell">1.2.4</text>
+  <text x="62" y="397" class="task">UML and architecture diagrams</text>
+  <text x="318" y="397" class="cell">28 Dec 26</text>
+  <text x="386" y="397" class="cell">6 Jan 27</text>
+  <text x="470" y="397" class="cell" text-anchor="end">10</text>
   <text x="482" y="397" class="cell">D</text>
-  <rect x="529.8" y="390" width="14.500000000000023" height="14" rx="2" fill="#82b366" fill-opacity="0.38"/>
-  <rect x="529.8" y="390" width="14.500000000000023" height="14" rx="2" fill="#82b366"/>
-  <rect x="529.8" y="390" width="14.500000000000023" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <text x="20" y="419" class="task">Sprint 2: influencers, assistant, CRM</text>
-  <text x="300" y="419" class="cell">2 Nov 26</text>
-  <text x="372" y="419" class="cell">23 Nov 26</text>
-  <text x="466" y="419" class="cell" text-anchor="end">22</text>
-  <text x="482" y="419" class="cell">D S</text>
-  <rect x="544.3" y="412" width="63.80000000000009" height="14" rx="2" fill="#82b366" fill-opacity="0.38"/>
-  <rect x="544.3" y="412" width="63.80000000000009" height="14" rx="2" fill="#82b366"/>
-  <rect x="544.3" y="412" width="63.80000000000009" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="430" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="441" class="task">Sprint 3: security, accessibility, evals</text>
-  <text x="300" y="441" class="cell">24 Nov 26</text>
-  <text x="372" y="441" class="cell">20 Dec 26</text>
-  <text x="466" y="441" class="cell" text-anchor="end">27</text>
-  <text x="482" y="441" class="cell">D S</text>
-  <rect x="608.1" y="434" width="78.29999999999998" height="14" rx="2" fill="#82b366" fill-opacity="0.38"/>
-  <rect x="608.1" y="434" width="37.69999999999993" height="14" rx="2" fill="#82b366"/>
-  <rect x="608.1" y="434" width="78.29999999999998" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <text x="20" y="463" class="task">Sprint 4: survey changes, real phones</text>
-  <text x="300" y="463" class="cell">13 Jan 27</text>
-  <text x="372" y="463" class="cell">7 Feb 27</text>
-  <text x="466" y="463" class="cell" text-anchor="end">26</text>
-  <text x="482" y="463" class="cell">D S</text>
-  <rect x="753.1" y="456" width="75.39999999999989" height="14" rx="2" fill="#82b366" fill-opacity="0.38"/>
-  <rect x="753.1" y="456" width="75.39999999999989" height="14" rx="2" fill="none" stroke="#d00000" stroke-width="2"/>
-  <rect x="0" y="474" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="485" class="task">Sprint 5: agreed features, end-to-end tests</text>
-  <text x="300" y="485" class="cell">8 Feb 27</text>
-  <text x="372" y="485" class="cell">7 Mar 27</text>
-  <text x="466" y="485" class="cell" text-anchor="end">28</text>
-  <text x="482" y="485" class="cell">D S</text>
-  <rect x="828.5" y="478" width="81.19999999999996" height="14" rx="2" fill="#82b366" fill-opacity="0.38"/>
-  <rect x="828.5" y="478" width="81.19999999999996" height="14" rx="2" fill="none" stroke="#d00000" stroke-width="2"/>
-  <rect x="0" y="496" width="1149" height="22" fill="#ececec"/>
-  <text x="8" y="507" class="phase">4. Testing</text>
-  <rect x="0" y="518" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="529" class="task">Unit and API tests in CI (every push)</text>
-  <text x="300" y="529" class="cell">28 Oct 26</text>
-  <text x="372" y="529" class="cell">31 Mar 27</text>
-  <text x="466" y="529" class="cell" text-anchor="end">155</text>
-  <text x="482" y="529" class="cell">D</text>
-  <rect x="529.8" y="522" width="449.5" height="14" rx="2" fill="#fa6800" fill-opacity="0.38"/>
-  <rect x="529.8" y="522" width="116" height="14" rx="2" fill="#fa6800"/>
-  <rect x="529.8" y="522" width="449.5" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <text x="20" y="551" class="task">Real-device mobile testing</text>
-  <text x="300" y="551" class="cell">13 Jan 27</text>
-  <text x="372" y="551" class="cell">7 Feb 27</text>
-  <text x="466" y="551" class="cell" text-anchor="end">26</text>
+  <rect x="667.9" y="390.5" width="31" height="13" rx="3.5" fill="#9b7fd1" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="419" class="cell">1.2.5</text>
+  <text x="62" y="419" class="task">Repository, CI and Docker set-up</text>
+  <text x="318" y="419" class="cell">4 Jan 27</text>
+  <text x="386" y="419" class="cell">10 Jan 27</text>
+  <text x="470" y="419" class="cell" text-anchor="end">7</text>
+  <text x="482" y="419" class="cell">D</text>
+  <rect x="689.6" y="412.5" width="21.700000000000045" height="13" rx="3.5" fill="#9b7fd1" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <rect x="14" y="435" width="12" height="12" rx="2.5" fill="#3d8fe0"/>
+  <text x="34" y="441" class="epic">1.3  Sprint 1: Accounts and Creator Profiles</text>
+  <text x="318" y="441" class="cellB">11 Jan 27</text>
+  <text x="386" y="441" class="cellB">24 Jan 27</text>
+  <text x="470" y="441" class="cellB" text-anchor="end">14</text>
+  <path d="M711.3 448V436H754.7V448L749.7 443H716.3z" fill="#1f2329"/>
+  <text x="14" y="463" class="cell">1.3.1</text>
+  <text x="62" y="463" class="task">Accounts, roles and sign-in</text>
+  <text x="318" y="463" class="cell">11 Jan 27</text>
+  <text x="386" y="463" class="cell">16 Jan 27</text>
+  <text x="470" y="463" class="cell" text-anchor="end">6</text>
+  <text x="482" y="463" class="cell">D</text>
+  <rect x="711.3" y="456.5" width="18.600000000000023" height="13" rx="3.5" fill="#3d8fe0" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="485" class="cell">1.3.2</text>
+  <text x="62" y="485" class="task">Creator profiles, portfolios and NPR packages</text>
+  <text x="318" y="485" class="cell">17 Jan 27</text>
+  <text x="386" y="485" class="cell">21 Jan 27</text>
+  <text x="470" y="485" class="cell" text-anchor="end">5</text>
+  <text x="482" y="485" class="cell">D</text>
+  <rect x="729.9" y="478.5" width="15.5" height="13" rx="3.5" fill="#3d8fe0" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="507" class="cell">1.3.3</text>
+  <text x="62" y="507" class="task">Photo upload pipeline</text>
+  <text x="318" y="507" class="cell">22 Jan 27</text>
+  <text x="386" y="507" class="cell">24 Jan 27</text>
+  <text x="470" y="507" class="cell" text-anchor="end">3</text>
+  <text x="482" y="507" class="cell">D S</text>
+  <rect x="745.4" y="500.5" width="9.300000000000068" height="13" rx="3.5" fill="#3d8fe0" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <rect x="14" y="523" width="12" height="12" rx="2.5" fill="#20a99a"/>
+  <text x="34" y="529" class="epic">1.4  Sprint 2: Discovery and Booking</text>
+  <text x="318" y="529" class="cellB">25 Jan 27</text>
+  <text x="386" y="529" class="cellB">7 Feb 27</text>
+  <text x="470" y="529" class="cellB" text-anchor="end">14</text>
+  <path d="M754.7 536V524H798.1V536L793.1 531H759.7z" fill="#1f2329"/>
+  <text x="14" y="551" class="cell">1.4.1</text>
+  <text x="62" y="551" class="task">Search and filters</text>
+  <text x="318" y="551" class="cell">25 Jan 27</text>
+  <text x="386" y="551" class="cell">29 Jan 27</text>
+  <text x="470" y="551" class="cell" text-anchor="end">5</text>
   <text x="482" y="551" class="cell">D</text>
-  <rect x="753.1" y="544" width="75.39999999999989" height="14" rx="2" fill="#fa6800" fill-opacity="0.38"/>
-  <rect x="753.1" y="544" width="75.39999999999989" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="562" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="573" class="task">Security review and attack tests</text>
-  <text x="300" y="573" class="cell">24 Nov 26</text>
-  <text x="372" y="573" class="cell">20 Dec 26</text>
-  <text x="466" y="573" class="cell" text-anchor="end">27</text>
+  <rect x="754.7" y="544.5" width="15.5" height="13" rx="3.5" fill="#20a99a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="573" class="cell">1.4.2</text>
+  <text x="62" y="573" class="task">Availability calendar</text>
+  <text x="318" y="573" class="cell">30 Jan 27</text>
+  <text x="386" y="573" class="cell">1 Feb 27</text>
+  <text x="470" y="573" class="cell" text-anchor="end">3</text>
   <text x="482" y="573" class="cell">D</text>
-  <rect x="608.1" y="566" width="78.29999999999998" height="14" rx="2" fill="#fa6800" fill-opacity="0.38"/>
-  <rect x="608.1" y="566" width="37.69999999999993" height="14" rx="2" fill="#fa6800"/>
-  <rect x="608.1" y="566" width="78.29999999999998" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <text x="20" y="595" class="task">Beta release, usability testing and UAT</text>
-  <text x="300" y="595" class="cell">8 Mar 27</text>
-  <text x="372" y="595" class="cell">26 Mar 27</text>
-  <text x="466" y="595" class="cell" text-anchor="end">19</text>
-  <text x="482" y="595" class="cell">D U</text>
-  <rect x="909.7" y="588" width="55.09999999999993" height="14" rx="2" fill="#fa6800" fill-opacity="0.38"/>
-  <rect x="909.7" y="588" width="55.09999999999993" height="14" rx="2" fill="none" stroke="#d00000" stroke-width="2"/>
-  <rect x="0" y="606" width="1149" height="22" fill="#ececec"/>
-  <text x="8" y="617" class="phase">5. Release and Deployment</text>
-  <text x="20" y="639" class="task">Server set-up: Docker, Nginx, HTTPS</text>
-  <text x="300" y="639" class="cell">29 Mar 27</text>
-  <text x="372" y="639" class="cell">4 Apr 27</text>
-  <text x="466" y="639" class="cell" text-anchor="end">7</text>
+  <rect x="770.2" y="566.5" width="9.300000000000068" height="13" rx="3.5" fill="#20a99a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="595" class="cell">1.4.3</text>
+  <text x="62" y="595" class="task">Booking requests and counter-offers</text>
+  <text x="318" y="595" class="cell">2 Feb 27</text>
+  <text x="386" y="595" class="cell">7 Feb 27</text>
+  <text x="470" y="595" class="cell" text-anchor="end">6</text>
+  <text x="482" y="595" class="cell">D S</text>
+  <rect x="779.5" y="588.5" width="18.600000000000023" height="13" rx="3.5" fill="#20a99a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <rect x="14" y="611" width="12" height="12" rx="2.5" fill="#4fb35a"/>
+  <text x="34" y="617" class="epic">1.5  Sprint 3: Chat, Delivery and Trust</text>
+  <text x="318" y="617" class="cellB">8 Feb 27</text>
+  <text x="386" y="617" class="cellB">21 Feb 27</text>
+  <text x="470" y="617" class="cellB" text-anchor="end">14</text>
+  <path d="M798.1 624V612H841.5000000000001V624L836.5000000000001 619H803.1z" fill="#1f2329"/>
+  <text x="14" y="639" class="cell">1.5.1</text>
+  <text x="62" y="639" class="task">Real-time one-to-one chat</text>
+  <text x="318" y="639" class="cell">8 Feb 27</text>
+  <text x="386" y="639" class="cell">11 Feb 27</text>
+  <text x="470" y="639" class="cell" text-anchor="end">4</text>
   <text x="482" y="639" class="cell">D</text>
-  <rect x="970.5999999999999" y="632" width="20.30000000000009" height="14" rx="2" fill="#6d8764" fill-opacity="0.38"/>
-  <rect x="970.5999999999999" y="632" width="20.30000000000009" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="650" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="661" class="task">Test builds (Expo) and go-live</text>
-  <text x="300" y="661" class="cell">5 Apr 27</text>
-  <text x="372" y="661" class="cell">11 Apr 27</text>
-  <text x="466" y="661" class="cell" text-anchor="end">7</text>
+  <rect x="798.1" y="632.5" width="12.400000000000091" height="13" rx="3.5" fill="#4fb35a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="661" class="cell">1.5.2</text>
+  <text x="62" y="661" class="task">Delivery links and payment records</text>
+  <text x="318" y="661" class="cell">12 Feb 27</text>
+  <text x="386" y="661" class="cell">14 Feb 27</text>
+  <text x="470" y="661" class="cell" text-anchor="end">3</text>
   <text x="482" y="661" class="cell">D</text>
-  <rect x="990.9" y="654" width="20.299999999999976" height="14" rx="2" fill="#6d8764" fill-opacity="0.38"/>
-  <rect x="990.9" y="654" width="20.299999999999976" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <text x="20" y="683" class="task">Monitoring and bug fixes</text>
-  <text x="300" y="683" class="cell">12 Apr 27</text>
-  <text x="372" y="683" class="cell">30 Apr 27</text>
-  <text x="466" y="683" class="cell" text-anchor="end">19</text>
+  <rect x="810.5" y="654.5" width="9.300000000000068" height="13" rx="3.5" fill="#4fb35a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="683" class="cell">1.5.3</text>
+  <text x="62" y="683" class="task">Reviews from completed bookings</text>
+  <text x="318" y="683" class="cell">15 Feb 27</text>
+  <text x="386" y="683" class="cell">17 Feb 27</text>
+  <text x="470" y="683" class="cell" text-anchor="end">3</text>
   <text x="482" y="683" class="cell">D</text>
-  <rect x="1011.2" y="676" width="55.100000000000044" height="14" rx="2" fill="#6d8764" fill-opacity="0.38"/>
-  <rect x="1011.2" y="676" width="55.100000000000044" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="694" width="1149" height="22" fill="#ececec"/>
-  <text x="8" y="705" class="phase">6. Documentation</text>
-  <text x="20" y="727" class="task">Proposal writing</text>
-  <text x="300" y="727" class="cell">24 Nov 26</text>
-  <text x="372" y="727" class="cell">11 Dec 26</text>
-  <text x="466" y="727" class="cell" text-anchor="end">18</text>
-  <text x="482" y="727" class="cell">D S</text>
-  <rect x="608.1" y="720" width="52.19999999999995" height="14" rx="2" fill="#9673a6" fill-opacity="0.38"/>
-  <rect x="608.1" y="720" width="37.69999999999993" height="14" rx="2" fill="#9673a6"/>
-  <rect x="608.1" y="720" width="52.19999999999995" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="738" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="749" class="task">Interim report writing</text>
-  <text x="300" y="749" class="cell">28 Dec 26</text>
-  <text x="372" y="749" class="cell">15 Jan 27</text>
-  <text x="466" y="749" class="cell" text-anchor="end">19</text>
-  <text x="482" y="749" class="cell">D S</text>
-  <rect x="706.7" y="742" width="55.09999999999993" height="14" rx="2" fill="#9673a6" fill-opacity="0.38"/>
-  <rect x="706.7" y="742" width="55.09999999999993" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <text x="20" y="771" class="task">User guide, developer guide, API docs</text>
-  <text x="300" y="771" class="cell">15 Mar 27</text>
-  <text x="372" y="771" class="cell">11 Apr 27</text>
-  <text x="466" y="771" class="cell" text-anchor="end">28</text>
+  <rect x="819.8" y="676.5" width="9.300000000000068" height="13" rx="3.5" fill="#4fb35a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="705" class="cell">1.5.4</text>
+  <text x="62" y="705" class="task">Admin area for verification and reports</text>
+  <text x="318" y="705" class="cell">18 Feb 27</text>
+  <text x="386" y="705" class="cell">21 Feb 27</text>
+  <text x="470" y="705" class="cell" text-anchor="end">4</text>
+  <text x="482" y="705" class="cell">D S</text>
+  <rect x="829.1" y="698.5" width="12.400000000000091" height="13" rx="3.5" fill="#4fb35a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <rect x="14" y="721" width="12" height="12" rx="2.5" fill="#e3b929"/>
+  <text x="34" y="727" class="epic">1.6  Sprints 4 and 5: Studios, optional CRM</text>
+  <text x="318" y="727" class="cellB">22 Feb 27</text>
+  <text x="386" y="727" class="cellB">18 Mar 27</text>
+  <text x="470" y="727" class="cellB" text-anchor="end">25</text>
+  <path d="M841.5 734V722H919.0000000000001V734L914.0000000000001 729H846.5z" fill="#1f2329"/>
+  <text x="14" y="749" class="cell">1.6.1</text>
+  <text x="62" y="749" class="task">Studio teams and freelancer hiring</text>
+  <text x="318" y="749" class="cell">22 Feb 27</text>
+  <text x="386" y="749" class="cell">27 Feb 27</text>
+  <text x="470" y="749" class="cell" text-anchor="end">6</text>
+  <text x="482" y="749" class="cell">D</text>
+  <rect x="841.5" y="742.5" width="18.600000000000023" height="13" rx="3.5" fill="#e3b929" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="771" class="cell">1.6.2</text>
+  <text x="62" y="771" class="task">Influencer listing with follower checks</text>
+  <text x="318" y="771" class="cell">28 Feb 27</text>
+  <text x="386" y="771" class="cell">2 Mar 27</text>
+  <text x="470" y="771" class="cell" text-anchor="end">3</text>
   <text x="482" y="771" class="cell">D</text>
-  <rect x="930" y="764" width="81.19999999999996" height="14" rx="2" fill="#9673a6" fill-opacity="0.38"/>
-  <rect x="930" y="764" width="81.19999999999996" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="782" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="20" y="793" class="task">Final report writing</text>
-  <text x="300" y="793" class="cell">27 Mar 27</text>
-  <text x="372" y="793" class="cell">30 Apr 27</text>
-  <text x="466" y="793" class="cell" text-anchor="end">35</text>
-  <text x="482" y="793" class="cell">D S</text>
-  <rect x="964.8" y="786" width="101.50000000000014" height="14" rx="2" fill="#9673a6" fill-opacity="0.38"/>
-  <rect x="964.8" y="786" width="101.50000000000014" height="14" rx="2" fill="none" stroke="#d00000" stroke-width="2"/>
-  <text x="20" y="815" class="task">Viva preparation</text>
-  <text x="300" y="815" class="cell">1 May 27</text>
-  <text x="372" y="815" class="cell">14 May 27</text>
-  <text x="466" y="815" class="cell" text-anchor="end">14</text>
+  <rect x="860.1" y="764.5" width="9.299999999999955" height="13" rx="3.5" fill="#e3b929" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="793" class="cell">1.6.3</text>
+  <text x="62" y="793" class="task">Notifications</text>
+  <text x="318" y="793" class="cell">3 Mar 27</text>
+  <text x="386" y="793" class="cell">4 Mar 27</text>
+  <text x="470" y="793" class="cell" text-anchor="end">2</text>
+  <text x="482" y="793" class="cell">D</text>
+  <rect x="869.4000000000001" y="786.5" width="6.199999999999932" height="13" rx="3.5" fill="#e3b929" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="815" class="cell">1.6.4</text>
+  <text x="62" y="815" class="task">Creator comparison view</text>
+  <text x="318" y="815" class="cell">5 Mar 27</text>
+  <text x="386" y="815" class="cell">7 Mar 27</text>
+  <text x="470" y="815" class="cell" text-anchor="end">3</text>
   <text x="482" y="815" class="cell">D</text>
-  <rect x="1066.3" y="808" width="40.600000000000044" height="14" rx="2" fill="#9673a6" fill-opacity="0.38"/>
-  <rect x="1066.3" y="808" width="40.600000000000044" height="14" rx="2" fill="none" stroke="#555" stroke-width="0.6"/>
-  <rect x="0" y="826" width="1149" height="22" fill="#ececec"/>
-  <text x="8" y="837" class="phase">7. Scrum Management</text>
-  <text x="20" y="859" class="task">Weekly supervisor meetings (sprint review)</text>
-  <text x="300" y="859" class="cell">15 Nov 26</text>
-  <text x="372" y="859" class="cell">9 May 27</text>
+  <rect x="875.6" y="808.5" width="9.299999999999955" height="13" rx="3.5" fill="#e3b929" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="837" class="cell">1.6.5</text>
+  <text x="62" y="837" class="task">Deliverables checklist</text>
+  <text x="318" y="837" class="cell">5 Mar 27</text>
+  <text x="386" y="837" class="cell">7 Mar 27</text>
+  <text x="470" y="837" class="cell" text-anchor="end">3</text>
+  <text x="482" y="837" class="cell">D</text>
+  <rect x="875.6" y="830.5" width="9.299999999999955" height="13" rx="3.5" fill="#e3b929" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="859" class="cell">1.6.6</text>
+  <text x="62" y="859" class="task">Survey-driven backlog changes</text>
+  <text x="318" y="859" class="cell">8 Mar 27</text>
+  <text x="386" y="859" class="cell">11 Mar 27</text>
+  <text x="470" y="859" class="cell" text-anchor="end">4</text>
   <text x="482" y="859" class="cell">D S</text>
-  <rect x="581.95" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="602.25" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="622.5500000000001" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="642.85" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="663.1500000000001" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="683.45" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="703.75" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="724.0500000000001" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="744.35" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="764.6500000000001" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="784.95" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="805.25" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="825.55" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="845.85" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="866.1500000000001" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="886.45" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="906.75" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="927.05" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="947.35" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="967.6500000000001" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="987.95" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="1008.25" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="1028.55" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="1048.8500000000001" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="1069.1499999999999" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="1089.45" y="852" width="3" height="14" fill="#9673a6"/>
-  <rect x="0" y="870" width="1149" height="22" fill="#000" fill-opacity="0.025"/>
-  <text x="8" y="887" class="phase">Development milestones M1 to M9 (named in the milestone table)</text>
-  <line x1="542.85" y1="56" x2="542.85" y2="886" stroke="#000" stroke-opacity="0.18" stroke-dasharray="2 3"/>
-  <text x="542.85" y="879" class="ms" text-anchor="middle">M1</text>
-  <path d="M542.85 886L549.85 893L542.85 900L535.85 893z" fill="#111"/>
-  <line x1="606.6500000000001" y1="56" x2="606.6500000000001" y2="886" stroke="#000" stroke-opacity="0.18" stroke-dasharray="2 3"/>
-  <text x="606.6500000000001" y="879" class="ms" text-anchor="middle">M2</text>
-  <path d="M606.6500000000001 886L613.6500000000001 893L606.6500000000001 900L599.6500000000001 893z" fill="#111"/>
-  <line x1="684.95" y1="56" x2="684.95" y2="886" stroke="#000" stroke-opacity="0.18" stroke-dasharray="2 3"/>
-  <text x="684.95" y="879" class="ms" text-anchor="middle">M3</text>
-  <path d="M684.95 886L691.95 893L684.95 900L677.95 893z" fill="#111"/>
-  <line x1="751.6500000000001" y1="56" x2="751.6500000000001" y2="886" stroke="#000" stroke-opacity="0.18" stroke-dasharray="2 3"/>
-  <text x="751.6500000000001" y="879" class="ms" text-anchor="middle">M4</text>
-  <path d="M751.6500000000001 886L758.6500000000001 893L751.6500000000001 900L744.6500000000001 893z" fill="#111"/>
-  <line x1="827.05" y1="56" x2="827.05" y2="886" stroke="#000" stroke-opacity="0.18" stroke-dasharray="2 3"/>
-  <text x="827.05" y="879" class="ms" text-anchor="middle">M5</text>
-  <path d="M827.05 886L834.05 893L827.05 900L820.05 893z" fill="#111"/>
-  <line x1="908.25" y1="56" x2="908.25" y2="886" stroke="#000" stroke-opacity="0.18" stroke-dasharray="2 3"/>
-  <text x="908.25" y="879" class="ms" text-anchor="middle">M6</text>
-  <path d="M908.25 886L915.25 893L908.25 900L901.25 893z" fill="#111"/>
-  <line x1="963.35" y1="56" x2="963.35" y2="886" stroke="#000" stroke-opacity="0.18" stroke-dasharray="2 3"/>
-  <text x="963.35" y="879" class="ms" text-anchor="middle">M7</text>
-  <path d="M963.35 886L970.35 893L963.35 900L956.35 893z" fill="#111"/>
-  <line x1="1009.75" y1="56" x2="1009.75" y2="886" stroke="#000" stroke-opacity="0.18" stroke-dasharray="2 3"/>
-  <text x="1009.75" y="879" class="ms" text-anchor="middle">M8</text>
-  <path d="M1009.75 886L1016.75 893L1009.75 900L1002.75 893z" fill="#111"/>
-  <line x1="1064.8500000000001" y1="56" x2="1064.8500000000001" y2="886" stroke="#000" stroke-opacity="0.18" stroke-dasharray="2 3"/>
-  <text x="1064.8500000000001" y="879" class="ms" text-anchor="middle">M9</text>
-  <path d="M1064.8500000000001 886L1071.8500000000001 893L1064.8500000000001 900L1057.8500000000001 893z" fill="#111"/>
-  <line x1="645.8" y1="56" x2="645.8" y2="904" stroke="#d00000" stroke-width="1.4" stroke-dasharray="5 3"/>
-  <rect x="8" y="920" width="20" height="12" rx="2" fill="#82b366"/>
-  <text x="34" y="926" class="cell">Done by status date</text>
-  <rect x="173" y="920" width="20" height="12" rx="2" fill="#82b366" fill-opacity="0.38" stroke="#555" stroke-width="0.6"/>
-  <text x="199" y="926" class="cell">Planned</text>
-  <rect x="268" y="920" width="20" height="12" rx="2" fill="#fff" stroke="#d00000" stroke-width="2"/>
-  <text x="294" y="926" class="cell">Critical path</text>
-  <path d="M388 922H398V930H408" class="dep"/>
-  <text x="414" y="926" class="cell">Dependency (finish to start)</text>
-  <path d="M618 919L625 926L618 933L611 926z" fill="#111"/>
-  <text x="634" y="926" class="cell">Milestone</text>
-  <rect x="726" y="920" width="3" height="12" fill="#9673a6"/>
-  <text x="744" y="926" class="cell">Supervisor meeting</text>
-  <line x1="888" y1="918" x2="888" y2="934" stroke="#d00000" stroke-width="1.2" stroke-dasharray="5 3"/>
-  <text x="904" y="926" class="cell">Status date (7 Dec 26)</text>
-  <rect x="8" y="942" width="20" height="12" rx="2" fill="#f5b971"/>
-  <text x="34" y="948" class="cell">Initiation and Backlog</text>
-  <rect x="210" y="942" width="20" height="12" rx="2" fill="#7ea6dd"/>
-  <text x="236" y="948" class="cell">Design</text>
-  <rect x="300" y="942" width="20" height="12" rx="2" fill="#82b366"/>
-  <text x="326" y="948" class="cell">Development</text>
-  <rect x="425" y="942" width="20" height="12" rx="2" fill="#fa6800"/>
-  <text x="451" y="948" class="cell">Testing</text>
-  <rect x="522" y="942" width="20" height="12" rx="2" fill="#6d8764"/>
-  <text x="548" y="948" class="cell">Release</text>
-  <rect x="619" y="942" width="20" height="12" rx="2" fill="#9673a6"/>
-  <text x="645" y="948" class="cell">Documentation</text>
-  <rect x="758" y="942" width="20" height="12" rx="2" fill="#9e9e9e"/>
-  <text x="784" y="948" class="cell">Scrum</text>
-  <text x="8" y="970" class="cell">Who (resource allocation): D = Developer, S = Supervisors, R = Survey respondents, U = Test users. The developer is the only full-time resource.</text>
-  <text x="8" y="990" class="cell">Numbers under the months are project weeks (week 1 starts Monday 26 October 2026). Days count the first and the last day.</text>
-  <path d="M547.1999999999999 89H552.1999999999999V104" class="dep"/>
-  <path d="M657.4 177H662.4V192" class="dep"/>
-  <path d="M727 199H732V214" class="dep"/>
-  <path d="M747.3 221H752.3V236" class="dep"/>
-  <path d="M544.3 397H549.3V412" class="dep"/>
-  <path d="M608.1 419H613.1V434" class="dep"/>
-  <path d="M753.1 243H758.1V456" class="dep"/>
-  <path d="M828.4999999999999 463H833.4999999999999V478" class="dep"/>
-  <path d="M909.6999999999999 485H914.6999999999999V588" class="dep"/>
-  <path d="M964.8 595H969.8V632" class="dep"/>
-  <path d="M990.9 639H995.9V654" class="dep"/>
-  <path d="M1011.1999999999999 661H1016.1999999999999V676" class="dep"/>
-  <path d="M964.8 595H969.8V786" class="dep"/>
-  <path d="M1066.3000000000002 793H1071.3000000000002V808" class="dep"/>
-  <line x1="524" y1="8" x2="524" y2="904" stroke="#888"/>
-  <line x1="0" y1="904" x2="1149" y2="904" stroke="#bbbbbb"/>
+  <rect x="884.9000000000001" y="852.5" width="12.399999999999977" height="13" rx="3.5" fill="#e3b929" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="881" class="cell">1.6.7</text>
+  <text x="62" y="881" class="task">CRM with quotes, invoices and insights</text>
+  <text x="318" y="881" class="cell">12 Mar 27</text>
+  <text x="386" y="881" class="cell">15 Mar 27</text>
+  <text x="470" y="881" class="cell" text-anchor="end">4</text>
+  <text x="482" y="881" class="cell">D</text>
+  <rect x="897.3" y="874.5" width="12.400000000000091" height="13" rx="3.5" fill="#e3b929" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="903" class="cell">1.6.8</text>
+  <text x="62" y="903" class="task">Team projects, group chat and assistant</text>
+  <text x="318" y="903" class="cell">16 Mar 27</text>
+  <text x="386" y="903" class="cell">18 Mar 27</text>
+  <text x="470" y="903" class="cell" text-anchor="end">3</text>
+  <text x="482" y="903" class="cell">D</text>
+  <rect x="909.7" y="896.5" width="9.300000000000068" height="13" rx="3.5" fill="#e3b929" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <rect x="14" y="919" width="12" height="12" rx="2.5" fill="#e0607a"/>
+  <text x="34" y="925" class="epic">1.7  Integration and Quality Assurance</text>
+  <text x="318" y="925" class="cellB">11 Jan 27</text>
+  <text x="386" y="925" class="cellB">4 Apr 27</text>
+  <text x="470" y="925" class="cellB" text-anchor="end">84</text>
+  <path d="M711.3 932V920H971.7V932L966.7 927H716.3z" fill="#1f2329"/>
+  <text x="14" y="947" class="cell">1.7.1</text>
+  <text x="62" y="947" class="task">Automated test suite in CI</text>
+  <text x="318" y="947" class="cell">11 Jan 27</text>
+  <text x="386" y="947" class="cell">21 Mar 27</text>
+  <text x="470" y="947" class="cell" text-anchor="end">70</text>
+  <text x="482" y="947" class="cell">D</text>
+  <rect x="711.3" y="940.5" width="217.0000000000001" height="13" rx="3.5" fill="#e0607a" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="969" class="cell">1.7.2</text>
+  <text x="62" y="969" class="task">Real-device mobile test report</text>
+  <text x="318" y="969" class="cell">1 Mar 27</text>
+  <text x="386" y="969" class="cell">7 Mar 27</text>
+  <text x="470" y="969" class="cell" text-anchor="end">7</text>
+  <text x="482" y="969" class="cell">D</text>
+  <rect x="863.2" y="962.5" width="21.699999999999932" height="13" rx="3.5" fill="#e0607a" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="991" class="cell">1.7.3</text>
+  <text x="62" y="991" class="task">Accessibility and browser check</text>
+  <text x="318" y="991" class="cell">8 Mar 27</text>
+  <text x="386" y="991" class="cell">14 Mar 27</text>
+  <text x="470" y="991" class="cell" text-anchor="end">7</text>
+  <text x="482" y="991" class="cell">D</text>
+  <rect x="884.9000000000001" y="984.5" width="21.699999999999932" height="13" rx="3.5" fill="#e0607a" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="1013" class="cell">1.7.4</text>
+  <text x="62" y="1013" class="task">Security review and attack tests</text>
+  <text x="318" y="1013" class="cell">15 Mar 27</text>
+  <text x="386" y="1013" class="cell">21 Mar 27</text>
+  <text x="470" y="1013" class="cell" text-anchor="end">7</text>
+  <text x="482" y="1013" class="cell">D</text>
+  <rect x="906.6" y="1006.5" width="21.700000000000045" height="13" rx="3.5" fill="#e0607a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="1035" class="cell">1.7.5</text>
+  <text x="62" y="1035" class="task">Performance test report</text>
+  <text x="318" y="1035" class="cell">19 Mar 27</text>
+  <text x="386" y="1035" class="cell">21 Mar 27</text>
+  <text x="470" y="1035" class="cell" text-anchor="end">3</text>
+  <text x="482" y="1035" class="cell">D</text>
+  <rect x="919" y="1028.5" width="9.300000000000068" height="13" rx="3.5" fill="#e0607a" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="1057" class="cell">1.7.6</text>
+  <text x="62" y="1057" class="task">Beta, usability test and UAT report</text>
+  <text x="318" y="1057" class="cell">22 Mar 27</text>
+  <text x="386" y="1057" class="cell">4 Apr 27</text>
+  <text x="470" y="1057" class="cell" text-anchor="end">14</text>
+  <text x="482" y="1057" class="cell">D U</text>
+  <rect x="928.3" y="1050.5" width="43.40000000000009" height="13" rx="3.5" fill="#e0607a" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <rect x="14" y="1073" width="12" height="12" rx="2.5" fill="#6f849a"/>
+  <text x="34" y="1079" class="epic">1.8  Deployment and Release</text>
+  <text x="318" y="1079" class="cellB">5 Apr 27</text>
+  <text x="386" y="1079" class="cellB">21 Apr 27</text>
+  <text x="470" y="1079" class="cellB" text-anchor="end">17</text>
+  <path d="M971.7 1086V1074H1024.3999999999999V1086L1019.3999999999999 1081H976.7z" fill="#1f2329"/>
+  <text x="14" y="1101" class="cell">1.8.1</text>
+  <text x="62" y="1101" class="task">Production server</text>
+  <text x="318" y="1101" class="cell">5 Apr 27</text>
+  <text x="386" y="1101" class="cell">8 Apr 27</text>
+  <text x="470" y="1101" class="cell" text-anchor="end">4</text>
+  <text x="482" y="1101" class="cell">D</text>
+  <rect x="971.7" y="1094.5" width="12.399999999999977" height="13" rx="3.5" fill="#6f849a" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="1123" class="cell">1.8.2</text>
+  <text x="62" y="1123" class="task">Android and iOS test builds</text>
+  <text x="318" y="1123" class="cell">9 Apr 27</text>
+  <text x="386" y="1123" class="cell">10 Apr 27</text>
+  <text x="470" y="1123" class="cell" text-anchor="end">2</text>
+  <text x="482" y="1123" class="cell">D</text>
+  <rect x="984.1" y="1116.5" width="6.2000000000000455" height="13" rx="3.5" fill="#6f849a" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="1145" class="cell">1.8.3</text>
+  <text x="62" y="1145" class="task">Version 1.0 release</text>
+  <text x="318" y="1145" class="cell">11 Apr 27</text>
+  <text x="386" y="1145" class="cell">11 Apr 27</text>
+  <text x="470" y="1145" class="cell" text-anchor="end">1</text>
+  <text x="482" y="1145" class="cell">D S</text>
+  <rect x="990.3" y="1138.5" width="3.1000000000000227" height="13" rx="3.5" fill="#6f849a" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="1167" class="cell">1.8.4</text>
+  <text x="62" y="1167" class="task">Monitoring and bug-fix log (buffer)</text>
+  <text x="318" y="1167" class="cell">12 Apr 27</text>
+  <text x="386" y="1167" class="cell">21 Apr 27</text>
+  <text x="470" y="1167" class="cell" text-anchor="end">10</text>
+  <text x="482" y="1167" class="cell">D</text>
+  <rect x="993.4000000000001" y="1160.5" width="30.999999999999773" height="13" rx="3.5" fill="#6f849a" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <rect x="14" y="1183" width="12" height="12" rx="2.5" fill="#b07a4f"/>
+  <text x="34" y="1189" class="epic">1.9  Documentation and Handover</text>
+  <text x="318" y="1189" class="cellB">24 Nov 26</text>
+  <text x="386" y="1189" class="cellB">9 May 27</text>
+  <text x="470" y="1189" class="cellB" text-anchor="end">167</text>
+  <path d="M562.5 1196V1184H1080.1999999999998V1196L1075.1999999999998 1191H567.5z" fill="#1f2329"/>
+  <text x="14" y="1211" class="cell">1.9.1</text>
+  <text x="62" y="1211" class="task">Project proposal</text>
+  <text x="318" y="1211" class="cell">24 Nov 26</text>
+  <text x="386" y="1211" class="cell">23 Dec 26</text>
+  <text x="470" y="1211" class="cell" text-anchor="end">30</text>
+  <text x="482" y="1211" class="cell">D S</text>
+  <rect x="562.5" y="1204.5" width="93" height="13" rx="3.5" fill="#b07a4f" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="1233" class="cell">1.9.2</text>
+  <text x="62" y="1233" class="task">Interim report</text>
+  <text x="318" y="1233" class="cell">28 Dec 26</text>
+  <text x="386" y="1233" class="cell">17 Jan 27</text>
+  <text x="470" y="1233" class="cell" text-anchor="end">21</text>
+  <text x="482" y="1233" class="cell">D S</text>
+  <rect x="667.9" y="1226.5" width="65.10000000000002" height="13" rx="3.5" fill="#b07a4f" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="1255" class="cell">1.9.3</text>
+  <text x="62" y="1255" class="task">User, developer and API guides</text>
+  <text x="318" y="1255" class="cell">22 Mar 27</text>
+  <text x="386" y="1255" class="cell">18 Apr 27</text>
+  <text x="470" y="1255" class="cell" text-anchor="end">28</text>
+  <text x="482" y="1255" class="cell">D</text>
+  <rect x="928.3" y="1248.5" width="86.80000000000007" height="13" rx="3.5" fill="#b07a4f" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="1277" class="cell">1.9.4</text>
+  <text x="62" y="1277" class="task">Log and artefacts submission</text>
+  <text x="318" y="1277" class="cell">22 Apr 27</text>
+  <text x="386" y="1277" class="cell">23 Apr 27</text>
+  <text x="470" y="1277" class="cell" text-anchor="end">2</text>
+  <text x="482" y="1277" class="cell">D S</text>
+  <rect x="1024.4" y="1270.5" width="6.199999999999818" height="13" rx="3.5" fill="#b07a4f" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="1299" class="cell">1.9.5</text>
+  <text x="62" y="1299" class="task">Final report</text>
+  <text x="318" y="1299" class="cell">5 Apr 27</text>
+  <text x="386" y="1299" class="cell">25 Apr 27</text>
+  <text x="470" y="1299" class="cell" text-anchor="end">21</text>
+  <text x="482" y="1299" class="cell">D S</text>
+  <rect x="971.7" y="1292.5" width="65.09999999999991" height="13" rx="3.5" fill="#b07a4f" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <text x="14" y="1321" class="cell">1.9.6</text>
+  <text x="62" y="1321" class="task">Viva presentation and demo</text>
+  <text x="318" y="1321" class="cell">26 Apr 27</text>
+  <text x="386" y="1321" class="cell">9 May 27</text>
+  <text x="470" y="1321" class="cell" text-anchor="end">14</text>
+  <text x="482" y="1321" class="cell">D</text>
+  <rect x="1036.8000000000002" y="1314.5" width="43.399999999999636" height="13" rx="3.5" fill="#b07a4f" stroke="#c62828" stroke-width="2.2" stroke-opacity="1"/>
+  <rect x="14" y="1337" width="12" height="12" rx="2.5" fill="#a3a3a3"/>
+  <text x="34" y="1343" class="epic">1.10  Scrum Management</text>
+  <text x="318" y="1343" class="cellB">15 Nov 26</text>
+  <text x="386" y="1343" class="cellB">2 May 27</text>
+  <text x="470" y="1343" class="cellB" text-anchor="end">169</text>
+  <path d="M534.6 1350V1338H1058.5V1350L1053.5 1345H539.6z" fill="#1f2329"/>
+  <text x="14" y="1365" class="cell">1.10.1</text>
+  <text x="62" y="1365" class="task">Product and sprint backlogs on Trello</text>
+  <text x="318" y="1365" class="cell">23 Nov 26</text>
+  <text x="386" y="1365" class="cell">21 Mar 27</text>
+  <text x="470" y="1365" class="cell" text-anchor="end">119</text>
+  <text x="482" y="1365" class="cell">D</text>
+  <rect x="559.4" y="1358.5" width="368.9000000000001" height="13" rx="3.5" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <text x="14" y="1387" class="cell">1.10.2</text>
+  <text x="62" y="1387" class="task">Sprint reviews and signed meeting logbook</text>
+  <text x="318" y="1387" class="cell">15 Nov 26</text>
+  <text x="386" y="1387" class="cell">2 May 27</text>
+  <text x="470" y="1387" class="cell" text-anchor="end">169</text>
+  <text x="482" y="1387" class="cell">D S</text>
+  <rect x="534.55" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="556.2499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="577.9499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="599.65" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="621.3499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="643.05" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="664.7499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="686.4499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="708.15" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="729.8499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="751.55" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="773.2499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="794.9499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="816.65" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="838.35" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="860.05" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="881.7499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="903.4499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="925.15" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="946.85" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="968.55" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="990.2499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="1011.9499999999999" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="1033.65" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <rect x="1055.3500000000001" y="1380.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <text x="14" y="1409" class="cell">1.10.3</text>
+  <text x="62" y="1409" class="task">Daily log and decision log</text>
+  <text x="318" y="1409" class="cell">11 Jan 27</text>
+  <text x="386" y="1409" class="cell">25 Apr 27</text>
+  <text x="470" y="1409" class="cell" text-anchor="end">105</text>
+  <text x="482" y="1409" class="cell">D</text>
+  <rect x="711.3" y="1402.5" width="325.5" height="13" rx="3.5" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.4" stroke-opacity="0.6"/>
+  <path d="M559.4 155H563.4V170.5" class="dep"/>
+  <path d="M559.4 155H563.4V192.5" class="dep"/>
+  <path d="M602.8000000000001 177H606.8000000000001V214.5" class="dep"/>
+  <path d="M602.8000000000001 177H606.8000000000001V243H623.5" class="dep"/>
+  <path d="M689.6 243H693.6V280.5" class="dep"/>
+  <path d="M602.8000000000001 177H606.8000000000001V331H666.9" class="dep"/>
+  <path d="M602.8000000000001 177H606.8000000000001V353H666.9" class="dep"/>
+  <path d="M689.6 353H693.6V368.5" class="dep"/>
+  <path d="M602.8000000000001 177H606.8000000000001V397H666.9" class="dep"/>
+  <path d="M711.3000000000001 287H715.3000000000001V456.5" class="dep"/>
+  <path d="M711.3000000000001 375H715.3000000000001V456.5" class="dep"/>
+  <path d="M729.9 463H733.9V478.5" class="dep"/>
+  <path d="M745.4 485H749.4V500.5" class="dep"/>
+  <path d="M754.7 507H758.7V544.5" class="dep"/>
+  <path d="M770.2 551H774.2V566.5" class="dep"/>
+  <path d="M779.5000000000001 573H783.5000000000001V588.5" class="dep"/>
+  <path d="M798.1 595H802.1V632.5" class="dep"/>
+  <path d="M810.5000000000001 639H814.5000000000001V654.5" class="dep"/>
+  <path d="M819.8000000000001 661H823.8000000000001V676.5" class="dep"/>
+  <path d="M829.1 683H833.1V698.5" class="dep"/>
+  <path d="M841.5000000000001 705H845.5000000000001V742.5" class="dep"/>
+  <path d="M860.1 749H864.1V764.5" class="dep"/>
+  <path d="M841.5000000000001 705H845.5000000000001V793H868.4000000000001" class="dep"/>
+  <path d="M770.2 551H774.2V815H874.6" class="dep"/>
+  <path d="M819.8000000000001 661H823.8000000000001V837H874.6" class="dep"/>
+  <path d="M860.1 749H864.1V859H883.9000000000001" class="dep"/>
+  <path d="M897.3000000000001 859H901.3000000000001V874.5" class="dep"/>
+  <path d="M909.7 881H913.7V896.5" class="dep"/>
+  <path d="M711.3000000000001 419H715.3000000000001V940.5" class="dep"/>
+  <path d="M841.5000000000001 705H845.5000000000001V969H862.2" class="dep"/>
+  <path d="M897.3000000000001 859H901.3000000000001V1006.5" class="dep"/>
+  <path d="M770.2 551H774.2V1035H918" class="dep"/>
+  <path d="M928.3000000000001 1013H932.3000000000001V1050.5" class="dep"/>
+  <path d="M971.7 1057H975.7V1094.5" class="dep"/>
+  <path d="M984.1 1101H988.1V1116.5" class="dep"/>
+  <path d="M990.3000000000001 1123H994.3000000000001V1138.5" class="dep"/>
+  <path d="M993.4 1145H997.4V1160.5" class="dep"/>
+  <path d="M1024.3999999999999 1167H1028.3999999999999V1270.5" class="dep"/>
+  <path d="M1015.1 1255H1019.1V1270.5" class="dep"/>
+  <path d="M971.7 1057H975.7V1292.5" class="dep"/>
+  <path d="M1036.8 1299H1040.8V1314.5" class="dep"/>
+  <text x="601.25" y="92" class="ms">M1</text>
+  <path d="M601.25 103L608.25 110L601.25 117L594.25 110z" fill="#1f2329"/>
+  <text x="709.75" y="92" class="ms">M2</text>
+  <path d="M709.75 103L716.75 110L709.75 117L702.75 110z" fill="#1f2329"/>
+  <text x="883.3499999999999" y="92" class="ms">M3</text>
+  <path d="M883.3499999999999 103L890.3499999999999 110L883.3499999999999 117L876.3499999999999 110z" fill="#1f2329"/>
+  <text x="926.75" y="92" class="ms">M4</text>
+  <path d="M926.75 103L933.75 110L926.75 117L919.75 110z" fill="#1f2329"/>
+  <text x="970.15" y="92" class="ms">M5</text>
+  <path d="M970.15 103L977.15 110L970.15 117L963.15 110z" fill="#1f2329"/>
+  <text x="991.8499999999999" y="92" class="ms">M6</text>
+  <path d="M991.8499999999999 103L998.8499999999999 110L991.8499999999999 117L984.8499999999999 110z" fill="#1f2329"/>
+  <text x="1035.25" y="92" class="ms">M7</text>
+  <path d="M1035.25 103L1042.25 110L1035.25 117L1028.25 110z" fill="#1f2329"/>
+  <path d="M655.5 1204L662.5 1211L655.5 1218L648.5 1211z" fill="#fff" stroke="#1f2329" stroke-width="1.6"/>
+  <text x="667.5" y="1211" class="note" text-anchor="start">Proposal due 23 Dec</text>
+  <path d="M733 1226L740 1233L733 1240L726 1233z" fill="#fff" stroke="#1f2329" stroke-width="1.6"/>
+  <text x="745" y="1233" class="note" text-anchor="start">Interim due 17 Jan</text>
+  <path d="M1030.6 1270L1037.6 1277L1030.6 1284L1023.5999999999999 1277z" fill="#fff" stroke="#1f2329" stroke-width="1.6"/>
+  <text x="1014.4000000000001" y="1277" class="note" text-anchor="end">Artefacts due 23 Apr</text>
+  <path d="M1036.8 1292L1043.8 1299L1036.8 1306L1029.8 1299z" fill="#fff" stroke="#1f2329" stroke-width="1.6"/>
+  <text x="961.7" y="1299" class="note" text-anchor="end">Final report due 25 Apr</text>
+  <line x1="643.1" y1="82" x2="643.1" y2="1424" stroke="#1565c0" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <rect x="593.1" y="1424" width="100" height="16" rx="3" fill="#1565c0"/>
+  <text x="643.1" y="1432" class="statusTag">Status 20 Dec 2026</text>
+  <line x1="516" y1="8" x2="516" y2="1420" stroke="#8e98a3" stroke-width="1"/>
+  <line x1="0" y1="122" x2="1098" y2="122" stroke="#8e98a3" stroke-width="0.8"/>
+  <line x1="0" y1="1420" x2="1098" y2="1420" stroke="#8e98a3" stroke-width="1"/>
+  <rect x="14" y="1454" width="24" height="12" rx="3" fill="#cfd6de" stroke="#c62828" stroke-width="2.2"/>
+  <text x="44" y="1460" class="cell">Critical path</text>
+  <path d="M142 1465V1455H166V1465L161 1460H147z" fill="#1f2329"/>
+  <text x="172" y="1460" class="cell">Group summary</text>
+  <path d="M271 1456H282V1464H293" class="dep"/>
+  <text x="300" y="1460" class="cell">Finish-to-start dependency</text>
+  <path d="M488 1453L495 1460L488 1467L481 1460z" fill="#1f2329"/>
+  <text x="506" y="1460" class="cell">Milestone</text>
+  <path d="M592 1453L599 1460L592 1467L585 1460z" fill="#fff" stroke="#1f2329" stroke-width="1.6"/>
+  <text x="610" y="1460" class="cell">College deadline</text>
+  <rect x="736" y="1453.5" width="3.2" height="13" rx="1.2" fill="#a3a3a3" stroke="#1f2329" stroke-width="0.5"/>
+  <text x="756" y="1460" class="cell">Weekly sprint review</text>
+  <line x1="908" y1="1452" x2="908" y2="1468" stroke="#1565c0" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="926" y="1460" class="cell">Status date</text>
+  <rect x="14" y="1482" width="24" height="12" rx="3" fill="#f39c4a"/>
+  <text x="44" y="1488" class="cell">1.1 Initiation and Product Backlog</text>
+  <rect x="270" y="1482" width="24" height="12" rx="3" fill="#9b7fd1"/>
+  <text x="300" y="1488" class="cell">1.2 Sprint 0: Design and Set-up</text>
+  <rect x="508" y="1482" width="24" height="12" rx="3" fill="#3d8fe0"/>
+  <text x="538" y="1488" class="cell">1.3 Sprint 1: Accounts and Creator Profiles</text>
+  <rect x="818" y="1482" width="24" height="12" rx="3" fill="#20a99a"/>
+  <text x="848" y="1488" class="cell">1.4 Sprint 2: Discovery and Booking</text>
+  <rect x="14" y="1504" width="24" height="12" rx="3" fill="#4fb35a"/>
+  <text x="44" y="1510" class="cell">1.5 Sprint 3: Chat, Delivery and Trust</text>
+  <rect x="294" y="1504" width="24" height="12" rx="3" fill="#e3b929"/>
+  <text x="324" y="1510" class="cell">1.6 Sprints 4 and 5: Studios, optional CRM</text>
+  <rect x="598" y="1504" width="24" height="12" rx="3" fill="#e0607a"/>
+  <text x="628" y="1510" class="cell">1.7 Integration and Quality Assurance</text>
+  <rect x="872" y="1504" width="24" height="12" rx="3" fill="#6f849a"/>
+  <text x="902" y="1510" class="cell">1.8 Deployment and Release</text>
+  <rect x="14" y="1526" width="24" height="12" rx="3" fill="#b07a4f"/>
+  <text x="44" y="1532" class="cell">1.9 Documentation and Handover</text>
+  <rect x="246" y="1526" width="24" height="12" rx="3" fill="#a3a3a3"/>
+  <text x="276" y="1532" class="cell">1.10 Scrum Management</text>
+  <text x="14" y="1562" class="cellB">Milestones</text>
+  <text x="14" y="1582" class="cell"><tspan class="cellB">M1</tspan>  6 Dec: Internal charter and draft requirements agreed</text>
+  <text x="370.6666666666667" y="1582" class="cell"><tspan class="cellB">M2</tspan>  10 Jan: UI/UX design and API specification complete</text>
+  <text x="727.3333333333334" y="1582" class="cell"><tspan class="cellB">M3</tspan>  7 Mar: Core development phase completion</text>
+  <text x="14" y="1601" class="cell"><tspan class="cellB">M4</tspan>  21 Mar: Alpha testing and bug fixes</text>
+  <text x="370.6666666666667" y="1601" class="cell"><tspan class="cellB">M5</tspan>  4 Apr: Beta release and user testing</text>
+  <text x="727.3333333333334" y="1601" class="cell"><tspan class="cellB">M6</tspan>  11 Apr: Final deployment and app test builds</text>
+  <text x="14" y="1620" class="cell"><tspan class="cellB">M7</tspan>  25 Apr: Project documentation completion</text>
+  <text x="14" y="1649" class="small">Week 1 starts Monday 9 November 2026. Days count the first and last day. Who: D = Developer, S = Supervisors, R = Survey respondents, U = Test users.</text>
 </svg>

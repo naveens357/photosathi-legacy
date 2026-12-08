@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480">
+  <!-- PhotoSathi wireframe. Built by docs/diagrams/wireframes.mjs; edit that file, not this one. -->
+  <style>
+    text { font-family: "Comic Sans MS", "Segoe Print", "Chalkboard SE", cursive; fill: #222; }
+    .t { font-size: 13px; } .tb { font-size: 14px; font-weight: 700; } .tw { font-size: 12px; fill: #fff; font-weight: 700; }
+    .ph { font-size: 13px; fill: #888; } .h { font-size: 16px; } .s { font-size: 10.5px; }
+    .frame { stroke: #222; stroke-width: 2.2; } .line { stroke: #222; stroke-width: 1.6; }
+    .box { fill: #fff; stroke: #222; stroke-width: 1.8; } .thin { stroke: #222; stroke-width: 1.1; fill: none; }
+    .arrow { fill: none; stroke: #222; stroke-width: 2; marker-end: url(#ah); }
+  </style>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>
+  <rect width="760" height="480" fill="#fff"/>
+  <rect x="20" y="20" width="220" height="440" rx="26" fill="#fff" class="frame"/>
+  <text x="44" y="44" class="tb" text-anchor="start">9:41</text>
+  <rect x="190" y="35" width="22" height="10" rx="2" class="line" fill="#222"/>
+  <path d="M170 45V38M176 45V35M182 45V32" class="line"/>
+  <line x1="20" y1="414" x2="240" y2="414" stroke="#ddd"/>
+  <circle cx="52" cy="426" r="8" fill="#999"/>
+  <circle cx="104" cy="426" r="8" fill="#222"/>
+  <rect x="94" y="440" width="20" height="3" fill="#222"/>
+  <circle cx="156" cy="426" r="8" fill="#999"/>
+  <circle cx="208" cy="426" r="8" fill="#999"/>
+  <rect x="42" y="68" width="110" height="10" rx="5" fill="#555"/>
+  <rect x="42" y="84" width="60" height="9" rx="4.5" fill="#555"/>
+  <rect x="38" y="110" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="64" y="110" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="90" y="110" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="116" y="110" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="142" y="110" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="168" y="110" width="22" height="22" rx="4" fill="#9a9a9a"/>
+  <rect x="194" y="110" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="38" y="136" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="64" y="136" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="90" y="136" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="116" y="136" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="142" y="136" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="168" y="136" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="194" y="136" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="38" y="162" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="64" y="162" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="90" y="162" width="22" height="22" rx="4" fill="#9a9a9a"/>
+  <rect x="116" y="162" width="22" height="22" rx="4" fill="#333"/>
+  <rect x="142" y="162" width="22" height="22" rx="4" fill="#333"/>
+  <rect x="168" y="162" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="194" y="162" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="38" y="188" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="64" y="188" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="90" y="188" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="116" y="188" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="142" y="188" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="168" y="188" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="194" y="188" width="22" height="22" rx="4" fill="#9a9a9a"/>
+  <rect x="38" y="214" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="64" y="214" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="90" y="214" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="116" y="214" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="142" y="214" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="168" y="214" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="194" y="214" width="22" height="22" rx="4" fill="#e6e6e6"/>
+  <rect x="38" y="248" width="184" height="30" rx="6" fill="#dcdcdc"/>
+  <rect x="38" y="286" width="184" height="30" rx="6" fill="#dcdcdc"/>
+  <rect x="38" y="350" width="184" height="34" rx="17" fill="#333"/>
+  <rect x="270" y="20" width="220" height="440" rx="26" fill="#fff" class="frame"/>
+  <text x="294" y="44" class="tb" text-anchor="start">9:41</text>
+  <rect x="440" y="35" width="22" height="10" rx="2" class="line" fill="#222"/>
+  <path d="M420 45V38M426 45V35M432 45V32" class="line"/>
+  <line x1="270" y1="414" x2="490" y2="414" stroke="#ddd"/>
+  <circle cx="302" cy="426" r="8" fill="#999"/>
+  <circle cx="354" cy="426" r="8" fill="#999"/>
+  <circle cx="406" cy="426" r="8" fill="#222"/>
+  <rect x="396" y="440" width="20" height="3" fill="#222"/>
+  <circle cx="458" cy="426" r="8" fill="#999"/>
+  <rect x="292" y="68" width="100" height="10" rx="5" fill="#555"/>
+  <rect x="288" y="96" width="118" height="40" rx="12" fill="#e6e6e6"/>
+  <rect x="354" y="150" width="118" height="40" rx="12" fill="#c8c8c8"/>
+  <rect x="288" y="204" width="118" height="40" rx="12" fill="#e6e6e6"/>
+  <rect x="354" y="258" width="118" height="40" rx="12" fill="#c8c8c8"/>
+  <rect x="288" y="312" width="118" height="40" rx="12" fill="#e6e6e6"/>
+  <rect x="288" y="372" width="150" height="28" rx="14" fill="#dcdcdc"/>
+  <circle cx="458" cy="386" r="14" fill="#333"/>
+  <rect x="520" y="20" width="220" height="440" rx="26" fill="#fff" class="frame"/>
+  <text x="544" y="44" class="tb" text-anchor="start">9:41</text>
+  <rect x="690" y="35" width="22" height="10" rx="2" class="line" fill="#222"/>
+  <path d="M670 45V38M676 45V35M682 45V32" class="line"/>
+  <line x1="520" y1="414" x2="740" y2="414" stroke="#ddd"/>
+  <circle cx="552" cy="426" r="8" fill="#999"/>
+  <circle cx="604" cy="426" r="8" fill="#999"/>
+  <circle cx="656" cy="426" r="8" fill="#999"/>
+  <circle cx="708" cy="426" r="8" fill="#222"/>
+  <rect x="698" y="440" width="20" height="3" fill="#222"/>
+  <rect x="542" y="68" width="100" height="10" rx="5" fill="#555"/>
+  <rect x="538" y="90" width="40" height="18" rx="9" fill="#333"/>
+  <rect x="584" y="90" width="40" height="18" rx="9" fill="#e6e6e6"/>
+  <rect x="630" y="90" width="40" height="18" rx="9" fill="#e6e6e6"/>
+  <rect x="676" y="90" width="40" height="18" rx="9" fill="#e6e6e6"/>
+  <rect x="536" y="122" width="188" height="48" rx="8" fill="#dcdcdc"/>
+  <circle cx="558" cy="146" r="12" fill="#bdbdbd"/>
+  <rect x="578" y="136" width="90" height="6" rx="3" fill="#555"/>
+  <rect x="578" y="148" width="56" height="6" rx="3" fill="#555"/>
+  <rect x="672" y="138" width="42" height="14" rx="7" fill="#9a9a9a"/>
+  <rect x="536" y="178" width="188" height="48" rx="8" fill="#dcdcdc"/>
+  <circle cx="558" cy="202" r="12" fill="#bdbdbd"/>
+  <rect x="578" y="192" width="90" height="6" rx="3" fill="#555"/>
+  <rect x="578" y="204" width="56" height="6" rx="3" fill="#555"/>
+  <rect x="672" y="194" width="42" height="14" rx="7" fill="#9a9a9a"/>
+  <rect x="536" y="234" width="188" height="48" rx="8" fill="#dcdcdc"/>
+  <circle cx="558" cy="258" r="12" fill="#bdbdbd"/>
+  <rect x="578" y="248" width="90" height="6" rx="3" fill="#555"/>
+  <rect x="578" y="260" width="56" height="6" rx="3" fill="#555"/>
+  <rect x="672" y="250" width="42" height="14" rx="7" fill="#9a9a9a"/>
+  <rect x="536" y="290" width="188" height="48" rx="8" fill="#dcdcdc"/>
+  <circle cx="558" cy="314" r="12" fill="#bdbdbd"/>
+  <rect x="578" y="304" width="90" height="6" rx="3" fill="#555"/>
+  <rect x="578" y="316" width="56" height="6" rx="3" fill="#555"/>
+  <rect x="672" y="306" width="42" height="14" rx="7" fill="#9a9a9a"/>
+  <rect x="536" y="346" width="188" height="48" rx="8" fill="#dcdcdc"/>
+  <circle cx="558" cy="370" r="12" fill="#bdbdbd"/>
+  <rect x="578" y="360" width="90" height="6" rx="3" fill="#555"/>
+  <rect x="578" y="372" width="56" height="6" rx="3" fill="#555"/>
+  <rect x="672" y="362" width="42" height="14" rx="7" fill="#9a9a9a"/>
+</svg>

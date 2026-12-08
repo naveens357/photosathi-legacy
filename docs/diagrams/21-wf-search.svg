@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <!-- PhotoSathi wireframe. Built by docs/diagrams/wireframes.mjs; edit that file, not this one. -->
+  <style>
+    text { font-family: "Comic Sans MS", "Segoe Print", "Chalkboard SE", cursive; fill: #222; }
+    .t { font-size: 13px; } .tb { font-size: 14px; font-weight: 700; } .tw { font-size: 12px; fill: #fff; font-weight: 700; }
+    .ph { font-size: 13px; fill: #888; } .h { font-size: 16px; } .s { font-size: 10.5px; }
+    .frame { stroke: #222; stroke-width: 2.2; } .line { stroke: #222; stroke-width: 1.6; }
+    .box { fill: #fff; stroke: #222; stroke-width: 1.8; } .thin { stroke: #222; stroke-width: 1.1; fill: none; }
+    .arrow { fill: none; stroke: #222; stroke-width: 2; marker-end: url(#ah); }
+  </style>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>
+  <rect width="900" height="600" fill="#fff"/>
+  <rect x="4" y="4" width="892" height="592" fill="#fff" class="frame"/><rect x="4" y="4" width="892" height="22" fill="#e6e6e6" class="frame"/>
+  <text x="450" y="20" class="tb" text-anchor="middle">PhotoSathi: Find creators</text>
+  <path d="M874 9L886 21M886 9L874 21" class="line"/>
+  <rect x="4" y="26" width="892" height="30" fill="#f2f2f2" class="line"/>
+  <rect x="14" y="33" width="62" height="20" rx="6" fill="#9a9a9a"/><rect x="12" y="31" width="62" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="43" y="45.5" class="t" text-anchor="middle">&lt;  ></text>
+  <rect x="82" y="33" width="24" height="20" rx="6" fill="#9a9a9a"/><rect x="80" y="31" width="24" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="92" y="45.5" class="t" text-anchor="middle">C</text>
+  <rect x="112" y="31" width="776" height="20" rx="4" fill="#fff" class="line"/>
+  <text x="120" y="45" class="t" text-anchor="start">https://www.photosathi.com/creators</text>
+  <rect x="24" y="70" width="90" height="34" class="box"/><path d="M24 70L114 104M114 70L24 104" class="thin"/>
+  <rect x="130" y="72" width="330" height="30" rx="15" fill="#fff" class="line"/>
+  <text x="144" y="91.5" class="ph" text-anchor="start">Search creators...</text>
+  <rect x="562" y="76" width="110" height="26" rx="6" fill="#9a9a9a"/><rect x="560" y="74" width="110" height="26" rx="6" fill="#eee" class="line"/>
+  <text x="615" y="91.5" class="t" text-anchor="middle">Find creators</text>
+  <rect x="682" y="76" width="84" height="26" rx="6" fill="#9a9a9a"/><rect x="680" y="74" width="84" height="26" rx="6" fill="#eee" class="line"/>
+  <text x="722" y="91.5" class="t" text-anchor="middle">Who's free</text>
+  <rect x="776" y="76" width="54" height="26" rx="6" fill="#9a9a9a"/><rect x="774" y="74" width="54" height="26" rx="6" fill="#eee" class="line"/>
+  <text x="801" y="91.5" class="t" text-anchor="middle">Log in</text>
+  <rect x="838" y="76" width="50" height="26" rx="6" fill="#9a9a9a"/><rect x="836" y="74" width="50" height="26" rx="6" fill="#222" class="line"/>
+  <text x="861" y="91.5" class="tw" text-anchor="middle">Join</text>
+  <rect x="24" y="118" width="190" height="460" fill="#f4f4f4" class="line"/>
+  <text x="36" y="144" class="t" text-anchor="start">Free on (date)</text>
+  <rect x="36" y="152" width="164" height="26" rx="5" fill="#fff" class="line"/>
+  <text x="186" y="170" class="t" text-anchor="middle">v</text>
+  <text x="36" y="206" class="t" text-anchor="start">Shoot type</text>
+  <rect x="36" y="214" width="164" height="26" rx="5" fill="#fff" class="line"/>
+  <text x="186" y="232" class="t" text-anchor="middle">v</text>
+  <text x="36" y="268" class="t" text-anchor="start">District</text>
+  <rect x="36" y="276" width="164" height="26" rx="5" fill="#fff" class="line"/>
+  <text x="186" y="294" class="t" text-anchor="middle">v</text>
+  <text x="36" y="330" class="t" text-anchor="start">Budget (NPR)</text>
+  <rect x="36" y="338" width="164" height="26" rx="5" fill="#fff" class="line"/>
+  <text x="186" y="356" class="t" text-anchor="middle">v</text>
+  <text x="36" y="392" class="t" text-anchor="start">Service</text>
+  <rect x="36" y="400" width="164" height="26" rx="5" fill="#fff" class="line"/>
+  <text x="186" y="418" class="t" text-anchor="middle">v</text>
+  <text x="36" y="454" class="t" text-anchor="start">Rating</text>
+  <rect x="36" y="462" width="164" height="26" rx="5" fill="#fff" class="line"/>
+  <text x="186" y="480" class="t" text-anchor="middle">v</text>
+  <rect x="38" y="514" width="164" height="26" rx="6" fill="#9a9a9a"/><rect x="36" y="512" width="164" height="26" rx="6" fill="#222" class="line"/>
+  <text x="118" y="529.5" class="tw" text-anchor="middle">Apply filters</text>
+  <text x="232" y="136" class="h" text-anchor="start">24 creators free on 12 Mangsir (only free creators shown)</text>
+  <rect x="232" y="152" width="148" height="106.56" class="box"/><path d="M232 152L380 258.56M380 152L232 258.56" class="thin"/>
+  <rect x="232" y="268.56" width="111" height="9" fill="#7a7a7a"/>
+  <rect x="232" y="284.56" width="66.60000000000001" height="8" fill="#bdbdbd"/>
+  <rect x="232" y="298.56" width="44.4" height="8" fill="#7a7a7a"/>
+  <rect x="313.4" y="298.56" width="66.60000000000001" height="8" fill="#7a7a7a"/>
+  <rect x="234" y="316.56" width="76" height="20" rx="6" fill="#9a9a9a"/><rect x="232" y="314.56" width="76" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="270" y="329.06" class="t" text-anchor="middle">+ Compare</text>
+  <rect x="396" y="152" width="148" height="106.56" class="box"/><path d="M396 152L544 258.56M544 152L396 258.56" class="thin"/>
+  <rect x="396" y="268.56" width="111" height="9" fill="#7a7a7a"/>
+  <rect x="396" y="284.56" width="66.60000000000001" height="8" fill="#bdbdbd"/>
+  <rect x="396" y="298.56" width="44.4" height="8" fill="#7a7a7a"/>
+  <rect x="477.4" y="298.56" width="66.60000000000001" height="8" fill="#7a7a7a"/>
+  <rect x="398" y="316.56" width="76" height="20" rx="6" fill="#9a9a9a"/><rect x="396" y="314.56" width="76" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="434" y="329.06" class="t" text-anchor="middle">+ Compare</text>
+  <rect x="560" y="152" width="148" height="106.56" class="box"/><path d="M560 152L708 258.56M708 152L560 258.56" class="thin"/>
+  <rect x="560" y="268.56" width="111" height="9" fill="#7a7a7a"/>
+  <rect x="560" y="284.56" width="66.60000000000001" height="8" fill="#bdbdbd"/>
+  <rect x="560" y="298.56" width="44.4" height="8" fill="#7a7a7a"/>
+  <rect x="641.4" y="298.56" width="66.60000000000001" height="8" fill="#7a7a7a"/>
+  <rect x="562" y="316.56" width="76" height="20" rx="6" fill="#9a9a9a"/><rect x="560" y="314.56" width="76" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="598" y="329.06" class="t" text-anchor="middle">+ Compare</text>
+  <rect x="724" y="152" width="148" height="106.56" class="box"/><path d="M724 152L872 258.56M872 152L724 258.56" class="thin"/>
+  <rect x="724" y="268.56" width="111" height="9" fill="#7a7a7a"/>
+  <rect x="724" y="284.56" width="66.60000000000001" height="8" fill="#bdbdbd"/>
+  <rect x="724" y="298.56" width="44.4" height="8" fill="#7a7a7a"/>
+  <rect x="805.4" y="298.56" width="66.60000000000001" height="8" fill="#7a7a7a"/>
+  <rect x="726" y="316.56" width="76" height="20" rx="6" fill="#9a9a9a"/><rect x="724" y="314.56" width="76" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="762" y="329.06" class="t" text-anchor="middle">+ Compare</text>
+  <rect x="232" y="362" width="148" height="106.56" class="box"/><path d="M232 362L380 468.56M380 362L232 468.56" class="thin"/>
+  <rect x="232" y="478.56" width="111" height="9" fill="#7a7a7a"/>
+  <rect x="232" y="494.56" width="66.60000000000001" height="8" fill="#bdbdbd"/>
+  <rect x="232" y="508.56" width="44.4" height="8" fill="#7a7a7a"/>
+  <rect x="313.4" y="508.56" width="66.60000000000001" height="8" fill="#7a7a7a"/>
+  <rect x="234" y="526.56" width="76" height="20" rx="6" fill="#9a9a9a"/><rect x="232" y="524.56" width="76" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="270" y="539.06" class="t" text-anchor="middle">+ Compare</text>
+  <rect x="396" y="362" width="148" height="106.56" class="box"/><path d="M396 362L544 468.56M544 362L396 468.56" class="thin"/>
+  <rect x="396" y="478.56" width="111" height="9" fill="#7a7a7a"/>
+  <rect x="396" y="494.56" width="66.60000000000001" height="8" fill="#bdbdbd"/>
+  <rect x="396" y="508.56" width="44.4" height="8" fill="#7a7a7a"/>
+  <rect x="477.4" y="508.56" width="66.60000000000001" height="8" fill="#7a7a7a"/>
+  <rect x="398" y="526.56" width="76" height="20" rx="6" fill="#9a9a9a"/><rect x="396" y="524.56" width="76" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="434" y="539.06" class="t" text-anchor="middle">+ Compare</text>
+  <rect x="560" y="362" width="148" height="106.56" class="box"/><path d="M560 362L708 468.56M708 362L560 468.56" class="thin"/>
+  <rect x="560" y="478.56" width="111" height="9" fill="#7a7a7a"/>
+  <rect x="560" y="494.56" width="66.60000000000001" height="8" fill="#bdbdbd"/>
+  <rect x="560" y="508.56" width="44.4" height="8" fill="#7a7a7a"/>
+  <rect x="641.4" y="508.56" width="66.60000000000001" height="8" fill="#7a7a7a"/>
+  <rect x="562" y="526.56" width="76" height="20" rx="6" fill="#9a9a9a"/><rect x="560" y="524.56" width="76" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="598" y="539.06" class="t" text-anchor="middle">+ Compare</text>
+  <rect x="724" y="362" width="148" height="106.56" class="box"/><path d="M724 362L872 468.56M872 362L724 468.56" class="thin"/>
+  <rect x="724" y="478.56" width="111" height="9" fill="#7a7a7a"/>
+  <rect x="724" y="494.56" width="66.60000000000001" height="8" fill="#bdbdbd"/>
+  <rect x="724" y="508.56" width="44.4" height="8" fill="#7a7a7a"/>
+  <rect x="805.4" y="508.56" width="66.60000000000001" height="8" fill="#7a7a7a"/>
+  <rect x="726" y="526.56" width="76" height="20" rx="6" fill="#9a9a9a"/><rect x="724" y="524.56" width="76" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="762" y="539.06" class="t" text-anchor="middle">+ Compare</text>
+</svg>

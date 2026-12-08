@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <!-- PhotoSathi wireframe. Built by docs/diagrams/wireframes.mjs; edit that file, not this one. -->
+  <style>
+    text { font-family: "Comic Sans MS", "Segoe Print", "Chalkboard SE", cursive; fill: #222; }
+    .t { font-size: 13px; } .tb { font-size: 14px; font-weight: 700; } .tw { font-size: 12px; fill: #fff; font-weight: 700; }
+    .ph { font-size: 13px; fill: #888; } .h { font-size: 16px; } .s { font-size: 10.5px; }
+    .frame { stroke: #222; stroke-width: 2.2; } .line { stroke: #222; stroke-width: 1.6; }
+    .box { fill: #fff; stroke: #222; stroke-width: 1.8; } .thin { stroke: #222; stroke-width: 1.1; fill: none; }
+    .arrow { fill: none; stroke: #222; stroke-width: 2; marker-end: url(#ah); }
+  </style>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>
+  <rect width="900" height="600" fill="#fff"/>
+  <rect x="4" y="4" width="892" height="592" fill="#fff" class="frame"/><rect x="4" y="4" width="892" height="22" fill="#e6e6e6" class="frame"/>
+  <text x="450" y="20" class="tb" text-anchor="middle">PhotoSathi: Booking</text>
+  <path d="M874 9L886 21M886 9L874 21" class="line"/>
+  <rect x="4" y="26" width="892" height="30" fill="#f2f2f2" class="line"/>
+  <rect x="14" y="33" width="62" height="20" rx="6" fill="#9a9a9a"/><rect x="12" y="31" width="62" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="43" y="45.5" class="t" text-anchor="middle">&lt;  ></text>
+  <rect x="82" y="33" width="24" height="20" rx="6" fill="#9a9a9a"/><rect x="80" y="31" width="24" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="92" y="45.5" class="t" text-anchor="middle">C</text>
+  <rect x="112" y="31" width="776" height="20" rx="4" fill="#fff" class="line"/>
+  <text x="120" y="45" class="t" text-anchor="start">https://www.photosathi.com/bookings/118</text>
+  <rect x="24" y="70" width="90" height="34" class="box"/><path d="M24 70L114 104M114 70L24 104" class="thin"/>
+  <rect x="130" y="72" width="330" height="30" rx="15" fill="#fff" class="line"/>
+  <text x="144" y="91.5" class="ph" text-anchor="start">Search creators...</text>
+  <rect x="562" y="76" width="110" height="26" rx="6" fill="#9a9a9a"/><rect x="560" y="74" width="110" height="26" rx="6" fill="#eee" class="line"/>
+  <text x="615" y="91.5" class="t" text-anchor="middle">Find creators</text>
+  <rect x="682" y="76" width="84" height="26" rx="6" fill="#9a9a9a"/><rect x="680" y="74" width="84" height="26" rx="6" fill="#eee" class="line"/>
+  <text x="722" y="91.5" class="t" text-anchor="middle">Who's free</text>
+  <rect x="776" y="76" width="54" height="26" rx="6" fill="#9a9a9a"/><rect x="774" y="74" width="54" height="26" rx="6" fill="#eee" class="line"/>
+  <text x="801" y="91.5" class="t" text-anchor="middle">Log in</text>
+  <rect x="838" y="76" width="50" height="26" rx="6" fill="#9a9a9a"/><rect x="836" y="74" width="50" height="26" rx="6" fill="#222" class="line"/>
+  <text x="861" y="91.5" class="tw" text-anchor="middle">Join</text>
+  <circle cx="60" cy="140" r="12" fill="#222" class="line"/>
+  <text x="60" y="170" class="s" text-anchor="middle">Requested</text>
+  <circle cx="210" cy="140" r="12" fill="#222" class="line"/>
+  <text x="210" y="170" class="s" text-anchor="middle">Accepted</text>
+  <line x1="72" y1="140" x2="198" y2="140" class="line"/>
+  <circle cx="360" cy="140" r="12" fill="#222" class="line"/>
+  <text x="360" y="170" class="s" text-anchor="middle">Confirmed</text>
+  <line x1="222" y1="140" x2="348" y2="140" class="line"/>
+  <circle cx="510" cy="140" r="12" fill="#fff" class="line"/>
+  <text x="510" y="170" class="s" text-anchor="middle">Delivered</text>
+  <line x1="372" y1="140" x2="498" y2="140" class="line"/>
+  <circle cx="660" cy="140" r="12" fill="#fff" class="line"/>
+  <text x="660" y="170" class="s" text-anchor="middle">Completed</text>
+  <line x1="522" y1="140" x2="648" y2="140" class="line"/>
+  <text x="24" y="210" class="h" text-anchor="start">One record: agreed price, dates and package</text>
+  <rect x="24" y="222" width="300" height="9" fill="#7a7a7a"/>
+  <rect x="24" y="240" width="220" height="8" fill="#bdbdbd"/>
+  <rect x="24" y="256" width="260" height="8" fill="#bdbdbd"/>
+  <text x="24" y="296" class="h" text-anchor="start">Payments</text>
+  <rect x="24" y="308" width="480" height="26" fill="#fff" class="line"/>
+  <rect x="34" y="317" width="90" height="9" fill="#7a7a7a"/>
+  <rect x="150" y="317" width="80" height="8" fill="#bdbdbd"/>
+  <text x="490" y="326" class="s" text-anchor="end">Confirmed</text>
+  <rect x="24" y="338" width="480" height="26" fill="#fff" class="line"/>
+  <rect x="34" y="347" width="90" height="9" fill="#7a7a7a"/>
+  <rect x="150" y="347" width="80" height="8" fill="#bdbdbd"/>
+  <text x="490" y="356" class="s" text-anchor="end">Confirmed</text>
+  <rect x="24" y="368" width="480" height="26" fill="#fff" class="line"/>
+  <rect x="34" y="377" width="90" height="9" fill="#7a7a7a"/>
+  <rect x="150" y="377" width="80" height="8" fill="#bdbdbd"/>
+  <text x="490" y="386" class="s" text-anchor="end">Awaiting</text>
+  <rect x="26" y="406" width="140" height="24" rx="6" fill="#9a9a9a"/><rect x="24" y="404" width="140" height="24" rx="6" fill="#eee" class="line"/>
+  <text x="94" y="420.5" class="t" text-anchor="middle">+ Record payment</text>
+  <text x="24" y="456" class="h" text-anchor="start">Deliverables</text>
+  <rect x="24" y="470" width="12" height="12" class="line" fill="#fff"/>
+  <path d="M26 476L29 480L35 472" class="line" fill="none"/>
+  <rect x="44" y="472" width="200" height="9" fill="#7a7a7a"/>
+  <rect x="24" y="494" width="12" height="12" class="line" fill="#fff"/>
+  <path d="M26 500L29 504L35 496" class="line" fill="none"/>
+  <rect x="44" y="496" width="200" height="9" fill="#7a7a7a"/>
+  <rect x="24" y="518" width="12" height="12" class="line" fill="#fff"/>
+  <rect x="44" y="520" width="200" height="9" fill="#7a7a7a"/>
+  <rect x="24" y="542" width="12" height="12" class="line" fill="#fff"/>
+  <rect x="44" y="544" width="200" height="9" fill="#7a7a7a"/>
+  <rect x="560" y="196" width="316" height="380" rx="8" fill="#fafafa" class="line"/>
+  <text x="578" y="222" class="h" text-anchor="start">Chat with the creator</text>
+  <rect x="578" y="240" width="170" height="44" rx="10" fill="#fff" class="line"/>
+  <rect x="590" y="254" width="120" height="7" fill="#7a7a7a"/>
+  <rect x="590" y="268" width="80" height="7" fill="#bdbdbd"/>
+  <rect x="690" y="300" width="170" height="44" rx="10" fill="#d0d0d0" class="line"/>
+  <rect x="702" y="314" width="120" height="7" fill="#7a7a7a"/>
+  <rect x="702" y="328" width="80" height="7" fill="#bdbdbd"/>
+  <rect x="578" y="360" width="170" height="44" rx="10" fill="#fff" class="line"/>
+  <rect x="590" y="374" width="120" height="7" fill="#7a7a7a"/>
+  <rect x="590" y="388" width="80" height="7" fill="#bdbdbd"/>
+  <rect x="690" y="420" width="170" height="44" rx="10" fill="#d0d0d0" class="line"/>
+  <rect x="702" y="434" width="120" height="7" fill="#7a7a7a"/>
+  <rect x="702" y="448" width="80" height="7" fill="#bdbdbd"/>
+  <rect x="578" y="530" width="210" height="30" rx="15" fill="#fff" class="line"/>
+  <text x="592" y="549.5" class="ph" text-anchor="start">Write a message...</text>
+  <rect x="798" y="534" width="64" height="26" rx="6" fill="#9a9a9a"/><rect x="796" y="532" width="64" height="26" rx="6" fill="#222" class="line"/>
+  <text x="828" y="549.5" class="tw" text-anchor="middle">Send</text>
+</svg>

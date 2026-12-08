@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640">
+  <!-- PhotoSathi wireframe. Built by docs/diagrams/wireframes.mjs; edit that file, not this one. -->
+  <style>
+    text { font-family: "Comic Sans MS", "Segoe Print", "Chalkboard SE", cursive; fill: #222; }
+    .t { font-size: 13px; } .tb { font-size: 14px; font-weight: 700; } .tw { font-size: 12px; fill: #fff; font-weight: 700; }
+    .ph { font-size: 13px; fill: #888; } .h { font-size: 16px; } .s { font-size: 10.5px; }
+    .frame { stroke: #222; stroke-width: 2.2; } .line { stroke: #222; stroke-width: 1.6; }
+    .box { fill: #fff; stroke: #222; stroke-width: 1.8; } .thin { stroke: #222; stroke-width: 1.1; fill: none; }
+    .arrow { fill: none; stroke: #222; stroke-width: 2; marker-end: url(#ah); }
+  </style>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>
+  <rect width="900" height="640" fill="#fff"/>
+  <rect x="4" y="4" width="892" height="632" fill="#fff" class="frame"/><rect x="4" y="4" width="892" height="22" fill="#e6e6e6" class="frame"/>
+  <text x="450" y="20" class="tb" text-anchor="middle">PhotoSathi: Creator profile</text>
+  <path d="M874 9L886 21M886 9L874 21" class="line"/>
+  <rect x="4" y="26" width="892" height="30" fill="#f2f2f2" class="line"/>
+  <rect x="14" y="33" width="62" height="20" rx="6" fill="#9a9a9a"/><rect x="12" y="31" width="62" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="43" y="45.5" class="t" text-anchor="middle">&lt;  ></text>
+  <rect x="82" y="33" width="24" height="20" rx="6" fill="#9a9a9a"/><rect x="80" y="31" width="24" height="20" rx="6" fill="#eee" class="line"/>
+  <text x="92" y="45.5" class="t" text-anchor="middle">C</text>
+  <rect x="112" y="31" width="776" height="20" rx="4" fill="#fff" class="line"/>
+  <text x="120" y="45" class="t" text-anchor="start">https://www.photosathi.com/creators/24</text>
+  <rect x="24" y="70" width="90" height="34" class="box"/><path d="M24 70L114 104M114 70L24 104" class="thin"/>
+  <rect x="130" y="72" width="330" height="30" rx="15" fill="#fff" class="line"/>
+  <text x="144" y="91.5" class="ph" text-anchor="start">Search creators...</text>
+  <rect x="562" y="76" width="110" height="26" rx="6" fill="#9a9a9a"/><rect x="560" y="74" width="110" height="26" rx="6" fill="#eee" class="line"/>
+  <text x="615" y="91.5" class="t" text-anchor="middle">Find creators</text>
+  <rect x="682" y="76" width="84" height="26" rx="6" fill="#9a9a9a"/><rect x="680" y="74" width="84" height="26" rx="6" fill="#eee" class="line"/>
+  <text x="722" y="91.5" class="t" text-anchor="middle">Who's free</text>
+  <rect x="776" y="76" width="54" height="26" rx="6" fill="#9a9a9a"/><rect x="774" y="74" width="54" height="26" rx="6" fill="#eee" class="line"/>
+  <text x="801" y="91.5" class="t" text-anchor="middle">Log in</text>
+  <rect x="838" y="76" width="50" height="26" rx="6" fill="#9a9a9a"/><rect x="836" y="74" width="50" height="26" rx="6" fill="#222" class="line"/>
+  <text x="861" y="91.5" class="tw" text-anchor="middle">Join</text>
+  <circle cx="70" cy="160" r="40" class="box"/><path d="M42 132L98 188M98 132L42 188" class="thin"/>
+  <rect x="126" y="132" width="220" height="18" fill="#7a7a7a"/>
+  <rect x="126" y="160" width="150" height="9" fill="#bdbdbd"/>
+  <rect x="126" y="178" width="190" height="9" fill="#bdbdbd"/>
+  <rect x="128" y="198" width="96" height="22" rx="6" fill="#9a9a9a"/><rect x="126" y="196" width="96" height="22" rx="6" fill="#eee" class="line"/>
+  <text x="174" y="211.5" class="t" text-anchor="middle">Verified</text>
+  <rect x="232" y="198" width="120" height="22" rx="6" fill="#9a9a9a"/><rect x="230" y="196" width="120" height="22" rx="6" fill="#eee" class="line"/>
+  <text x="290" y="211.5" class="t" text-anchor="middle">4.8 (32 reviews)</text>
+  <text x="24" y="252" class="h" text-anchor="start">Portfolio</text>
+  <rect x="24" y="264" width="160" height="110" class="box"/><path d="M24 264L184 374M184 264L24 374" class="thin"/>
+  <rect x="196" y="264" width="160" height="110" class="box"/><path d="M196 264L356 374M356 264L196 374" class="thin"/>
+  <rect x="368" y="264" width="160" height="110" class="box"/><path d="M368 264L528 374M528 264L368 374" class="thin"/>
+  <rect x="24" y="386" width="160" height="110" class="box"/><path d="M24 386L184 496M184 386L24 496" class="thin"/>
+  <rect x="196" y="386" width="160" height="110" class="box"/><path d="M196 386L356 496M356 386L196 496" class="thin"/>
+  <rect x="368" y="386" width="160" height="110" class="box"/><path d="M368 386L528 496M528 386L368 496" class="thin"/>
+  <text x="24" y="528" class="h" text-anchor="start">Reviews (only from completed bookings)</text>
+  <circle cx="42" cy="556" r="12" class="box"/><path d="M33.6 547.6L50.4 564.4M50.4 547.6L33.6 564.4" class="thin"/>
+  <rect x="64" y="548" width="260" height="9" fill="#7a7a7a"/>
+  <rect x="64" y="564" width="380" height="8" fill="#bdbdbd"/>
+  <circle cx="42" cy="596" r="12" class="box"/><path d="M33.6 587.6L50.4 604.4M50.4 587.6L33.6 604.4" class="thin"/>
+  <rect x="64" y="588" width="260" height="9" fill="#7a7a7a"/>
+  <rect x="64" y="604" width="380" height="8" fill="#bdbdbd"/>
+  <rect x="560" y="118" width="316" height="500" rx="8" fill="#fafafa" class="line"/>
+  <text x="578" y="146" class="h" text-anchor="start">Packages</text>
+  <rect x="578" y="158" width="280" height="38" rx="5" fill="#fff" class="line"/>
+  <rect x="590" y="167" width="130" height="9" fill="#7a7a7a"/>
+  <rect x="590" y="182" width="90" height="7" fill="#bdbdbd"/>
+  <text x="846" y="182" class="t" text-anchor="end">NPR 45,000</text>
+  <rect x="578" y="204" width="280" height="38" rx="5" fill="#fff" class="line"/>
+  <rect x="590" y="213" width="130" height="9" fill="#7a7a7a"/>
+  <rect x="590" y="228" width="90" height="7" fill="#bdbdbd"/>
+  <text x="846" y="228" class="t" text-anchor="end">NPR 45,000</text>
+  <rect x="578" y="250" width="280" height="38" rx="5" fill="#fff" class="line"/>
+  <rect x="590" y="259" width="130" height="9" fill="#7a7a7a"/>
+  <rect x="590" y="274" width="90" height="7" fill="#bdbdbd"/>
+  <text x="846" y="274" class="t" text-anchor="end">NPR 45,000</text>
+  <text x="578" y="318" class="h" text-anchor="start">Availability</text>
+  <text x="858" y="318" class="s" text-anchor="end">dark = busy, cannot be booked</text>
+  <rect x="578" y="330" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="618" y="330" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="658" y="330" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="698" y="330" width="34" height="26" fill="#7a7a7a" class="line"/>
+  <rect x="738" y="330" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="778" y="330" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="818" y="330" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="578" y="362" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="618" y="362" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="658" y="362" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="698" y="362" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="738" y="362" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="778" y="362" width="34" height="26" fill="#7a7a7a" class="line"/>
+  <rect x="818" y="362" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="578" y="394" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="618" y="394" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="658" y="394" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="698" y="394" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="738" y="394" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="778" y="394" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="818" y="394" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="578" y="426" width="34" height="26" fill="#7a7a7a" class="line"/>
+  <rect x="618" y="426" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="658" y="426" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="698" y="426" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="738" y="426" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="778" y="426" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="818" y="426" width="34" height="26" fill="#fff" class="line"/>
+  <rect x="580" y="468" width="280" height="34" rx="6" fill="#9a9a9a"/><rect x="578" y="466" width="280" height="34" rx="6" fill="#222" class="line"/>
+  <text x="718" y="487.5" class="tw" text-anchor="middle">Request booking</text>
+  <rect x="580" y="512" width="136" height="28" rx="6" fill="#9a9a9a"/><rect x="578" y="510" width="136" height="28" rx="6" fill="#eee" class="line"/>
+  <text x="646" y="528.5" class="t" text-anchor="middle">Message</text>
+  <rect x="724" y="512" width="136" height="28" rx="6" fill="#9a9a9a"/><rect x="722" y="510" width="136" height="28" rx="6" fill="#eee" class="line"/>
+  <text x="790" y="528.5" class="t" text-anchor="middle">+ Compare</text>
+</svg>
