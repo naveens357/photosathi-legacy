@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 900" width="1240" height="900">
+  <!-- PhotoSathi architecture. Built by docs/diagrams/architecture.mjs; edit that file, not this one. -->
+  <title>PhotoSathi system architecture</title>
+  <defs>
+    <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#333"/></marker>
+  </defs>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: middle; fill: #111; }
+    .title { font-size: 22px; font-weight: 700; }
+    .t { font-size: 15px; font-weight: 700; }
+    .d { font-size: 12.5px; fill: #333; }
+    .l { font-size: 11.5px; font-weight: 700; fill: #333; }
+    .band { font-size: 13px; font-weight: 700; fill: #777; text-anchor: start; }
+    .a { fill: none; stroke: #333; stroke-width: 1.5; marker-end: url(#h); }
+    .a2 { fill: none; stroke: #333; stroke-width: 1.5; marker-end: url(#h); marker-start: url(#h); }
+  </style>
+  <rect width="1240" height="900" fill="#fff"/>
+  <text x="620" y="30" class="title">PhotoSathi System Architecture</text>
+  <rect x="190" y="56" width="1030" height="150" rx="10" fill="#fafafa" stroke="#d0d0d0" stroke-dasharray="5 4"/>
+  <text x="204" y="74" class="band">Clients</text>
+  <rect x="190" y="236" width="1030" height="110" rx="10" fill="#fafafa" stroke="#d0d0d0" stroke-dasharray="5 4"/>
+  <text x="204" y="254" class="band">Edge</text>
+  <rect x="190" y="376" width="1030" height="190" rx="10" fill="#fafafa" stroke="#d0d0d0" stroke-dasharray="5 4"/>
+  <text x="204" y="394" class="band">Application</text>
+  <rect x="190" y="596" width="1030" height="150" rx="10" fill="#fafafa" stroke="#d0d0d0" stroke-dasharray="5 4"/>
+  <text x="204" y="614" class="band">Data</text>
+  <rect x="330" y="86" width="300" height="100" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="480" y="112" class="t">Website (browser)</text>
+  <text x="480" y="129" class="d">Next.js 15, React, TypeScript</text>
+  <text x="480" y="146" class="d">Tailwind CSS, Chrome, Edge,</text>
+  <text x="480" y="163" class="d">Firefox, Safari</text>
+  <rect x="690" y="86" width="300" height="100" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="840" y="112" class="t">Mobile app</text>
+  <text x="840" y="129" class="d">React Native with Expo</text>
+  <text x="840" y="146" class="d">Android and iOS</text>
+  <text x="840" y="163" class="d">one shared code base</text>
+  <rect x="450" y="256" width="420" height="70" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+  <text x="660" y="283" class="t">Nginx reverse proxy</text>
+  <text x="660" y="300" class="d">HTTPS (TLS), static files, rate limits</text>
+  <rect x="250" y="406" width="300" height="130" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+  <text x="400" y="447" class="t">Next.js server</text>
+  <text x="400" y="464" class="d">renders public pages</text>
+  <text x="400" y="481" class="d">(search engines can index them)</text>
+  <text x="400" y="498" class="d">calls the API for data</text>
+  <rect x="640" y="406" width="460" height="130" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+  <text x="870" y="447" class="t">Django API (Uvicorn, ASGI)</text>
+  <text x="870" y="464" class="d">Django REST Framework: REST endpoints</text>
+  <text x="870" y="481" class="d">Django Channels: WebSocket chat</text>
+  <text x="870" y="498" class="d">all business rules, permissions, admin</text>
+  <rect x="300" y="626" width="250" height="100" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+  <text x="425" y="660" class="t">PostgreSQL 16</text>
+  <text x="425" y="677" class="d">accounts, bookings, reviews</text>
+  <text x="425" y="694" class="d">full-text search</text>
+  <rect x="600" y="626" width="220" height="100" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+  <text x="710" y="660" class="t">Redis</text>
+  <text x="710" y="677" class="d">channel layer for</text>
+  <text x="710" y="694" class="d">live chat messages</text>
+  <rect x="870" y="626" width="230" height="100" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+  <text x="985" y="660" class="t">Media volume</text>
+  <text x="985" y="677" class="d">portfolio photos</text>
+  <text x="985" y="694" class="d">stored as WebP</text>
+  <rect x="1000" y="790" width="220" height="96" rx="8" fill="#f5f5f5" stroke="#666" stroke-width="1.5"/>
+  <text x="1110" y="814" class="t">External services</text>
+  <text x="1110" y="831" class="d">Google sign-in, Gmail SMTP</text>
+  <text x="1110" y="848" class="d">Drive / Dropbox / OneDrive</text>
+  <text x="1110" y="865" class="d">delivery links (links only)</text>
+  <rect x="20" y="400" width="150" height="150" rx="8" fill="#f5f5f5" stroke="#666" stroke-width="1.5"/>
+  <text x="95" y="443" class="t">GitHub</text>
+  <text x="95" y="460" class="d">source code</text>
+  <text x="95" y="477" class="d">GitHub Actions</text>
+  <text x="95" y="494" class="d">runs tests on</text>
+  <text x="95" y="511" class="d">every push</text>
+  <path d="M480 186L480 256" class="a"/>
+  <rect x="459" y="212" width="42" height="18" fill="#fff"/>
+  <text x="480" y="221" class="l">HTTPS</text>
+  <path d="M840 186L840 256" class="a"/>
+  <rect x="803" y="212" width="74" height="18" fill="#fff"/>
+  <text x="840" y="221" class="l">HTTPS, WSS</text>
+  <path d="M540 326L540 370L400 370L400 406" class="a"/>
+  <rect x="419" y="361" width="42" height="18" fill="#fff"/>
+  <text x="440" y="370" class="l">pages</text>
+  <path d="M780 326L780 370L870 370L870 406" class="a"/>
+  <rect x="886.2" y="361" width="67.6" height="18" fill="#fff"/>
+  <text x="920" y="370" class="l">/api, /ws</text>
+  <path d="M550 471L640 471" class="a"/>
+  <rect x="577.2" y="448" width="35.6" height="18" fill="#fff"/>
+  <text x="595" y="457" class="l">REST</text>
+  <path d="M658 536L658 590L425 590L425 626" class="a2"/>
+  <rect x="471.2" y="581" width="67.6" height="18" fill="#fff"/>
+  <text x="505" y="590" class="l">SQL (ORM)</text>
+  <path d="M710 536L710 626" class="a2"/>
+  <rect x="682.6" y="591" width="54.800000000000004" height="18" fill="#fff"/>
+  <text x="710" y="600" class="l">pub/sub</text>
+  <path d="M985 536L985 626" class="a2"/>
+  <rect x="964" y="591" width="42" height="18" fill="#fff"/>
+  <text x="985" y="600" class="l">files</text>
+  <path d="M1100 471L1150 471L1150 790" class="a"/>
+  <rect x="1106.6" y="691" width="86.80000000000001" height="18" fill="#fff"/>
+  <text x="1150" y="700" class="l">OAuth, email</text>
+  <path d="M170 475L250 475" class="a"/>
+  <rect x="185.8" y="454" width="48.400000000000006" height="18" fill="#fff"/>
+  <text x="210" y="463" class="l">deploy</text>
+</svg>
