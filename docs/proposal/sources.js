@@ -155,14 +155,6 @@ const SOURCES = [
     ref: "Bangor, A., Kortum, P.T. and Miller, J.T., 2008. An empirical evaluation of the System Usability Scale. *International Journal of Human-Computer Interaction*, 24(6), pp.574-594.",
   },
   {
-    tag: "BiornHansen17", type: "ConferenceProceedings", year: "2017", cite: "Biørn-Hansen, Majchrzak and Grønli",
-    authors: [person("Biørn-Hansen", "A"), person("Majchrzak", "T", "A"), person("Grønli", "T-M")],
-    title: "Progressive web apps: the possible web-native unifier for mobile development",
-    conference: "Proceedings of the 13th International Conference on Web Information Systems and Technologies (WEBIST 2017)",
-    city: "Porto", publisher: "SCITEPRESS", pages: "344-351",
-    ref: "Biørn-Hansen, A., Majchrzak, T.A. and Grønli, T.-M., 2017. Progressive web apps: the possible web-native unifier for mobile development. In: *Proceedings of the 13th International Conference on Web Information Systems and Technologies (WEBIST 2017)*. Porto: SCITEPRESS. pp.344-351.",
-  },
-  {
     tag: "BiornHansen18", type: "JournalArticle", year: "2018", cite: "Biørn-Hansen, Grønli and Ghinea",
     authors: [person("Biørn-Hansen", "A"), person("Grønli", "T-M"), person("Ghinea", "G")],
     title: "A survey and taxonomy of core concepts and research challenges in cross-platform mobile development",
@@ -232,14 +224,6 @@ const SOURCES = [
     title: "Platform competition in two-sided markets", journal: "Journal of the European Economic Association",
     volume: "1", issue: "4", pages: "990-1029",
     ref: "Rochet, J.-C. and Tirole, J., 2003. Platform competition in two-sided markets. *Journal of the European Economic Association*, 1(4), pp.990-1029.",
-  },
-  {
-    tag: "Wasserman10", type: "ConferenceProceedings", year: "2010", cite: "Wasserman",
-    authors: [person("Wasserman", "A", "I")],
-    title: "Software engineering issues for mobile application development",
-    conference: "Proceedings of the FSE/SDP Workshop on Future of Software Engineering Research (FoSER '10)",
-    city: "New York", publisher: "ACM", pages: "397-400",
-    ref: "Wasserman, A.I., 2010. Software engineering issues for mobile application development. In: *Proceedings of the FSE/SDP Workshop on Future of Software Engineering Research (FoSER '10)*. New York: ACM. pp.397-400.",
   },
 
   // ------------------------------------------------- articles (news and reports)
