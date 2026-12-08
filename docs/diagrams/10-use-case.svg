@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1900 1400" width="1900" height="1400">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1900 1500" width="1900" height="1500">
   <!-- PhotoSathi use case diagram. Built by docs/diagrams/use-case.mjs; edit that file, not this one. -->
   <title>PhotoSathi use case diagram</title>
   <defs>
@@ -14,150 +14,172 @@
       .assoc { fill: none; stroke: #000; stroke-width: 1.2; marker-end: url(#solid); }
       .rel { fill: none; stroke: #000; stroke-width: 1.2; stroke-dasharray: 4 3; marker-end: url(#open); }
       .gen { fill: none; stroke: #000; stroke-width: 1.2; marker-end: url(#hollow); }
+      .line { fill: none; stroke: #000; stroke-width: 1.2; }
     </style>
   </defs>
-  <rect width="1900" height="1400" fill="#fff"/>
-  <text x="950" y="28" class="title">Use Case Diagram: PhotoSathi System</text>
-  <rect x="330" y="78" width="1250" height="1262" fill="none" stroke="#000" stroke-width="1.3"/>
-  <path d="M108.0 430.0L520.9 156.0" class="assoc"/>
-  <path d="M108.0 430.0L506.2 240.6" class="assoc"/>
-  <path d="M108.0 430.0L495.7 318.5" class="assoc"/>
-  <path d="M108.0 430.0L481.2 392.8" class="assoc"/>
-  <path d="M108.0 430.0L472.8 462.3" class="assoc"/>
-  <path d="M108.0 430.0L490.6 535.8" class="assoc"/>
-  <path d="M108.0 430.0L505.9 614.9" class="assoc"/>
-  <path d="M108.0 430.0L520.0 698.9" class="assoc"/>
-  <path d="M108.0 960.0L490.0 850.1" class="assoc"/>
-  <path d="M108.0 960.0L466.1 924.3" class="assoc"/>
-  <path d="M108.0 960.0L450.2 990.3" class="assoc"/>
-  <path d="M108.0 960.0L496.7 1067.5" class="assoc"/>
-  <path d="M1792.0 500.0L1378.4 188.9" class="assoc"/>
-  <path d="M1792.0 500.0L1386.3 271.1" class="assoc"/>
-  <path d="M1792.0 500.0L1404.9 354.4" class="assoc"/>
-  <path d="M1792.0 500.0L1429.1 431.8" class="assoc"/>
-  <path d="M1792.0 500.0L1421.6 500.0" class="assoc"/>
-  <path d="M1792.0 500.0L1421.3 569.7" class="assoc"/>
-  <path d="M1792.0 500.0L1407.2 644.7" class="assoc"/>
-  <path d="M1792.0 500.0L1388.3 727.7" class="assoc"/>
-  <path d="M1792.0 895.0L1441.2 860.1" class="assoc"/>
-  <path d="M1792.0 895.0L1431.0 926.9" class="assoc"/>
-  <path d="M1792.0 1160.0L1410.0 1050.1" class="assoc"/>
-  <path d="M1792.0 1160.0L1426.4 1123.6" class="assoc"/>
-  <path d="M1792.0 1160.0L1438.6 1191.3" class="assoc"/>
-  <path d="M1792.0 1160.0L1417.8 1263.5" class="assoc"/>
-  <path d="M90.0 496.0L90.0 927.0" class="gen"/>
-  <path d="M1810.0 862.0L1810.0 566.0" class="gen"/>
-  <path d="M1810.0 467.0L1810.0 100.0L620.0 100.0L620.0 110.8" class="assoc"/>
-  <path d="M1828.0 1160.0L1870.0 1160.0L1870.0 62.0L560.0 62.0L560.0 100.0" class="assoc"/>
-  <path d="M639.3 392.1L847.7 410.8" class="rel"/>
-  <rect x="721.0" y="381" width="68.0" height="18" fill="#fff"/>
-  <text x="755" y="390" class="rel-label">includes</text>
-  <path d="M1232.7 416.4L1057.3 418.6" class="rel"/>
-  <rect x="1111.0" y="396" width="68.0" height="18" fill="#fff"/>
-  <text x="1145" y="405" class="rel-label">includes</text>
-  <path d="M650.2 555.0L868.4 555.0" class="rel"/>
-  <rect x="721.0" y="534" width="68.0" height="18" fill="#fff"/>
-  <text x="755" y="543" class="rel-label">includes</text>
-  <path d="M1224.0 755.0L1091.8 755.0" class="rel"/>
-  <rect x="1116.0" y="734" width="68.0" height="18" fill="#fff"/>
-  <text x="1150" y="743" class="rel-label">includes</text>
-  <path d="M1057.4 935.0L1245.5 935.0" class="rel"/>
-  <rect x="1114.8" y="914" width="60.5" height="18" fill="#fff"/>
-  <text x="1145" y="923" class="rel-label">extends</text>
-  <path d="M638.0 1085.0L868.4 1085.0" class="rel"/>
-  <rect x="721.0" y="1064" width="68.0" height="18" fill="#fff"/>
-  <text x="755" y="1073" class="rel-label">includes</text>
-  <path d="M615.0 702.8L615.0 664.9" class="rel"/>
-  <rect x="634.8" y="674.8802018132624" width="60.5" height="18" fill="#fff"/>
-  <text x="665" y="683.8802018132624" class="rel-label">extends</text>
-  <path d="M615.0 890.1L615.0 854.4" class="rel"/>
-  <rect x="634.8" y="863.2368145349934" width="60.5" height="18" fill="#fff"/>
-  <text x="665" y="872.2368145349934" class="rel-label">extends</text>
+  <rect width="1900" height="1500" fill="#fff"/>
+  <text x="950" y="24" class="title">Use Case Diagram: PhotoSathi System</text>
+  <rect x="330" y="210" width="1250" height="1250" fill="none" stroke="#000" stroke-width="1.3"/>
+  <path d="M108.0 390.0L490.0 280.1" class="assoc"/>
+  <path d="M108.0 390.0L466.1 354.3" class="assoc"/>
+  <path d="M108.0 390.0L450.2 420.3" class="assoc"/>
+  <path d="M108.0 390.0L496.7 497.5" class="assoc"/>
+  <path d="M108.0 830.0L509.4 643.5" class="assoc"/>
+  <path d="M108.0 830.0L494.8 723.0" class="assoc"/>
+  <path d="M108.0 830.0L472.8 797.7" class="assoc"/>
+  <path d="M108.0 830.0L473.6 866.4" class="assoc"/>
+  <path d="M108.0 830.0L488.3 939.4" class="assoc"/>
+  <path d="M108.0 830.0L510.1 1021.3" class="assoc"/>
+  <path d="M108.0 1275.0L488.7 1169.7" class="assoc"/>
+  <path d="M108.0 1275.0L446.6 1245.0" class="assoc"/>
+  <path d="M108.0 1275.0L473.6 1311.4" class="assoc"/>
+  <path d="M108.0 1275.0L483.8 1383.1" class="assoc"/>
+  <path d="M1792.0 620.0L1376.4 289.0" class="assoc"/>
+  <path d="M1792.0 620.0L1383.7 371.6" class="assoc"/>
+  <path d="M1792.0 620.0L1400.1 455.3" class="assoc"/>
+  <path d="M1792.0 620.0L1409.0 531.0" class="assoc"/>
+  <path d="M1792.0 620.0L1433.6 604.1" class="assoc"/>
+  <path d="M1792.0 620.0L1430.7 683.9" class="assoc"/>
+  <path d="M1792.0 620.0L1405.7 765.3" class="assoc"/>
+  <path d="M1792.0 620.0L1388.9 847.4" class="assoc"/>
+  <path d="M1792.0 975.0L1490.4 975.0" class="assoc"/>
+  <path d="M1792.0 1122.0L1441.9 1089.5" class="assoc"/>
+  <path d="M1792.0 1122.0L1430.5 1156.4" class="assoc"/>
+  <path d="M950.0 186.0L831.2 259.5" class="assoc"/>
+  <path d="M950.0 186.0L1068.8 259.5" class="assoc"/>
+  <path d="M72.0 1275.0L40.0 1275.0L40.0 830.0" class="line"/>
+  <path d="M72.0 830.0L40.0 830.0L40.0 60.0L950.0 60.0L950.0 87.0" class="gen"/>
+  <path d="M1810.0 587.0L1810.0 60.0L950.0 60.0" class="line"/>
+  <path d="M932.0 120.0L90.0 120.0L90.0 357.0" class="gen"/>
+  <path d="M1810.0 942.0L1810.0 686.0" class="gen"/>
+  <path d="M1828.0 1122.0L1870.0 1122.0L1870.0 620.0L1828.0 620.0" class="gen"/>
+  <path d="M790.0 355.0L790.0 315.0" class="gen"/>
+  <path d="M1009.2 361.9L847.6 305.2" class="gen"/>
+  <path d="M638.0 515.0L868.4 515.0" class="rel"/>
+  <rect x="719.2" y="506.0" width="68.0" height="18" fill="#fff"/>
+  <text x="753.2" y="515.0" class="rel-label">includes</text>
+  <path d="M641.6 704.4L842.6 702.8" class="rel"/>
+  <rect x="708.1" y="694.6" width="68.0" height="18" fill="#fff"/>
+  <text x="742.1" y="703.6" class="rel-label">includes</text>
+  <path d="M1232.6 700.6L1057.4 701.4" class="rel"/>
+  <rect x="1111.0" y="692.0" width="68.0" height="18" fill="#fff"/>
+  <text x="1145.0" y="701.0" class="rel-label">includes</text>
+  <path d="M1224.0 790.0L1091.8 790.0" class="rel"/>
+  <rect x="1123.9" y="781.0" width="68.0" height="18" fill="#fff"/>
+  <text x="1157.9" y="790.0" class="rel-label">includes</text>
+  <path d="M650.2 875.0L868.4 875.0" class="rel"/>
+  <rect x="725.3" y="866.0" width="68.0" height="18" fill="#fff"/>
+  <text x="759.3" y="875.0" class="rel-label">includes</text>
+  <path d="M1057.4 1165.0L1245.5 1165.0" class="rel"/>
+  <rect x="1121.2" y="1156.0" width="60.5" height="18" fill="#fff"/>
+  <text x="1151.5" y="1165.0" class="rel-label">extends</text>
+  <path d="M615.0 1022.8L615.0 984.9" class="rel"/>
+  <rect x="634.8" y="994.9" width="60.5" height="18" fill="#fff"/>
+  <text x="665.0" y="1003.9" class="rel-label">extends</text>
+  <path d="M615.0 320.1L615.0 284.4" class="rel"/>
+  <rect x="634.8" y="293.2" width="60.5" height="18" fill="#fff"/>
+  <text x="665.0" y="302.2" class="rel-label">extends</text>
   <g fill="none" stroke="#000" stroke-width="1.6">
-  <circle cx="90" cy="408" r="11"/>
-  <path d="M90 419V452M72 430H108M90 452L75 472M90 452L105 472"/>
+  <circle cx="950" cy="98" r="11"/>
+  <path d="M950 109V142M932 120H968M950 142L935 162M950 142L965 162"/>
   </g>
-  <text x="90" y="486" class="actor">Client</text>
+  <text x="950" y="176" class="actor">Registered User</text>
   <g fill="none" stroke="#000" stroke-width="1.6">
-  <circle cx="90" cy="938" r="11"/>
-  <path d="M90 949V982M72 960H108M90 982L75 1002M90 982L105 1002"/>
+  <circle cx="90" cy="368" r="11"/>
+  <path d="M90 379V412M72 390H108M90 412L75 432M90 412L105 432"/>
   </g>
-  <text x="90" y="1016" class="actor">Visitor</text>
+  <text x="90" y="446" class="actor">Visitor</text>
   <g fill="none" stroke="#000" stroke-width="1.6">
-  <circle cx="1810" cy="478" r="11"/>
-  <path d="M1810 489V522M1792 500H1828M1810 522L1795 542M1810 522L1825 542"/>
+  <circle cx="90" cy="808" r="11"/>
+  <path d="M90 819V852M72 830H108M90 852L75 872M90 852L105 872"/>
   </g>
-  <text x="1810" y="556" class="actor">Creator</text>
+  <text x="90" y="886" class="actor">Client</text>
   <g fill="none" stroke="#000" stroke-width="1.6">
-  <circle cx="1810" cy="873" r="11"/>
-  <path d="M1810 884V917M1792 895H1828M1810 917L1795 937M1810 917L1825 937"/>
+  <circle cx="90" cy="1253" r="11"/>
+  <path d="M90 1264V1297M72 1275H108M90 1297L75 1317M90 1297L105 1317"/>
   </g>
-  <text x="1810" y="951" class="actor">Studio</text>
+  <text x="90" y="1331" class="actor">Admin</text>
   <g fill="none" stroke="#000" stroke-width="1.6">
-  <circle cx="1810" cy="1138" r="11"/>
-  <path d="M1810 1149V1182M1792 1160H1828M1810 1182L1795 1202M1810 1182L1825 1202"/>
+  <circle cx="1810" cy="598" r="11"/>
+  <path d="M1810 609V642M1792 620H1828M1810 642L1795 662M1810 642L1825 662"/>
   </g>
-  <text x="1810" y="1216" class="actor">Admin</text>
-  <ellipse cx="560" cy="130" rx="78.0" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="130" class="uc">Login</text>
-  <ellipse cx="560" cy="215" rx="103.1" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="215" class="uc">Chat with Creator</text>
-  <ellipse cx="560" cy="300" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="300" class="uc">Save Creator</text>
-  <ellipse cx="560" cy="385" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="385" class="uc">Book Creator</text>
-  <ellipse cx="560" cy="470" rx="90.2" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="470" class="uc">Record Payment</text>
-  <ellipse cx="560" cy="555" rx="90.2" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="555" class="uc">Create Project</text>
-  <ellipse cx="560" cy="640" rx="98.8" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="640" class="uc">Confirm Delivery</text>
-  <ellipse cx="560" cy="725" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="725" class="uc">Write Review</text>
-  <ellipse cx="560" cy="830" rx="94.5" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="830" class="uc">Search Creators</text>
-  <ellipse cx="560" cy="915" rx="98.8" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="915" class="uc">Compare Creators</text>
-  <ellipse cx="560" cy="1000" rx="116.0" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="1000" class="uc">View Creator Profile</text>
-  <ellipse cx="560" cy="1085" rx="78.0" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="560" y="1085" class="uc">Register</text>
-  <ellipse cx="950" cy="420" rx="107.4" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="950" y="420" class="uc">Check Availability</text>
-  <ellipse cx="950" cy="555" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="950" y="555" class="uc">Suggest Team</text>
-  <ellipse cx="950" cy="755" rx="141.8" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="950" y="755" class="uc">Create Quote / Invoice PDF</text>
-  <ellipse cx="950" cy="935" rx="107.4" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="950" y="935" class="uc">Link to Client Job</text>
-  <ellipse cx="950" cy="1085" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="950" y="1085" class="uc">Verify Email</text>
-  <ellipse cx="1340" cy="160" rx="141.8" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="160" class="uc">Manage Profile &amp; Portfolio</text>
-  <ellipse cx="1340" cy="245" rx="94.5" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="245" class="uc">Manage Packages</text>
-  <ellipse cx="1340" cy="330" rx="111.7" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="330" class="uc">Manage Availability</text>
-  <ellipse cx="1340" cy="415" rx="107.4" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="415" class="uc">Respond to Booking</text>
-  <ellipse cx="1340" cy="500" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="500" class="uc">Deliver Work</text>
-  <ellipse cx="1340" cy="585" rx="94.5" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="585" class="uc">Confirm Payment</text>
-  <ellipse cx="1340" cy="670" rx="124.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="670" class="uc">View Business Insights</text>
-  <ellipse cx="1340" cy="755" rx="116.0" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="755" class="uc">Manage Clients (CRM)</text>
-  <ellipse cx="1340" cy="850" rx="107.4" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="850" class="uc">Manage Studio Team</text>
-  <ellipse cx="1340" cy="935" rx="94.5" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="935" class="uc">Hire Freelancer</text>
-  <ellipse cx="1340" cy="1030" rx="94.5" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="1030" class="uc">Verify Creators</text>
-  <ellipse cx="1340" cy="1115" rx="90.2" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="1115" class="uc">Handle Reports</text>
-  <ellipse cx="1340" cy="1200" rx="103.1" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="1200" class="uc">Manage Categories</text>
-  <ellipse cx="1340" cy="1285" rx="111.7" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
-  <text x="1340" y="1285" class="uc">Deactivate Accounts</text>
+  <text x="1810" y="676" class="actor">Creator</text>
+  <g fill="none" stroke="#000" stroke-width="1.6">
+  <circle cx="1810" cy="953" r="11"/>
+  <path d="M1810 964V997M1792 975H1828M1810 997L1795 1017M1810 997L1825 1017"/>
+  </g>
+  <text x="1810" y="1031" class="actor">Influencer</text>
+  <g fill="none" stroke="#000" stroke-width="1.6">
+  <circle cx="1810" cy="1100" r="11"/>
+  <path d="M1810 1111V1144M1792 1122H1828M1810 1144L1795 1164M1810 1144L1825 1164"/>
+  </g>
+  <text x="1810" y="1178" class="actor">Studio</text>
+  <ellipse cx="560" cy="260" rx="94.5" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="260" class="uc">Search Creators</text>
+  <ellipse cx="560" cy="345" rx="98.8" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="345" class="uc">Compare Creators</text>
+  <ellipse cx="560" cy="430" rx="116.0" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="430" class="uc">View Creator Profile</text>
+  <ellipse cx="560" cy="515" rx="78.0" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="515" class="uc">Register</text>
+  <ellipse cx="560" cy="620" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="620" class="uc">Save Creator</text>
+  <ellipse cx="560" cy="705" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="705" class="uc">Book Creator</text>
+  <ellipse cx="560" cy="790" rx="90.2" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="790" class="uc">Record Payment</text>
+  <ellipse cx="560" cy="875" rx="90.2" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="875" class="uc">Create Project</text>
+  <ellipse cx="560" cy="960" rx="98.8" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="960" class="uc">Confirm Delivery</text>
+  <ellipse cx="560" cy="1045" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="1045" class="uc">Write Review</text>
+  <ellipse cx="560" cy="1150" rx="94.5" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="1150" class="uc">Verify Creators</text>
+  <ellipse cx="560" cy="1235" rx="120.3" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="1235" class="uc">Check Follower Counts</text>
+  <ellipse cx="560" cy="1320" rx="90.2" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="1320" class="uc">Handle Reports</text>
+  <ellipse cx="560" cy="1405" rx="111.7" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="560" y="1405" class="uc">Deactivate Accounts</text>
+  <ellipse cx="790" cy="285" rx="78.0" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="790" y="285" class="uc">Login</text>
+  <ellipse cx="1110" cy="285" rx="78.0" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1110" y="285" class="uc">Chat</text>
+  <ellipse cx="790" cy="385" rx="98.8" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="790" y="385" class="uc">Login with Email</text>
+  <ellipse cx="1075" cy="385" rx="103.1" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1075" y="385" class="uc">Login with Google</text>
+  <ellipse cx="950" cy="515" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="950" y="515" class="uc">Verify Email</text>
+  <ellipse cx="950" cy="702" rx="107.4" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="950" y="702" class="uc">Check Availability</text>
+  <ellipse cx="950" cy="790" rx="141.8" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="950" y="790" class="uc">Create Quote / Invoice PDF</text>
+  <ellipse cx="950" cy="875" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="950" y="875" class="uc">Suggest Team</text>
+  <ellipse cx="950" cy="1165" rx="107.4" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="950" y="1165" class="uc">Link to Client Job</text>
+  <ellipse cx="1340" cy="260" rx="141.8" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1340" y="260" class="uc">Manage Profile &amp; Portfolio</text>
+  <ellipse cx="1340" cy="345" rx="94.5" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1340" y="345" class="uc">Manage Packages</text>
+  <ellipse cx="1340" cy="430" rx="111.7" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1340" y="430" class="uc">Manage Availability</text>
+  <ellipse cx="1340" cy="515" rx="81.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1340" y="515" class="uc">Deliver Work</text>
+  <ellipse cx="1340" cy="600" rx="94.5" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1340" y="600" class="uc">Confirm Payment</text>
+  <ellipse cx="1340" cy="700" rx="107.4" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1340" y="700" class="uc">Respond to Booking</text>
+  <ellipse cx="1340" cy="790" rx="116.0" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1340" y="790" class="uc">Manage Clients (CRM)</text>
+  <ellipse cx="1340" cy="875" rx="124.6" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1340" y="875" class="uc">View Business Insights</text>
+  <ellipse cx="1340" cy="975" rx="150.4" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1340" y="975" class="uc">Add Social Links &amp; Followers</text>
+  <ellipse cx="1340" cy="1080" rx="107.4" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1340" y="1080" class="uc">Manage Studio Team</text>
+  <ellipse cx="1340" cy="1165" rx="94.5" ry="30" fill="#fff" stroke="#000" stroke-width="1.3"/>
+  <text x="1340" y="1165" class="uc">Hire Freelancer</text>
 </svg>

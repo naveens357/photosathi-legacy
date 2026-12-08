@@ -3,20 +3,33 @@
  *
  * Style follows the module's restaurant-system example: white ovals with a
  * black outline, plain sans-serif text, a rectangular system boundary,
- * black stick-figure actors, actor generalization with a hollow triangle,
- * and dashed "includes" / "extends" arrows. Run:
+ * black stick-figure actors, generalization with a hollow triangle, and
+ * dashed "includes" / "extends" arrows. Run:
  *
  *     node docs/diagrams/use-case.mjs
  *
+ * Generalization is used at three levels, so shared behaviour is drawn
+ * once instead of repeated for each actor:
+ *   - Registered User is a Visitor: anyone signed in can still search and
+ *     compare. Client, Creator and Admin are Registered Users, so all of
+ *     them log in and chat through the one Registered User link.
+ *   - Studio and Influencer are Creators. A studio is a creator with a
+ *     team (D-025). An influencer is a creator offering content creation
+ *     with social links and follower counts (D-043, D-070, D-073). Both
+ *     inherit every creator use case.
+ *   - Login with Email and Login with Google are kinds of Login (use case
+ *     generalization), matching the two sign-in methods (D-013).
+ *
  * Layout rule: no line crosses another line or passes through an oval.
  * Each actor's use cases sit in one column on its own side, so its lines
- * fan out without crossing; includes/extends run in the free space between
- * columns; the shared "Login" is reached by lines routed along the top.
+ * fan out without crossing. Login, Chat, the login methods and the cases
+ * that others include or extend sit in the middle column. Registered User
+ * stands above the boundary, and every actor generalization joins one
+ * branch above it, so the hierarchy reads top-down.
  *
  * Actors and use cases match the API's permissions: visitors browse
  * without an account, clients book (CanHire, D-013), creators answer and
- * deliver (D-018), a studio is a creator with a team (D-025), admins work
- * in the Django admin (D-020).
+ * deliver (D-018), admins work in the Django admin (D-020).
  */
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -24,13 +37,18 @@ import { fileURLToPath } from "node:url";
 
 const OUT = dirname(fileURLToPath(import.meta.url));
 const W = 1900;
-const H = 1400;
+const H = 1500;
 const RY = 30;
 
-/** Column centres: client/visitor, shared (included) cases, creator/admin. */
+/** Column centres: left actors' cases, shared middle cases, right actors' cases. */
 const LX = 560;
 const MX = 950;
 const RX = 1340;
+/** System boundary; the actor hierarchy sits above it. */
+const BOX = { x: 330, y: 210, w: 1250, h: 1250 };
+/** The branch that every actor generalization joins, and its left spine. */
+const BUS_Y = 60;
+const SPINE_X = 40;
 
 /** Escape text for SVG. */
 const esc = (s) =>
@@ -38,43 +56,48 @@ const esc = (s) =>
 
 /** Use cases: id -> [centre x, centre y, label]. */
 const CASES = {
-  // Client (signed in).
-  login: [LX, 130, "Login"],
-  chat: [LX, 215, "Chat with Creator"],
-  save: [LX, 300, "Save Creator"],
-  book: [LX, 385, "Book Creator"],
-  pay: [LX, 470, "Record Payment"],
-  project: [LX, 555, "Create Project"],
-  confirm: [LX, 640, "Confirm Delivery"],
-  review: [LX, 725, "Write Review"],
   // Visitor (no account needed).
-  search: [LX, 830, "Search Creators"],
-  compare: [LX, 915, "Compare Creators"],
-  profileView: [LX, 1000, "View Creator Profile"],
-  register: [LX, 1085, "Register"],
-  // Shared cases that others include or extend.
-  avail: [MX, 420, "Check Availability"],
-  team: [MX, 555, "Suggest Team"],
-  quote: [MX, 755, "Create Quote / Invoice PDF"],
-  link: [MX, 935, "Link to Client Job"],
-  verifyEmail: [MX, 1085, "Verify Email"],
-  // Creator.
-  profile: [RX, 160, "Manage Profile & Portfolio"],
-  packages: [RX, 245, "Manage Packages"],
-  calendar: [RX, 330, "Manage Availability"],
-  respond: [RX, 415, "Respond to Booking"],
-  deliver: [RX, 500, "Deliver Work"],
-  confirmPay: [RX, 585, "Confirm Payment"],
-  insights: [RX, 670, "View Business Insights"],
-  crm: [RX, 755, "Manage Clients (CRM)"],
-  // Studio (a creator with a team).
-  members: [RX, 850, "Manage Studio Team"],
-  hire: [RX, 935, "Hire Freelancer"],
+  search: [LX, 260, "Search Creators"],
+  compare: [LX, 345, "Compare Creators"],
+  profileView: [LX, 430, "View Creator Profile"],
+  register: [LX, 515, "Register"],
+  // Client.
+  save: [LX, 620, "Save Creator"],
+  book: [LX, 705, "Book Creator"],
+  pay: [LX, 790, "Record Payment"],
+  project: [LX, 875, "Create Project"],
+  confirm: [LX, 960, "Confirm Delivery"],
+  review: [LX, 1045, "Write Review"],
   // Admin.
-  verify: [RX, 1030, "Verify Creators"],
-  reports: [RX, 1115, "Handle Reports"],
-  categories: [RX, 1200, "Manage Categories"],
-  deactivate: [RX, 1285, "Deactivate Accounts"],
+  verify: [LX, 1150, "Verify Creators"],
+  followers: [LX, 1235, "Check Follower Counts"],
+  reports: [LX, 1320, "Handle Reports"],
+  deactivate: [LX, 1405, "Deactivate Accounts"],
+  // Registered User, with the two ways to log in.
+  login: [790, 285, "Login"],
+  chat: [1110, 285, "Chat"],
+  loginEmail: [790, 385, "Login with Email"],
+  loginGoogle: [1075, 385, "Login with Google"],
+  // Middle: cases that others include or extend.
+  verifyEmail: [MX, 515, "Verify Email"],
+  avail: [MX, 702, "Check Availability"],
+  quote: [MX, 790, "Create Quote / Invoice PDF"],
+  team: [MX, 875, "Suggest Team"],
+  link: [MX, 1165, "Link to Client Job"],
+  // Creator.
+  profile: [RX, 260, "Manage Profile & Portfolio"],
+  packages: [RX, 345, "Manage Packages"],
+  calendar: [RX, 430, "Manage Availability"],
+  deliver: [RX, 515, "Deliver Work"],
+  confirmPay: [RX, 600, "Confirm Payment"],
+  respond: [RX, 700, "Respond to Booking"],
+  crm: [RX, 790, "Manage Clients (CRM)"],
+  insights: [RX, 875, "View Business Insights"],
+  // Influencer.
+  social: [RX, 975, "Add Social Links & Followers"],
+  // Studio.
+  members: [RX, 1080, "Manage Studio Team"],
+  hire: [RX, 1165, "Hire Freelancer"],
 };
 
 /** Horizontal radius of a use case, from its label length. */
@@ -100,7 +123,7 @@ const f = (n) => n.toFixed(1);
 const lines = [];
 const shapes = [];
 
-/** Path through points; `cls` picks solid association or dashed relation. */
+/** Path through points; `cls` picks association, dashed relation or generalization. */
 const segs = [];
 function path(pts, cls) {
   for (let i = 1; i < pts.length; i++) segs.push([pts[i - 1], pts[i]]);
@@ -112,14 +135,15 @@ function path(pts, cls) {
 function relLabel(x, y, text) {
   const w = text.length * 7.5 + 8;
   lines.push(
-    `<rect x="${f(x - w / 2)}" y="${y - 9}" width="${f(w)}" height="18" fill="#fff"/>`,
-    `<text x="${x}" y="${y}" class="rel-label">${text}</text>`,
+    `<rect x="${f(x - w / 2)}" y="${f(y - 9)}" width="${f(w)}" height="18" fill="#fff"/>`,
+    `<text x="${f(x)}" y="${f(y)}" class="rel-label">${text}</text>`,
   );
 }
 
 /**
  * A stick-figure actor; (x, y) is the shoulder line.
- * @returns key points: hand (where lines start), head top and label bottom.
+ * @returns key points: hand (where association lines start), the other
+ *   hand, head top and label bottom (where generalizations attach).
  */
 function actor(x, y, name, side) {
   shapes.push(
@@ -130,6 +154,8 @@ function actor(x, y, name, side) {
     `<text x="${x}" y="${y + 56}" class="actor">${esc(name)}</text>`,
   );
   return {
+    x,
+    y,
     hand: [x + (side === "left" ? 18 : -18), y],
     farHand: [x + (side === "left" ? -18 : 18), y],
     headTop: [x, y - 33],
@@ -143,51 +169,72 @@ function fan(a, ids) {
 }
 
 // ---------------------------------------------------------------- actors
-const client = actor(90, 430, "Client", "left");
-const visitor = actor(90, 960, "Visitor", "left");
-const creator = actor(1810, 500, "Creator", "right");
-const studio = actor(1810, 895, "Studio", "right");
-const admin = actor(1810, 1160, "Admin", "right");
+const user = actor(MX, 120, "Registered User", "left");
+const visitor = actor(90, 390, "Visitor", "left");
+const client = actor(90, 830, "Client", "left");
+const admin = actor(90, 1275, "Admin", "left");
+const creator = actor(1810, 620, "Creator", "right");
+const influencer = actor(1810, 975, "Influencer", "right");
+const studio = actor(1810, 1122, "Studio", "right");
 
-fan(client, ["login", "chat", "save", "book", "pay", "project", "confirm", "review"]);
 fan(visitor, ["search", "compare", "profileView", "register"]);
-fan(creator, ["profile", "packages", "calendar", "respond", "deliver", "confirmPay", "insights", "crm"]);
+fan(client, ["save", "book", "pay", "project", "confirm", "review"]);
+fan(admin, ["verify", "followers", "reports", "deactivate"]);
+fan(creator, ["profile", "packages", "calendar", "deliver", "confirmPay", "respond", "crm", "insights"]);
+fan(influencer, ["social"]);
 fan(studio, ["members", "hire"]);
-fan(admin, ["verify", "reports", "categories", "deactivate"]);
+// Registered User stands above the boundary, so its lines start below its label.
+for (const id of ["login", "chat"]) path([user.labelBottom, edge(id, ...user.labelBottom)], "assoc");
 
-// Generalization: a client can do everything a visitor can; a studio can
-// do everything a creator can (D-025). Hollow triangle points at the parent.
-path([client.labelBottom, visitor.headTop], "gen");
-path([studio.headTop, creator.labelBottom], "gen");
+// ------------------------------------------------------- generalizations
+// The hollow triangle always points at the parent.
 
-// Creators and admins log in too. Their lines run along the top, above
-// every other use case, so they cross nothing.
-const loginRight = edgeAt("login", 60, true);
-path([creator.headTop, [1810, 100], [loginRight[0], 100], loginRight], "assoc");
-const loginTop = edgeAt("login", 0, true);
-path([admin.farHand, [1870, 1160], [1870, 62], [LX, 62], loginTop], "assoc");
+// Client, Admin and Creator are Registered Users: they log in and chat.
+// Their lines join one branch above the boundary and share one triangle.
+const spineTop = [SPINE_X, BUS_Y];
+const top = [MX, BUS_Y];
+path([admin.farHand, [SPINE_X, admin.y], [SPINE_X, client.y]], "line");
+path([client.farHand, [SPINE_X, client.y], spineTop, top, user.headTop], "gen");
+path([creator.headTop, [creator.x, BUS_Y], top], "line");
+// A registered user can do everything a visitor can.
+path([user.farHand, [visitor.x, user.y], visitor.headTop], "gen");
+// An influencer is a creator who offers content creation (D-043).
+path([influencer.headTop, creator.labelBottom], "gen");
+// A studio is a creator with a team (D-025). Its line runs on the far
+// right, outside Influencer, so it does not pass through it.
+const outerX = W - 30;
+path([studio.farHand, [outerX, studio.y], [outerX, creator.y], creator.farHand], "gen");
 
-// ------------------------------------------------------ includes/extends
-/** Dashed arrow from the side of one use case to the side of another. */
-function relation(from, to, label, [lx, ly]) {
-  const [fx, fy] = CASES[from];
-  const [tx, ty] = CASES[to];
-  path([edge(from, tx, ty), edge(to, fx, fy)], "rel");
-  relLabel(lx, ly, label);
+// Use case generalization: two ways to log in (D-013).
+for (const id of ["loginEmail", "loginGoogle"]) {
+  const [lx, ly] = CASES.login;
+  const [cx, cy] = CASES[id];
+  path([edge(id, lx, ly), edge("login", cx, cy)], "gen");
 }
 
+// ------------------------------------------------------ includes/extends
+/** Dashed arrow from one use case to another, labelled at its midpoint. */
+function relation(from, to, label) {
+  const [fx, fy] = CASES[from];
+  const [tx, ty] = CASES[to];
+  const a = edge(from, tx, ty);
+  const b = edge(to, fx, fy);
+  path([a, b], "rel");
+  relLabel((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, label);
+}
+
+// Sign-up sends a verification link (D-053).
+relation("register", "verifyEmail", "includes");
 // Booking checks the calendar, and so does the creator accepting
 // (check_all_available in bookings/services.py, D-037).
-relation("book", "avail", "includes", [755, 390]);
-relation("respond", "avail", "includes", [1145, 405]);
-// The project team matcher suggests people for each role (D-077).
-relation("project", "team", "includes", [755, 543]);
+relation("book", "avail", "includes");
+relation("respond", "avail", "includes");
 // Quotes and invoices are PDFs made from the CRM (D-079).
-relation("crm", "quote", "includes", [1150, 743]);
+relation("crm", "quote", "includes");
+// The project team matcher suggests people for each role (D-077).
+relation("project", "team", "includes");
 // A studio may tie a freelancer hire to one of its client jobs (D-025).
-relation("link", "hire", "extends", [1145, 923]);
-// Sign-up sends a verification link (D-053).
-relation("register", "verifyEmail", "includes", [755, 1073]);
+relation("link", "hire", "extends");
 
 /** Short vertical "extends" arrow between two stacked use cases. */
 function stackedExtend(from, to) {
@@ -223,7 +270,7 @@ function checkLayout() {
       }
     }
     segs.slice(i + 1).forEach((o, j) => {
-      if (cross(s, o)) { console.warn("line", i, "crosses line", i + 1 + j); problems++; }
+      if (cross(s, o)) { console.warn("line", JSON.stringify(s.map((q) => q.map(Math.round))), "crosses", JSON.stringify(segs[i + 1 + j].map((q) => q.map(Math.round)))); problems++; }
     });
   });
   console.log(problems ? problems + " layout problems" : "layout check: no crossings");
@@ -256,11 +303,12 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" wid
       .assoc { fill: none; stroke: #000; stroke-width: 1.2; marker-end: url(#solid); }
       .rel { fill: none; stroke: #000; stroke-width: 1.2; stroke-dasharray: 4 3; marker-end: url(#open); }
       .gen { fill: none; stroke: #000; stroke-width: 1.2; marker-end: url(#hollow); }
+      .line { fill: none; stroke: #000; stroke-width: 1.2; }
     </style>
   </defs>
   <rect width="${W}" height="${H}" fill="#fff"/>
-  <text x="${W / 2}" y="28" class="title">Use Case Diagram: PhotoSathi System</text>
-  <rect x="330" y="78" width="1250" height="1262" fill="none" stroke="#000" stroke-width="1.3"/>
+  <text x="${W / 2}" y="24" class="title">Use Case Diagram: PhotoSathi System</text>
+  <rect x="${BOX.x}" y="${BOX.y}" width="${BOX.w}" height="${BOX.h}" fill="none" stroke="#000" stroke-width="1.3"/>
   ${lines.join("\n  ")}
   ${shapes.join("\n  ")}
 </svg>
