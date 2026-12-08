@@ -12,9 +12,9 @@
  *     cannot begin until it finishes
  *   - progress on the status date: the part of a bar already done is solid,
  *     the part still planned is pale
- *   - the critical path (red outline): survey, survey-led backlog and
- *     sprints, usability evaluation and final report, as in section 8
- *   - milestones M1 to M10 (diamonds on one row), matching the milestone
+ *   - the critical path (red outline): survey, survey-led backlog,
+ *     Sprints 4 and 5, usability evaluation and final report, as in section 8
+ *   - development milestones M1 to M9 (diamonds on one row), matching the milestone
  *     table of the proposal, which gives their names
  *   - weekly supervisor meetings (small ticks)
  * Dates for the proposal, interim and final deadlines are planning
@@ -73,16 +73,16 @@ const ROWS = [
   { id: "ui", task: "UI/UX wireframes, booking states", start: "2026-11-02", end: "2026-11-13", colour: C.design, who: "D" },
   { id: "uml", task: "UML diagrams and architecture", start: "2026-11-23", end: "2026-12-04", colour: C.design, who: "D" },
   { phase: "3. Development Sprints 1 to 5" },
-  { id: "s1", task: "Sprint 1: accounts, profiles, search", start: "2026-10-28", end: "2026-11-09", colour: C.dev, who: "D" },
-  { id: "s2", task: "Sprint 2: booking, chat, reviews, payments", start: "2026-11-10", end: "2026-11-23", colour: C.dev, who: "D S", after: ["s1"] },
-  { id: "s3", task: "Sprint 3: survey-led changes, mobile", start: "2027-01-13", end: "2027-01-31", colour: C.dev, who: "D S", crit: true, after: ["reprioritise"] },
-  { id: "s4", task: "Sprint 4: features agreed with supervisor", start: "2027-02-01", end: "2027-02-21", colour: C.dev, who: "D S", crit: true, after: ["s3"] },
-  { id: "s5", task: "Sprint 5: accessibility, performance", start: "2027-02-22", end: "2027-03-07", colour: C.dev, who: "D S", crit: true, after: ["s4"] },
+  { id: "s1", task: "Sprint 1: core marketplace, mobile app", start: "2026-10-28", end: "2026-11-01", colour: C.dev, who: "D" },
+  { id: "s2", task: "Sprint 2: influencers, assistant, CRM", start: "2026-11-02", end: "2026-11-23", colour: C.dev, who: "D S", after: ["s1"] },
+  { id: "s3", task: "Sprint 3: security, accessibility, evals", start: "2026-11-24", end: "2026-12-20", colour: C.dev, who: "D S", after: ["s2"] },
+  { id: "s4", task: "Sprint 4: survey changes, real phones", start: "2027-01-13", end: "2027-02-07", colour: C.dev, who: "D S", crit: true, after: ["reprioritise"] },
+  { id: "s5", task: "Sprint 5: agreed features, end-to-end tests", start: "2027-02-08", end: "2027-03-07", colour: C.dev, who: "D S", crit: true, after: ["s4"] },
   { phase: "4. Testing" },
   { id: "ci", task: "Unit and API tests in CI (every push)", start: "2026-10-28", end: "2027-03-31", colour: C.test, who: "D" },
-  { id: "device", task: "Real-device mobile testing", start: "2027-01-13", end: "2027-01-31", colour: C.test, who: "D" },
-  { id: "security", task: "Security review against OWASP Top 10", start: "2027-02-22", end: "2027-03-07", colour: C.test, who: "D" },
-  { id: "uat", task: "Usability testing and UAT (SUS)", start: "2027-03-08", end: "2027-03-26", colour: C.test, who: "D U", crit: true },
+  { id: "device", task: "Real-device mobile testing", start: "2027-01-13", end: "2027-02-07", colour: C.test, who: "D" },
+  { id: "security", task: "Security review and attack tests", start: "2026-11-24", end: "2026-12-20", colour: C.test, who: "D" },
+  { id: "uat", task: "Beta release, usability testing and UAT", start: "2027-03-08", end: "2027-03-26", colour: C.test, who: "D U", crit: true, after: ["s5"] },
   { phase: "5. Release and Deployment" },
   { id: "server", task: "Server set-up: Docker, Nginx, HTTPS", start: "2027-03-29", end: "2027-04-04", colour: C.deploy, who: "D", after: ["uat"] },
   { id: "golive", task: "Test builds (Expo) and go-live", start: "2027-04-05", end: "2027-04-11", colour: C.deploy, who: "D", after: ["server"] },
@@ -99,9 +99,9 @@ const ROWS = [
     // Names are in the milestone table. One row keeps the chart short
     // enough to read on a landscape page.
     milestones: [
-      ["M1", "2026-11-13"], ["M2", "2026-12-04"], ["M3", "2026-12-11"], ["M4", "2027-01-10"],
-      ["M5", "2027-01-15"], ["M6", "2027-03-07"], ["M7", "2027-03-26"], ["M8", "2027-04-11"],
-      ["M9", "2027-04-30"], ["M10", "2027-05-14"],
+      ["M1", "2026-11-01"], ["M2", "2026-11-23"], ["M3", "2026-12-20"], ["M4", "2027-01-12"],
+      ["M5", "2027-02-07"], ["M6", "2027-03-07"], ["M7", "2027-03-26"], ["M8", "2027-04-11"],
+      ["M9", "2027-04-30"],
     ],
   },
 ];
@@ -195,7 +195,7 @@ function render(rows, title) {
       );
     } else if (row.milestones) {
       const dy = y + MILESTONE_H - 11;
-      parts.push(`<text x="${COL.name}" y="${y + MILESTONE_H / 2}" class="phase">Milestones M1 to M10 (named in the milestone table)</text>`);
+      parts.push(`<text x="${COL.name}" y="${y + MILESTONE_H / 2}" class="phase">Development milestones M1 to M9 (named in the milestone table)</text>`);
       const xs = row.milestones.map(([, date]) => x(date) + PX_PER_DAY / 2);
       row.milestones.forEach(([id], k) => {
         const mx = xs[k];
